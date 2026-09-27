@@ -1505,9 +1505,12 @@ cualquier cambio de esquema, vuelve a medir con `verificar-superficie.sql` contr
 **⚠ Los dumps de prod traen SECRETOS.** El cuerpo de `atak_enviar` lleva el secreto del webhook de ATAK, y
 `pg_db_role_setting` (`app.settings.jwt_secret`) expone el **JWT secret**. Los dumps viven **fuera del repo**
 (`C:\Dev\LQC-dumps\`); nunca se commitean. Al inspeccionarlos, filtra por conteos/nombres, no imprimas cuerpos ni ajustes.
-Ambos secretos y las credenciales de MinIO quedaron a la vista en una sesión de trabajo el 2026-09-26: **rotarlos es
-pendiente P1**, coordinado (ATAK con Kister; JWT + anon/service_role + rebuild del sitio; MinIO). El procedimiento se
-prueba primero en local.
+Ambos secretos y las credenciales de MinIO quedaron a la vista en una sesión de trabajo el 2026-09-26.
+- ✅ **Secreto del webhook de ATAK: ROTADO el 2026-09-26** por Oscar junto con Kister (dato confirmado por ellos; no se
+  probó con `net._http_response`). Un dump viejo que lo contenga ya no sirve.
+- ✅ **JWT secret (con claves `anon`/`service_role`) y credenciales de MinIO: ROTADOS el 2026-09-26** por Oscar (dato
+  confirmado por él; no verificado desde aquí). Solo Oscar y Kister usan esas claves. Con esto no queda ningún secreto
+  de los expuestos ese día sin rotar.
 
 **Hallazgos de la medición (2026-09-26):**
 - ✅ **CERRADO en prod el 2026-09-26.** `anon` tenía INSERT/UPDATE/DELETE/TRUNCATE sobre `galeria_media` (la RLS contenía las tres primeras;
