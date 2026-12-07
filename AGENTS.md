@@ -752,6 +752,17 @@ campeón y crédito del pie), `emblema-giro` (borde del emblema del campeón), `
 patrocinadores, con `animation-delay` por celda) y, en el pie, `credito-giro` (borde de energía
 del crédito de Revolution505) y `pie-chispa` (filo superior). Si agregás una que no cumpla eso,
 necesita su `animation: none` en el bloque de movimiento reducido, como la copa.
+El 2026-12-07 «Transmisión en Vivo» sumó cuatro más, con el mismo criterio: `transmision-chispa`
+(filo del reproductor, fotogramas de `pie-chispa`), `transmision-escaneo` (banda que baja por la
+pantalla en «Fuera de línea» y en el esqueleto), `transmision-radar` (barrido alrededor del ícono,
+fotogramas de `emblema-giro`) y `transmision-onda` (anillo que se expande y se apaga). Más un
+marco de visor con cuatro «L» **fuera** de la tarjeta —adentro pisarían el badge «EN VIVO» del
+reproductor— que es igual en los tres estados y no lee `streamStatus`.
+⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
+el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
+estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
+reposo depende del fotograma —`transmision-escaneo`, `transmision-onda`—, la clase lo declara
+también (`translateY(-100%)`, `opacity: 0`).
 **El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
 38 px de cada botón de «Conectar» (medido a 1024 px: 38 px por botón, una sola fila), la columna
 del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos subieron de
@@ -867,7 +878,8 @@ autocontenido con su markup y sus clases de Tailwind inline.
   pasaron (Galería, Acerca, Contacto, Carta…). Home y Torneos ya lo usan en todos sus `<h2>` de
   sección. **No la uses en un `<h1>`**: el hero de Home tiene su propia composición de portada
   (ver «Canon del título de hero») y no puede ser una sola línea. «Transmisión en Vivo» de
-  Home se dejó como estaba a pedido del dueño.
+  Home la usa desde el 2026-12-07 con `min-w-0 flex-1`, para que la línea corra hasta el badge
+  de estado.
   ⚠ Vive **fuera de toda capa** (para ganarle a la regla `h2` del `@media (max-width: 768px)`,
   que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo
   `<h2>` **no hace nada**. Los pesos 800/900 de Orbitron se cargan en las dos líneas de Google

@@ -53,6 +53,17 @@ const MARCA_HUD_ESPEJO =
   'bg-[linear-gradient(90deg,#0066ff_0_42%,transparent_42%_58%,#00d4ff_58%_100%)] ' +
   '[clip-path:polygon(0_0,55%_0,100%_100%,45%_100%)]'
 
+/* Piezas del reproductor de «Transmisión en Vivo» (desde el 2026-12-07).
+   ESQUINA_VISOR: las cuatro «L» del marco de visor, FUERA de la tarjeta (en `-2`), como el
+   recuadro de una cámara. Van afuera y no adentro como en `DecoradoPoster` porque adentro
+   pisarían el badge «EN VIVO» del reproductor, que está a 16 px de la esquina.
+   ESCANEO: la banda de luz que baja por la pantalla en «Fuera de línea» y en el esqueleto de
+   carga (`transmision-escaneo`, index.css: arranca y termina fuera de la caja). */
+const ESQUINA_VISOR = 'pointer-events-none absolute h-6 w-6 border-lqc-accent/60'
+const CLASE_ESCANEO =
+  'transmision-escaneo pointer-events-none absolute inset-x-0 top-0 h-1/4 ' +
+  'bg-gradient-to-b from-transparent via-lqc-accent/[0.07] to-transparent'
+
 /* Dominio que la IANA reserva para ejemplos y documentación (RFC 2606). Acá es el relleno
    de los patrocinadores cuyo sitio todavía no se consiguió. Hoy lo lleva 1 de los 9
    (Space Riders); llegó a ser 7 de 10, así que el número se mueve — no lo hardcodees. */
@@ -286,18 +297,42 @@ function BloqueSinTransmision() {
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/40 to-transparent"
         aria-hidden="true"
       />
+      {/* Desde el 2026-12-07: la banda de escaneo que baja por la pantalla y, arriba a la
+          izquierda, la lectura de HUD «Sin señal» con su punto apagado. La etiqueta repite lo
+          que dice el título, así que va `aria-hidden`, y solo desde `sm`: en 375 px la caja
+          mide 184 px de alto y chocaba con el ícono. */}
+      <div className={CLASE_ESCANEO} aria-hidden="true" />
+      <div
+        className="absolute left-4 top-4 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400 sm:flex"
+        aria-hidden="true"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
+        Sin señal
+      </div>
 
       <div className="relative flex h-full flex-col items-center justify-center gap-3 px-6 text-center sm:gap-4">
-        <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-lqc-accent/30 bg-lqc-900/60 shadow-lg shadow-lqc-500/20 sm:h-14 sm:w-14">
-          {/* Anillo que respira. `animate-pulse-slow` es la utilidad del propio proyecto
-              (index.css) y no el `animate-pulse` de Tailwind: 3 s en vez de 2 y sin bajar de
-              0.7 de opacidad — acá es una señal de vida discreta, no un elemento cargando.
-              La regla global de `prefers-reduced-motion` de index.css ya la desactiva sola. */}
+        {/* El radar (2026-12-07): un barrido cónico que gira alrededor del ícono, sobre un aro
+            fijo, y una onda que sale del ícono y se apaga. «Buscando señal», sin decirlo.
+            `transmision-radar` y `transmision-onda` están en index.css y son seguras con
+            movimiento reducido (ver el comentario de allá). Todo `aria-hidden`. */}
+        <span className="relative flex items-center justify-center">
+          <span className="absolute -inset-2.5 rounded-full border border-lqc-accent/10 sm:-inset-5" aria-hidden="true" />
           <span
-            className="absolute inset-0 rounded-full border border-lqc-accent/20 animate-pulse-slow"
+            className="transmision-radar absolute -inset-2.5 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,transparent_270deg,rgba(0,212,255,0.28)_360deg)] sm:-inset-5"
             aria-hidden="true"
           />
-          <Twitch className="h-5 w-5 text-lqc-accent sm:h-7 sm:w-7" aria-hidden="true" />
+          <span className="transmision-onda absolute inset-0 rounded-full border border-lqc-accent/50" aria-hidden="true" />
+          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-lqc-accent/30 bg-lqc-900/60 shadow-lg shadow-lqc-500/20 sm:h-14 sm:w-14">
+            {/* Anillo que respira. `animate-pulse-slow` es la utilidad del propio proyecto
+                (index.css) y no el `animate-pulse` de Tailwind: 3 s en vez de 2 y sin bajar de
+                0.7 de opacidad — acá es una señal de vida discreta, no un elemento cargando.
+                La regla global de `prefers-reduced-motion` de index.css ya la desactiva sola. */}
+            <span
+              className="absolute inset-0 rounded-full border border-lqc-accent/20 animate-pulse-slow"
+              aria-hidden="true"
+            />
+            <Twitch className="h-5 w-5 text-lqc-accent sm:h-7 sm:w-7" aria-hidden="true" />
+          </span>
         </span>
 
         {/* El <h3> toma Orbitron y el peso 700 de la regla base de index.css (h1–h6), que es la
@@ -311,7 +346,7 @@ function BloqueSinTransmision() {
             corto en caja alta apelmaza las letras — acá tiene que abrirse, no cerrarse.
             Escala verificada contra el caso más angosto: en 375 px la caja 16:9 mide 184 px de
             alto y ~279 px útiles de ancho, y con `text-2xl` el título entra en UNA línea. */}
-        <h3 className="text-2xl uppercase tracking-[0.08em] bg-gradient-to-b from-white via-blue-100 to-lqc-accent bg-clip-text text-transparent sm:text-4xl sm:tracking-[0.14em] md:text-5xl">
+        <h3 className="relative text-2xl uppercase tracking-[0.08em] bg-gradient-to-b from-white via-blue-100 to-lqc-accent bg-clip-text text-transparent sm:text-4xl sm:tracking-[0.14em] md:text-5xl">
           Fuera de línea
         </h3>
 
@@ -545,9 +580,13 @@ export default function Home() {
         <Reveal>
           <section className="py-20">
             <div className="container mx-auto px-6 max-w-6xl">
+              {/* Desde el 2026-12-07 el <h2> usa el título de sección del resto de la portada
+                  (el dueño pidió «más vida» acá). `flex-1 min-w-0` hace que la línea del
+                  `::after` corra hasta el badge de estado, que queda a la derecha como lectura de
+                  HUD; en teléfono la línea se oculta y el título cede renglón antes que el badge.
+                  El badge no se tocó: ni su lógica ni su aspecto. */}
               <div className="flex items-center gap-4 mb-12">
-                <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                <h2 className="text-3xl font-light">Transmisión en Vivo</h2>
+                <h2 className="titulo-seccion min-w-0 flex-1">Transmisión en Vivo</h2>
                 <div className={`px-4 py-1.5 text-sm rounded-full flex items-center gap-2 backdrop-blur-sm ${
                   streamStatus === 'online' 
                     ? 'bg-green-950/50 text-green-300 border border-green-800/40' 
@@ -580,7 +619,24 @@ export default function Home() {
 
               <div className="grid lg:grid-cols-3 gap-10">
                 <div className="lg:col-span-2 space-y-10">
-                  <div className="rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/60 backdrop-blur-md border border-white/5">
+                  {/* Marco de visor (2026-12-07): las cuatro «L» afuera de la tarjeta y, en su filo
+                      de arriba, una chispa que lo recorre (`transmision-chispa`). Es el mismo en
+                      los tres estados: no lee `streamStatus`. El filo va con `z-10` y
+                      `pointer-events-none` para pasar por encima del iframe sin robarle clics. */}
+                  <div className="relative">
+                    <div aria-hidden="true">
+                      <span className={`${ESQUINA_VISOR} -left-2 -top-2 rounded-tl-lg border-l-2 border-t-2`} />
+                      <span className={`${ESQUINA_VISOR} -right-2 -top-2 rounded-tr-lg border-r-2 border-t-2`} />
+                      <span className={`${ESQUINA_VISOR} -bottom-2 -left-2 rounded-bl-lg border-b-2 border-l-2`} />
+                      <span className={`${ESQUINA_VISOR} -bottom-2 -right-2 rounded-br-lg border-b-2 border-r-2`} />
+                    </div>
+                  <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/60 backdrop-blur-md border border-lqc-accent/15">
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px overflow-hidden bg-gradient-to-r from-transparent via-lqc-500/50 to-transparent"
+                      aria-hidden="true"
+                    >
+                      <div className="transmision-chispa absolute inset-y-0 -left-1/4 w-1/4 bg-gradient-to-r from-transparent via-lqc-accent to-transparent" />
+                    </div>
                     {/* Tres ramas para el MISMO hueco 16:9, y por eso las tres llevan
                         `aspect-video`: así la columna mide igual en los tres estados y resolver
                         el estado no empuja el resto de la página.
@@ -619,6 +675,7 @@ export default function Home() {
                           className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/5 via-white/2 to-transparent"
                           aria-hidden="true"
                         />
+                        <div className={CLASE_ESCANEO} aria-hidden="true" />
                         <div className="relative flex h-full items-center justify-center">
                           <span
                             className="h-9 w-9 animate-spin rounded-full border-2 border-white/15 border-t-lqc-accent/70 sm:h-11 sm:w-11"
@@ -641,11 +698,13 @@ export default function Home() {
                             <div className="text-sm text-gray-400">Canal oficial LQC</div>
                           </div>
                         </div>
-                        <div className="text-sm text-gray-500 hidden sm:block">
+                        {/* `gray-400` y no `gray-500`: a `text-sm` el 500 no llega a AA. */}
+                        <div className="text-sm text-gray-400 hidden sm:block">
                           Idioma: Español
                         </div>
                       </div>
                     </div>
+                  </div>
                   </div>
 
                   {/* El chat desaparece ENTERO en offline —marco y encabezado incluidos—, no solo
@@ -657,8 +716,9 @@ export default function Home() {
                       dejando la caja puesta la transición a 'online' cambia el contenido sin mover
                       nada de lugar. Si termina en offline, la caja se va una sola vez. */}
                   {streamStatus !== 'offline' && (
-                    <div className="rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-white/5">
-                      <div className="bg-gradient-to-r from-gray-900/60 to-gray-800/40 px-5 py-4">
+                    <div className="rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-lqc-accent/15">
+                      <div className="flex items-center gap-2.5 bg-gradient-to-r from-gray-900/60 to-gray-800/40 px-5 py-4">
+                        <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" aria-hidden="true" />
                         <div className="font-medium">Chat de Twitch</div>
                       </div>
                       <div className="h-64 sm:h-80">
@@ -686,19 +746,31 @@ export default function Home() {
                   {/* Horario */}
                   <div className="space-y-6">
                     <div className="flex items-center gap-4">
-                      <Calendar className="w-6 h-6 text-blue-400" />
+                      <Calendar className="w-6 h-6 text-lqc-accent" aria-hidden="true" />
                       <h3 className="text-xl font-medium">Horario de Transmisiones</h3>
                     </div>
-                    <div className="space-y-4 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5">
-                      {streamSchedule.map((schedule, i) => (
-                        <div key={i} className="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
-                          <div>
-                            <div className="font-medium">{schedule.day}</div>
-                            <div className="text-sm text-gray-400">{schedule.type}</div>
+                    {/* Panel de horario (2026-12-07): franjas y filo de póster, cada día como
+                        rótulo de HUD y la hora en su caja. La hora en Inter con `tabular-nums`:
+                        el 0 de Orbitron lleva barra y a este tamaño se lee «Ø». */}
+                    <div className="relative overflow-hidden rounded-2xl border border-lqc-accent/15 bg-black/30 p-6 backdrop-blur-sm">
+                      <div aria-hidden="true">
+                        <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,102,255,0.07)_22px,rgba(0,102,255,0.07)_24px)]" />
+                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent" />
+                      </div>
+                      <div className="relative space-y-4">
+                        {streamSchedule.map((schedule, i) => (
+                          <div key={i} className="flex justify-between items-center gap-4 py-2 border-b border-white/5 last:border-0">
+                            <div className="flex items-center gap-3">
+                              <span className="h-2 w-2 shrink-0 rotate-45 bg-lqc-accent shadow-[0_0_10px_rgba(0,212,255,0.6)]" aria-hidden="true" />
+                              <div>
+                                <div className="font-heading text-sm font-bold uppercase tracking-[0.12em] text-white">{schedule.day}</div>
+                                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">{schedule.type}</div>
+                              </div>
+                            </div>
+                            <div className="shrink-0 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-sm font-medium tabular-nums text-gray-200">{schedule.time}</div>
                           </div>
-                          <div className="text-gray-300">{schedule.time}</div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
 

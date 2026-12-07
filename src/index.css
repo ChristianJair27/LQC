@@ -777,6 +777,61 @@
   .pie-chispa {
     animation: pie-chispa 8s ease-in-out infinite;
   }
+
+  /* Transmisión en vivo (Home.tsx, 2026-12-07). Cuatro movimientos, todos seguros bajo
+     `prefers-reduced-motion` por construcción, así que la manta los deja en reposo sin regla
+     propia:
+     · `transmision-chispa`: la chispa del filo superior del reproductor. Reusa los fotogramas
+       de `pie-chispa` (arranca y termina fuera de la caja: el reposo es «apagada»).
+     · `transmision-escaneo`: una banda de luz que baja por la pantalla del reproductor en
+       «Fuera de línea» y en el esqueleto de carga. Arranca ARRIBA de la caja y termina DEBAJO
+       (`translateY` en % de su propia altura, que es un cuarto de la caja): invisible en los
+       dos extremos.
+     · `transmision-radar`: el barrido que gira alrededor del ícono de Twitch en «Fuera de
+       línea». Reusa `emblema-giro`, 0 → 360°: ciclo cerrado.
+     · `transmision-onda`: un anillo que se expande y se apaga desde el ícono. Termina con
+       opacidad 0, así que cortado en el último fotograma no se ve.
+     ⚠ La manta corta la animación y, sin `animation-fill-mode`, el elemento vuelve a su estilo
+     SIN animar, no al último fotograma. Por eso el escaneo y la onda declaran también su
+     reposo en la clase (fuera de la caja / opacidad 0): sin eso, con movimiento reducido la
+     banda quedaba quieta en el cuarto de arriba de la pantalla y el anillo, fijo. */
+  .transmision-chispa {
+    animation: pie-chispa 7s ease-in-out infinite;
+  }
+
+  .transmision-escaneo {
+    transform: translateY(-100%);
+    animation: transmision-escaneo 6s linear infinite;
+  }
+
+  .transmision-radar {
+    animation: emblema-giro 4s linear infinite;
+  }
+
+  .transmision-onda {
+    opacity: 0;
+    animation: transmision-onda 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes transmision-escaneo {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+
+@keyframes transmision-onda {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%, 100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
 }
 
 @keyframes pie-chispa {
