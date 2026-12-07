@@ -707,6 +707,51 @@
   .transform-3d {
     transform-style: preserve-3d;
   }
+
+  /* BARRIDO DE LUZ sobre un texto: blanco con una franja cian que lo cruza cada 7 s. Lo usan
+     el nombre del campeón (Campeon.tsx) y el crédito de Revolution505 del pie.
+     CICLO SIN SALTO aunque 0 % y 100 % tengan posiciones distintas: el degradado es blanco en
+     sus dos puntas y la franja vive en el medio, así que en las dos posiciones extremas lo que
+     se ve es blanco liso — el reinicio no se nota. Por lo mismo es seguro bajo
+     `prefers-reduced-motion`: la manta lo corta en el último fotograma, que es blanco liso.
+     El 0–55 % quieto es la pausa entre pasadas: una franja que no para nunca cansa.
+     Sin soporte de `background-clip: text` queda el `color` blanco de respaldo. */
+  .texto-barrido {
+    color: #ffffff;
+  }
+
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .texto-barrido {
+      background-image: linear-gradient(100deg, #ffffff 0%, #ffffff 42%, #8be9ff 50%, #ffffff 58%, #ffffff 100%);
+      background-size: 250% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: texto-barrido 7s ease-in-out infinite;
+    }
+  }
+
+  /* Giro del borde del emblema del campeón (Campeon.tsx). 0 → 360°: ciclo cerrado, así que
+     el corte de la manta de movimiento reducido lo deja en la pose de reposo. */
+  .emblema-giro {
+    animation: emblema-giro 10s linear infinite;
+  }
+}
+
+@keyframes texto-barrido {
+  0%, 55% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes emblema-giro {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Definiciones de animaciones */

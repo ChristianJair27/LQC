@@ -616,6 +616,14 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
 - **Campeón**: en `/` (`BloqueCampeon`, entre Transmisión y la clasificación compacta, con
   su `<Reveal>`) y en `/torneos` (`LineaCampeon`, dentro de la tarjeta del split, bajo el
   `<h2>`). Sale de la **final**, no de la clasificación.
+  Desde el 2026-12-06 `BloqueCampeon` es una tarjeta de póster: **`EmblemaEquipo`** (exportado
+  del mismo archivo; hexágono con borde que gira) a la izquierda, nombre gigante con barrido de
+  luz (`.texto-barrido`) y el marcador de la final como tablero. **No hay logos de equipos en
+  ningún lado** —la API de ATAK no los trae—, así que el emblema muestra un **monograma**
+  (`iniciales()`: «2 DOPE» → «2D», «Nephyx Esports» → «NE», una sola palabra → sus dos
+  primeros caracteres). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
+  el día que exista una fuente; si la imagen falla, vuelve al monograma. Hoy nadie lo pasa: no
+  inventes ni descargues logos.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».

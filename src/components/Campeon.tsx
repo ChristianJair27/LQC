@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
@@ -20,30 +21,193 @@ function fraseFinal(c: Campeonato): string {
   return marcador ? `Ganó la final ${marcador} a ${c.subcampeon}` : `Ganó la final a ${c.subcampeon}`
 }
 
+/* Monograma del equipo: lo que se ve en lugar del logo mientras no haya logos — o sea hoy,
+   siempre: la API de ATAK no los trae (`teams` es `name` + `checkedIn`) y no hay ninguno en
+   el repo. Dos caracteres, letras o dígitos, nada más:
+     · dos palabras o más → la inicial de las dos primeras: «2 DOPE» → «2D», «Nephyx
+       Esports» → «NE»;
+     · una sola palabra → sus dos primeros caracteres: «RAKU» → «RA», «CT&S» → «CT».
+   `Array.from` y no `charAt`/`slice` sobre el string: cuenta por punto de código, así una
+   letra fuera del plano básico no se parte en dos mitades ilegibles. Vacío si el nombre no
+   trae ni una letra ni un dígito; el emblema pinta entonces un trofeo. */
+function iniciales(nombre: string): string {
+  const palabras = nombre
+    .split(/[\s._·-]+/)
+    .map((p) => Array.from(p).filter((c) => /[\p{L}\p{N}]/u.test(c)))
+    .filter((p) => p.length > 0)
+  const [primera, segunda] = palabras
+  if (primera === undefined) return ''
+  const letras = segunda === undefined ? primera.slice(0, 2) : [primera[0], segunda[0]]
+  return letras.join('').toLocaleUpperCase('es-MX')
+}
+
+/* Silueta hexagonal del emblema. Va en una constante porque la llevan DOS capas: el marco y
+   el relleno de adentro, y si se desincronizaran el borde quedaría disparejo. */
+const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%,6.7%_25%)]'
+
+/* EMBLEMA DEL EQUIPO: hexágono con borde de energía que gira, y adentro el LOGO si llega una
+   URL o el MONOGRAMA si no. Preparado para logos que todavía no existen: el día que haya una
+   fuente se le pasa `logoUrl` y nada más cambia. No se inventan ni se descargan.
+   Si la imagen falla se vuelve al monograma. El fallo se recuerda POR URL (`urlRota`), no con
+   un booleano: si después llega otra URL se vuelve a intentar sin un efecto que resetee nada,
+   y no hay bucle posible porque el monograma no es una imagen que pueda volver a fallar.
+   Todo `aria-hidden`: el nombre del equipo ya está en texto justo al lado, y el emblema es
+   la misma información en forma de dibujo.
+   El giro (`emblema-giro`, index.css) es un ciclo cerrado de 0 a 360°: bajo
+   `prefers-reduced-motion` la manta lo corta en el último fotograma, que es idéntico al
+   primero, así que el borde queda quieto en su pose de reposo. */
+export function EmblemaEquipo({ nombre, logoUrl }: { nombre: string; logoUrl?: string }) {
+  const [urlRota, setUrlRota] = useState<string | null>(null)
+  const mostrarLogo = logoUrl !== undefined && logoUrl !== '' && urlRota !== logoUrl
+  const monograma = iniciales(nombre)
+
+  return (
+    <div className="relative mx-auto h-36 w-36 shrink-0 md:h-44 md:w-44" aria-hidden="true">
+      {/* Halo detrás del hexágono: lo despega del fondo de la tarjeta. */}
+      <div className="absolute inset-2 rounded-full bg-lqc-500/30 blur-2xl" />
+      <div className={`relative h-full w-full overflow-hidden ${HEXAGONO}`}>
+        {/* El borde: un cuadrado con un degradado cónico, más grande que el hexágono para que
+            al girar nunca se le vean las esquinas, recortado por el `clip-path` del padre. */}
+        <div className="emblema-giro absolute -inset-1/4 bg-[conic-gradient(from_0deg,#00d4ff,#0066ff_22%,#001433_45%,#003d99_70%,#00d4ff)]" />
+        <div
+          className={`absolute inset-[5px] flex items-center justify-center bg-gradient-to-br from-lqc-700 via-lqc-900 to-black ${HEXAGONO}`}
+        >
+          {/* Franjas diagonales, el mismo recurso del bloque «Fuera de línea». */}
+          <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_10px,rgba(0,212,255,0.07)_10px,rgba(0,212,255,0.07)_12px)]" />
+          {mostrarLogo ? (
+            <img
+              src={logoUrl}
+              alt=""
+              className="relative h-3/5 w-3/5 object-contain"
+              onError={() => setUrlRota(logoUrl)}
+            />
+          ) : monograma ? (
+            <span className="relative font-heading text-5xl font-black tracking-tight text-white [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.55))] md:text-6xl">
+              {monograma}
+            </span>
+          ) : (
+            <Trophy className="relative h-14 w-14 text-lqc-accent" />
+          )}
+        </div>
+      </div>
+      {/* Medalla del trofeo, montada sobre el vértice de abajo. Acá SÍ va un trofeo: es el
+          bloque del campeón. En la tabla de posiciones, no (ver Clasificacion.tsx). */}
+      <div className="absolute -bottom-2 left-1/2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-lqc-accent/50 bg-black shadow-lqc">
+        <Trophy className="h-5 w-5 text-lqc-accent" />
+      </div>
+    </div>
+  )
+}
+
+/* Clase del enlace al cuadro: secundario, no CTA. Es un <a>, así que lleva `text-gray-200`
+   para pisar el `a { color: #66a3ff }` de la base, `after:hidden` para la barra de `a::after`
+   (en una pastilla queda colgando) y el anillo de foco, que la base solo da a <button>. */
+const CLASE_ENLACE_CUADRO =
+  'after:hidden group/enlace inline-flex items-center gap-2 rounded-xl border border-lqc-accent/30 ' +
+  'bg-black/40 px-5 py-2.5 text-sm font-medium text-gray-200 transition-colors duration-300 ' +
+  'hover:border-lqc-accent/60 hover:bg-lqc-900/60 hover:text-white ' +
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
+  'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+
+/* Esquina de HUD: una «L» de 2 px en cian. Cuatro, una por esquina de la tarjeta. */
+const ESQUINA = 'pointer-events-none absolute h-5 w-5 border-lqc-accent/70'
+
 /* PORTADA. Sección completa, con su <section> y su <h2> ADENTRO por la regla de siempre:
    sin campeón no queda un encabezado colgado. Sin esqueleto, a propósito: mientras carga
    no se sabe si hay campeón —el 99 % del año no lo hay— y un bloque gris en cada visita
-   anunciaría algo que casi nunca llega. */
-export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null }) {
+   anunciaría algo que casi nunca llega.
+   Desde el 2026-12-06 es una tarjeta de póster: emblema a la izquierda, nombre gigante con
+   un barrido de luz (`texto-barrido`, index.css) y el marcador de la final como tablero.
+   `logoUrl` es opcional y hoy nadie lo pasa: ver `EmblemaEquipo`. */
+export function BloqueCampeon({
+  campeonato,
+  logoUrl
+}: {
+  campeonato: Campeonato | null
+  logoUrl?: string
+}) {
   if (campeonato === null) return null
+
+  const marcador = marcadorDelCampeon(campeonato)
+  const [puntosCampeon, puntosRival] = marcador ? marcador.split('-') : []
 
   return (
     <section className="py-20">
-      <div className="container mx-auto px-6 max-w-4xl">
+      <div className="container mx-auto px-6 max-w-5xl">
         <h2 className="titulo-seccion mb-8">Campeón del Split Otoño 2026</h2>
 
-        {/* La tarjeta de CTA oscura del canon (`from-blue-950/30 to-lqc-900/20`), la misma
-            del bloque del split de /torneos. El nombre en Orbitron con el glow del título de
-            hero: es la única cifra de la sección y tiene que pesar como un título. */}
-        <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-8 md:p-12 shadow-2xl shadow-black/50 text-center">
-          <Trophy className="mx-auto h-12 w-12 text-lqc-accent" aria-hidden="true" />
-          <p className="mt-5 break-words font-heading text-3xl font-bold uppercase tracking-tight text-white [text-shadow:0_0_40px_rgba(0,212,255,0.35)] md:text-5xl">
-            {campeonato.campeon}
-          </p>
-          <p className="mt-4 text-gray-300">{fraseFinal(campeonato)}</p>
-          <Link to="/torneos" className="mt-8 inline-block text-sm">
-            Ver el cuadro de playoffs <span aria-hidden="true">→</span>
-          </Link>
+        <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md">
+          {/* Decorado, todo `aria-hidden`: franjas, halo, filo superior, monograma gigante de
+              fondo y las cuatro esquinas de HUD. */}
+          <div aria-hidden="true">
+            <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_28px,rgba(0,102,255,0.08)_28px,rgba(0,102,255,0.08)_30px)]" />
+            <div className="absolute -left-1/4 top-1/2 h-[160%] w-[90%] -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.16),transparent_62%)]" />
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/70 to-transparent" />
+            {/* El monograma gigante va en CONTORNO al 10 %: textura, no texto. Del lado
+                derecho y cortado por el borde, como las letras de fondo del sitio. */}
+            <span className="absolute -bottom-10 -right-4 select-none font-heading text-[11rem] font-black leading-none text-transparent [-webkit-text-stroke:2px_rgba(0,212,255,0.10)] md:text-[16rem]">
+              {iniciales(campeonato.campeon)}
+            </span>
+            <span className={`${ESQUINA} left-3 top-3 border-l-2 border-t-2`} />
+            <span className={`${ESQUINA} right-3 top-3 border-r-2 border-t-2`} />
+            <span className={`${ESQUINA} bottom-3 left-3 border-b-2 border-l-2`} />
+            <span className={`${ESQUINA} bottom-3 right-3 border-b-2 border-r-2`} />
+          </div>
+
+          <div className="relative grid items-center gap-8 p-8 text-center md:grid-cols-[auto_1fr] md:gap-12 md:p-12 md:text-left">
+            <EmblemaEquipo nombre={campeonato.campeon} logoUrl={logoUrl} />
+
+            <div className="min-w-0">
+              <p className="font-mono text-xs uppercase tracking-[0.3em] text-lqc-accent">
+                Campeón del split
+              </p>
+              {/* `break-words`: el nombre viene de una API ajena y no tiene tope de largo. */}
+              <p className="texto-barrido mt-3 break-words font-heading text-4xl font-black uppercase leading-[0.95] tracking-[0.04em] [filter:drop-shadow(0_0_22px_rgba(0,212,255,0.4))] sm:text-5xl md:text-6xl">
+                {campeonato.campeon}
+              </p>
+
+              {/* El marcador como tablero. La frase completa va en `sr-only`: el tablero son
+                  tres cajas sueltas que leídas en voz alta no dicen quién ganó a quién.
+                  Sin marcador (algún score en null) no hay tablero: queda la frase visible. */}
+              <p className="sr-only">{fraseFinal(campeonato)}</p>
+              {marcador ? (
+                <div
+                  className="mt-6 inline-flex max-w-full items-stretch overflow-hidden rounded-xl border border-white/10 bg-black/50"
+                  aria-hidden="true"
+                >
+                  <span className="flex items-center bg-lqc-accent/10 px-3 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-accent">
+                    Final
+                  </span>
+                  <span className="flex items-center gap-2 px-4 py-2 font-heading text-2xl font-black tabular-nums text-white">
+                    {puntosCampeon}
+                    <span className="text-base text-gray-400">–</span>
+                    <span className="text-gray-300">{puntosRival}</span>
+                  </span>
+                  <span className="flex min-w-0 items-center border-l border-white/10 px-4 text-left text-sm text-gray-300">
+                    <span className="min-w-0 break-words">
+                      vs <span className="font-medium text-white">{campeonato.subcampeon}</span>
+                    </span>
+                  </span>
+                </div>
+              ) : (
+                <p className="mt-4 text-gray-300" aria-hidden="true">
+                  {fraseFinal(campeonato)}
+                </p>
+              )}
+
+              <div className="mt-8">
+                <Link to="/torneos" className={CLASE_ENLACE_CUADRO}>
+                  Ver el cuadro de playoffs
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-300 group-hover/enlace:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
