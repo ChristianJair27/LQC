@@ -81,8 +81,8 @@ function tieneSitioReal(url: string): boolean {
    sin sitio no reaccione al pasar el mouse. No alcanza con quitarle las clases `hover:` a
    este contenedor: mientras siga siendo `.group`, el nombre se aclara igual. */
 const CLASE_CELDA_PATROCINADOR_BASE =
-  'flex flex-col items-center rounded-2xl border border-white/5 ' +
-  'bg-white/[0.02] p-5 md:p-6 transition-colors duration-300'
+  'relative flex flex-col items-center overflow-hidden rounded-2xl border border-white/10 ' +
+  'bg-gradient-to-b from-white/[0.05] to-white/[0.01] p-5 md:p-6 transition-colors duration-300'
 
 /* ENLACE agrega lo que solo tiene sentido si la celda navega: el `group` que enciende el
    hover del nombre, el hover del propio marco y el anillo de foco.
@@ -98,14 +98,13 @@ const CLASE_CELDA_PATROCINADOR_BASE =
    las neutraliza el <span> del nombre, en `contenido`, con `text-gray-400 font-medium`.
    Vive ahí y no acá porque tiene que aplicarse igual a las celdas que NO son <a>: es lo
    que las hace indistinguibles en reposo.
-   El hover es deliberadamente chico: se ilumina el marco (borde y fondo) y se aclara el
-   nombre. El LOGO no participa —ver el comentario de la <img>—: quedaría atenuado de
-   forma permanente en las celdas que no enlazan. Nada de `scale` ni de saltos: son marcas,
-   no llamados a la acción, y con 10 o 20 celdas cualquier movimiento grande convierte la
-   sección en un tembladeral. */
+   El hover se ilumina en el marco (borde, fondo, esquinas de HUD y una línea abajo), aclara
+   el nombre y sube el logo 4 px. Nada de `scale` ni de saltos grandes: son marcas, no
+   llamados a la acción, y con 10 o 20 celdas cualquier movimiento grande convierte la
+   sección en un tembladeral. Nada de atenuar el logo en reposo —ver `LogoPatrocinador`—. */
 const CLASE_CELDA_PATROCINADOR_ENLACE =
   `group after:hidden ${CLASE_CELDA_PATROCINADOR_BASE} ` +
-  'hover:border-blue-500/30 hover:bg-white/[0.04] ' +
+  'hover:border-lqc-accent/40 hover:bg-lqc-900/40 ' +
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
@@ -121,6 +120,57 @@ const CLASE_CELDA_PATROCINADOR_ENLACE =
    La caja mantiene su alto aunque la <img> se oculte, que es lo que pasa cuando el archivo
    no carga: así la fila no se desalinea y el nombre no salta hacia arriba. */
 const ALTO_LOGO_PATROCINADOR = 'h-14 md:h-16'
+
+/* LOGO DE UNA CELDA, con su esqueleto de carga (desde el 2026-12-06). Los logos son
+   estáticos de /public, así que no hay fetch que esperar: lo que se espera es la IMAGEN, y
+   con `loading="lazy"` en un teléfono eso se nota al scrollear. Mientras no llega, un bloque
+   que late ocupa la caja; al llegar, el logo entra con un fundido.
+   Tres estados y no un booleano, por el error: si el logo no carga se van la <img> Y el
+   esqueleto —que si no latiría para siempre— y el nombre de abajo queda como única
+   identificación. El manejador NO apunta a un archivo de reserva a propósito: un fallback que
+   a su vez no cargue vuelve a disparar onError y entra en bucle. Esto ya fue un bug; no lo
+   "mejores" apuntándolo a una imagen.
+   El `onLoad` no se pierde con una imagen que ya estaba en caché: React engancha `load` y
+   `error` en el <img> antes de ponerle el `src`.
+   `alt=""` porque el nombre ya está en texto visible justo abajo: repetirlo haría que un
+   lector de pantalla lo dijera dos veces. En las celdas que enlazan, además, el nombre
+   accesible ya lo fija el aria-label del <a>.
+   El logo va SIEMPRE al 100 % una vez cargado, sin atenuar. Tuvo una atenuación al 70 % que
+   solo se levantaba en hover, y como solo las celdas con sitio real son `.group`, los logos
+   sin sitio se quedaban apagados para siempre. Lo único que hace en hover es subir 4 px, y
+   solo en las celdas que enlazan: en reposo todas son idénticas.
+   La caja mantiene su alto aunque la <img> se vaya, así la fila no se desalinea. */
+function LogoPatrocinador({ src }: { src: string }) {
+  const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando')
+
+  return (
+    <span className={`relative flex w-full items-center justify-center px-2 ${ALTO_LOGO_PATROCINADOR}`}>
+      {estado === 'cargando' && (
+        <span
+          className="absolute inset-y-1 left-1/2 w-3/4 max-w-36 -translate-x-1/2 animate-pulse rounded-lg bg-gradient-to-r from-white/[0.05] via-white/[0.1] to-white/[0.05]"
+          aria-hidden="true"
+        />
+      )}
+      {estado !== 'error' && (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onLoad={() => setEstado('listo')}
+          onError={() => setEstado('error')}
+          className={`relative h-full w-full object-contain transition-[opacity,translate] duration-500 group-hover:-translate-y-1 ${
+            estado === 'listo' ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+    </span>
+  )
+}
+
+/* Esquina de HUD de cada celda: una «L» que en hover se alarga y se enciende. */
+const ESQUINA_PATROCINADOR =
+  'pointer-events-none absolute h-3 w-3 border-lqc-accent/35 transition-all duration-300 ' +
+  'group-hover:h-5 group-hover:w-5 group-hover:border-lqc-accent'
 
 const sponsors = [
   /* Las redes sociales van sin parámetros de sesión: el `?hl=es` que Instagram agrega a
@@ -873,7 +923,7 @@ export default function Home() {
                   cuando no completa: es lo normal en un muro de marcas y evita que agregar
                   un patrocinador reacomode toda la sección. */}
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-                {sponsors.map((sponsor) => {
+                {sponsors.map((sponsor, indice) => {
                   /* Quién apunta al placeholder se mueve cada vez que un patrocinador
                      consigue o pierde su sitio —ver el comentario de DOMINIO_PLACEHOLDER, que
                      es el único lugar donde ese conteo está escrito—, así que acá no va
@@ -893,39 +943,24 @@ export default function Home() {
                      justo lo que este cambio tiene que garantizar. */
                   const contenido = (
                     <>
-                      <span
-                        className={`flex w-full items-center justify-center px-2 ${ALTO_LOGO_PATROCINADOR}`}
-                      >
-                        {/* Si el logo no carga se oculta la <img> y el nombre de abajo queda
-                            como única identificación. El manejador NO apunta a un archivo de
-                            reserva a propósito: un fallback que a su vez no cargue vuelve a
-                            disparar onError y entra en bucle. Esto ya fue un bug; no lo
-                            "mejores" apuntándolo a una imagen.
-                            `alt=""` porque el nombre ya está en texto visible justo abajo:
-                            repetirlo haría que un lector de pantalla lo dijera dos veces. En
-                            las celdas que enlazan, además, el nombre accesible ya lo fija el
-                            aria-label del <a>. */}
-                        {/* El logo va SIEMPRE al 100%, sin atenuar, en todos los dispositivos.
-                            Tuvo una atenuación al 70 % que se aplicaba solo donde hay puntero
-                            —vía media query, para no apagar los logos en táctil— y volvía a
-                            100 en hover. El problema no era el efecto sino a quién le tocaba:
-                            el hover lo enciende la celda vía `group`, y solo las celdas con
-                            sitio real son `.group`, así que en escritorio los logos sin sitio
-                            se quedaban atenuados para siempre. Atenuar de forma permanente el
-                            logo de quien paga por estar ahí, y encima solo a algunos, no se
-                            arregla con más CSS condicional.
-                            La celda que navega ya se distingue por el marco (borde y fondo) y
-                            por el nombre, que sí cambian en hover. */}
-                        <img
-                          src={sponsor.logo}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-contain"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none'
-                          }}
+                      {/* Decorado de la celda, igual en reposo para las que enlazan y las
+                          que no: cuatro esquinas de HUD, una línea que crece desde el centro
+                          en hover y un brillo diagonal que cruza la celda cada 9 s.
+                          El brillo lleva un retraso por posición, así que en vez de
+                          encenderse todas a la vez se ve una ola que recorre el muro. Ver
+                          `.patro-brillo` en index.css. */}
+                      <span aria-hidden="true">
+                        <span className={`${ESQUINA_PATROCINADOR} left-2 top-2 border-l border-t`} />
+                        <span className={`${ESQUINA_PATROCINADOR} right-2 top-2 border-r border-t`} />
+                        <span className={`${ESQUINA_PATROCINADOR} bottom-2 left-2 border-b border-l`} />
+                        <span className={`${ESQUINA_PATROCINADOR} bottom-2 right-2 border-b border-r`} />
+                        <span className="absolute bottom-0 left-1/2 h-px w-0 -translate-x-1/2 bg-gradient-to-r from-transparent via-lqc-accent to-transparent transition-all duration-500 group-hover:w-3/4" />
+                        <span
+                          className="patro-brillo absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-lqc-accent/10 to-transparent"
+                          style={{ animationDelay: `${indice * 0.3}s` }}
                         />
                       </span>
+                      <LogoPatrocinador src={sponsor.logo} />
                       {/* `text-sm` y no `text-xs`: index.css baja la raíz a 14px por debajo
                           de 768px, así que ahí `text-xs` rinde 10.5px reales. Es el único
                           texto de la celda y el que identifica a la marca cuando el logo no
@@ -937,8 +972,10 @@ export default function Home() {
                           lo disimule, y en una fila mezclada se ven dos pesos distintos lado
                           a lado sin que nadie haya interactuado — justo lo que este cambio
                           tiene que evitar. Va en 500 y no en 400 porque es el peso que las
-                          celdas ya tenían cuando todas eran enlaces. */}
-                      <span className="mt-4 text-center text-sm font-medium leading-snug text-gray-400 transition-colors duration-300 group-hover:text-gray-200">
+                          celdas ya tenían cuando todas eran enlaces.
+                          `gray-300` y no `gray-400` desde el 2026-12-06: sube de 7:1 a 12:1
+                          sobre el azul del lienzo. */}
+                      <span className="relative mt-4 text-center text-sm font-medium leading-snug text-gray-300 transition-colors duration-300 group-hover:text-white">
                         {sponsor.name}
                       </span>
                     </>

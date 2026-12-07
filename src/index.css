@@ -752,6 +752,26 @@
     transform: skewX(-12deg);
     animation: carta-brillo 7s ease-in-out infinite;
   }
+
+  /* Brillo de las celdas de patrocinadores (Home.tsx). Cada celda lo corre con un
+     `animation-delay` inline según su posición, y eso arma una ola que cruza el muro.
+     El reposo —antes de que empiece el retraso y al final del ciclo— es la franja FUERA de la
+     celda, a la izquierda o a la derecha: invisible. Por eso la manta de movimiento reducido,
+     que no anula el retraso, no deja nunca una franja congelada a mitad de celda.
+     Cian al 10 %: se nota al pasar, no compite con los logos. */
+  .patro-brillo {
+    transform: skewX(-12deg);
+    animation: patro-brillo 9s ease-in-out infinite;
+  }
+}
+
+@keyframes patro-brillo {
+  0%, 82% {
+    transform: translateX(0) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-12deg);
+  }
 }
 
 @keyframes carta-flota {
