@@ -865,8 +865,9 @@ autocontenido con su markup y sus clases de Tailwind inline.
   Variante `titulo-centrado` para tarjetas centradas. Reemplaza al encabezado viejo «barrita
   vertical + `<h2 className="text-3xl font-light">`», que sigue vivo en las páginas que aún no
   pasaron (Galería, Acerca, Contacto, Carta…). Home y Torneos ya lo usan en todos sus `<h2>` de
-  sección. **No la uses en el `<h1>` del hero ni en
-  «Transmisión en Vivo» de Home**, que se dejaron como estaban a pedido del dueño.
+  sección. **No la uses en un `<h1>`**: el hero de Home tiene su propia composición de portada
+  (ver «Canon del título de hero») y no puede ser una sola línea. «Transmisión en Vivo» de
+  Home se dejó como estaba a pedido del dueño.
   ⚠ Vive **fuera de toda capa** (para ganarle a la regla `h2` del `@media (max-width: 768px)`,
   que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo
   `<h2>` **no hace nada**. Los pesos 800/900 de Orbitron se cargan en las dos líneas de Google
@@ -1407,19 +1408,33 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   viéndose **más vívido que el CTA primario**. Los secundarios necesitan `bg-none`.
 - **Canon del CTA primario:** `from-lqc-700 to-lqc-500` con
   `hover:from-lqc-600 hover:to-lqc-400`.
-- **Canon del título de hero** (idéntico en las 7 páginas): tipografía pesada
+- **Canon del título de hero** (idéntico en 6 páginas: Torneos, Acerca, Galería, Contacto,
+  Reglamento y Carta; Registro con su variante de abajo): tipografía pesada
   `font-heading font-bold uppercase` con `text-4xl sm:text-5xl md:text-7xl leading-[0.95]`,
   glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
   `from-blue-400 via-blue-300 to-lqc-accent`. Debajo, una **línea divisoria** en dos
   variantes según la alineación del hero:
-  - Heros **centrados** (Torneos, Acerca, Galería, Contacto, Home, Reglamento, Carta): la línea
+  - Heros **centrados** (Torneos, Acerca, Galería, Contacto, Reglamento, Carta): la línea
     en sí es `h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent`
     — corta, simétrica. El centrado y la separación dependen del hero: si usa
-    `flex flex-col items-center` (Torneos, Acerca, Home) la línea hereda el centro y el gap; si
+    `flex flex-col items-center` (Torneos, Acerca) la línea hereda el centro y el gap; si
     no (Galería, Contacto, Reglamento, Carta) la línea lleva `mx-auto mb-6` propios.
   - Hero de **Registro** (alineado a la izquierda):
     `h-px w-full bg-gradient-to-r from-lqc-accent/60 via-blue-500/20 to-transparent`
     — ancha, asimétrica.
+  - **Home NO sigue este canon desde el 2026-12-07, a propósito: es la portada.** Su `<h1>` se
+    compone en tres pisos —«League Querétaro Championship» chico en `font-mono` cian, «LQC»
+    gigante en Orbitron 900 con degradado blanco → `#8be9ff`, glow por `drop-shadow` y un eco en
+    contorno azul detrás, y «Otoño 2026» en Orbitron 900 entre dos marcas «//»—, sin línea
+    divisoria aparte (las líneas van a los costados de los pisos). Es la energía de
+    `.titulo-seccion` sin usar la clase. La línea de arriba dice el nombre oficial y **no**
+    «League of Legends»: el pie aclara que el evento no está afiliado con Riot. Trampas que el
+    `<h1>` desarma y que vuelven si alguien lo «simplifica»: la base `h1` hereda degradado
+    metálico, `color: transparent` y `text-shadow` a los `<span>` (de ahí `bg-none
+    [text-shadow:none]`), y el `h1 { font-size }` del `@media (max-width: 768px)` le gana a
+    cualquier `text-*` en el `<h1>` (de ahí que el tamaño vaya en cada piso). El texto visible
+    ya no coincide con el `<title>`/OG de `index.html` («LQC | League Querétaro Championship»)
+    palabra por palabra, pero dice lo mismo; `index.html` no tiene copia del `<h1>`.
 - **Un guard derivado de estado NO protege contra el doble clic.** Un
   `const ocupado = estado === 'x'` recién se vuelve true **después de un re-render**, así
   que si el handler hace `await` **antes** de tocar estado, un segundo clic entra por esa

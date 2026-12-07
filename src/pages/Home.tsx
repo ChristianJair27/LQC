@@ -40,6 +40,19 @@ const CLASE_CTA_SECUNDARIO =
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
+/* La marca «//» de `.titulo-seccion` (index.css), en un <span> para poder ponerla a los dos
+   lados de «Otoño 2026» en el hero. Mismo dibujo —un paralelogramo recortado cian → hueco →
+   azul— y medidas en `em`, así escala con el texto de al lado. La de la derecha va en espejo,
+   igual que la variante `titulo-centrado`. Decorado: siempre con `aria-hidden`. */
+const MARCA_HUD =
+  'h-[1em] w-[0.62em] shrink-0 ' +
+  'bg-[linear-gradient(90deg,#00d4ff_0_42%,transparent_42%_58%,#0066ff_58%_100%)] ' +
+  '[clip-path:polygon(45%_0,100%_0,55%_100%,0_100%)]'
+const MARCA_HUD_ESPEJO =
+  'h-[1em] w-[0.62em] shrink-0 ' +
+  'bg-[linear-gradient(90deg,#0066ff_0_42%,transparent_42%_58%,#00d4ff_58%_100%)] ' +
+  '[clip-path:polygon(0_0,55%_0,100%_100%,45%_100%)]'
+
 /* Dominio que la IANA reserva para ejemplos y documentación (RFC 2606). Acá es el relleno
    de los patrocinadores cuyo sitio todavía no se consiguió. Hoy lo lleva 1 de los 9
    (Space Riders); llegó a ser 7 de 10, así que el número se mueve — no lo hardcodees. */
@@ -438,17 +451,61 @@ export default function Home() {
                 />
               </div>
               
-              <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-                League Querétaro
-              </h1>
-              {/* Línea divisoria estilo póster */}
-              <div className="h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
-              
-              <div className="inline-flex items-center gap-4 mt-4">
-                <span className="px-5 py-2 text-base bg-blue-950/40 text-blue-300 backdrop-blur-sm border border-blue-800/30 rounded-full shadow-lg">
-                  Otoño 2026
+              {/* TÍTULO DE PORTADA (2026-12-07). Compuesto como la portada de un torneo, en tres
+                  pisos: el nombre oficial chico arriba, «LQC» como pieza central y la temporada
+                  abajo entre dos marcas «//». Es la energía de `.titulo-seccion` —Orbitron 900 en
+                  mayúsculas, degradado blanco → cian claro, glow por `drop-shadow`— pero NO usa
+                  esa clase: aquella arma una sola línea con su línea a la derecha, y esto son
+                  tres piezas de tamaños distintos. Desde este cambio el hero de Home ya no sigue
+                  el canon de h1 de las otras seis páginas (ver AGENTS.md, «Canon del título de
+                  hero»): es la portada.
+                  La línea de arriba dice el nombre OFICIAL de la liga y no «League of Legends»:
+                  el pie aclara que el evento no está afiliado con Riot Games ni con League of
+                  Legends, y la marca de Riot como titular de la portada diría lo contrario.
+                  Tres trampas de la base de index.css que este <h1> tiene que desarmar:
+                  · `h1` trae un degradado metálico recortado al texto, `color: transparent` y un
+                    `text-shadow`, y las tres se HEREDAN a los <span>. `bg-none` y
+                    `[text-shadow:none]` las apagan; cada piso pinta su propio color.
+                  · El `h1 { font-size: clamp(...) }` del `@media (max-width: 768px)` está fuera de
+                    capas y le gana a cualquier `text-*` puesto en el <h1>. Por eso el tamaño va
+                    en cada <span> y no en el <h1>.
+                  · El `letter-spacing: -0.025em` de h1–h6 apelmaza la caja alta: cada piso lleva
+                    su `tracking`. El `-mr-[…]` igual al tracking compensa el espacio que el
+                    tracking deja después de la última letra, que corría el texto del centro.
+                  Texto en minúsculas en el JSX y `uppercase` en CSS (salvo «LQC», que es sigla):
+                  un lector de pantalla lee «League Querétaro Championship» y no deletrea. Los
+                  `{' '}` entre pisos son para el nombre accesible del <h1>: sin ellos queda
+                  «ChampionshipLQCOtoño». En un flex no ocupan lugar. */}
+              <h1 className="flex flex-col items-center bg-none [text-shadow:none]">
+                <span className="flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-lqc-accent sm:gap-4 sm:text-sm sm:tracking-[0.4em] md:text-base">
+                  <span className="h-px w-5 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
+                  <span className="-mr-[0.2em] sm:-mr-[0.4em]">League Querétaro Championship</span>
+                  <span className="h-px w-5 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
+                </span>{' '}
+                {/* «LQC», la pieza central. Detrás, la misma palabra en CONTORNO azul y corrida
+                    un poco hacia abajo y a la derecha: el eco de las portadas de esports, que le
+                    da volumen sin otra sombra. Es una copia, así que va `aria-hidden`. */}
+                <span className="relative mt-3 block font-heading text-[5.5rem] font-black leading-[0.9] tracking-[0.06em] sm:mt-4 sm:text-[8rem] md:text-[10rem]">
+                  <span
+                    className="absolute inset-0 translate-x-[0.045em] translate-y-[0.045em] select-none text-transparent [-webkit-text-stroke:2px_rgba(0,102,255,0.6)]"
+                    aria-hidden="true"
+                  >
+                    LQC
+                  </span>
+                  <span className="relative -mr-[0.06em] block bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_28px_rgba(0,212,255,0.45))]">
+                    LQC
+                  </span>
+                </span>{' '}
+                <span className="mt-4 flex items-center gap-3 font-heading text-xl font-black uppercase leading-none tracking-[0.3em] sm:mt-5 sm:gap-4 sm:text-3xl md:text-4xl">
+                  <span className="h-px w-8 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/60 sm:w-16" aria-hidden="true" />
+                  <span className={MARCA_HUD} aria-hidden="true" />
+                  <span className="-mr-[0.3em] bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_16px_rgba(0,212,255,0.3))]">
+                    Otoño 2026
+                  </span>
+                  <span className={MARCA_HUD_ESPEJO} aria-hidden="true" />
+                  <span className="h-px w-8 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/60 sm:w-16" aria-hidden="true" />
                 </span>
-              </div>
+              </h1>
 
               {/* CTA principal de la portada. Antes el único enlace de acción de toda la
                   página mandaba a Twitch, o sea afuera del sitio: quien llegaba por la
