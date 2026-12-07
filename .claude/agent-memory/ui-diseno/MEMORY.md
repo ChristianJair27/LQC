@@ -11,3 +11,4 @@
 - [Lienzo de fondo en main](project_lienzo-fondo-main.md) — dos pseudos: `::before` fijo (halos) y `::after` absoluto (letras LQC); el grano quedó afuera por matemática de blending.
 - [Medir con navegador real](feedback_medir-con-navegador-real.md) — alturas y solapamientos se miden con playwright-core + Chrome del sistema; ojo con el root de 14px a 375px.
 - [Copy en tuteo mexicano](project_registro-espanol-tuteo.md) — el sitio usa "Recarga/inténtalo", no el voseo de mis instrucciones; no mezclar registros.
+- [Pase visual Home + Torneos](project_pase-visual-home.md) — `titulo-seccion`, póster, series en franjas, números chicos en Inter; reusar.
