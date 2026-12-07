@@ -644,6 +644,15 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los tres campeones `quieto`). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
   el día que exista una fuente; si la imagen falla, vuelve al monograma. Hoy nadie lo pasa: no
   inventes ni descargues logos.
+  **Color de acento por equipo (2026-12-07):** `ACENTOS_EQUIPO` en `Campeon.tsx`, una tabla
+  manual de nombre normalizado → hex con los 19 equipos reales del split («manual hasta que
+  ATAK exponga esto, ver nota a Kister»). **Los colores NO son un dato**: ningún equipo tiene
+  colores oficiales en ninguna fuente; son criterio de diseño (sin morados, ≥ 4,5:1 contra el
+  fondo de la tarjeta porque el kicker los usa como texto). Tiñen el borde, un filo vertical,
+  el halo detrás del emblema, el monograma de fondo, el glow del nombre, una barra bajo el
+  nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, solo borde y kicker. El emblema,
+  el tablero y el decorado siguen en azul. Un equipo que no está en la tabla cae en
+  `#00d4ff`. Al cambiar de split hay que sumar los equipos nuevos o se verán en cian.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».
