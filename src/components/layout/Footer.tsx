@@ -1,13 +1,22 @@
 import { Link } from 'react-router-dom'
-import { Twitch, Facebook, MessageSquare, Mail, Trophy, MapPin } from 'lucide-react'
+import { Twitch, Facebook, MessageSquare, Mail, MapPin, ArrowUpRight } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 
 /* Enlaces de la lista de Navegación. Quedan en constantes —aunque hoy cada una se use en un
-   solo lugar— para reponer una segunda lista con el mismo aspecto sin copiar la cadena. */
+   solo lugar— para reponer una segunda lista con el mismo aspecto sin copiar la cadena.
+   Desde el 2026-12-06 en `gray-400` y no `gray-500`: a `text-sm` sobre negro el 500 da
+   ~4.3:1, bajo el 4.5:1 de AA; el 400 da ~7.6:1. En hover el enlace se corre 4 px y el
+   rombo se enciende en cian. */
 const CLASE_ENLACE =
-  'text-sm text-gray-500 hover:text-white transition-colors flex items-center gap-2 group'
+  'text-sm text-gray-400 hover:text-white hover:translate-x-1 transition-all duration-300 flex items-center gap-2.5 group'
 const CLASE_PUNTO =
-  'w-1 h-1 rounded-full bg-gray-700 group-hover:bg-blue-400 transition-colors'
+  'w-1.5 h-1.5 rotate-45 bg-gray-700 group-hover:bg-lqc-accent group-hover:shadow-[0_0_8px_rgba(0,212,255,0.8)] transition-all duration-300'
+
+/* Encabezado de columna: el mismo «//» del título de sección (`.titulo-seccion`) pero en
+   chico y hecho con un `before:`, porque acá el <h4> tiene que seguir siendo text-sm. */
+const CLASE_ENCABEZADO =
+  "flex items-center gap-2.5 text-sm font-bold text-white uppercase tracking-[0.2em] " +
+  "before:content-[''] before:h-3.5 before:w-1.5 before:-skew-x-[20deg] before:bg-gradient-to-b before:from-lqc-accent before:to-lqc-500"
 
 /* Botonera de iconos de "Conectar". En constante porque son cuatro enlaces con la misma
    caja; el de Twitch además le suma `group` para su punto pulsante.
@@ -15,8 +24,12 @@ const CLASE_PUNTO =
    dibuja al 100% del ancho en hover: pensada para enlaces de texto, en estos botones
    cuadrados con borde quedaba colgando 2px por debajo de la caja. Mismo parche —y misma
    razón— que `CLASE_ENLACE_COMUNIDAD` en Registro.tsx. */
+/* Reskin del 2026-12-06: borde azul, ícono en gray-400 (el 500 no llegaba a 4.5:1) y en
+   hover se enciende en cian con la sombra de marca y sube 2 px. ⚠ La CAJA no cambia: `p-2`,
+   borde de 1 px e ícono `w-5` siguen dando los 38 px por botón de los que sale la cuenta de
+   188 px de la grilla de abajo. Si tocás padding, borde o tamaño de ícono, rehacé esa cuenta. */
 const CLASE_ICONO =
-  'after:hidden p-2 border border-gray-800 text-gray-500 hover:text-white hover:border-gray-700 transition-all duration-300 rounded-lg'
+  'after:hidden p-2 border border-blue-900/60 bg-white/[0.02] text-gray-400 hover:text-lqc-accent hover:border-lqc-accent/60 hover:shadow-lqc hover:-translate-y-0.5 transition-all duration-300 rounded-lg'
 
 /* El <ScrollToTop> global (components/ScrollToTop.tsx) ya sube al tope en cada cambio de ruta,
    Header incluido. Estos onClick cubren lo único que ese efecto no ve: el pie se renderiza en
@@ -55,8 +68,24 @@ const NAVEGACION = [
 
 export default function Footer() {
   return (
-    <footer className="bg-black border-t border-gray-900">
-      <div className="container mx-auto px-4 py-12">
+    /* `relative` para colgarle el decorado de arriba (filo animado y halo). Sin z-index: el pie
+       sigue sin contexto de apilamiento propio, igual que antes, así que su relación con el
+       lienzo de `main` no cambia (ver AGENTS.md, «El lienzo de fondo»). Por eso el contenido
+       va en un `relative` propio: un hijo posicionado se pinta por encima del decorado, que
+       también lo es y viene antes en el árbol. */
+    <footer className="relative bg-black border-t border-gray-900">
+      <div aria-hidden="true">
+        {/* Filo superior: una línea azul tenue y una chispa cian que la recorre cada 8 s
+            (`pie-chispa`, index.css; arranca y termina fuera de la pantalla, así que con
+            movimiento reducido queda apagada). */}
+        <div className="absolute inset-x-0 -top-px h-px overflow-hidden bg-gradient-to-r from-transparent via-lqc-500/40 to-transparent">
+          <div className="pie-chispa absolute inset-y-0 -left-1/4 w-1/4 bg-gradient-to-r from-transparent via-lqc-accent to-transparent" />
+        </div>
+        {/* Halo azul arriba al centro, al 10 % y muerto antes de los textos de la primera
+            fila: un negro puro de punta a punta se leía como un bloque pegado al sitio. */}
+        <div className="absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_50%_100%_at_50%_0%,rgba(0,102,255,0.10),transparent)]" />
+      </div>
+      <div className="relative container mx-auto px-4 py-12">
         {/* Cinco bloques, pero NO cinco columnas iguales — y esa distinción es todo el
             comentario. La restricción de siempre: la botonera de "Conectar" mide 188px
             —4 botones de 38px (icono w-5 de 20 + p-2 de 16 + borde de 2) y 3 huecos de 12— y
@@ -81,13 +110,22 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_7rem] gap-8 lg:gap-x-6">
           {/* Logo y descripción */}
           <div className="space-y-4">
+            {/* La copa real de la liga en lugar del trofeo genérico de lucide. «QUERÉTARO»
+                sube de gray-500 a gray-400: a text-xs el 500 no llega a AA. */}
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-900/30 to-blue-800/20 border border-blue-800/30 flex items-center justify-center">
-                <Trophy className="w-5 h-5 text-blue-400" />
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-lqc-700/50 to-lqc-900/60 border border-lqc-accent/30 shadow-lqc flex items-center justify-center">
+                <img
+                  src="/assets/logo-copa.webp"
+                  alt=""
+                  width={28}
+                  height={28}
+                  loading="lazy"
+                  className="h-7 w-7 object-contain"
+                />
               </div>
               <div>
-                <div className="text-lg font-bold text-white">LQC</div>
-                <div className="text-xs text-gray-500 tracking-wider">QUERÉTARO</div>
+                <div className="font-heading text-lg font-black tracking-[0.08em] text-white">LQC</div>
+                <div className="font-mono text-[11px] text-gray-400 tracking-[0.25em]">QUERÉTARO</div>
               </div>
             </div>
             
@@ -96,15 +134,15 @@ export default function Footer() {
               El torneo competitivo de League of Legends más importante de la región.
             </p>
             
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <MapPin className="w-4 h-4" />
+            <div className="flex items-center gap-2 text-sm text-gray-400">
+              <MapPin className="w-4 h-4 text-lqc-accent" />
               <span>Querétaro, México</span>
             </div>
           </div>
 
           {/* Enlaces rápidos */}
           <div className="space-y-4">
-            <h4 className="text-sm font-medium text-white uppercase tracking-wider">Navegación</h4>
+            <h4 className={CLASE_ENCABEZADO}>Navegación</h4>
             <ul className="space-y-3">
               {NAVEGACION.map((item) => (
                 <li key={item.label}>
@@ -122,7 +160,7 @@ export default function Footer() {
 
           {/* Recursos */}
           <div className="space-y-4">
-            <h4 className="text-sm font-medium text-white uppercase tracking-wider">Recursos</h4>
+            <h4 className={CLASE_ENCABEZADO}>Recursos</h4>
             <ul className="space-y-3">
               <li>
                 {/* Apunta a /reglamento, la página con el visor, y NO al PDF directo como
@@ -162,7 +200,7 @@ export default function Footer() {
               abren pestaña nueva lo avisan en el propio nombre accesible, igual que
               Registro.tsx. Las URLs de Facebook y Discord son las mismas que ese archivo. */}
           <div className="space-y-4">
-            <h4 className="text-sm font-medium text-white uppercase tracking-wider">Conectar</h4>
+            <h4 className={CLASE_ENCABEZADO}>Conectar</h4>
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="https://twitch.tv/lqroc"
@@ -172,7 +210,13 @@ export default function Footer() {
                 className={`${CLASE_ICONO} group`}
               >
                 <Twitch className="w-5 h-5" />
-                <div className="absolute -top-2 -right-2 w-2 h-2 rounded-full bg-red-500 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                {/* El punto de «en vivo» del hover. Va en DOS elementos: el `animate-pulse`
+                    anima `opacity`, y puesto en el mismo nodo que el `opacity-0` lo pisaba —
+                    el punto latía visible siempre, no solo en hover—. Ahora el de afuera se
+                    muestra y se oculta, y el de adentro late. */}
+                <span className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true">
+                  <span className="block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                </span>
               </a>
 
               <a
@@ -237,7 +281,7 @@ export default function Footer() {
               maquetación. */}
           {INSCRIPCIONES_ABIERTAS && (
           <div className="space-y-4">
-            <h4 className="text-sm font-medium text-white uppercase tracking-wider">Regístrate</h4>
+            <h4 className={CLASE_ENCABEZADO}>Regístrate</h4>
             <div className="flex items-center gap-3 lg:flex-col lg:items-start">
               {/* El SVG ya trae su propio `<rect fill="white">`, así que este `bg-white` no tapa
                   transparencia: extiende ese blanco por detrás del `p-1.5` para que la esquina
@@ -280,8 +324,8 @@ export default function Footer() {
           )}
         </div>
 
-        {/* Separador */}
-        <div className="my-8 border-t border-gray-900"></div>
+        {/* Separador: línea que se apaga hacia los costados en vez de un filo gris parejo. */}
+        <div className="my-8 h-px bg-gradient-to-r from-transparent via-blue-900/70 to-transparent"></div>
 
         {/* CRÉDITO DE REVOLUTION505, en franja propia entre la grilla y lo legal.
             Va acá y no como sexta columna porque la grilla de arriba tiene su ancho contado al
@@ -309,41 +353,58 @@ export default function Footer() {
             El aria-label arranca con el texto visible EXACTO —la suma de las dos líneas— para
             no romper el control por voz (WCAG 2.5.3), y el logo va con alt vacío porque ese
             nombre accesible ya lo cubre: repetirlo lo haría sonar dos veces. */}
+        {/* VITRINA DEL ESTUDIO (reskin del 2026-12-06). El dueño pidió que el crédito «muestre
+            de lo que es capaz el estudio». Tres cosas, todas sobre la misma caja:
+              · un borde de energía: un degradado cónico que GIRA detrás de una caja negra con
+                1 px de margen (`credito-giro`, index.css; ciclo cerrado de 360°, así que con
+                movimiento reducido queda quieto en su pose de reposo);
+              · «Revolution505» en Orbitron 900 con el barrido de luz del nombre del campeón
+                (`texto-barrido`);
+              · en hover el logo se enciende, la flecha se corre y sube la sombra de marca.
+            Lo que NO cambió y no hay que perder: el enlace es el bloque entero, `after:hidden`,
+            anillo de foco explícito, aria-label que arranca con el texto visible EXACTO (WCAG
+            2.5.3) y el logo con alt vacío.
+            Contraste: «Diseñado y desarrollado por» en gray-400 (~7.6:1 sobre negro); el
+            nombre, blanco y cian claro. Nada en gray-500.
+            En teléfono la flecha se oculta y el padding baja: a 320 px el bloque no entraba. */}
         <div className="flex justify-center">
           <a
             href="https://revolution505.com/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Diseñado y desarrollado por Revolution505 (abre en pestaña nueva)"
-            className="after:hidden group inline-flex items-center gap-3.5 rounded-xl border border-gray-800 bg-white/[0.02] px-5 py-3 transition-all duration-300 hover:border-blue-700/50 hover:bg-white/[0.04] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="after:hidden group relative inline-flex max-w-full overflow-hidden rounded-2xl p-px shadow-lqc transition-shadow duration-300 hover:shadow-lqc-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
-            <img
-              src="/images/revolution505-logo.png"
-              alt=""
-              width={32}
-              height={32}
-              loading="lazy"
-              className="h-8 w-8 shrink-0 rounded object-contain"
+            <span
+              aria-hidden="true"
+              className="credito-giro absolute left-1/2 top-1/2 aspect-square w-[260%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,#0a1a33_0deg,#0a1a33_200deg,#0066ff_260deg,#00d4ff_310deg,#0a1a33_360deg)]"
             />
-            {/* Bloque de dos líneas en vez de una sola frase: en una línea, «Diseñado y
-                desarrollado por Revolution505» mide más que el ancho útil de un teléfono de
-                320px y parte por cualquier lado. Partido a propósito, el nombre queda entero en
-                su renglón y con el peso visual que le toca.
-                Las dos líneas van en gray-400 y gray-200 —ninguna en gray-500— porque a este
-                tamaño gray-500 sobre negro da ~4.3:1 y no llega al 4.5:1 que pide AA. La
-                jerarquía la dan el tamaño, el peso y el `tracking`, no el contraste. */}
-            <span className="text-left">
-              <span className="block text-xs uppercase tracking-[0.1em] text-gray-400 transition-colors duration-300 group-hover:text-gray-300">
-                Diseñado y desarrollado por
+            <span className="relative flex items-center gap-4 rounded-[15px] bg-black px-4 py-3.5 sm:px-6 sm:py-4">
+              <img
+                src="/images/revolution505-logo.png"
+                alt=""
+                width={40}
+                height={40}
+                loading="lazy"
+                className="h-10 w-10 shrink-0 rounded object-contain transition-[filter] duration-300 group-hover:[filter:drop-shadow(0_0_10px_rgba(0,212,255,0.7))]"
+              />
+              <span className="min-w-0 text-left">
+                <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-gray-400 transition-colors duration-300 group-hover:text-gray-300">
+                  Diseñado y desarrollado por
+                </span>
+                <span className="texto-barrido mt-0.5 block font-heading text-lg font-black uppercase leading-tight tracking-[0.08em]">
+                  Revolution505
+                </span>
               </span>
-              <span className="block text-sm font-medium leading-tight text-gray-200 transition-colors duration-300 group-hover:text-white">
-                Revolution505
-              </span>
+              <ArrowUpRight
+                className="hidden h-5 w-5 shrink-0 text-lqc-accent transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:block"
+                aria-hidden="true"
+              />
             </span>
           </a>
         </div>
 
-        <div className="my-8 border-t border-gray-900"></div>
+        <div className="my-8 h-px bg-gradient-to-r from-transparent via-blue-900/70 to-transparent"></div>
 
         {/* Información legal y copyright.
             Antes eran tres celdas con tres alineaciones distintas —izquierda, centro, derecha—

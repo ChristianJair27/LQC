@@ -733,6 +733,21 @@ portada. Trampas de canvas: ver
 - **Glow del hero.** Glow animado sutil en los logos del hero. Efecto de 3 capas pensado
   para reusarse; **no colgarlo de `.pill-marca`** — ver la trampa correspondiente.
 
+**El pase visual de la portada (2026-12-06)** sumó seis animaciones decorativas en
+`index.css`, todas en CSS y todas **seguras bajo `prefers-reduced-motion`** por construcción
+—terminan donde empiezan o arrancan y terminan fuera de su caja—, así que la manta de 0.01ms
+las deja en reposo sin regla propia: `texto-barrido` (franja de luz sobre un texto: nombre del
+campeón y crédito del pie), `emblema-giro` (borde del emblema del campeón), `carta-flota` y
+`carta-brillo` (mazo de la sección de la carta), `patro-brillo` (ola sobre el muro de
+patrocinadores, con `animation-delay` por celda) y, en el pie, `credito-giro` (borde de energía
+del crédito de Revolution505) y `pie-chispa` (filo superior). Si agregás una que no cumpla eso,
+necesita su `animation: none` en el bloque de movimiento reducido, como la copa.
+**El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
+38 px de cada botón de «Conectar» (medido a 1024 px: 38 px por botón, una sola fila), la columna
+del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos subieron de
+`gray-500` a `gray-400` (AA). El `<footer>` pasó a `relative` **sin z-index** para colgar el
+decorado: no crea contexto de apilamiento, así que su relación con el lienzo de `main` no cambia.
+
 El 2026-09-16 se sumó una cuarta: la **copa de fondo**, una sola en `LayoutPublico`, con la
 trayectoria continua entre páginas y recargas — ver «La copa de fondo» en el sistema de diseño.
 

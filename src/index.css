@@ -763,6 +763,29 @@
     transform: skewX(-12deg);
     animation: patro-brillo 9s ease-in-out infinite;
   }
+
+  /* El pie (Footer.tsx). `credito-giro`: el borde de energía del crédito de Revolution505,
+     un cónico que gira 360° —ciclo cerrado, con movimiento reducido queda quieto—. Gira con
+     `transform` mientras el centrado va con la propiedad `translate` de Tailwind: son dos
+     propiedades distintas y no se pisan.
+     `pie-chispa`: la chispa que recorre el filo superior del pie. Arranca y termina fuera de
+     la pantalla, así que el reposo es «apagada». */
+  .credito-giro {
+    animation: emblema-giro 6s linear infinite;
+  }
+
+  .pie-chispa {
+    animation: pie-chispa 8s ease-in-out infinite;
+  }
+}
+
+@keyframes pie-chispa {
+  0%, 40% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(500%);
+  }
 }
 
 @keyframes patro-brillo {
