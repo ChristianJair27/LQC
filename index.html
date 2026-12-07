@@ -75,9 +75,12 @@
          JetBrains Mono entró el 2026-09-15 con la tira de datos: `--font-mono` la declaraba
          desde el commit inicial pero nadie la cargaba, así que `font-mono` caía en la mono
          del sistema —Consolas, Menlo o Roboto Mono según el aparato— y el mismo texto medía
-         distinto en cada uno. Solo 400 y 500: son los dos pesos que el sitio usa. -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@400;500;600;700&display=swap" as="style" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet" />
+         distinto en cada uno. Solo 400 y 500: son los dos pesos que el sitio usa.
+         Orbitron suma 800 y 900 desde el 2026-12-06: los usa `.titulo-seccion` (index.css), el
+         tratamiento de los <h2> de sección. Con `font-synthesis: none` un peso que no se carga
+         no se simula: la clase pediría 900 y se pintaría en 700. -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@400;500;600;700;800;900&display=swap" as="style" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     
     <!-- Structured Data (JSON-LD) - Mejorado -->
     <script type="application/ld+json">

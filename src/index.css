@@ -813,6 +813,124 @@
   animation: fade-in 0.8s ease-out;
 }
 
+/* TÍTULO DE SECCIÓN — el tratamiento de los <h2> de sección del sitio público (desde el
+   2026-12-06). Reemplaza al encabezado viejo «barrita vertical en un <div> + <h2> en
+   `text-3xl font-light`», que en Orbitron 400 se leía fino y de folleto. Se usa así, y nada más:
+
+     <h2 className="titulo-seccion mb-12">Clasificación</h2>
+
+   TODO VIVE EN EL <h2>: la marca de la izquierda es su ::before y la línea de la derecha su
+   ::after, así que no hay <div> decorativos que copiar al lado y una página nueva no puede
+   olvidarse de la mitad. Variante `titulo-centrado` para títulos centrados (tarjetas con
+   `text-center`): la línea se cambia por la misma marca en espejo.
+
+   VA FUERA DE TODA CAPA, a propósito. La regla `h2 { font-size: clamp(...) }` del bloque
+   `@media (max-width: 768px)` de más abajo también está fuera de capas, y lo que está fuera de
+   capas le gana a CUALQUIER capa, utilidades de Tailwind incluidas: dentro de `@layer
+   utilities` esta clase perdía el tamaño en móvil. Fuera de capas gana por especificidad
+   (clase contra etiqueta). El precio: una utilidad `text-*`, `tracking-*` o `font-*` puesta
+   en el mismo <h2> NO tiene efecto. Márgenes y demás sí, porque acá no se declaran.
+
+   La tipografía: Orbitron 900 en mayúsculas con `tracking` abierto (la regla base de h1–h6
+   trae −0,025em, que en caja alta apelmaza). El 900 se carga en index.html; sin esa línea se
+   pintaría en 700. El texto va en minúsculas en el JSX y lo sube `text-transform`, así un
+   lector de pantalla lee «Clasificación» y no deletrea.
+
+   Relleno en degradado vertical blanco → blue-100 → cian claro y glow cian con
+   `filter: drop-shadow` y NO con `text-shadow`: con `background-clip: text` el text-shadow
+   se pinta ENCIMA del relleno y lo empaña; el drop-shadow va por detrás del resultado. Los
+   tres tonos dan más de 12:1 sobre el azul del lienzo. `color: #fff` queda como respaldo si
+   el navegador no soporta el recorte (y en modo de colores forzados, que lo fuerza igual).
+
+   Sin animación: el título es lo que se lee, el movimiento va en los bloques. Los canales van
+   literales por lo mismo que `.lqc-lienzo`: `0 212 255` es `lqc-accent`, `0 102 255` es
+   `lqc-500`. */
+.titulo-seccion {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(1.45rem, 1rem + 1.9vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  filter: drop-shadow(0 0 16px rgb(0 212 255 / 0.25));
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .titulo-seccion {
+    background-image: linear-gradient(180deg, #ffffff 0%, #dbeafe 55%, #8be9ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* La marca: dos barras en diagonal, «//», el gesto de cualquier HUD de esports. Un solo
+   paralelogramo recortado con `clip-path`, pintado cian → hueco → azul. `em` para que escale
+   con el título. */
+.titulo-seccion::before {
+  content: '';
+  flex: none;
+  width: 0.62em;
+  height: 1em;
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 212 255) 0 42%,
+    transparent 42% 58%,
+    rgb(0 102 255) 58% 100%
+  );
+  clip-path: polygon(45% 0, 100% 0, 55% 100%, 0 100%);
+}
+
+/* La línea: un tic sólido de 0,5rem, un hueco y una raya que se apaga hacia la derecha.
+   `flex: 1 1 0` + `min-width` para que, si el título parte en dos renglones en un teléfono, la
+   línea ceda primero y nunca empuje al texto fuera de la caja. */
+.titulo-seccion::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 1.5rem;
+  height: 2px;
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 212 255) 0 0.5rem,
+    transparent 0.5rem 0.85rem,
+    rgb(0 212 255 / 0.55) 0.85rem,
+    rgb(0 102 255 / 0.22) 45%,
+    transparent 100%
+  );
+}
+
+/* En teléfono la línea se va: con 330 px útiles los títulos largos parten en dos renglones y
+   la línea quedaba como un muñón de 1,5rem colgado a la derecha del bloque. La marca sola ya
+   alcanza. */
+@media (max-width: 639px) {
+  .titulo-seccion:not(.titulo-centrado)::after {
+    display: none;
+  }
+}
+
+.titulo-seccion.titulo-centrado {
+  justify-content: center;
+  text-align: center;
+}
+
+.titulo-seccion.titulo-centrado::after {
+  flex: none;
+  min-width: 0;
+  width: 0.62em;
+  height: 1em;
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 102 255) 0 42%,
+    transparent 42% 58%,
+    rgb(0 212 255) 58% 100%
+  );
+  clip-path: polygon(0 0, 55% 0, 100% 100%, 45% 100%);
+}
+
 /* Estilos para iframes integrados */
 iframe {
   border-radius: 12px;

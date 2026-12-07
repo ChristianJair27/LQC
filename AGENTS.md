@@ -801,6 +801,18 @@ autocontenido con su markup y sus clases de Tailwind inline.
   debe seguir dando **0 resultados**.
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
+- **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
+  Una sola clase en `index.css` hace todo: Orbitron **900** en mayúsculas con tracking
+  abierto, relleno en degradado blanco → cian claro con glow, marca «//» a la izquierda
+  (`::before`) y línea que se apaga a la derecha (`::after`, oculta por debajo de 640 px).
+  Variante `titulo-centrado` para tarjetas centradas. Reemplaza al encabezado viejo «barrita
+  vertical + `<h2 className="text-3xl font-light">`», que sigue vivo en las páginas que aún no
+  pasaron (Torneos, Galería, Acerca, Contacto, Carta…). **No la uses en el `<h1>` del hero ni en
+  «Transmisión en Vivo» de Home**, que se dejaron como estaban a pedido del dueño.
+  ⚠ Vive **fuera de toda capa** (para ganarle a la regla `h2` del `@media (max-width: 768px)`,
+  que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo
+  `<h2>` **no hace nada**. Los pesos 800/900 de Orbitron se cargan en las dos líneas de Google
+  Fonts de `index.html`; sin ellos el 900 se pinta en 700 (`font-synthesis: none`).
 - **Sombras:** usar los tokens `--shadow-lqc`, `--shadow-lqc-lg`, `--shadow-lqc-xl`.
   No inventar sombras nuevas.
 - **Todos los textos de la UI van en español**, con acentos correctos.

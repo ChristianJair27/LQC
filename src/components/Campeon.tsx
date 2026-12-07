@@ -30,10 +30,7 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
   return (
     <section className="py-20">
       <div className="container mx-auto px-6 max-w-4xl">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-          <h2 className="text-3xl font-light">Campeón del Split Otoño 2026</h2>
-        </div>
+        <h2 className="titulo-seccion mb-8">Campeón del Split Otoño 2026</h2>
 
         {/* La tarjeta de CTA oscura del canon (`from-blue-950/30 to-lqc-900/20`), la misma
             del bloque del split de /torneos. El nombre en Orbitron con el glow del título de

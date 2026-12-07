@@ -124,15 +124,10 @@ function contar(n: number, singular: string, plural: string): string {
 /*  Piezas compartidas                                                 */
 /* ------------------------------------------------------------------ */
 
-/* Mismo encabezado de sección que ya usan «Transmisión en Vivo» (Home) e «Historial
-   de Temporadas» (Torneos): barra vertical en degradado + <h2> liviano. */
+/* El título de sección canónico (`.titulo-seccion`, index.css). Lo comparten las dos
+   variantes, así que también cambia en /torneos. */
 function Encabezado() {
-  return (
-    <div className="flex items-center gap-4 mb-12">
-      <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-      <h2 className="text-3xl font-light">Clasificación</h2>
-    </div>
-  )
+  return <h2 className="titulo-seccion mb-12">Clasificación</h2>
 }
 
 /* El marcador V-D, con la lectura larga para quien no ve la abreviatura. */

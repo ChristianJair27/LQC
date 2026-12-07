@@ -237,10 +237,10 @@ function BloqueSinTransmision() {
         </span>
 
         {/* El <h3> toma Orbitron y el peso 700 de la regla base de index.css (h1–h6), que es la
-            tipografía de títulos de la marca. NO subir a `font-extrabold` ni `font-black`: el
-            index.html carga Orbitron hasta el 700 y `:root` tiene `font-synthesis: none`, así
-            que un peso mayor no engrosaría nada — se pintaría igual y quedaría la clase
-            mintiendo. El volumen sale del tamaño, las mayúsculas y el `tracking`.
+            tipografía de títulos de la marca. Se queda en 700 a propósito: desde el 2026-12-06
+            index.html carga Orbitron también en 800 y 900 (para `.titulo-seccion`), pero esta
+            sección no se tocó en ese cambio. El volumen sale del tamaño, las mayúsculas y el
+            `tracking`.
             El texto va en minúsculas en el JSX y lo pone en caja alta el `uppercase`: así un
             lector de pantalla lee «Fuera de línea» y no deletrea las mayúsculas.
             `tracking` explícito porque la regla base de h1–h6 trae `-0.025em`, que en un título
@@ -689,7 +689,7 @@ export default function Home() {
           <div className="container mx-auto px-6 max-w-4xl text-center">
             {/* Tarjeta oscura de CTA, con el gradiente que AGENTS.md marca como canon. */}
             <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-10 md:p-12 shadow-2xl shadow-black/50">
-              <h2 className="text-3xl font-light mb-4">¿Vas a competir?</h2>
+              <h2 className="titulo-seccion titulo-centrado mb-4">¿Vas a competir?</h2>
               <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
                 Cada jugador se registra por su cuenta y elige su equipo de la lista. Un
                 equipo compite con 5 a 7 jugadores.
@@ -751,10 +751,7 @@ export default function Home() {
         <Reveal>
           <section className="py-20">
             <div className="container mx-auto px-6 max-w-6xl">
-              <div className="flex items-center gap-4 mb-12">
-                <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                <h2 className="text-3xl font-light">Armá tu carta de jugador</h2>
-              </div>
+              <h2 className="titulo-seccion mb-12">Armá tu carta de jugador</h2>
 
               <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
                 <p className="text-lg text-gray-300 leading-relaxed md:max-w-2xl">
@@ -780,10 +777,7 @@ export default function Home() {
         <Reveal>
           <section className="py-20">
             <div className="container mx-auto px-6 max-w-6xl">
-              <div className="flex items-center gap-4 mb-12">
-                <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                <h2 className="text-3xl font-light">Nuestros Patrocinadores</h2>
-              </div>
+              <h2 className="titulo-seccion mb-12">Nuestros Patrocinadores</h2>
 
               {/* Muro de logos, no una lista de fichas. Antes era un CARRUSEL que mostraba
                   un patrocinador por vez en una tarjeta enorme y rotaba solo cada 3 s: con
