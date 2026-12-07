@@ -505,7 +505,7 @@ export default function Home() {
                     capas y le gana a cualquier `text-*` puesto en el <h1>. Por eso el tamaño va
                     en cada <span> y no en el <h1>.
                   · El `letter-spacing: -0.025em` de h1–h6 apelmaza la caja alta: cada piso lleva
-                    su `tracking`. El `-mr-[…]` igual al tracking compensa el espacio que el
+                    su `tracking`. El margen derecho negativo igual al tracking compensa el espacio que el
                     tracking deja después de la última letra, que corría el texto del centro.
                   Texto en minúsculas en el JSX y `uppercase` en CSS (salvo «LQC», que es sigla):
                   un lector de pantalla lee «League Querétaro Championship» y no deletrea. Los
@@ -532,13 +532,13 @@ export default function Home() {
                   </span>
                 </span>{' '}
                 <span className="mt-4 flex items-center gap-3 font-heading text-xl font-black uppercase leading-none tracking-[0.3em] sm:mt-5 sm:gap-4 sm:text-3xl md:text-4xl">
-                  <span className="h-px w-8 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/60 sm:w-16" aria-hidden="true" />
+                  <span className="hidden h-px w-8 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/60 min-[360px]:block sm:w-16" aria-hidden="true" />
                   <span className={MARCA_HUD} aria-hidden="true" />
-                  <span className="-mr-[0.3em] bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_16px_rgba(0,212,255,0.3))]">
+                  <span className="-mr-[0.3em] whitespace-nowrap bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_16px_rgba(0,212,255,0.3))]">
                     Otoño 2026
                   </span>
                   <span className={MARCA_HUD_ESPEJO} aria-hidden="true" />
-                  <span className="h-px w-8 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/60 sm:w-16" aria-hidden="true" />
+                  <span className="hidden h-px w-8 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/60 min-[360px]:block sm:w-16" aria-hidden="true" />
                 </span>
               </h1>
 

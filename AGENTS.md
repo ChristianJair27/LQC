@@ -1186,7 +1186,7 @@ migraron a azul/cian el 2026-07-22. La verificación es
 
 Convenciones que dejó esa migración, a respetar en páginas nuevas:
 
-- **Título de hero (canon, idéntico en las 7 páginas).** Clases:
+- **Título de hero (canon, idéntico en 6 páginas; Home tiene portada propia: ver «Canon del título de hero»).** Clases:
   `font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95]`
   más el glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
   `from-blue-400 via-blue-300 to-lqc-accent` (bg-clip-text text-transparent). El escalón base
