@@ -238,7 +238,7 @@ export default function Torneos() {
                 </div>
               )}
 
-              <h2 className="mt-6 text-3xl md:text-5xl font-light">LQC Split Otoño 2026</h2>
+              <h2 className="titulo-seccion titulo-centrado mt-6">LQC Split Otoño 2026</h2>
 
               {campeonato && <LineaCampeon campeonato={campeonato} />}
 
@@ -343,10 +343,7 @@ export default function Torneos() {
         <section className="py-16 bg-black/20">
           <div className="container mx-auto px-6 max-w-5xl">
             <div className="flex flex-col items-center gap-6">
-              <div className="flex items-center gap-4">
-                <Calendar className="w-6 h-6 text-blue-400" />
-                <h2 className="text-2xl font-light">Seleccionar Temporada</h2>
-              </div>
+              <h2 className="titulo-seccion titulo-centrado">Seleccionar Temporada</h2>
 
               {/* `aria-pressed` porque el estado seleccionado ahora se comunica SOLO con color
                   —fondo, borde y texto— y eso deja afuera a quien no lo percibe (WCAG 1.4.1).
@@ -376,7 +373,7 @@ export default function Torneos() {
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="text-center mb-16">
-              <h2 className="text-4xl font-light mb-4">{currentTournament.name}</h2>
+              <h2 className="titulo-seccion titulo-centrado mb-4">{currentTournament.name}</h2>
               <div className="flex flex-wrap justify-center gap-6 text-gray-400">
                 <span>{currentTournament.date}</span>
                 <span>•</span>
@@ -460,10 +457,7 @@ export default function Torneos() {
         {/* Historial resumido */}
         <section className="py-20 bg-black/20">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="flex items-center gap-4 mb-12">
-              <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-              <h2 className="text-3xl font-light">Historial de Temporadas</h2>
-            </div>
+            <h2 className="titulo-seccion mb-12">Historial de Temporadas</h2>
 
             <div className="space-y-10">
               {tournaments.map((t) => (

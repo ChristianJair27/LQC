@@ -238,23 +238,16 @@ export default function Emparejamientos({
   return (
     <section className="pb-20">
       <div className="container mx-auto px-6 max-w-4xl">
-        {/* Mismo encabezado de sección que «Clasificación» e «Historial de Temporadas»:
-            barra vertical en degradado + <h2> liviano. Con una diferencia: `mb-8` y no el
-            `mb-12` de aquellas, porque la caja del título acá es más alta —lleva el resumen
-            debajo— y con `mb-12` el aire hasta las tarjetas se duplicaba.
-            El resumen va ANIDADO junto al
-            <h2> dentro del flex, no como hermano de la fila: así hereda la alineación
-            del título sin un padding izquierdo a ojo que se desincroniza al primer
-            retoque del ancho de la barra.
+        {/* El título de sección canónico (`.titulo-seccion`, igual que «Clasificación» y
+            «Playoffs»), con el resumen debajo. `mb-8` y no el `mb-12` de las demás, porque
+            la caja del título acá es más alta —lleva el resumen— y con `mb-12` el aire
+            hasta las tarjetas se duplicaba.
             El <h2> dice «Emparejamientos» y no «Ronda 3» para que no cambie de texto
             cuando llegan los datos: el número de ronda vive en el resumen, que
             simplemente no está mientras se carga. */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-          <div>
-            <h2 className="text-3xl font-light">Emparejamientos</h2>
-            {deLaRonda.length > 0 && <p className="mt-1 text-sm text-gray-400">{resumen}</p>}
-          </div>
+        <div className="mb-8">
+          <h2 className="titulo-seccion">Emparejamientos</h2>
+          {deLaRonda.length > 0 && <p className="mt-3 text-sm text-gray-400">{resumen}</p>}
         </div>
 
         {deLaRonda.length > 0 ? (

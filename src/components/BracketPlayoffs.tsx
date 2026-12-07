@@ -58,16 +58,14 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
   return (
     <section className="pb-20">
       <div className="container mx-auto px-6 max-w-4xl">
-        {/* Mismo encabezado que «Emparejamientos», cuyo lugar toma: barra + <h2> liviano
-            con el resumen debajo, y `mb-8` por la misma razón que allá. */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-          <div>
-            <h2 className="text-3xl font-light">Playoffs</h2>
-            <p className="mt-1 text-sm text-gray-400">
-              Eliminación directa · {columnas.length} rondas
-            </p>
-          </div>
+        {/* Mismo encabezado que «Emparejamientos», cuyo lugar toma: el título de sección
+            canónico (`.titulo-seccion`) con el resumen debajo, y `mb-8` por la misma razón
+            que allá. */}
+        <div className="mb-8">
+          <h2 className="titulo-seccion">Playoffs</h2>
+          <p className="mt-3 text-sm text-gray-400">
+            Eliminación directa · {columnas.length} rondas
+          </p>
         </div>
 
         <div className={`grid grid-cols-1 gap-8 md:gap-4 ${COLUMNAS[columnas.length] ?? 'md:grid-cols-3'}`}>

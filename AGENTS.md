@@ -853,7 +853,8 @@ autocontenido con su markup y sus clases de Tailwind inline.
   (`::before`) y línea que se apaga a la derecha (`::after`, oculta por debajo de 640 px).
   Variante `titulo-centrado` para tarjetas centradas. Reemplaza al encabezado viejo «barrita
   vertical + `<h2 className="text-3xl font-light">`», que sigue vivo en las páginas que aún no
-  pasaron (Torneos, Galería, Acerca, Contacto, Carta…). **No la uses en el `<h1>` del hero ni en
+  pasaron (Galería, Acerca, Contacto, Carta…). Home y Torneos ya lo usan en todos sus `<h2>` de
+  sección. **No la uses en el `<h1>` del hero ni en
   «Transmisión en Vivo» de Home**, que se dejaron como estaban a pedido del dueño.
   ⚠ Vive **fuera de toda capa** (para ganarle a la regla `h2` del `@media (max-width: 768px)`,
   que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo

@@ -36,16 +36,13 @@ export default function HistorialSeries({ partidas }: { partidas: PartidaBracket
   return (
     <section className="pb-20">
       <div className="container mx-auto px-6 max-w-4xl">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-          <div>
-            <h2 className="text-3xl font-light">Resultados por serie</h2>
-            <p className="mt-1 text-sm text-gray-400">
-              {playoffs.size > 0
-                ? 'Fase suiza, ronda por ronda. Los playoffs están en el cuadro de arriba.'
-                : 'Rondas ya jugadas, la más reciente primero. La actual está arriba.'}
-            </p>
-          </div>
+        <div className="mb-8">
+          <h2 className="titulo-seccion">Resultados por serie</h2>
+          <p className="mt-3 text-sm text-gray-400">
+            {playoffs.size > 0
+              ? 'Fase suiza, ronda por ronda. Los playoffs están en el cuadro de arriba.'
+              : 'Rondas ya jugadas, la más reciente primero. La actual está arriba.'}
+          </p>
         </div>
 
         {hayAdministrativo && (
