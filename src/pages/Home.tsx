@@ -585,8 +585,11 @@ export default function Home() {
                   `::after` corra hasta el badge de estado, que queda a la derecha como lectura de
                   HUD; en teléfono la línea se oculta y el título cede renglón antes que el badge.
                   El badge no se tocó: ni su lógica ni su aspecto. */}
-              <div className="flex items-center gap-4 mb-12">
-                <h2 className="titulo-seccion min-w-0 flex-1">Transmisión en Vivo</h2>
+              {/* `flex-wrap` + `basis-[min-content]`: el título no se encoge por debajo de su
+                  palabra más larga («TRANSMISIÓN»); si no entra junto al badge (≈320 px), el
+                  badge baja a otra fila en vez de recortar la palabra. */}
+              <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-3">
+                <h2 className="titulo-seccion min-w-0 flex-1 basis-[min-content]">Transmisión en Vivo</h2>
                 <div className={`px-4 py-1.5 text-sm rounded-full flex items-center gap-2 backdrop-blur-sm ${
                   streamStatus === 'online' 
                     ? 'bg-green-950/50 text-green-300 border border-green-800/40' 
