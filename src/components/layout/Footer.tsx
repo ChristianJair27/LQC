@@ -350,9 +350,8 @@ export default function Footer() {
             `after:hidden` mata la barra de gradiente que la regla base de index.css le dibuja a
             todo enlace al 100% del ancho en hover, que en una caja con borde queda colgando por
             debajo. El anillo de foco va explícito porque index.css solo se lo da a los botones.
-            El aria-label arranca con el texto visible EXACTO —la suma de las dos líneas— para
-            no romper el control por voz (WCAG 2.5.3), y el logo va con alt vacío porque ese
-            nombre accesible ya lo cubre: repetirlo lo haría sonar dos veces. */}
+            El nombre accesible sale del contenido más un `sr-only` (ver NOMBRE ACCESIBLE abajo);
+            el logo va con alt vacío para no duplicarlo. */}
         {/* VITRINA DEL ESTUDIO (reskin del 2026-12-06). El dueño pidió que el crédito «muestre
             de lo que es capaz el estudio». Tres cosas, todas sobre la misma caja:
               · un borde de energía: un degradado cónico que GIRA detrás de una caja negra con
