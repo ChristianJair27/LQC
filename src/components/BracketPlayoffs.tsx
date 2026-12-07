@@ -5,7 +5,9 @@ import {
   nombreRondaPlayoffs,
   rondasDePlayoffs
 } from '../lib/bracket'
+import { ChevronRight, Trophy } from 'lucide-react'
 import TarjetaSerie, { LeyendaAdministrativo } from './TarjetaSerie'
+import DecoradoPoster from './DecoradoPoster'
 
 /* El cuadro de playoffs del split, en /torneos. SOLO presentación: las partidas las pide
    la página con `useBracketAtak()` y llegan por props.
@@ -21,7 +23,11 @@ import TarjetaSerie, { LeyendaAdministrativo } from './TarjetaSerie'
    2026 la serie k de una ronda la alimentan las series 2k-1 y 2k de la anterior (r11m1 =
    ganadores de r10m1 y r10m2), y `justify-around` centra cada tarjeta entre las dos que
    la alimentan. No se dibujan líneas porque ese emparejamiento NO está en la API: es una
-   observación, y una línea lo afirmaría. */
+   observación, y una línea lo afirmaría.
+   Lo que SÍ hay desde el 2026-12-06 es un conector por COLUMNA (una línea vertical en el
+   hueco con un chevron): decorado que dice «la ronda siguiente está a la derecha», sin unir
+   dos tarjetas concretas. Si alguien lo convierte en flechas tarjeta a tarjeta, vuelve a
+   afirmar lo que la API no dice. */
 
 /* Clases ENTERAS y no armadas con plantilla: Tailwind solo genera las que encuentra
    escritas en el código. 4 rondas (octavos → final) es el caso real; con 2 o 3 no hace
@@ -68,25 +74,73 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
           </p>
         </div>
 
-        <div className={`grid grid-cols-1 gap-8 md:gap-4 ${COLUMNAS[columnas.length] ?? 'md:grid-cols-3'}`}>
-          {columnas.map((c) => (
-            <div key={c.ronda} className="flex flex-col">
-              <h3 className="mb-3 font-mono text-[11px] uppercase tracking-wider text-gray-400">
-                {c.nombre}
-                {c.formato && ` · ${c.formato}`}
-              </h3>
-              <ul className="flex flex-1 flex-col justify-around gap-3">
-                {c.partidas.map((p) => (
-                  <TarjetaSerie
-                    key={p.id}
-                    partida={p}
-                    enPlayoffs
-                    destacada={c.ronda === final}
-                  />
-                ))}
-              </ul>
-            </div>
-          ))}
+        {/* El cuadro va sobre un panel de póster (2026-12-06): el mismo decorado de las
+            tarjetas grandes del sitio, con las esquinas de HUD. */}
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-6 shadow-lqc-lg backdrop-blur-md">
+          <DecoradoPoster halo="derecha" />
+          <div
+            className={`relative grid grid-cols-1 gap-8 md:gap-4 lg:gap-6 ${COLUMNAS[columnas.length] ?? 'md:grid-cols-3'}`}
+          >
+            {columnas.map((c, i) => {
+              const esFinal = c.ronda === final
+              const esUltima = i === columnas.length - 1
+              return (
+                <div key={c.ronda} className="relative flex flex-col">
+                  {/* Encabezado de columna como ficha de HUD; la final, encendida y con
+                      trofeo. El «·» entre nombre y formato solo existe para el lector de
+                      pantalla: a la vista los separa la ficha. */}
+                  <h3
+                    className={`mb-3 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ${
+                      esFinal
+                        ? 'border-lqc-accent/50 bg-lqc-accent/10'
+                        : 'border-white/10 bg-black/40'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.12em] text-white">
+                      {esFinal && (
+                        <Trophy className="h-3.5 w-3.5 shrink-0 text-lqc-accent" aria-hidden="true" />
+                      )}
+                      {c.nombre}
+                    </span>
+                    {c.formato && (
+                      <>
+                        <span className="sr-only"> · </span>
+                        <span className="font-mono text-[11px] uppercase tracking-wider text-lqc-accent">
+                          {c.formato}
+                        </span>
+                      </>
+                    )}
+                  </h3>
+                  {/* Halo detrás de la final: el punto de llegada del cuadro. */}
+                  {esFinal && (
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-1/2 h-48 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.18),transparent_65%)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <ul className="relative flex flex-1 flex-col justify-around gap-3">
+                    {c.partidas.map((p) => (
+                      <TarjetaSerie key={p.id} partida={p} enPlayoffs destacada={esFinal} />
+                    ))}
+                  </ul>
+                  {/* CONECTOR DE COLUMNA, decorado y nada más: una línea vertical en el hueco
+                      entre esta ronda y la siguiente, con un chevron al medio. NO une dos
+                      tarjetas concretas —qué serie alimenta a cuál no está en la API (ver el
+                      comentario del archivo)—: dice «de acá se pasa a la ronda de la derecha»,
+                      que sí es cierto. Solo desde `lg`, donde las columnas están lado a lado;
+                      en 2 × 2 y en teléfono se apilan y no tiene a dónde apuntar. */}
+                  {!esUltima && (
+                    <div aria-hidden="true" className="pointer-events-none hidden lg:block">
+                      <div className="absolute -right-3 bottom-2 top-14 w-px translate-x-1/2 bg-gradient-to-b from-transparent via-lqc-accent/35 to-transparent" />
+                      <div className="absolute -right-3 top-1/2 flex h-5 w-5 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-lqc-accent/40 bg-lqc-900 text-lqc-accent">
+                        <ChevronRight className="h-3 w-3" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         {hayAdministrativo && (

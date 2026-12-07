@@ -1,4 +1,4 @@
-import { Check, Info } from 'lucide-react'
+import { Check, Info, Trophy } from 'lucide-react'
 import type { PartidaBracket } from '../lib/atak'
 import { equipoQueDescansa, estadoSerie, TEXTO_ADMINISTRATIVO } from '../lib/bracket'
 
@@ -40,39 +40,60 @@ export function LeyendaAdministrativo() {
 /* Fila de equipo. Mismo criterio que la de Emparejamientos: `min-w-0` + `break-words`
    porque los nombres no tienen tope de largo, y el marcador con `!== null` porque un 0 es
    un marcador válido. `ganador` solo se pasa cuando hay resultado: en una pendiente nadie
-   va resaltado. */
+   va resaltado.
+   Desde el 2026-12-06 cada equipo es una FRANJA, como en un cuadro de esports: la del
+   ganador lleva filo cian a la izquierda y fondo apenas encendido, y el marcador va en una
+   caja en Orbitron. `campeon` es el ganador de la FINAL: en lugar de la palomita lleva el
+   trofeo (el lector de pantalla sigue oyendo «(ganó)»; la final es la tarjeta destacada y su
+   columna ya dice «Final»). */
 function FilaEquipo({
   nombre,
   marcador,
   ganador,
-  administrativo
+  administrativo,
+  campeon
 }: {
   nombre: string
   marcador: number | null
   ganador: boolean
   administrativo: boolean
+  campeon: boolean
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
+    <div
+      className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
+        ganador ? 'bg-lqc-accent/[0.07] shadow-[inset_3px_0_0_0_#00d4ff]' : ''
+      }`}
+    >
       <span
-        className={`flex min-w-0 items-baseline gap-2 break-words ${ganador ? 'text-white' : 'text-gray-300'}`}
+        className={`flex min-w-0 items-center gap-2 break-words ${
+          ganador ? 'font-medium text-white' : 'text-gray-300'
+        }`}
       >
         {nombre}
         {ganador && (
           <>
             <span className="sr-only">(ganó)</span>
-            <Check className="h-4 w-4 shrink-0 self-center text-lqc-accent" aria-hidden="true" />
+            {campeon ? (
+              <Trophy className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+            ) : (
+              <Check className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+            )}
           </>
         )}
       </span>
       {marcador !== null && (
-        <span
-          className={`flex shrink-0 items-baseline gap-1.5 tabular-nums ${ganador ? 'text-white' : 'text-gray-400'}`}
-        >
+        <span className="flex shrink-0 items-center gap-1.5">
           {/* El ⓘ va junto al marcador del GANADOR y no en los dos: describe la serie, no
               a cada equipo, y repetido se leería dos veces. */}
           {administrativo && ganador && <IconoAdministrativo />}
-          {marcador}
+          <span
+            className={`min-w-7 rounded-md px-1.5 py-0.5 text-center font-heading text-sm font-bold tabular-nums ${
+              ganador ? 'bg-lqc-accent/15 text-white' : 'bg-white/5 text-gray-400'
+            }`}
+          >
+            {marcador}
+          </span>
         </span>
       )}
     </div>
@@ -89,7 +110,8 @@ export default function TarjetaSerie({
      (verificado el 2026-09-15 contra la clasificación); en los playoffs es el pase directo
      de los mejores sembrados a la ronda siguiente. */
   enPlayoffs: boolean
-  /* La final: borde de acento para que el ojo llegue ahí primero. */
+  /* La final: borde y sombra de acento, filo encendido y el trofeo del ganador, para que el
+     ojo llegue ahí primero. */
   destacada?: boolean
 }) {
   const estado = estadoSerie(partida)
@@ -97,35 +119,47 @@ export default function TarjetaSerie({
 
   return (
     <li
-      className={`rounded-xl border bg-black/30 p-4 text-sm backdrop-blur-sm ${
-        destacada ? 'border-lqc-accent/40 shadow-lg shadow-blue-900/30' : 'border-white/5'
+      className={`relative overflow-hidden rounded-xl border text-sm backdrop-blur-sm ${
+        destacada
+          ? 'border-lqc-accent/60 bg-gradient-to-br from-lqc-800/70 via-lqc-900/80 to-black shadow-lqc-lg'
+          : 'border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60'
       }`}
     >
+      {destacada && (
+        <div
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent to-transparent"
+          aria-hidden="true"
+        />
+      )}
       {estado === 'descansa' ? (
-        <div className="space-y-1">
+        <div className="space-y-1 px-3.5 py-3">
           <div className="break-words text-gray-100">{equipoQueDescansa(partida)}</div>
-          <div className="text-gray-400">
+          <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
             {enPlayoffs ? 'Pasa directo' : 'Sin rival · cuenta como victoria'}
           </div>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/5">
           <FilaEquipo
             nombre={partida.team1}
             marcador={partida.score1}
             ganador={hayResultado && partida.winner === partida.team1}
             administrativo={estado === 'administrativo'}
+            campeon={destacada && hayResultado && partida.winner === partida.team1}
           />
           <FilaEquipo
             nombre={partida.team2}
             marcador={partida.score2}
             ganador={hayResultado && partida.winner === partida.team2}
             administrativo={estado === 'administrativo'}
+            campeon={destacada && hayResultado && partida.winner === partida.team2}
           />
           {estado === 'por-jugar' && (
             /* gray-400 y no gray-500: sobre el azul del sitio gray-500 da 3,8:1, debajo de AA
                para texto chico (ver los contrastes del lienzo en AGENTS.md). */
-            <div className="text-xs uppercase tracking-wide text-gray-400">Por jugar</div>
+            <div className="px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
+              Por jugar
+            </div>
           )}
         </div>
       )}

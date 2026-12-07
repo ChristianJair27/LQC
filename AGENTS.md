@@ -647,6 +647,11 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».
+  Presentación (2026-12-07): panel de póster (`DecoradoPoster`), cada ronda con su ficha
+  de HUD y la final resaltada (borde cian, halo y trofeo en vez del ✓ del ganador). Entre
+  columnas, en `lg`, hay una línea con un chevron: **es decorado de columna, no una flecha
+  entre dos series**. El orden de las partidas no garantiza qué serie alimenta a cuál, así
+  que no se dibujan conectores tarjeta a tarjeta. En teléfono las rondas van apiladas.
 - **Resultados por serie** (`HistorialSeries`): entre la clasificación y el selector de
   temporada. Solo las rondas que **no** son playoffs (las otras ya están en el cuadro), una
   `<details>` plegada por ronda, la más reciente primero.
