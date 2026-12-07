@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Trophy, Calendar, Star, Users, UserPlus, ChevronRight } from 'lucide-react'
+import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award } from 'lucide-react'
 import { useState } from 'react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { SLUG_TORNEO } from '../lib/atak'
@@ -7,7 +7,7 @@ import Clasificacion from '../components/Clasificacion'
 import Emparejamientos from '../components/Emparejamientos'
 import BracketPlayoffs from '../components/BracketPlayoffs'
 import HistorialSeries from '../components/HistorialSeries'
-import { LineaCampeon } from '../components/Campeon'
+import { EmblemaEquipo, LineaCampeon } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
@@ -76,8 +76,18 @@ const BTN_TEMPORADA =
   `${BTN_TEMPORADA_BASE} bg-black/40 border border-blue-800/40 text-gray-400 ` +
   'hover:bg-blue-950/30 hover:border-blue-700/60 hover:text-gray-200'
 
+/* Desde el 2026-12-07 el activo va en el acento cian (antes azul de marca): sigue arriba del
+   hover del inactivo en fondo, borde y texto, y sin glow. */
 const BTN_TEMPORADA_ACTIVA =
-  `${BTN_TEMPORADA_BASE} bg-blue-950/60 border border-blue-500/70 text-white`
+  `${BTN_TEMPORADA_BASE} bg-lqc-accent/15 border border-lqc-accent/70 text-white`
+
+/* Chip de dato (fecha, equipos, premio), el mismo de la tarjeta del split. */
+const CHIP_DATO =
+  'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-gray-300'
+
+/* Tarjeta de cifra del archivo: póster en chico, con el filo cian arriba. */
+const TARJETA_CIFRA =
+  'relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-5 text-center backdrop-blur-sm md:p-6'
 
 export default function Torneos() {
   const [activeSeason, setActiveSeason] = useState("Otoño 2025")
@@ -361,7 +371,7 @@ export default function Torneos() {
                   Va acá y no dentro del `.map()`: un comentario entre llaves solo es comentario
                   JSX en posición de HIJO, y pegado antes del elemento raíz de un `=> ( … )` el
                   parser lo lee como código y descarrila el resto del archivo. */}
-              <div className="flex flex-wrap justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2 shadow-lqc backdrop-blur-md">
                 {tournaments.map((t) => (
                   <button
                     key={t.id}
@@ -380,64 +390,108 @@ export default function Torneos() {
         {/* Info principal del torneo seleccionado */}
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="text-center mb-16">
-              <h2 className="titulo-seccion titulo-centrado mb-4">{currentTournament.name}</h2>
-              <div className="flex flex-wrap justify-center gap-6 text-gray-400">
-                <span>{currentTournament.date}</span>
-                <span>•</span>
-                <span>{currentTournament.participants} equipos</span>
-                <span>•</span>
-                <span className="text-blue-400 font-medium">{currentTournament.prizePool}</span>
+            <div className="text-center mb-12 md:mb-16">
+              <h2 className="titulo-seccion titulo-centrado mb-6">{currentTournament.name}</h2>
+              <div className="flex flex-wrap justify-center gap-3">
+                <span className={CHIP_DATO}>
+                  <Calendar className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                  {currentTournament.date}
+                </span>
+                <span className={CHIP_DATO}>
+                  <Users className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                  {currentTournament.participants} equipos
+                </span>
+                <span className={CHIP_DATO}>
+                  <Award className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                  <span className="font-medium text-white">{currentTournament.prizePool}</span>
+                </span>
               </div>
             </div>
 
-            <div className="grid md:grid-cols-4 gap-8 mb-16">
-              <div className="bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 text-center">
-                <div className="text-4xl font-light text-white mb-2">{currentTournament.stats.matches}</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Partidos</div>
-              </div>
-              <div className="bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 text-center">
-                <div className="text-4xl font-light text-white mb-2">{currentTournament.stats.viewers}</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Espectadores pico</div>
-              </div>
-              <div className="bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 text-center">
-                <div className="text-4xl font-light text-white mb-2">{currentTournament.stats.duration}</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Duración</div>
-              </div>
-              <div className="bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 text-center">
-                <div className="text-4xl font-light text-white mb-2">{currentTournament.participants}</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Equipos</div>
-              </div>
+            {/* Cifras en Orbitron, como el marcador de la portada. 2×2 en teléfono: en una
+                sola columna eran cuatro tarjetas altas para cuatro números. */}
+            <div className="mb-16 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+              {[
+                { valor: currentTournament.stats.matches, etiqueta: 'Partidos' },
+                { valor: currentTournament.stats.viewers, etiqueta: 'Espectadores pico' },
+                { valor: currentTournament.stats.duration, etiqueta: 'Duración' },
+                { valor: currentTournament.participants, etiqueta: 'Equipos' }
+              ].map((c) => (
+                <div key={c.etiqueta} className={TARJETA_CIFRA}>
+                  <div
+                    className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent"
+                    aria-hidden="true"
+                  />
+                  {/* «8 semanas»: el número va grande y la unidad chica debajo; entera en
+                      Orbitron partía en dos renglones y estiraba las cuatro tarjetas. Solo
+                      se parte para pintar: el dato del array sigue igual. */}
+                  <div className="font-heading text-2xl font-black text-white [filter:drop-shadow(0_0_12px_rgba(0,212,255,0.35))] md:text-4xl">
+                    {String(c.valor).split(' ')[0]}
+                  </div>
+                  {String(c.valor).includes(' ') && (
+                    <div className="mt-1 text-sm text-gray-300">
+                      {String(c.valor).split(' ').slice(1).join(' ')}
+                    </div>
+                  )}
+                  <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+                    {c.etiqueta}
+                  </div>
+                </div>
+              ))}
             </div>
 
-            {/* Podio */}
-            <div className="max-w-2xl mx-auto space-y-6">
-              <div className="flex items-center justify-center gap-3 mb-6">
-                <Trophy className="w-6 h-6 text-blue-400" />
-                <h3 className="text-xl font-medium">Podio de la Temporada</h3>
+            {/* Podio: el campeón en tarjeta de póster con su emblema (el mismo de la portada,
+                en chico) y el subcampeón con el emblema sin medalla ni giro. «1°» en el acento
+                cian: antes iba en amarillo, fuera de la paleta. */}
+            <div className="max-w-2xl mx-auto">
+              <div className="mb-6 flex items-center justify-center gap-3">
+                <Trophy className="h-5 w-5 text-lqc-accent" aria-hidden="true" />
+                <h3 className="font-heading text-base font-bold uppercase tracking-[0.12em] md:text-lg">
+                  Podio de la Temporada
+                </h3>
               </div>
 
-              <div className="space-y-5">
-                <div className="flex items-center gap-5 bg-black/40 backdrop-blur-sm p-5 rounded-xl border border-white/5">
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-900/60 to-blue-800/40 flex items-center justify-center flex-shrink-0">
-                    <Trophy className="w-7 h-7 text-blue-300" />
+              <div className="space-y-4">
+                <div className="relative overflow-hidden rounded-2xl border border-lqc-accent/40 bg-gradient-to-br from-lqc-800/60 via-lqc-900/70 to-black/80 p-5 shadow-lqc-lg backdrop-blur-sm md:p-6">
+                  <DecoradoPoster halo="izquierda" esquinas={false} />
+                  <div className="relative flex items-center gap-4 md:gap-6">
+                    <EmblemaEquipo nombre={currentTournament.champion} tamano="chico" />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
+                        Campeón
+                      </div>
+                      <div className="mt-1 break-words font-heading text-xl font-black uppercase leading-tight tracking-[0.04em] text-white md:text-2xl">
+                        {currentTournament.champion}
+                      </div>
+                    </div>
+                    <div className="shrink-0 font-heading text-2xl font-black text-lqc-accent md:text-3xl">
+                      1°
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <div className="text-sm text-gray-400">Campeón</div>
-                    <div className="text-2xl font-medium">{currentTournament.champion}</div>
-                  </div>
-                  <div className="text-lg font-bold text-yellow-400">1°</div>
                 </div>
 
-                <div className="flex items-center gap-5 bg-black/30 backdrop-blur-sm p-5 rounded-xl border border-white/5">
-                  <div className="w-14 h-14 rounded-full bg-gray-800/50 flex items-center justify-center flex-shrink-0">
-                    <Star className="w-7 h-7 text-gray-300" />
+                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/40 to-black/60 p-5 backdrop-blur-sm md:p-6">
+                  <div className="relative flex items-center gap-4 md:gap-6">
+                    <div className="opacity-80">
+                      <EmblemaEquipo
+                        nombre={currentTournament.finalist}
+                        tamano="chico"
+                        conTrofeo={false}
+                        quieto
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">
+                        Subcampeón
+                      </div>
+                      <div className="mt-1 break-words font-heading text-lg font-bold uppercase leading-tight tracking-[0.04em] text-gray-200 md:text-xl">
+                        {currentTournament.finalist}
+                      </div>
+                    </div>
+                    <div className="shrink-0 font-heading text-2xl font-black text-gray-400 md:text-3xl">
+                      2°
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <div className="text-sm text-gray-400">Subcampeón</div>
-                    <div className="text-xl text-gray-200">{currentTournament.finalist}</div>
-                  </div>
-                  <div className="text-lg font-bold text-gray-400">2°</div>
                 </div>
               </div>
             </div>
@@ -467,37 +521,57 @@ export default function Torneos() {
           <div className="container mx-auto px-6 max-w-6xl">
             <h2 className="titulo-seccion mb-12">Historial de Temporadas</h2>
 
-            <div className="space-y-10">
+            {/* Una tarjeta de póster por temporada. Los emblemas van QUIETOS: tres girando a
+                la vez serían ruido (ver `quieto` en Campeon.tsx). */}
+            <div className="space-y-5">
               {tournaments.map((t) => (
                 <div
                   key={t.id}
-                  className="bg-black/30 backdrop-blur-sm p-8 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-300"
+                  className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-lqc-accent/40 md:p-8"
                 >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div>
-                      <div className="flex items-center gap-4 mb-3">
-                        <h3 className="text-2xl font-medium">{t.name}</h3>
-                        <span className="px-3 py-1 text-xs bg-gray-800/80 text-gray-300 rounded-full">
+                  <div
+                    className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                    <div className="min-w-0">
+                      <div className="mb-4 flex flex-wrap items-center gap-3">
+                        <h3 className="font-heading text-lg font-bold uppercase tracking-[0.06em] md:text-2xl">
+                          {t.name}
+                        </h3>
+                        <span className="rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300">
                           {t.status}
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-400">
-                        <span>{t.date}</span>
-                        <span>•</span>
-                        <span>{t.participants} equipos</span>
-                        <span>•</span>
-                        <span className="text-blue-400">{t.prizePool}</span>
+                      <div className="flex flex-wrap gap-2">
+                        <span className={CHIP_DATO}>
+                          <Calendar className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                          {t.date}
+                        </span>
+                        <span className={CHIP_DATO}>
+                          <Users className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                          {t.participants} equipos
+                        </span>
+                        <span className={CHIP_DATO}>
+                          <Award className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                          <span className="font-medium text-white">{t.prizePool}</span>
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-8 text-sm">
-                      <div>
-                        <div className="text-gray-400">Campeón</div>
-                        <div className="text-white font-medium">{t.champion}</div>
-                      </div>
-                      <div>
-                        <div className="text-gray-400">Subcampeón</div>
-                        <div className="text-gray-300">{t.finalist}</div>
+                    <div className="flex shrink-0 items-center gap-4 border-t border-white/10 pt-5 lg:w-[22rem] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                      <EmblemaEquipo nombre={t.champion} tamano="chico" quieto />
+                      <div className="min-w-0 flex-1 text-sm">
+                        <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
+                          Campeón
+                        </div>
+                        <div className="mt-1 break-words font-heading text-base font-bold uppercase tracking-[0.04em] text-white">
+                          {t.champion}
+                        </div>
+                        <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">
+                          Subcampeón
+                        </div>
+                        <div className="mt-1 break-words text-gray-300">{t.finalist}</div>
                       </div>
                     </div>
                   </div>

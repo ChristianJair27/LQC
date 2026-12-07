@@ -641,7 +641,7 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   (`iniciales()`: «2 DOPE» → «2D», «Nephyx Esports» → «NE», una sola palabra → sus dos
   primeros caracteres). Tiene `tamano` (`grande` en la portada, `chico` en `/torneos`),
   `conTrofeo` (la medalla, solo para un campeón) y `quieto` (sin giro, cuando hay varios en
-  pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
+  pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los tres campeones `quieto`). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
   el día que exista una fuente; si la imagen falla, vuelve al monograma. Hoy nadie lo pasa: no
   inventes ni descargues logos.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
