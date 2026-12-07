@@ -740,33 +740,113 @@ export default function Home() {
         )}
 
         {/* Generador de carta de jugador.
-            VA DESPUÉS DEL CTA DE REGISTRO Y CON MENOS PESO, a propósito. La acción que la
-            portada quiere sigue siendo registrarse (ver el comentario de esa sección), así
-            que esta no repite su tarjeta con gradiente ni su botón primario: usa el
-            encabezado de sección con barrita —el mismo de Transmisión y Patrocinadores— y
-            el CTA SECUNDARIO. Si algún día se le sube la jerarquía, hay dos primarios
-            compitiendo en la misma página y el de registro pierde.
-            Sin fondo tintado por el ritmo que fija el comentario de Patrocinadores: el CTA
-            de registro ya es la banda tintada y dos seguidas se leerían como una sola. */}
+            DESDE EL 2026-12-06 ES UNA INVITACIÓN, no un párrafo con un botón: el dueño dijo que
+            «casi ni se nota» y no comunicaba que detrás hay algo divertido. Tarjeta de póster
+            con un mazo de cartas de muestra a la derecha y los tres pasos en sustantivos.
+            LA JERARQUÍA DEL BOTÓN DEPENDE DE LA CONVOCATORIA, y es la regla de siempre dicha
+            de otra forma: una sola acción primaria por pantalla. Con inscripciones ABIERTAS la
+            primaria es «Registrarme» (hero y «¿Vas a competir?») y esta queda SECUNDARIA para
+            no competirle. Con inscripciones CERRADAS —hoy— esos dos CTA no se pintan y esta es
+            la única acción de la portada, así que lleva el primario del canon.
+            Sin fondo tintado de sección: la tarjeta ya trae su propio fondo. */}
         <Reveal>
           <section className="py-20">
             <div className="container mx-auto px-6 max-w-6xl">
               <h2 className="titulo-seccion mb-12">Armá tu carta de jugador</h2>
 
-              <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
-                <p className="text-lg text-gray-300 leading-relaxed md:max-w-2xl">
-                  Elegí tu campeón, poné tu nick y descargá una carta con los colores del LQC
-                  para compartir en tus redes.
-                </p>
+              {/* `group` engancha el abanico del mazo al pasar el mouse por la tarjeta entera. */}
+              <div className="group relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md">
+                <div aria-hidden="true">
+                  <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_28px,rgba(0,102,255,0.08)_28px,rgba(0,102,255,0.08)_30px)]" />
+                  <div className="absolute -right-1/4 top-1/2 h-[170%] w-[80%] -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.18),transparent_62%)]" />
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/70 to-transparent" />
+                </div>
 
-                <Link
-                  to="/carta"
-                  className={`${CLASE_CTA_SECUNDARIO} w-full shrink-0 sm:w-auto`}
-                >
-                  <IdCard className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  Crear mi carta
-                  <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
-                </Link>
+                <div className="relative grid items-center gap-10 p-8 md:grid-cols-[1fr_auto] md:gap-12 md:p-12">
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs uppercase tracking-[0.3em] text-lqc-accent">
+                      Carta de jugador
+                    </p>
+                    <p className="mt-4 text-lg text-gray-200 leading-relaxed md:max-w-xl">
+                      Elegí tu campeón, poné tu nick y descargá una carta con los colores del LQC
+                      para compartir en tus redes.
+                    </p>
+
+                    {/* Los tres pasos, en SUSTANTIVOS: el texto de arriba ya dice qué hacer, y
+                        así esta lista no toma partido entre «elegí» y «elige». */}
+                    <ol className="mt-8 grid gap-3 sm:grid-cols-3">
+                      {['Tu campeón', 'Tu nick', 'Tu carta en PNG'].map((paso, i) => (
+                        <li
+                          key={paso}
+                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3"
+                        >
+                          <span
+                            className="font-heading text-lg font-black text-lqc-accent [filter:drop-shadow(0_0_8px_rgba(0,212,255,0.5))]"
+                            aria-hidden="true"
+                          >
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span className="text-sm font-medium text-gray-100">{paso}</span>
+                        </li>
+                      ))}
+                    </ol>
+
+                    <Link
+                      to="/carta"
+                      className={`${INSCRIPCIONES_ABIERTAS ? CLASE_CTA_SECUNDARIO : CLASE_CTA_PRIMARIO} mt-8 w-full sm:w-auto`}
+                    >
+                      <IdCard className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      Crear mi carta
+                      <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
+
+                  {/* EL MAZO: tres cartas de muestra hechas con CSS, todo `aria-hidden` —es una
+                      ilustración, no contenido—. No usa arte de campeones: eso pediría imágenes
+                      de Riot en la portada, con su aviso legal, que vive en /carta. «TU NICK» es
+                      un rótulo de muestra, no un dato.
+                      En teléfono va ARRIBA del texto (`order-first`): es el gancho visual.
+                      Movimiento: la carta del frente flota (`carta-flota`) y un brillo la cruza
+                      cada tanto (`carta-brillo`); las dos de atrás se abren en abanico en hover.
+                      Las dos animaciones son ciclos que terminan donde empiezan, así que la manta
+                      de `prefers-reduced-motion` las deja en reposo (ver index.css). */}
+                  <div
+                    className="relative order-first mx-auto h-64 w-56 md:order-none md:h-80 md:w-64"
+                    aria-hidden="true"
+                  >
+                    <div className="absolute inset-x-6 top-4 bottom-4 rounded-2xl border border-lqc-accent/20 bg-gradient-to-br from-lqc-700/60 to-lqc-900/90 shadow-lqc transition-transform duration-500 [transform:rotate(-11deg)_translateX(-22px)] group-hover:[transform:rotate(-17deg)_translateX(-44px)]" />
+                    <div className="absolute inset-x-6 top-4 bottom-4 rounded-2xl border border-lqc-accent/20 bg-gradient-to-br from-lqc-600/50 to-lqc-900/90 shadow-lqc transition-transform duration-500 [transform:rotate(9deg)_translateX(22px)] group-hover:[transform:rotate(15deg)_translateX(44px)]" />
+
+                    <div className="carta-flota absolute inset-x-6 top-4 bottom-4">
+                      <div className="relative h-full w-full overflow-hidden rounded-2xl border border-lqc-accent/60 bg-gradient-to-b from-lqc-700 via-lqc-900 to-black shadow-lqc-lg">
+                        {/* «Arte»: la copa sobre un halo, en el lugar donde va el campeón. */}
+                        <div className="absolute inset-x-0 top-0 h-3/5 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.35),transparent_70%)]" />
+                        <img
+                          src="/assets/logo-copa.webp"
+                          alt=""
+                          loading="lazy"
+                          className="absolute left-1/2 top-[14%] h-[42%] w-auto -translate-x-1/2 object-contain opacity-90"
+                        />
+                        <img
+                          src="/assets/2 LQC.png"
+                          alt=""
+                          loading="lazy"
+                          className="absolute left-3 top-2 h-8 w-auto object-contain"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 p-4">
+                          <div className="h-px w-full bg-gradient-to-r from-lqc-accent/80 to-transparent" />
+                          <p className="mt-3 font-heading text-xl font-black uppercase tracking-[0.06em] text-white md:text-2xl">
+                            Tu nick
+                          </p>
+                          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-accent">
+                            Tu campeón
+                          </p>
+                        </div>
+                        <div className="carta-brillo absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </section>

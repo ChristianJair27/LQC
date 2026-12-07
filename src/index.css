@@ -737,6 +737,39 @@
   .emblema-giro {
     animation: emblema-giro 10s linear infinite;
   }
+
+  /* El mazo de la sección de la carta (Home.tsx). La carta del frente FLOTA (sube 10 px y
+     vuelve: 0 % y 100 % son el reposo) y un BRILLO la cruza en diagonal. El brillo arranca y
+     termina FUERA de la carta —a la izquierda y a la derecha—, invisible en los dos extremos:
+     el reinicio no se ve y la manta de movimiento reducido lo deja afuera, o sea apagado.
+     El `skewX` va DENTRO del keyframe y no como utilidad `-skew-x-*`: las dos escriben
+     `transform` y la animación pisaría a la clase. */
+  .carta-flota {
+    animation: carta-flota 6s ease-in-out infinite;
+  }
+
+  .carta-brillo {
+    transform: skewX(-12deg);
+    animation: carta-brillo 7s ease-in-out infinite;
+  }
+}
+
+@keyframes carta-flota {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes carta-brillo {
+  0%, 60% {
+    transform: translateX(0) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-12deg);
+  }
 }
 
 @keyframes texto-barrido {

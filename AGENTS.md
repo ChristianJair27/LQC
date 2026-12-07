@@ -712,7 +712,12 @@ página compone una tarjeta con el arte y la descarga como PNG. El catálogo y e
 campeones salen de **Riot Data Dragon** vía `src/lib/datadragon.ts` (~173 campeones); el
 render final se arma en un **`<canvas>`** y se baja con `toBlob()`. Incluye el **aviso
 legal de Riot** obligatorio (contenido no endosado por Riot). Se llega desde el **Home**
-(CTA) y desde el **footer**. Trampas de canvas: ver
+(CTA) y desde el **footer**. Desde el 2026-12-06 el CTA de la portada es una tarjeta de
+póster con un **mazo de cartas de muestra hecho en CSS** (sin arte de Riot: el aviso legal vive
+en `/carta`), los tres pasos en sustantivos y un botón cuya **jerarquía depende de
+`INSCRIPCIONES_ABIERTAS`**: secundario con la convocatoria abierta (la primaria es
+«Registrarme»), primario del canon con la convocatoria cerrada, cuando es la única acción de la
+portada. Trampas de canvas: ver
 [Animación y movimiento](#animación-y-movimiento).
 
 ## Scroll y animaciones
