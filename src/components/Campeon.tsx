@@ -181,7 +181,9 @@ export function BloqueCampeon({
 
   return (
     <section className="py-20">
-      <div className="container mx-auto px-6 max-w-5xl">
+      {/* `max-w-6xl`, el borde de Transmisión, Carta y Patrocinadores: con el 5xl de antes
+          el título quedaba corrido respecto del de Transmisión, justo arriba. */}
+      <div className="container mx-auto px-6 max-w-6xl">
         <h2 className="titulo-seccion mb-8">Campeón del Split Otoño 2026</h2>
 
         <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md">
