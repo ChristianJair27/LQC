@@ -72,8 +72,10 @@ export default function HistorialSeries({ partidas }: { partidas: PartidaBracket
                 />
                 {/* `list-none` + el pseudo de webkit apagan el triángulo nativo, que no se
                     puede estilizar; lo reemplaza el chevron, que gira al abrir.
-                    El anillo de foco va explícito: index.css solo se lo da a <button>. */}
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 sm:px-5 [&::-webkit-details-marker]:hidden">
+                    El anillo de foco va explícito: index.css solo se lo da a <button>. Y va
+                    `ring-inset`: el <details> lleva `overflow-hidden` y recortaría un anillo
+                    hacia afuera, que es lo que pasaba. */}
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lqc-accent/60 sm:px-5 [&::-webkit-details-marker]:hidden">
                   <span className="flex min-w-0 items-center gap-3 sm:gap-4">
                     {/* El número en ficha, como el marcador de una tarjeta. Decorado: el
                         texto de al lado ya dice «Ronda N». */}
