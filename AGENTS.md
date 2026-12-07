@@ -564,6 +564,24 @@ En la portada el bloque compacto muestra **el grupo puntero completo**, no «el 
 cortar en cinco partiría un empate al medio. Pasado un tope de **8** no nombra a nadie —
 dice cuántos son y enlaza a `/torneos`.
 
+**Presentación desde el 2026-12-06** (el dueño dijo que la tabla «ni siquiera la entiendo»;
+la lógica de arriba no se tocó):
+
+- **Compacta (portada):** un marcador grande a la izquierda —«Puntaje más alto», el número,
+  «N equipos en la punta»— y a la derecha el grupo puntero con rótulos de columna
+  (`Equipo` / `V-D`). Debajo, **«Le siguen»**: el resto resumido por escalones de puntos
+  («18 pts · 4 equipos»), sin nombrar a nadie; reemplaza al «+ N equipos» suelto. Pie con la
+  leyenda en palabras y el enlace a la tabla completa como secundario. **Sin números de
+  puesto en la portada**, a propósito: pondrían un «1» junto a otro equipo justo debajo del
+  bloque del campeón.
+- **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
+  símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en insignia, «=» en insignia punteada
+  (`gray-300`, antes `gray-600`, que no llegaba a AA), barra de puntos bajo cada nombre contra
+  el puntaje más alto, y el grupo de puntos más alto con filo cian a la izquierda.
+- **Ni corona, ni trofeo, ni «líder/campeón» en la tabla**: al cierre del split el campeón
+  sale 4.º. (La cadena «Líder» del bloque compacto con un único equipo arriba es anterior y
+  se conservó.)
+
 **Ese bloque dice «N equipos en la punta», nunca «N equipos empatados».** El grupo puntero
 se arma por PUNTOS, y por puntos hoy entran cinco 2-0 y un 2-1; llamarlos empatados diría
 lo contrario de lo que `/torneos` declara a dos clics, donde ese 2-1 lleva su propio
