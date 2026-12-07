@@ -1,7 +1,8 @@
 /* El decorado de las «tarjetas de póster» del sitio: franjas diagonales, un halo de luz, el
    filo cian de arriba y, si se pide, las cuatro esquinas de HUD. Nació en la portada (bloque
-   del campeón y sección de la carta, que lo llevan escrito en línea desde antes) y se
-   extrajo acá en el pase de /torneos (2026-12-06) para no copiarlo una tercera vez.
+   del campeón y sección de la carta) y se extrajo acá en el pase de /torneos (2026-12-06);
+   desde el 2026-12-07 los cuatro sitios lo usan, ninguno lo lleva escrito en línea. La carta
+   tenía el halo al 0.18 y se igualó al 0.16 de acá: la diferencia no se ve.
 
    Cómo se usa: la tarjeta lleva `relative overflow-hidden` y su contenido va en un hijo
    `relative`, para pintarse POR ENCIMA de este decorado (los dos son posicionados y el

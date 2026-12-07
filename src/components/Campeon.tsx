@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
 import { marcadorDelCampeon } from '../lib/bracket'
+import DecoradoPoster from './DecoradoPoster'
 
 /* El campeón del split, en dos formas. SOLO presentación: el campeonato lo deriva la
    página con `campeonDe(partidas)` (lib/bracket.ts) a partir de la FINAL del bracket, no
@@ -157,9 +158,6 @@ const CLASE_ENLACE_CUADRO =
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
-/* Esquina de HUD: una «L» de 2 px en cian. Cuatro, una por esquina de la tarjeta. */
-const ESQUINA = 'pointer-events-none absolute h-5 w-5 border-lqc-accent/70'
-
 /* PORTADA. Sección completa, con su <section> y su <h2> ADENTRO por la regla de siempre:
    sin campeón no queda un encabezado colgado. Sin esqueleto, a propósito: mientras carga
    no se sabe si hay campeón —el 99 % del año no lo hay— y un bloque gris en cada visita
@@ -192,22 +190,17 @@ export function BloqueCampeon({
         <h2 className="titulo-seccion mb-8">Campeón del Split Otoño 2026</h2>
 
         <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md">
-          {/* Decorado, todo `aria-hidden`: franjas, halo, filo superior, monograma gigante de
-              fondo y las cuatro esquinas de HUD. */}
-          <div aria-hidden="true">
-            <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_28px,rgba(0,102,255,0.08)_28px,rgba(0,102,255,0.08)_30px)]" />
-            <div className="absolute -left-1/4 top-1/2 h-[160%] w-[90%] -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.16),transparent_62%)]" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/70 to-transparent" />
-            {/* El monograma gigante va en CONTORNO al 10 %: textura, no texto. Del lado
-                derecho y cortado por el borde, como las letras de fondo del sitio. */}
-            <span className="absolute -bottom-10 -right-4 select-none font-heading text-[11rem] font-black leading-none text-transparent [-webkit-text-stroke:2px_rgba(0,212,255,0.10)] md:text-[16rem]">
-              {iniciales(campeonato.campeon)}
-            </span>
-            <span className={`${ESQUINA} left-3 top-3 border-l-2 border-t-2`} />
-            <span className={`${ESQUINA} right-3 top-3 border-r-2 border-t-2`} />
-            <span className={`${ESQUINA} bottom-3 left-3 border-b-2 border-l-2`} />
-            <span className={`${ESQUINA} bottom-3 right-3 border-b-2 border-r-2`} />
-          </div>
+          {/* Decorado de póster compartido (franjas, halo, filo superior y esquinas de HUD). */}
+          <DecoradoPoster halo="izquierda" />
+          {/* El monograma gigante va en CONTORNO al 10 %: textura, no texto. Del lado derecho y
+              cortado por el borde, como las letras de fondo del sitio. Es propio del campeón,
+              no del decorado compartido. */}
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-10 -right-4 select-none font-heading text-[11rem] font-black leading-none text-transparent [-webkit-text-stroke:2px_rgba(0,212,255,0.10)] md:text-[16rem]"
+          >
+            {iniciales(campeonato.campeon)}
+          </span>
 
           <div className="relative grid items-center gap-8 p-8 text-center md:grid-cols-[auto_1fr] md:gap-12 md:p-12 md:text-left">
             <EmblemaEquipo nombre={campeonato.campeon} logoUrl={logoUrl} />

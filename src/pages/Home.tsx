@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Reveal from '../components/Reveal'
 import Clasificacion from '../components/Clasificacion'
 import { BloqueCampeon } from '../components/Campeon'
+import DecoradoPoster from '../components/DecoradoPoster'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe } from '../lib/bracket'
@@ -806,11 +807,7 @@ export default function Home() {
 
               {/* `group` engancha el abanico del mazo al pasar el mouse por la tarjeta entera. */}
               <div className="group relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md">
-                <div aria-hidden="true">
-                  <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_28px,rgba(0,102,255,0.08)_28px,rgba(0,102,255,0.08)_30px)]" />
-                  <div className="absolute -right-1/4 top-1/2 h-[170%] w-[80%] -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.18),transparent_62%)]" />
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/70 to-transparent" />
-                </div>
+                <DecoradoPoster halo="derecha" esquinas={false} />
 
                 <div className="relative grid items-center gap-10 p-8 md:grid-cols-[1fr_auto] md:gap-12 md:p-12">
                   <div className="min-w-0">
