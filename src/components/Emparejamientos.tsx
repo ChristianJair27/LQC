@@ -71,8 +71,10 @@ function contar(n: number, singular: string, plural: string): string {
    'jugada' es el único con color, y es azul de marca porque es el único que trae
    información nueva (un marcador). Los otros dos van en el gris neutro que la página ya
    usa para el badge de inscripciones cerradas. */
+/* Forma de ficha (mono, esquinas apenas redondeadas), la misma que las fichas de ronda del
+   cuadro de playoffs; los colores no cambiaron. */
 const CHIP_BASE =
-  'shrink-0 rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wide'
+  'shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.15em]'
 
 const CHIP: Record<EstadoPartida, string> = {
   'por-jugar': `${CHIP_BASE} border-gray-700/60 bg-gray-900/70 text-gray-400`,
@@ -88,7 +90,9 @@ const ETIQUETA: Record<EstadoPartida, string> = {
 
 /* Una fila de equipo dentro de la tarjeta. `ganador` solo se pasa en las partidas
    jugadas: en las pendientes NADIE va resaltado, que es lo que evita sugerir un favorito
-   donde todavía no se jugó nada. */
+   donde todavía no se jugó nada.
+   Mismo lenguaje que TarjetaSerie (2026-12-07): cada equipo es una franja, la del ganador
+   con filo cian y fondo apenas encendido, y el marcador en una caja. */
 function FilaEquipo({
   nombre,
   marcador,
@@ -99,7 +103,11 @@ function FilaEquipo({
   ganador: boolean
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
+    <div
+      className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
+        ganador ? 'bg-lqc-accent/[0.07] shadow-[inset_3px_0_0_0_#00d4ff]' : ''
+      }`}
+    >
       {/* `min-w-0` + `break-words`: la misma defensa que documenta la celda de equipo de
           Clasificacion.tsx. Los nombres los escribe un capitán al registrarse y no tienen
           tope de largo; un flex item arranca en `min-width: auto`, así que una sola palabra
@@ -107,19 +115,25 @@ function FilaEquipo({
           horizontal a 375px. Hoy el token más largo es «BreakersStorm» y entra de sobra:
           esto es el guardarraíl, no un arreglo. */}
       <span
-        className={`flex min-w-0 items-baseline gap-2 break-words ${ganador ? 'text-white' : 'text-gray-300'}`}
+        className={`flex min-w-0 items-center gap-2 break-words ${
+          ganador ? 'font-medium text-white' : 'text-gray-300'
+        }`}
       >
         {nombre}
         {ganador && (
           <>
             <span className="sr-only">(ganó)</span>
-            <Check className="h-4 w-4 shrink-0 self-center text-lqc-accent" aria-hidden="true" />
+            <Check className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
           </>
         )}
       </span>
       {/* `!== null` y no un truthy: un 0 es un marcador válido y con `&&` desaparecería. */}
       {marcador !== null && (
-        <span className={`shrink-0 tabular-nums ${ganador ? 'text-white' : 'text-gray-400'}`}>
+        <span
+          className={`min-w-7 shrink-0 rounded-md px-1.5 py-0.5 text-center text-sm font-bold tabular-nums ${
+            ganador ? 'bg-lqc-accent/15 text-white' : 'bg-white/5 text-gray-400'
+          }`}
+        >
           {marcador}
         </span>
       )}
@@ -131,25 +145,27 @@ function Tarjeta({ partida }: { partida: PartidaBracket }) {
   const estado = estadoDe(partida)
 
   return (
-    <li className="rounded-2xl border border-white/5 bg-black/30 p-5 backdrop-blur-sm">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs uppercase tracking-wide text-gray-400">
+    <li className="overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 text-sm backdrop-blur-sm">
+      <div className="flex items-center justify-between gap-3 border-b border-white/5 bg-black/30 px-3.5 py-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
           Partida {partida.matchNumber}
         </span>
         <span className={CHIP[estado]}>{ETIQUETA[estado]}</span>
       </div>
 
-      <div className="mt-3 space-y-2 border-t border-white/5 pt-3">
+      <div className="divide-y divide-white/5">
         {estado === 'descansa' ? (
-          <>
+          <div className="space-y-1 px-3.5 py-3">
             <div className="break-words text-gray-100">{equipoQueDescansa(partida)}</div>
             {/* El BYE NO es «no pasó nada»: comprobado contra el endpoint de
                 clasificación el 2026-09-15, suma una victoria y 3 puntos igual que
                 ganar. Los tres equipos que descansaron aparecen en la tabla con una
                 victoria más de las que tienen en el bracket. Sin esta línea, alguien
                 que compare las dos secciones concluye que una de las dos miente. */}
-            <div className="text-sm text-gray-400">Sin rival · cuenta como victoria</div>
-          </>
+            <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
+              Sin rival · cuenta como victoria
+            </div>
+          </div>
         ) : (
           <>
             <FilaEquipo
@@ -180,7 +196,7 @@ function Esqueleto() {
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
-            className="h-32 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]"
+            className="h-32 animate-pulse rounded-xl border border-white/10 bg-white/[0.03]"
           />
         ))}
       </div>

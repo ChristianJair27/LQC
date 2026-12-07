@@ -43,7 +43,7 @@ export function LeyendaAdministrativo() {
    va resaltado.
    Desde el 2026-12-06 cada equipo es una FRANJA, como en un cuadro de esports: la del
    ganador lleva filo cian a la izquierda y fondo apenas encendido, y el marcador va en una
-   caja en Orbitron. `campeon` es el ganador de la FINAL: en lugar de la palomita lleva el
+   caja (en Inter: ver abajo). `campeon` es el ganador de la FINAL: en lugar de la palomita lleva el
    trofeo (el lector de pantalla sigue oyendo «(ganó)»; la final es la tarjeta destacada y su
    columna ya dice «Final»). */
 function FilaEquipo({
