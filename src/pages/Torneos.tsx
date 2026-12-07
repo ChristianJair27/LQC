@@ -5,8 +5,12 @@ import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { SLUG_TORNEO } from '../lib/atak'
 import Clasificacion from '../components/Clasificacion'
 import Emparejamientos from '../components/Emparejamientos'
+import BracketPlayoffs from '../components/BracketPlayoffs'
+import HistorialSeries from '../components/HistorialSeries'
+import { LineaCampeon } from '../components/Campeon'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
+import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
 
 /* Los dos CTA del bloque destacado, con el canon de AGENTS.md. Son copia de las constantes
    homónimas de Home.tsx —no están exportadas allá y el cambio no podía tocar ese archivo—,
@@ -87,6 +91,12 @@ export default function Torneos() {
      y cada uno falla por su cuenta. Que la clasificación no cargue no tiene por qué
      llevarse puestos los emparejamientos, ni al revés — cada sección degrada sola. */
   const { partidas, cargando: cargandoBracket } = useBracketAtak()
+
+  /* Lo que el cierre del split deriva del MISMO bracket (ver lib/bracket.ts). Los dos
+     quedan en null/false mientras carga y si la API falla, y con eso la página se ve
+     exactamente como durante el suizo: sin campeón, con <Emparejamientos>. */
+  const campeonato = partidas === null ? null : campeonDe(partidas)
+  const hayPlayoffs = partidas !== null && rondasDePlayoffs(partidas).length > 0
 
   const tournaments = [
     {
@@ -183,8 +193,10 @@ export default function Torneos() {
             Reusa la tarjeta de gradiente que AGENTS.md marca como canon, que es la misma que
             llevaba la sección «Próxima Temporada» del final: esa se eliminó y su tratamiento
             se muda acá, así que la página no pierde el bloque destacado, lo asciende.
-            Sin campeón ni subcampeón, a diferencia de las tarjetas del historial: el torneo
-            está en curso y todavía no hay podio que mostrar. */}
+            CAMPEÓN (desde el 2026-12-06): durante el split la tarjeta no lo llevaba porque no
+            había podio que mostrar. Ahora lo pinta <LineaCampeon> debajo del <h2>, y SOLO
+            cuando el bracket trae una final con ganador (`campeonDe`). Si la API falla o el
+            split siguiente arranca, la tarjeta vuelve sola a verse sin campeón. */}
         <section className="pb-20">
           <div className="container mx-auto px-6 max-w-4xl">
             <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-8 md:p-12 shadow-2xl shadow-black/50 text-center">
@@ -227,6 +239,8 @@ export default function Torneos() {
               )}
 
               <h2 className="mt-6 text-3xl md:text-5xl font-light">LQC Split Otoño 2026</h2>
+
+              {campeonato && <LineaCampeon campeonato={campeonato} />}
 
               {/* Los dos datos duros, con el mismo separador «•» que ya usan las filas de
                   metadatos de esta página. El punto va con `aria-hidden`: es decoración, y sin
@@ -303,8 +317,13 @@ export default function Torneos() {
             clasificación, y ese orden es deliberado: el emparejamiento es más PRESENTE
             que la tabla —es lo que se juega esta semana— y la tabla es el acumulado.
             Como la clasificación, el <section> y el <h2> viven DENTRO del componente:
-            si la API falla no queda un encabezado colgado sobre un hueco. */}
-        <Emparejamientos partidas={partidas} cargando={cargandoBracket} />
+            si la API falla no queda un encabezado colgado sobre un hueco.
+            CON PLAYOFFS (desde el 2026-12-06) se oculta EN SU LUGAR y toma su sitio el cuadro
+            de arriba: «la ronda en curso» deja de tener sentido cuando lo que hay es una
+            llave, y sin esto mostraba la final como «Ronda 13». Mientras el bracket carga
+            `hayPlayoffs` es false, así que el esqueleto de espera sigue siendo el suyo. */}
+        <BracketPlayoffs partidas={partidas} />
+        {!hayPlayoffs && <Emparejamientos partidas={partidas} cargando={cargandoBracket} />}
 
         {/* CLASIFICACIÓN EN VIVO. Va acá por la misma razón que el bloque de arriba: es
             presente, y todo lo que sigue —el selector, el podio, el historial— es archivo.
@@ -314,6 +333,11 @@ export default function Torneos() {
             El <section> y el <h2> viven DENTRO del componente: si la API falla no queda un
             encabezado colgado sobre un hueco, no se pinta nada. Ver Clasificacion.tsx. */}
         <Clasificacion variante="completa" torneo={torneo} cargando={cargando} />
+
+        {/* RESULTADOS POR SERIE (desde el 2026-12-06). Último bloque del presente, antes de
+            que empiece el archivo: el detalle va después del acumulado. Las rondas de
+            playoffs no se repiten acá (están en el cuadro). Sin datos no pinta nada. */}
+        <HistorialSeries partidas={partidas} />
 
         {/* Selector de Temporada */}
         <section className="py-16 bg-black/20">
@@ -429,9 +453,9 @@ export default function Torneos() {
             la API pública de ATAK y no con un iframe, en su propia sección pegada al split
             (ver más arriba), que es mejor lugar que una pestaña. La barra NO vuelve por eso:
             una barra de tres pestañas con una sola viva es peor que una sección sola.
-            «Brackets» sigue sin fuente: la API pública expone la clasificación y los equipos,
-            no el cuadro. «Estadísticas» nunca tuvo contenido. Cuando ATAK exponga el bracket,
-            se decide ahí si vuelve la barra o si va otra sección al lado de esta. */}
+            «Brackets» volvió el 2026-12-06 por el mismo camino: el endpoint /bracket de ATAK
+            alimenta <BracketPlayoffs> y <HistorialSeries>, cada uno en su sección, más arriba.
+            «Estadísticas» nunca tuvo contenido. La barra sigue sin volver. */}
 
         {/* Historial resumido */}
         <section className="py-20 bg-black/20">

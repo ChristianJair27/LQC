@@ -14,7 +14,10 @@ contenido **público** vive en los componentes.
    posiciones** real del torneo en curso, y `/torneos` además los **emparejamientos de la
    ronda**, leyendo la **API pública de ATAK.GG** —no una base nuestra— con
    `obtenerTorneo()` y `obtenerBracket()` de `src/lib/atak.ts` — ver
-   [Clasificación en vivo](#clasificación-en-vivo-desde-el-2026-09-15).
+   [Clasificación en vivo](#clasificación-en-vivo-desde-el-2026-09-15). Desde el
+   **2026-12-06**, con el split cerrado, el mismo bracket alimenta además el **campeón**
+   (en `/` y en `/torneos`), el **cuadro de playoffs** y los **resultados por serie** — ver
+   [Cierre del split](#cierre-del-split-desde-el-2026-12-06).
 
 Ninguna otra página pública lee nada.
 
@@ -500,10 +503,18 @@ tipo no los recoge).
 | `src/hooks/useTorneoAtak.ts` | Sondeo cada **30 s** (con 15 s de caché del lado del servidor, más seguido no traería nada nuevo). |
 | `src/components/Clasificacion.tsx` | **Solo presentación.** Variantes `completa` (tabla de los 19) y `compacta` (bloque de portada). |
 | `src/hooks/useBracketAtak.ts` | Sondeo del **bracket**, 30 s, gemelo del anterior. |
-| `src/components/Emparejamientos.tsx` | **Solo presentación.** La ronda en curso, en `/torneos`. |
+| `src/components/Emparejamientos.tsx` | **Solo presentación.** La ronda en curso, en `/torneos`. Se oculta cuando hay playoffs. |
+| `src/lib/bracket.ts` | Lectura del bracket para el cierre del split, sin React: `rondasDePlayoffs`, `estadoSerie` (4 estados), `campeonDe`. Ver [Cierre del split](#cierre-del-split-desde-el-2026-12-06). |
+| `src/components/Campeon.tsx` | **Solo presentación.** `BloqueCampeon` (portada) y `LineaCampeon` (tarjeta del split de `/torneos`). |
+| `src/components/BracketPlayoffs.tsx` | **Solo presentación.** El cuadro de playoffs, en `/torneos`, en el lugar de los emparejamientos. |
+| `src/components/HistorialSeries.tsx` | **Solo presentación.** Las rondas del suizo serie por serie, plegadas, en `/torneos`. |
+| `src/components/TarjetaSerie.tsx` | La tarjeta de una serie que comparten los dos de arriba, con el ⓘ de los resultados administrativos. |
 
 **Son DOS sondeos, no uno.** Van a endpoints distintos y cada uno falla por su cuenta: que
-la clasificación no cargue no se lleva puestos los emparejamientos, ni al revés.
+la clasificación no cargue no se lleva puestos los emparejamientos, ni al revés. Desde el
+2026-12-06 la **portada** también corre los dos: el del bracket alimenta el bloque del
+campeón. Pide `/bracket` cada 30 s todo el año para un bloque que solo existe después de la
+final; es el precio de no tener un campo que diga «terminó» en ese endpoint.
 
 **El hook lo llama la PÁGINA, no el componente.** En `/torneos` hay dos consumidores del
 mismo torneo —la tabla y el conteo de equipos del bloque destacado—, y con el fetch dentro
@@ -564,9 +575,10 @@ número. Las dos pantallas se contradecirían y la que más se ve es la portada.
 GET https://atakback.revolution505.com/api/public/v1/tournaments/<slug>/bracket
 ```
 
-Devuelve **todas las partidas de todas las rondas**; el sitio pinta **solo la ronda en curso**, en
-una sección que va **entre la tarjeta del split y la clasificación** — el emparejamiento es
-más presente que la tabla.
+Devuelve **todas las partidas de todas las rondas**. Durante el suizo el sitio pinta **solo la
+ronda en curso**, en una sección que va **entre la tarjeta del split y la clasificación** — el
+emparejamiento es más presente que la tabla. Con playoffs esa sección se oculta y en su lugar
+va el cuadro completo (ver [Cierre del split](#cierre-del-split-desde-el-2026-12-06)).
 
 **Tres trampas de estos datos, y las tres publican mentiras si se ignoran:**
 
@@ -592,8 +604,57 @@ descartó «la de mayor número con alguna partida sin ganador» porque **retroc
 ronda vieja le faltara cargar un resultado, presentaría una ronda ya cerrada como la actual.
 Con `max` el caso «el suizo terminó» se resuelve solo.
 
-**No se pintan `gameId` ni `gameRegion`** (solo vienen en las jugadas y no los muestra
-ninguna pantalla), ni el bracket completo de las 3 rondas.
+**No se pintan `gameId`, `gameRegion` ni `scheduledAt`** (no los muestra ninguna
+pantalla). El bracket completo **sí**, desde el cierre del split: ver la sección siguiente.
+
+### Cierre del split (desde el 2026-12-06)
+
+**El Split Otoño 2026 terminó**: `phase: "complete"`, final `r13m1` **2 DOPE 3-1 Nephyx
+Esports** (Bo5). Con eso, tres bloques nuevos que salen del **mismo** `obtenerBracket()` y
+degradan igual que el resto —si la API falla, desaparecen sin encabezado colgado—:
+
+- **Campeón**: en `/` (`BloqueCampeon`, entre Transmisión y la clasificación compacta, con
+  su `<Reveal>`) y en `/torneos` (`LineaCampeon`, dentro de la tarjeta del split, bajo el
+  `<h2>`). Sale de la **final**, no de la clasificación.
+- **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
+  `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
+  Sin eso mostraba la final como «Ronda 13 · 1 jugada».
+- **Resultados por serie** (`HistorialSeries`): entre la clasificación y el selector de
+  temporada. Solo las rondas que **no** son playoffs (las otras ya están en el cuadro), una
+  `<details>` plegada por ronda, la más reciente primero.
+
+**La API NO dice qué es playoff.** No hay `stage` en ninguna partida (las 104, verificado
+contra `/bracket` y `/matches`, que devuelven lo mismo: `/bracket` en `data.matches`,
+`/matches` en `data` a secas). `rondasDePlayoffs` lo deduce de la forma: desde la ronda más
+alta hacia abajo, cada ronda con **exactamente el doble** de partidas que la siguiente
+(13 → 1, 12 → 2, 11 → 4, 10 → 8; la 9 tiene 9 y corta). Además exige que la más alta tenga
+**una** partida, al menos **dos** rondas y numeración **consecutiva**. Consecuencia: un
+cuadro **a medio publicar** (sin final todavía) no se reconoce, y el sitio sigue mostrando
+la ronda en curso. Cómo publica ATAK un cuadro en curso **no está verificado**: el split ya
+había terminado.
+
+**Cuatro estados por serie, no tres** (`estadoSerie`, en este orden): BYE → *descansa*
+(«Sin rival · cuenta como victoria» en el suizo, **«Pasa directo»** en playoffs, donde los
+4 mejores sembrados descansaron en los partidos 1, 3, 5 y 7 de octavos) · `winner === null`
+→ *por jugar* · `gamesPlayed === 0` con ganador → **administrativo** · si no → *jugada*.
+Hay **6 administrativas** (`r3m1`, `r4m6`, `r4m9`, `r8m6`, `r9m2`, `r9m6`): ganador y
+marcador 2-0 sin una sola partida registrada. Probablemente W.O., **pero no está
+confirmado**, así que el sitio no dice «W.O.»: pinta un ⓘ junto al marcador del ganador con
+«Resultado determinado sin partidas jugadas registradas», y la misma frase como leyenda
+visible en la sección (el `title` no aparece en táctil). `gamesPlayed` en `null` **no** es
+evidencia y cae en *jugada*.
+
+**⚠ La clasificación mezcla suizo y playoffs al cierre.** Las 18 filas de `standings`
+coinciden con suizo + series de playoffs, **sin** el BYE de playoffs (verificado fila por
+fila). Resultado: los 4 primeros empatan a 27 pts y **el campeón sale 4.º**; la portada dice
+«N equipos en la punta». No se tocó —es otro cambio—, pero por eso el campeón **nunca** se
+deriva de `standings`. Son 18 filas y no 19 porque **Game Over Qro fue baja voluntaria** (no
+aparece desde la ronda 9): no es un bug.
+
+**El nombre «Split Otoño 2026» va escrito** en `Campeon.tsx`, como en el `<h2>` de la
+tarjeta de `/torneos`. Al cambiar `SLUG_TORNEO` para el split siguiente, cambia también
+ahí. Lo demás se resuelve solo: sin final con ganador no hay campeón ni cuadro, y
+`/torneos` vuelve a verse como durante el suizo.
 
 ### Lo que NO se pinta, y por qué
 
@@ -671,6 +732,11 @@ src/
     Reveal.tsx             animación de entrada al scroll (IntersectionObserver)
     Clasificacion.tsx      tabla de posiciones del split (variante completa / compacta);
                            solo presentación, y no se pinta si no hay datos
+    Emparejamientos.tsx    la ronda en curso del bracket; se oculta cuando hay playoffs
+    Campeon.tsx            campeón del split: BloqueCampeon (portada) y LineaCampeon (/torneos)
+    BracketPlayoffs.tsx    cuadro de playoffs (/torneos)
+    HistorialSeries.tsx    rondas del suizo serie por serie, plegadas (/torneos)
+    TarjetaSerie.tsx       tarjeta de una serie, compartida por los dos de arriba
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
       Footer.tsx
@@ -686,6 +752,7 @@ src/
     supabase.ts            cliente de Supabase (perezoso; devuelve null sin credenciales)
     atak.ts                API pública de ATAK.GG: valida un Riot ID y trae el torneo
                            con su clasificación; nunca lanza ni bloquea
+    bracket.ts             lectura del bracket: rondas de playoffs, estado de cada serie, campeón
     datadragon.ts          catálogo y arte de campeones (Riot Data Dragon) para la carta
     reglamento.ts          ruta, nombre de descarga y peso del PDF del reglamento
     inscripciones.ts       bandera INSCRIPCIONES_ABIERTAS: si se ve el formulario (no si la base acepta)

@@ -319,7 +319,7 @@ export async function obtenerTorneo(
 
 /* Una partida del bracket, ya validada. SOLO los campos que el sitio pinta.
 
-   TRES QUE LA RESPUESTA TRAE Y QUE NO ESTÁN, y el primero importa de verdad:
+   CUATRO QUE LA RESPUESTA TRAE Y QUE NO ESTÁN, y el primero importa de verdad:
 
      · `status` NO se lee, y es a propósito. Dice `"active"` en partidas que están
        simplemente EMPAREJADAS Y SIN JUGAR —sin `gameId`, sin marcador— y dice
@@ -332,13 +332,25 @@ export async function obtenerTorneo(
          3. si no             → jugada
        No lo agregues al tipo «por completitud»: el día que alguien lo lea va a
        creerle.
-     · `gameId` y `gameRegion` solo vienen en las partidas realmente jugadas y no se
-       muestran en ninguna pantalla. Verificado el 2026-09-15: los 11 nulos de esos
-       campos son exactamente las 8 pendientes más los 3 BYE.
+     · `gameId`, `gameRegion` y `scheduledAt` no se muestran en ninguna pantalla.
+       (El 2026-09-15 los nulos de `gameId` eran exactamente las pendientes más los BYE;
+       al cierre del split hay además 6 partidas con ganador y marcador SIN `gameId` —ver
+       `gamesPlayed` abajo—, así que ya no sirve para distinguir nada.)
+
+   Y DOS QUE SÍ ESTÁN DESDE EL 2026-12-06, nullables para no romper la fila si faltan:
+
+     · `gamesPlayed` — cuántas partidas de la serie se jugaron de verdad. Es lo que
+       delata un RESULTADO ADMINISTRATIVO: al cierre del split hay 6 series con `winner`
+       y marcador (2-0 o 0-2) pero `gamesPlayed: 0`. Sin este campo se pintarían como
+       jugadas. Ver `estadoSerie` en lib/bracket.ts.
+     · `seriesTo` — victorias que hacen falta para ganar la serie (2 = Bo3, 3 = Bo5).
+       La final del split fue la única con 3.
 
    Y una consecuencia de lo anterior que conviene saber antes de que la pidan: la API
    NO expone ningún campo que marque una partida EN JUEGO AHORA. No es que no lo
-   pintemos, es que no se puede. Los únicos estados representables son esos tres. */
+   pintemos, es que no se puede. Los únicos estados representables son esos tres, más el
+   «resultado administrativo» que se suma con `gamesPlayed` (ver `estadoSerie` en
+   lib/bracket.ts). */
 export type PartidaBracket = {
   id: string
   round: number
@@ -346,12 +358,15 @@ export type PartidaBracket = {
   team1: string
   /* Puede ser el literal 'BYE', que NO es un equipo: es el descanso que le toca a
      alguien cuando el torneo tiene un número impar de participantes (hoy 19, así que
-     hay uno por ronda, siempre en `matchNumber` 10). Quien renderiza lo trata aparte;
+     hay uno por ronda del suizo, siempre en `matchNumber` 10; en la primera ronda de
+     playoffs hubo cuatro, en los partidos 1, 3, 5 y 7). Quien renderiza lo trata aparte;
      acá se guarda tal cual viene para no perder la distinción. */
   team2: string
   winner: string | null
   score1: number | null
   score2: number | null
+  gamesPlayed: number | null
+  seriesTo: number | null
 }
 
 /* Mismo criterio que `leerClasificacion`: se valida campo por campo y la fila que no
@@ -369,7 +384,18 @@ function leerPartidas(cuerpo: unknown): PartidaBracket[] | null {
   for (const cruda of cuerpo) {
     if (typeof cruda !== 'object' || cruda === null) continue
 
-    const { id, round, matchNumber, team1, team2, winner, score1, score2 } = cruda as {
+    const {
+      id,
+      round,
+      matchNumber,
+      team1,
+      team2,
+      winner,
+      score1,
+      score2,
+      gamesPlayed,
+      seriesTo
+    } = cruda as {
       id?: unknown
       round?: unknown
       matchNumber?: unknown
@@ -378,6 +404,8 @@ function leerPartidas(cuerpo: unknown): PartidaBracket[] | null {
       winner?: unknown
       score1?: unknown
       score2?: unknown
+      gamesPlayed?: unknown
+      seriesTo?: unknown
     }
 
     const idPartida = textoONulo(id)
@@ -404,7 +432,9 @@ function leerPartidas(cuerpo: unknown): PartidaBracket[] | null {
       team2: equipo2,
       winner: textoONulo(winner),
       score1: numeroFinito(score1),
-      score2: numeroFinito(score2)
+      score2: numeroFinito(score2),
+      gamesPlayed: numeroFinito(gamesPlayed),
+      seriesTo: numeroFinito(seriesTo)
     })
   }
 

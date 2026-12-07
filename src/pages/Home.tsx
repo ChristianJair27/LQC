@@ -3,7 +3,10 @@ import { Twitch, Calendar, ChevronRight, UserPlus, IdCard } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import Reveal from '../components/Reveal'
 import Clasificacion from '../components/Clasificacion'
+import { BloqueCampeon } from '../components/Campeon'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
+import { useBracketAtak } from '../hooks/useBracketAtak'
+import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 
 /* Canon del CTA primario (AGENTS.md, "Canon del CTA primario"). Al ser un <a>/<Link> y no un
@@ -285,6 +288,12 @@ export default function Home() {
   /* Clasificación en vivo del split, de la API pública de ATAK. Nunca lanza ni escribe en
      consola; si falla, `torneo` se queda en null y la sección entera no se pinta. */
   const { torneo, cargando: cargandoTorneo } = useTorneoAtak()
+
+  /* El campeón del split sale de la FINAL del bracket, que es otro endpoint y otro sondeo
+     (el mismo hook que usa /torneos). Si falla o todavía no hay final con ganador,
+     `campeonato` es null y la portada queda como estaba. */
+  const { partidas } = useBracketAtak()
+  const campeonato = partidas === null ? null : campeonDe(partidas)
   
   const streamSchedule = [
     { day: 'Martes', time: '20:30 - 22:00', type: 'Grupos' },
@@ -609,6 +618,16 @@ export default function Home() {
           </section>
         </Reveal>
 
+        {/* CAMPEÓN DEL SPLIT (desde el 2026-12-06). Antes de la clasificación porque es el
+            resultado que cierra la temporada, y la tabla es el camino hasta ahí. Sin tinte
+            de fondo: el tinte lo lleva la clasificación de abajo, y dos bandas tintadas
+            seguidas se leerían como una sola. Como ella, el <section> y el <h2> viven DENTRO
+            del componente: sin campeón no se pinta nada y el <Reveal> queda en un <div>
+            vacío. */}
+        <Reveal>
+          <BloqueCampeon campeonato={campeonato} />
+        </Reveal>
+
         {/* STANDINGS VOLVIÓ, acá abajo y en su ubicación original. BRACKETS Y "EQUIPOS
             INSCRITOS" NO. Las tres eran secciones con iframes de Battlefy y se fueron enteras
             —encabezado, caja e iframe—, no solo el iframe: un <h2> sobre un contenedor vacío
@@ -619,9 +638,10 @@ export default function Home() {
             Split Otoño 2026 está en juego y la API pública sirve `standings` con las 19 filas
             (ver src/lib/atak.ts y docs/INTEGRACION-ATAK.md). Con datos primero, como decía la
             regla — y con datos propios, no con un iframe ajeno.
-            Las otras dos siguen sin volver, y por la misma razón de siempre:
-            1. Brackets — la API pública expone la clasificación y la lista de equipos, no el
-               cuadro. No hay de dónde sacarlo.
+            Las otras dos siguen sin volver a la portada:
+            1. Brackets — la fuente ya existe (el endpoint /bracket de ATAK) y el cuadro vive
+               en /torneos desde el 2026-12-06. Acá llega solo su resultado: el bloque del
+               campeón, justo arriba de la clasificación.
             2. «Equipos Inscritos» — `teams` sí existe en la respuesta, pero esa sección
                arrastraba un párrafo que prometía "Conoce a los equipos… Actualizado en tiempo
                real" y una plantilla pensada para logos y rosters que la API no da. Reponerla
@@ -629,7 +649,7 @@ export default function Home() {
             Lo que sí cambió para siempre: Battlefy dejó de ser la fuente, es ATAK. */}
         {/* El <section>, el <h2> y el tinte viven DENTRO de <Clasificacion>: si la API falla,
             la portada queda exactamente como si esta sección no existiera. El <Reveal> es por
-            consistencia con sus tres vecinas; envolviendo un null renderiza un <div> sin
+            consistencia con sus vecinas; envolviendo un null renderiza un <div> sin
             clases ni contenido, que no ocupa nada. */}
         <Reveal>
           <Clasificacion variante="compacta" torneo={torneo} cargando={cargandoTorneo} />

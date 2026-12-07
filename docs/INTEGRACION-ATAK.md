@@ -371,7 +371,7 @@ Hoy son **tres**, y los tres cuelgan de la misma base —que por eso es una cons
 | --- | --- | --- |
 | `GET /validate-riot-id?riotId=…` | el campo Riot ID de `/registro`, al perder el foco | `validarRiotId()` |
 | `GET /tournaments/<slug>` | la clasificación de `/` y `/torneos` | `obtenerTorneo()` |
-| `GET /tournaments/<slug>/bracket` | los emparejamientos de la ronda, en `/torneos` | `obtenerBracket()` |
+| `GET /tournaments/<slug>/bracket` | los emparejamientos de la ronda en `/torneos`; al cierre del split, el campeón (`/` y `/torneos`), el cuadro de playoffs y los resultados por serie (`/torneos`) | `obtenerBracket()` |
 
 ### Validación de Riot ID
 
