@@ -361,45 +361,79 @@ export default function Footer() {
               · «Revolution505» en Orbitron 900 con el barrido de luz del nombre del campeón
                 (`texto-barrido`);
               · en hover el logo se enciende, la flecha se corre y sube la sombra de marca.
-            Lo que NO cambió y no hay que perder: el enlace es el bloque entero, `after:hidden`,
-            anillo de foco explícito, aria-label que arranca con el texto visible EXACTO (WCAG
-            2.5.3) y el logo con alt vacío.
-            Contraste: «Diseñado y desarrollado por» en gray-400 (~7.6:1 sobre negro); el
-            nombre, blanco y cian claro. Nada en gray-500.
-            En teléfono la flecha se oculta y el padding baja: a 320 px el bloque no entraba. */}
+            MÁS PRESENCIA (2026-12-07): el dueño pidió que la caja se lea como un estudio de
+            desarrollo de verdad y no como una firma al pie. Lo que se sumó:
+              · el logo en su propia placa con borde y glow, y un separador vertical (desde `sm`);
+              · el nombre más grande desde `sm` y, debajo, el dominio en mono: el único dato del
+                estudio que se puede afirmar desde el repo. No se agregó ninguna frase
+                descriptiva: años, servicios o clientes no figuran en ningún lado y no se
+                inventan;
+              · a la derecha, «Visitar sitio» como pastilla en vez de la flecha suelta (desde
+                `sm`; en teléfono no entra);
+              · esquinas de HUD dentro de la caja y un brillo que la cruza cada 9 s
+                (`credito-brillo`, index.css: arranca y termina fuera de la caja).
+            NOMBRE ACCESIBLE: ya no va en `aria-label`. Sale del propio contenido, más un
+            `sr-only` con el aviso de pestaña nueva; así es por construcción el texto visible
+            completo y en orden (WCAG 2.5.3), y el día que cambie una línea no hay una copia que
+            desincronizar. El logo sigue con alt vacío.
+            Lo que NO cambió y no hay que perder: el enlace es el bloque entero, `after:hidden` y
+            anillo de foco explícito.
+            Contraste: «Diseñado y desarrollado por» y el dominio en gray-400 (~7.6:1 sobre
+            negro); la pastilla en cian (~11:1); el nombre, blanco y cian claro. Nada en gray-500.
+            En teléfono: placa, nombre y tracking más chicos y sin separador ni pastilla; a
+            320 px la caja mide 285 px de los 292 útiles, con el kicker en un renglón. Medido
+            en Chrome. */}
         <div className="flex justify-center">
           <a
             href="https://revolution505.com/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Diseñado y desarrollado por Revolution505 (abre en pestaña nueva)"
-            className="after:hidden group relative inline-flex max-w-full overflow-hidden rounded-2xl p-px shadow-lqc transition-shadow duration-300 hover:shadow-lqc-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="after:hidden group relative inline-flex max-w-full overflow-hidden rounded-2xl p-px shadow-lqc-lg transition-shadow duration-300 hover:shadow-lqc-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <span
               aria-hidden="true"
               className="credito-giro absolute left-1/2 top-1/2 aspect-square w-[260%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,#0a1a33_0deg,#0a1a33_200deg,#0066ff_260deg,#00d4ff_310deg,#0a1a33_360deg)]"
             />
-            <span className="relative flex items-center gap-4 rounded-[15px] bg-black px-4 py-3.5 sm:px-6 sm:py-4">
-              <img
-                src="/images/revolution505-logo.png"
-                alt=""
-                width={40}
-                height={40}
-                loading="lazy"
-                className="h-10 w-10 shrink-0 rounded object-contain transition-[filter] duration-300 group-hover:[filter:drop-shadow(0_0_10px_rgba(0,212,255,0.7))]"
-              />
-              <span className="min-w-0 text-left">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-gray-400 transition-colors duration-300 group-hover:text-gray-300">
+            <span className="relative flex items-center gap-3.5 overflow-hidden rounded-[15px] bg-gradient-to-br from-lqc-900/80 via-black to-black px-3.5 py-4 sm:gap-5 sm:px-7 sm:py-5">
+              {/* `absolute inset-0`: sin eso este envoltorio vacío es un ítem más del flex y se
+                  come un `gap` entero, que a 320 px partía el kicker en dos renglones. */}
+              <span className="pointer-events-none absolute inset-0" aria-hidden="true">
+                <span className="credito-brillo pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+                <span className="pointer-events-none absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-lqc-accent/50" />
+                <span className="pointer-events-none absolute right-2 top-2 h-2.5 w-2.5 border-r border-t border-lqc-accent/50" />
+                <span className="pointer-events-none absolute bottom-2 left-2 h-2.5 w-2.5 border-b border-l border-lqc-accent/50" />
+                <span className="pointer-events-none absolute bottom-2 right-2 h-2.5 w-2.5 border-b border-r border-lqc-accent/50" />
+              </span>
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-lqc-accent/30 bg-gradient-to-br from-lqc-800/70 to-black shadow-lqc transition-[border-color] duration-300 group-hover:border-lqc-accent/70 sm:h-14 sm:w-14">
+                <img
+                  src="/images/revolution505-logo.png"
+                  alt=""
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  className="h-7 w-7 rounded object-contain [filter:drop-shadow(0_0_6px_rgba(0,212,255,0.35))] transition-[filter] duration-300 group-hover:[filter:drop-shadow(0_0_12px_rgba(0,212,255,0.75))] sm:h-9 sm:w-9"
+                />
+              </span>
+              <span className="relative hidden h-12 w-px shrink-0 bg-gradient-to-b from-transparent via-lqc-accent/40 to-transparent sm:block" aria-hidden="true" />
+              <span className="relative min-w-0 text-left">
+                <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-gray-400 sm:tracking-[0.18em] transition-colors duration-300 group-hover:text-gray-300">
                   Diseñado y desarrollado por
-                </span>
-                <span className="texto-barrido mt-0.5 block font-heading text-lg font-black uppercase leading-tight tracking-[0.08em]">
+                </span>{' '}
+                <span className="texto-barrido mt-1 block font-heading text-lg font-black uppercase leading-tight tracking-[0.04em] sm:text-2xl sm:tracking-[0.08em]">
                   Revolution505
+                </span>{' '}
+                <span className="mt-1 block font-mono text-xs tracking-[0.12em] text-gray-400">
+                  revolution505.com
                 </span>
               </span>
-              <ArrowUpRight
-                className="hidden h-5 w-5 shrink-0 text-lqc-accent transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:block"
-                aria-hidden="true"
-              />
+              <span className="relative ml-2 hidden shrink-0 items-center gap-1.5 rounded-lg border border-lqc-accent/30 bg-lqc-accent/[0.06] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-accent transition-colors duration-300 group-hover:border-lqc-accent/60 group-hover:bg-lqc-accent/10 sm:inline-flex">
+                Visitar sitio
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="sr-only"> (abre en pestaña nueva)</span>
             </span>
           </a>
         </div>

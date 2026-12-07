@@ -777,6 +777,14 @@ también (`translateY(-100%)`, `opacity: 0`).
 del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos subieron de
 `gray-500` a `gray-400` (AA). El `<footer>` pasó a `relative` **sin z-index** para colgar el
 decorado: no crea contexto de apilamiento, así que su relación con el lienzo de `main` no cambia.
+El 2026-12-07 la caja del crédito de Revolution505 ganó presencia sin salir de su franja: logo
+en placa, separador, nombre más grande desde `sm`, el dominio en mono (el único dato del estudio
+que el repo permite afirmar: **no** se agregan años, servicios ni clientes), pastilla «Visitar
+sitio», esquinas de HUD y `credito-brillo` (franja que la cruza cada 9 s, fotogramas de
+`carta-brillo`, nace fuera de la caja). Su nombre accesible ya **no** va en `aria-label`: sale
+del contenido más un `sr-only` «(abre en pestaña nueva)», así coincide siempre con lo visible.
+Ojo con los decorados dentro de un flex: un envoltorio vacío estático se come un `gap`; el de
+esta caja va `absolute inset-0`.
 
 El 2026-09-16 se sumó una cuarta: la **copa de fondo**, una sola en `LayoutPublico`, con la
 trayectoria continua entre páginas y recargas — ver «La copa de fondo» en el sistema de diseño.

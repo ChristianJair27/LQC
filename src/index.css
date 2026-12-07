@@ -778,6 +778,15 @@
     animation: pie-chispa 8s ease-in-out infinite;
   }
 
+  /* `credito-brillo` (2026-12-07): una franja de luz que cruza la caja del crédito cada 9 s.
+     Reusa los fotogramas de `carta-brillo`; el elemento nace FUERA de la caja (`-left-1/2`),
+     así que su estilo sin animar —que es lo que deja la manta de movimiento reducido— es
+     «apagado». El `skewX` va también en los fotogramas: la animación pisa `transform`. */
+  .credito-brillo {
+    transform: skewX(-12deg);
+    animation: carta-brillo 9s ease-in-out infinite;
+  }
+
   /* Transmisión en vivo (Home.tsx, 2026-12-07). Cuatro movimientos, todos seguros bajo
      `prefers-reduced-motion` por construcción, así que la manta los deja en reposo sin regla
      propia:
