@@ -62,22 +62,44 @@ export default function HistorialSeries({ partidas }: { partidas: PartidaBracket
             return (
               <details
                 key={ronda}
-                className="group rounded-2xl border border-white/5 bg-black/30 backdrop-blur-sm"
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/40 to-black/50 backdrop-blur-sm transition-colors duration-200 hover:border-lqc-accent/30 open:border-lqc-accent/40 open:shadow-lqc"
               >
+                {/* Filo cian a la izquierda mientras la ronda está abierta: dice cuál es
+                    sin tener que buscar el chevron. Decorado. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-lqc-accent via-lqc-accent/60 to-transparent opacity-0 transition-opacity duration-200 group-open:opacity-100"
+                />
                 {/* `list-none` + el pseudo de webkit apagan el triángulo nativo, que no se
                     puede estilizar; lo reemplaza el chevron, que gira al abrir.
                     El anillo de foco va explícito: index.css solo se lo da a <button>. */}
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 [&::-webkit-details-marker]:hidden">
-                  <span className="text-lg font-light">Ronda {ronda}</span>
-                  <span className="flex items-center gap-3 text-sm text-gray-400">
-                    {series} {series === 1 ? 'serie' : 'series'}
-                    <ChevronDown
-                      className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="flex min-w-0 items-center gap-3 sm:gap-4">
+                    {/* El número en ficha, como el marcador de una tarjeta. Decorado: el
+                        texto de al lado ya dice «Ronda N». */}
+                    <span
                       aria-hidden="true"
-                    />
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-lqc-accent/30 bg-lqc-accent/10 font-heading text-base font-black text-white transition-colors duration-200 group-open:border-lqc-accent/70 group-open:bg-lqc-accent/20"
+                    >
+                      {ronda}
+                    </span>
+                    <span className="font-heading text-sm font-bold uppercase tracking-[0.12em] text-white sm:text-base">
+                      Ronda {ronda}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <span className="rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300">
+                      {series} {series === 1 ? 'serie' : 'series'}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-gray-300 transition-colors duration-200 group-hover:border-lqc-accent/40 group-hover:text-white group-open:border-lqc-accent/60 group-open:text-lqc-accent"
+                    >
+                      <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+                    </span>
                   </span>
                 </summary>
-                <ul className="grid grid-cols-1 gap-3 border-t border-white/5 p-5 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 border-t border-lqc-accent/15 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_28px,rgba(0,102,255,0.05)_28px,rgba(0,102,255,0.05)_30px)] p-4 sm:grid-cols-2 sm:p-5">
                   {deLaRonda.map((p) => (
                     <TarjetaSerie key={p.id} partida={p} enPlayoffs={false} />
                   ))}

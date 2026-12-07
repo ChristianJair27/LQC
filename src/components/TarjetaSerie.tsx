@@ -87,8 +87,10 @@ function FilaEquipo({
           {/* El ⓘ va junto al marcador del GANADOR y no en los dos: describe la serie, no
               a cada equipo, y repetido se leería dos veces. */}
           {administrativo && ganador && <IconoAdministrativo />}
+          {/* Inter y no Orbitron: el 0 de Orbitron lleva barra y en chico se lee «Ø», como
+              si no hubiera marcador. */}
           <span
-            className={`min-w-7 rounded-md px-1.5 py-0.5 text-center font-heading text-sm font-bold tabular-nums ${
+            className={`min-w-7 rounded-md px-1.5 py-0.5 text-center font-sans text-sm font-bold tabular-nums ${
               ganador ? 'bg-lqc-accent/15 text-white' : 'bg-white/5 text-gray-400'
             }`}
           >
