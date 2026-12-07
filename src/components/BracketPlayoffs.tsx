@@ -75,8 +75,11 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
         </div>
 
         {/* El cuadro va sobre un panel de póster (2026-12-06): el mismo decorado de las
-            tarjetas grandes del sitio, con las esquinas de HUD. */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-6 shadow-lqc-lg backdrop-blur-md">
+            tarjetas grandes del sitio, con las esquinas de HUD.
+            En `lg` el panel SE SALE de la columna de 4xl (`-mx-16`, `-mx-24` en xl) y el
+            título no: cuatro rondas en 4xl dejaban las tarjetas en ~180 px y partían
+            «False Promise Gaming» en tres renglones. A 1024 sigue entrando con aire. */}
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-6 shadow-lqc-lg backdrop-blur-md lg:-mx-16 xl:-mx-24">
           <DecoradoPoster halo="derecha" />
           <div
             className={`relative grid grid-cols-1 gap-8 md:gap-4 lg:gap-6 ${COLUMNAS[columnas.length] ?? 'md:grid-cols-3'}`}

@@ -652,6 +652,8 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   columnas, en `lg`, hay una línea con un chevron: **es decorado de columna, no una flecha
   entre dos series**. El orden de las partidas no garantiza qué serie alimenta a cuál, así
   que no se dibujan conectores tarjeta a tarjeta. En teléfono las rondas van apiladas.
+  En `lg` el panel se sale de la columna de 4xl (`-mx-16`/`-mx-24`) y el título no: dentro
+  de 4xl, cuatro rondas dejaban las tarjetas en ~180 px y los nombres en tres renglones.
 - **Resultados por serie** (`HistorialSeries`): entre la clasificación y el selector de
   temporada. Solo las rondas que **no** son playoffs (las otras ya están en el cuadro), una
   `<details>` plegada por ronda, la más reciente primero.
