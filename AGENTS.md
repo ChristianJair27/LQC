@@ -639,7 +639,9 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   luz (`.texto-barrido`) y el marcador de la final como tablero. **No hay logos de equipos en
   ningún lado** —la API de ATAK no los trae—, así que el emblema muestra un **monograma**
   (`iniciales()`: «2 DOPE» → «2D», «Nephyx Esports» → «NE», una sola palabra → sus dos
-  primeros caracteres). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
+  primeros caracteres). Tiene `tamano` (`grande` en la portada, `chico` en `/torneos`),
+  `conTrofeo` (la medalla, solo para un campeón) y `quieto` (sin giro, cuando hay varios en
+  pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
   el día que exista una fuente; si la imagen falla, vuelve al monograma. Hoy nadie lo pasa: no
   inventes ni descargues logos.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
@@ -783,6 +785,7 @@ src/
     BracketPlayoffs.tsx    cuadro de playoffs (/torneos)
     HistorialSeries.tsx    rondas del suizo serie por serie, plegadas (/torneos)
     TarjetaSerie.tsx       tarjeta de una serie, compartida por los dos de arriba
+    DecoradoPoster.tsx     decorado de las tarjetas de póster (franjas, halo, filo, esquinas HUD)
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
       Footer.tsx

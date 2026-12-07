@@ -56,21 +56,63 @@ const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%
    El giro (`emblema-giro`, index.css) es un ciclo cerrado de 0 a 360°: bajo
    `prefers-reduced-motion` la manta lo corta en el último fotograma, que es idéntico al
    primero, así que el borde queda quieto en su pose de reposo. */
-export function EmblemaEquipo({ nombre, logoUrl }: { nombre: string; logoUrl?: string }) {
+/* Medidas por tamaño, en clases ENTERAS: Tailwind solo genera las que encuentra escritas.
+   «grande» es el del bloque de la portada; «chico», el de /torneos (línea del campeón,
+   podio e historial de temporadas). */
+const TAMANOS_EMBLEMA = {
+  grande: {
+    caja: 'h-36 w-36 md:h-44 md:w-44',
+    halo: 'inset-2 blur-2xl',
+    marco: 'inset-[5px]',
+    monograma: 'text-5xl md:text-6xl',
+    trofeoSolo: 'h-14 w-14',
+    medalla: '-bottom-2 h-10 w-10',
+    trofeoMedalla: 'h-5 w-5'
+  },
+  chico: {
+    caja: 'h-20 w-20',
+    halo: 'inset-1 blur-xl',
+    marco: 'inset-[3px]',
+    monograma: 'text-2xl',
+    trofeoSolo: 'h-8 w-8',
+    medalla: '-bottom-1.5 h-7 w-7',
+    trofeoMedalla: 'h-3.5 w-3.5'
+  }
+} as const
+
+export function EmblemaEquipo({
+  nombre,
+  logoUrl,
+  tamano = 'grande',
+  conTrofeo = true,
+  quieto = false
+}: {
+  nombre: string
+  logoUrl?: string
+  tamano?: 'grande' | 'chico'
+  /* La medalla del trofeo. Solo para un CAMPEÓN: un subcampeón lleva el emblema sin ella. */
+  conTrofeo?: boolean
+  /* Sin el giro del borde. Para cuando hay varios emblemas en la misma pantalla (el
+     historial de temporadas): uno girando es un acento, cinco son un tablero de casino. */
+  quieto?: boolean
+}) {
   const [urlRota, setUrlRota] = useState<string | null>(null)
   const mostrarLogo = logoUrl !== undefined && logoUrl !== '' && urlRota !== logoUrl
   const monograma = iniciales(nombre)
+  const t = TAMANOS_EMBLEMA[tamano]
 
   return (
-    <div className="relative mx-auto h-36 w-36 shrink-0 md:h-44 md:w-44" aria-hidden="true">
+    <div className={`relative mx-auto shrink-0 ${t.caja}`} aria-hidden="true">
       {/* Halo detrás del hexágono: lo despega del fondo de la tarjeta. */}
-      <div className="absolute inset-2 rounded-full bg-lqc-500/30 blur-2xl" />
+      <div className={`absolute rounded-full bg-lqc-500/30 ${t.halo}`} />
       <div className={`relative h-full w-full overflow-hidden ${HEXAGONO}`}>
         {/* El borde: un cuadrado con un degradado cónico, más grande que el hexágono para que
             al girar nunca se le vean las esquinas, recortado por el `clip-path` del padre. */}
-        <div className="emblema-giro absolute -inset-1/4 bg-[conic-gradient(from_0deg,#00d4ff,#0066ff_22%,#001433_45%,#003d99_70%,#00d4ff)]" />
         <div
-          className={`absolute inset-[5px] flex items-center justify-center bg-gradient-to-br from-lqc-700 via-lqc-900 to-black ${HEXAGONO}`}
+          className={`${quieto ? '' : 'emblema-giro '}absolute -inset-1/4 bg-[conic-gradient(from_0deg,#00d4ff,#0066ff_22%,#001433_45%,#003d99_70%,#00d4ff)]`}
+        />
+        <div
+          className={`absolute ${t.marco} flex items-center justify-center bg-gradient-to-br from-lqc-700 via-lqc-900 to-black ${HEXAGONO}`}
         >
           {/* Franjas diagonales, el mismo recurso del bloque «Fuera de línea». */}
           <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_10px,rgba(0,212,255,0.07)_10px,rgba(0,212,255,0.07)_12px)]" />
@@ -82,19 +124,25 @@ export function EmblemaEquipo({ nombre, logoUrl }: { nombre: string; logoUrl?: s
               onError={() => setUrlRota(logoUrl)}
             />
           ) : monograma ? (
-            <span className="relative font-heading text-5xl font-black tracking-tight text-white [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.55))] md:text-6xl">
+            <span
+              className={`relative font-heading font-black tracking-tight text-white [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.55))] ${t.monograma}`}
+            >
               {monograma}
             </span>
           ) : (
-            <Trophy className="relative h-14 w-14 text-lqc-accent" />
+            <Trophy className={`relative text-lqc-accent ${t.trofeoSolo}`} />
           )}
         </div>
       </div>
-      {/* Medalla del trofeo, montada sobre el vértice de abajo. Acá SÍ va un trofeo: es el
-          bloque del campeón. En la tabla de posiciones, no (ver Clasificacion.tsx). */}
-      <div className="absolute -bottom-2 left-1/2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-lqc-accent/50 bg-black shadow-lqc">
-        <Trophy className="h-5 w-5 text-lqc-accent" />
-      </div>
+      {/* Medalla del trofeo, montada sobre el vértice de abajo. Acá SÍ va un trofeo: es un
+          campeón. En la tabla de posiciones, no (ver Clasificacion.tsx). */}
+      {conTrofeo && (
+        <div
+          className={`absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border border-lqc-accent/50 bg-black shadow-lqc ${t.medalla}`}
+        >
+          <Trophy className={`text-lqc-accent ${t.trofeoMedalla}`} />
+        </div>
+      )}
     </div>
   )
 }
@@ -214,25 +262,34 @@ export function BloqueCampeon({
   )
 }
 
-/* /TORNEOS. Una línea dentro de la tarjeta del split, debajo del <h2>. Recibe el
+/* /TORNEOS. El campeón dentro de la tarjeta del split, debajo del <h2>. Recibe el
    campeonato ya confirmado: la condición la pone la página, igual que la del badge de
-   inscripciones de esa misma tarjeta. */
+   inscripciones de esa misma tarjeta.
+   Desde el 2026-12-06 es un panel con el emblema en chico y el nombre con el mismo barrido
+   de luz que el bloque de la portada, para que las dos pantallas se lean como el mismo
+   campeón. Los textos son los de antes: «Campeón», el nombre, y «Subcampeón: … · Final …». */
 export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
   const marcador = marcadorDelCampeon(campeonato)
 
   return (
-    <div className="mt-6 flex flex-col items-center gap-2">
-      <div className="inline-flex max-w-full items-center gap-3 rounded-full border border-lqc-accent/30 bg-black/30 px-5 py-2">
-        <Trophy className="h-5 w-5 shrink-0 text-lqc-accent" aria-hidden="true" />
-        <span className="text-sm uppercase tracking-wide text-gray-400">Campeón</span>
-        <span className="min-w-0 break-words text-lg font-medium text-white">
-          {campeonato.campeon}
-        </span>
+    <div className="relative mt-8 overflow-hidden rounded-2xl border border-lqc-accent/30 bg-black/40 p-5 md:p-6">
+      <div
+        className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,212,255,0.05)_22px,rgba(0,212,255,0.05)_24px)]"
+        aria-hidden="true"
+      />
+      <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:text-left">
+        <EmblemaEquipo nombre={campeonato.campeon} tamano="chico" />
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">Campeón</p>
+          <p className="texto-barrido mt-1 break-words font-heading text-2xl font-black uppercase leading-tight tracking-[0.04em] [filter:drop-shadow(0_0_16px_rgba(0,212,255,0.4))] md:text-3xl">
+            {campeonato.campeon}
+          </p>
+          <p className="mt-2 text-sm text-gray-300">
+            Subcampeón: {campeonato.subcampeon}
+            {marcador && ` · Final ${marcador}`}
+          </p>
+        </div>
       </div>
-      <p className="text-sm text-gray-400">
-        Subcampeón: {campeonato.subcampeon}
-        {marcador && ` · Final ${marcador}`}
-      </p>
     </div>
   )
 }

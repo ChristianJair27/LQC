@@ -8,6 +8,7 @@ import Emparejamientos from '../components/Emparejamientos'
 import BracketPlayoffs from '../components/BracketPlayoffs'
 import HistorialSeries from '../components/HistorialSeries'
 import { LineaCampeon } from '../components/Campeon'
+import DecoradoPoster from '../components/DecoradoPoster'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
@@ -199,7 +200,12 @@ export default function Torneos() {
             split siguiente arranca, la tarjeta vuelve sola a verse sin campeón. */}
         <section className="pb-20">
           <div className="container mx-auto px-6 max-w-4xl">
-            <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-8 md:p-12 shadow-2xl shadow-black/50 text-center">
+            {/* Tarjeta de póster (2026-12-06), la misma familia que el bloque del campeón de
+                la portada: el decorado vive en <DecoradoPoster> y el contenido en un hijo
+                `relative` para pintarse encima. */}
+            <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 px-5 py-8 text-center shadow-lqc-xl backdrop-blur-md sm:px-8 md:p-12">
+              <DecoradoPoster />
+              <div className="relative">
               {/* El badge tiene que leerse como lo OPUESTO al «Finalizado» gris de las tarjetas
                   del historial (`bg-gray-800/80`, sin movimiento). Va en verde y no en azul por
                   dos razones: el verde es el código que el sitio YA usa para «pasando ahora»
@@ -264,14 +270,15 @@ export default function Torneos() {
                   no arrancó.
                   La fecha NO sale de la API a propósito: `startDate` responde 2026-09-01 y el
                   reglamento oficial dice 25 de agosto. Hay un dato mal y no se resuelve acá. */}
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-gray-300">
-                <span className="inline-flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
+              {/* Desde el 2026-12-06 los dos datos van en fichas en vez de separados por «•»:
+                  la ficha ya los separa, y el punto entre dos fichas era ruido. */}
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-gray-200">
+                <span className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2">
+                  <Calendar className="w-4 h-4 text-lqc-accent shrink-0" aria-hidden="true" />
                   25 de agosto — 28 de noviembre 2026
                 </span>
-                <span className="text-gray-600" aria-hidden="true">•</span>
-                <span className="inline-flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2">
+                  <Users className="w-4 h-4 text-lqc-accent shrink-0" aria-hidden="true" />
                   {torneo?.teamsRegistered != null && torneo.teamsRegistered > 0
                     ? `${torneo.teamsRegistered} equipos participantes`
                     : 'Hasta 32 equipos'}
@@ -308,6 +315,7 @@ export default function Torneos() {
                   Ver en ATAK
                   <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                 </a>
+              </div>
               </div>
             </div>
           </div>
