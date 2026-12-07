@@ -10,7 +10,7 @@ import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 const CLASE_ENLACE =
   'text-sm text-gray-400 hover:text-white hover:translate-x-1 transition-all duration-300 flex items-center gap-2.5 group'
 const CLASE_PUNTO =
-  'w-1.5 h-1.5 rotate-45 bg-gray-700 group-hover:bg-lqc-accent group-hover:shadow-[0_0_8px_rgba(0,212,255,0.8)] transition-all duration-300'
+  'w-1.5 h-1.5 rotate-45 bg-gray-700 group-hover:bg-lqc-accent transition-all duration-300'
 
 /* Encabezado de columna: el mismo «//» del título de sección (`.titulo-seccion`) pero en
    chico y hecho con un `before:`, porque acá el <h4> tiene que seguir siendo text-sm. */

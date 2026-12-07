@@ -71,8 +71,8 @@ function contar(n: number, singular: string, plural: string): string {
    'jugada' es el único con color, y es azul de marca porque es el único que trae
    información nueva (un marcador). Los otros dos van en el gris neutro que la página ya
    usa para el badge de inscripciones cerradas. */
-/* Forma de ficha (mono, esquinas apenas redondeadas), la misma que las fichas de ronda del
-   cuadro de playoffs; los colores no cambiaron. */
+/* Forma de ficha (mono, esquinas apenas redondeadas), la misma que la ficha «N series» de
+   HistorialSeries y el «Por jugar» de TarjetaSerie; los colores no cambiaron. */
 const CHIP_BASE =
   'shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.15em]'
 

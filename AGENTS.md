@@ -742,7 +742,8 @@ portada. Trampas de canvas: ver
 - **Glow del hero.** Glow animado sutil en los logos del hero. Efecto de 3 capas pensado
   para reusarse; **no colgarlo de `.pill-marca`** — ver la trampa correspondiente.
 
-**El pase visual de la portada (2026-12-06)** sumó seis animaciones decorativas en
+**El pase visual de la portada (2026-12-06)** sumó siete animaciones decorativas (seis keyframes: `credito-giro` reusa los de
+`emblema-giro`) en
 `index.css`, todas en CSS y todas **seguras bajo `prefers-reduced-motion`** por construcción
 —terminan donde empiezan o arrancan y terminan fuera de su caja—, así que la manta de 0.01ms
 las deja en reposo sin regla propia: `texto-barrido` (franja de luz sobre un texto: nombre del

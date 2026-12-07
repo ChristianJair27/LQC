@@ -177,7 +177,12 @@ export function BloqueCampeon({
   if (campeonato === null) return null
 
   const marcador = marcadorDelCampeon(campeonato)
-  const [puntosCampeon, puntosRival] = marcador ? marcador.split('-') : []
+  /* El tablero toma los puntos de la final directo, sin partir `marcador`: así no depende
+     del formato de la frase de `marcadorDelCampeon`. */
+  const { final } = campeonato
+  const campeonEsTeam1 = campeonato.campeon === final.team1
+  const puntosCampeon = campeonEsTeam1 ? final.score1 : final.score2
+  const puntosRival = campeonEsTeam1 ? final.score2 : final.score1
 
   return (
     <section className="py-20">

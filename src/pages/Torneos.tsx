@@ -282,12 +282,12 @@ export default function Torneos() {
                   reglamento oficial dice 25 de agosto. Hay un dato mal y no se resuelve acá. */}
               {/* Desde el 2026-12-06 los dos datos van en fichas en vez de separados por «•»:
                   la ficha ya los separa, y el punto entre dos fichas era ruido. */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-gray-200">
-                <span className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <span className={CHIP_DATO}>
                   <Calendar className="w-4 h-4 text-lqc-accent shrink-0" aria-hidden="true" />
                   25 de agosto — 28 de noviembre 2026
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2">
+                <span className={CHIP_DATO}>
                   <Users className="w-4 h-4 text-lqc-accent shrink-0" aria-hidden="true" />
                   {torneo?.teamsRegistered != null && torneo.teamsRegistered > 0
                     ? `${torneo.teamsRegistered} equipos participantes`
@@ -441,7 +441,7 @@ export default function Torneos() {
             </div>
 
             {/* Podio: el campeón en tarjeta de póster con su emblema (el mismo de la portada,
-                en chico) y el subcampeón con el emblema sin medalla ni giro. «1°» en el acento
+                en chico) y el subcampeón con el emblema sin medalla ni giro. «1.º» en el acento
                 cian: antes iba en amarillo, fuera de la paleta. */}
             <div className="max-w-2xl mx-auto">
               <div className="mb-6 flex items-center justify-center gap-3">
@@ -465,7 +465,7 @@ export default function Torneos() {
                       </div>
                     </div>
                     <div className="shrink-0 font-heading text-2xl font-black text-lqc-accent md:text-3xl">
-                      1°
+                      1.º
                     </div>
                   </div>
                 </div>
@@ -489,7 +489,7 @@ export default function Torneos() {
                       </div>
                     </div>
                     <div className="shrink-0 font-heading text-2xl font-black text-gray-400 md:text-3xl">
-                      2°
+                      2.º
                     </div>
                   </div>
                 </div>
