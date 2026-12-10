@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL } from '../lib/enlaces'
+import DecoradoPoster from '../components/DecoradoPoster'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
    INSCRIPCIONES_ABIERTAS.
@@ -40,16 +41,23 @@ const RESPUESTA_INSCRIPCION_CERRADA =
    son estáticas y sí se compilan.
    Dónde se usa el acento: el ícono, el filo superior, el borde y el halo del hover. NO en el
    texto de la tarjeta — ver el comentario de la línea de acción, es una decisión de contraste.
-   Los dos morados son deliberados y son una excepción a la regla de color del proyecto: son
-   colores de marca ajenos, del propio Discord y del propio Twitch. La regla de AGENTS.md
-   prohíbe las CLASES de Tailwind con morado, y acá no se usa ninguna — el comando de control
-   que documenta esa regla sigue dando cero. Si algún día se quiere volver a la paleta de la
-   casa, se cambian estos cuatro valores y nada más. */
+   TODOS LOS ACENTOS SON DE LA PALETA DE LA CASA desde el 2026-12-10. Discord (#5865F2) y
+   Twitch (#9146FF) llevaban su color de marca, y los dos se leían violetas al lado del azul
+   del sitio: la regla «sin morado» es sobre lo que se VE, no solo sobre las clases de
+   Tailwind. La plataforma se reconoce por el ícono. Quedan alternados para que dos
+   tarjetas vecinas no compartan tono: correo y Twitch en `lqc-accent` (#00d4ff), Discord en
+   `lqc-300` (#66a3ff) y Facebook en su azul de marca (#1877F2), que ya es de la familia.
+   Íconos y filos solo necesitan 3:1 contra el fondo de la tarjeta, y el más oscuro de los
+   cuatro (#1877F2) da ~4,7:1 sobre negro.
+
+   `descripcion` lleva su propio `verificado`: una afirmación que nadie respaldó no se
+   publica, pero tampoco se borra. Con `false` la línea no se pinta y la tarjeta sigue
+   entera; restaurarla es cambiar el booleano. */
 const canales = [
   {
     icon: Mail,
     titulo: "Correo Electrónico",
-    descripcion: "Respuesta en 24-48 horas",
+    descripcion: { texto: "Respuesta en 24-48 horas", verificado: true },
     valor: "contactolqc@revolution505.com",
     accion: "Enviar correo",
     href: "mailto:contactolqc@revolution505.com",
@@ -64,18 +72,20 @@ const canales = [
   {
     icon: MessageSquare,
     titulo: "Discord",
-    descripcion: "Comunidad activa 24/7",
+    /* «24/7» no tiene respaldo: nadie confirmó que el servidor tenga actividad o moderación
+       a toda hora. */
+    descripcion: { texto: "Comunidad activa 24/7", verificado: false },
     valor: DISCORD_TEXTO,
     accion: "Unirse al servidor",
     href: DISCORD_URL,
     externo: true,
-    acento: "#5865F2",
+    acento: "#66a3ff",
     aria: "Discord: unirse al servidor de LQC (abre en pestaña nueva)"
   },
   {
     icon: Facebook,
     titulo: "Facebook",
-    descripcion: "Página oficial de la liga",
+    descripcion: { texto: "Página oficial de la liga", verificado: true },
     valor: "facebook.com/lolqrochampionship",
     accion: "Seguir la página",
     href: "https://www.facebook.com/lolqrochampionship/",
@@ -86,15 +96,36 @@ const canales = [
   {
     icon: Twitch,
     titulo: "Twitch",
-    descripcion: "Transmisiones en vivo",
+    descripcion: { texto: "Transmisiones en vivo", verificado: true },
     valor: "twitch.tv/lqroc",
     accion: "Ver el canal",
     href: "https://twitch.tv/lqroc",
     externo: true,
-    acento: "#9146FF",
+    acento: "#00d4ff",
     aria: "Twitch: ver el canal de LQC (abre en pestaña nueva)"
   }
 ]
+
+/* Los puntos de la sección Ubicación. Cada uno lleva `verificado`: lo que nadie respaldó no
+   se publica, pero tampoco se borra — se pinta solo lo que está en `true`, y restaurar un
+   punto es cambiar su booleano.
+   Al 2026-12-10 dos no tienen respaldo: nadie confirmó que la liga tenga un estudio de
+   transmisión PROPIO, ni que su alcance cubra TODO el estado. */
+const puntosUbicacion = [
+  { icon: Route, texto: 'Eventos presenciales en sedes rotativas', verificado: true },
+  { icon: Radio, texto: 'Estudio de transmisión propio', verificado: false },
+  { icon: Globe, texto: 'Cobertura en todo el estado de Querétaro', verificado: false }
+]
+const ubicacionVisible = puntosUbicacion.filter((p) => p.verificado)
+
+/* Columnas de la grilla de Ubicación según cuántas tarjetas quedan. Clases ENTERAS: Tailwind
+   solo genera las que encuentra escritas. Una sola tarjeta no se estira a todo el ancho: se
+   queda en un ancho de tarjeta. */
+const COLUMNAS_UBICACION = {
+  1: 'sm:max-w-sm',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3'
+} as const
 
 export default function Contacto() {
   /* OJO: estas respuestas describen el modelo de registro, así que envejecen con él.
@@ -205,7 +236,10 @@ export default function Contacto() {
               </p>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Dos columnas como máximo, también en `lg`. Con cuatro, a 1440 cada tarjeta
+                quedaba en ~220 px de texto y el correo y «facebook.com/lolqrochampionship»
+                se partían a media palabra; con dos entran enteros. */}
+            <div className="grid sm:grid-cols-2 gap-8">
               {canales.map((canal) => (
                 <a
                   key={canal.titulo}
@@ -225,7 +259,7 @@ export default function Contacto() {
                      `min-w-0` es lo que evita el desborde: un ítem de grid tiene
                      `min-width: auto`, o sea que la pista no encoge por debajo del
                      min-content, y `break-words` (overflow-wrap) NO reduce ese min-content.
-                     Sin esto el correo de 29 caracteres estira las 4 columnas más allá del
+                     Sin esto el correo de 29 caracteres estira las columnas más allá del
                      contenedor y aparece scroll horizontal. */
                   /* El hex del canal entra como custom property y de ahí lo leen las clases con
                      `var()`. Es la única vía: una clase de Tailwind armada en runtime no existe
@@ -234,6 +268,11 @@ export default function Contacto() {
                   style={{ '--acento': canal.acento } as CSSProperties}
                   className="after:hidden group relative flex min-w-0 flex-col overflow-hidden bg-black/30 backdrop-blur-sm p-8 rounded-2xl border border-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[color:color-mix(in_oklab,var(--acento)_55%,transparent)] hover:shadow-[0_14px_34px_-18px_var(--acento)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
+                  {/* Decorado de póster compartido, el de las tarjetas de /torneos: va PRIMERO
+                      para que el filo del acento y el contenido se pinten encima. Sin esquinas
+                      de HUD, como las tarjetas chicas de /torneos: con el `p-8` la de arriba a
+                      la izquierda quedaba pegada al cuadro del ícono. */}
+                  <DecoradoPoster esquinas={false} />
                   {/* Filo superior del color de la plataforma, que se despliega de izquierda a
                       derecha en hover. Es lo que le da vida a la tarjeta sin teñirle el fondo.
                       Decorativo puro, de ahí el `aria-hidden`. */}
@@ -241,38 +280,45 @@ export default function Contacto() {
                     aria-hidden="true"
                     className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-[color:var(--acento)] transition-transform duration-300 group-hover:scale-x-100"
                   />
-                  <div className="flex items-center gap-5 mb-6">
-                    {/* `shrink-0`: sin él el cuadro cede ancho y se deforma cuando el texto de
-                        al lado no entra, sobre todo en 4 columnas.
-                        Pasó de círculo a cuadrado redondeado —encaja mejor con el `rounded-2xl`
-                        de la tarjeta— y de un gradiente azul fijo a un tinte del acento, que se
-                        intensifica junto con su borde al pasar el mouse. Ya no crece con
-                        `scale`: el movimiento ahora lo lleva la tarjeta entera, y dos cosas
-                        moviéndose a destiempo se leían como salto. */}
-                    <div className="w-14 h-14 shrink-0 rounded-2xl border border-white/10 bg-[color:color-mix(in_oklab,var(--acento)_12%,transparent)] flex items-center justify-center transition-all duration-300 group-hover:border-[color:color-mix(in_oklab,var(--acento)_45%,transparent)] group-hover:bg-[color:color-mix(in_oklab,var(--acento)_22%,transparent)]">
-                      <canal.icon className="w-7 h-7 text-[color:var(--acento)]" />
+                  {/* El contenido en un hijo `relative`, para pintarse por encima del decorado.
+                      `flex-1 flex-col` le pasa el alto de la tarjeta, así el `mt-auto` de la
+                      línea de acción la sigue mandando al pie. */}
+                  <div className="relative flex flex-1 flex-col">
+                    <div className="flex items-center gap-5 mb-6">
+                      {/* `shrink-0`: sin él el cuadro cede ancho y se deforma cuando el texto de
+                          al lado no entra, sobre todo en columnas angostas.
+                          Pasó de círculo a cuadrado redondeado —encaja mejor con el `rounded-2xl`
+                          de la tarjeta— y de un gradiente azul fijo a un tinte del acento, que se
+                          intensifica junto con su borde al pasar el mouse. Ya no crece con
+                          `scale`: el movimiento ahora lo lleva la tarjeta entera, y dos cosas
+                          moviéndose a destiempo se leían como salto. */}
+                      <div className="w-14 h-14 shrink-0 rounded-2xl border border-white/10 bg-[color:color-mix(in_oklab,var(--acento)_12%,transparent)] flex items-center justify-center transition-all duration-300 group-hover:border-[color:color-mix(in_oklab,var(--acento)_45%,transparent)] group-hover:bg-[color:color-mix(in_oklab,var(--acento)_22%,transparent)]">
+                        <canal.icon className="w-7 h-7 text-[color:var(--acento)]" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-xl font-medium text-white">{canal.titulo}</h3>
+                        {canal.descripcion.verificado && (
+                          <p className="text-sm text-gray-400">{canal.descripcion.texto}</p>
+                        )}
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="text-xl font-medium text-white">{canal.titulo}</h3>
-                      <p className="text-sm text-gray-400">{canal.descripcion}</p>
+                    {/* `break-words`: el correo mide más que la columna y no tiene punto de
+                        corte natural, así que sin esto se desborda de la tarjeta. */}
+                    <div className="text-lg font-light mb-4 break-words text-gray-200">
+                      {canal.valor}
                     </div>
+                    {/* El acento NO llega a este texto, y es a propósito. Con los colores de marca
+                        de antes, Discord y Twitch daban ~4.6:1 y ~4.5:1 sobre la tarjeta: rozaban
+                        el mínimo AA para texto normal; hoy Facebook (#1877F2) sigue en esa franja.
+                        El acento se queda donde no es texto —ícono, filo, borde y halo—, que como
+                        elementos gráficos solo necesitan 3:1 y lo pasan de sobra.
+                        La flecha se corre a la derecha en hover: da la señal de «esto lleva a otro
+                        lado» sin depender del color. */}
+                    <span className="mt-auto text-gray-300 group-hover:text-white transition-colors flex items-center gap-2 text-sm font-medium">
+                      {canal.accion}
+                      <ChevronRight className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                    </span>
                   </div>
-                  {/* `break-words`: el correo mide más que la columna y no tiene punto de
-                      corte natural, así que sin esto se desborda de la tarjeta. */}
-                  <div className="text-lg font-light mb-4 break-words text-gray-200">
-                    {canal.valor}
-                  </div>
-                  {/* El acento NO llega a este texto, y es a propósito. Sobre el fondo de la
-                      tarjeta, el morado de Twitch da ~4.5:1 y el de Discord ~4.6:1: rozan el
-                      mínimo AA para texto normal, mientras que el azul que había daba ~8:1.
-                      El color de marca se queda donde no es texto —ícono, filo, borde y halo—,
-                      que como elementos gráficos solo necesitan 3:1 y lo pasan de sobra.
-                      La flecha se corre a la derecha en hover: da la señal de «esto lleva a otro
-                      lado» sin depender del color. */}
-                  <span className="mt-auto text-gray-300 group-hover:text-white transition-colors flex items-center gap-2 text-sm font-medium">
-                    {canal.accion}
-                    <ChevronRight className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
                 </a>
               ))}
             </div>
@@ -433,24 +479,25 @@ export default function Contacto() {
                 mismo sistema y no como un apéndice.
                 Los iconos son los que nombran el concepto de cada una: un recorrido para las
                 sedes rotativas, una señal para el estudio y un globo para el alcance. Van con
-                `aria-hidden` porque el texto de al lado ya dice lo mismo. */}
-            <div className="grid gap-6 sm:grid-cols-3">
-              {[
-                { icon: Route, texto: 'Eventos presenciales en sedes rotativas' },
-                { icon: Radio, texto: 'Estudio de transmisión propio' },
-                { icon: Globe, texto: 'Cobertura en todo el estado de Querétaro' }
-              ].map(({ icon: Icono, texto }) => (
-                <div
-                  key={texto}
-                  className="flex flex-col gap-4 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-colors duration-300"
-                >
-                  <span className="w-12 h-12 shrink-0 rounded-2xl border border-blue-800/40 bg-blue-950/40 flex items-center justify-center">
-                    <Icono className="w-6 h-6 text-blue-400" aria-hidden="true" />
-                  </span>
-                  <span className="text-gray-200 leading-snug">{texto}</span>
-                </div>
-              ))}
-            </div>
+                `aria-hidden` porque el texto de al lado ya dice lo mismo.
+                Se pintan solo las verificadas (ver `puntosUbicacion`, arriba del componente), y
+                la grilla toma tantas columnas como tarjetas queden: con una sola en una grilla
+                de tres quedaba un tercio de tarjeta y dos huecos. */}
+            {ubicacionVisible.length > 0 && (
+              <div className={`grid gap-6 ${COLUMNAS_UBICACION[Math.min(ubicacionVisible.length, 3) as 1 | 2 | 3]}`}>
+                {ubicacionVisible.map(({ icon: Icono, texto }) => (
+                  <div
+                    key={texto}
+                    className="flex flex-col gap-4 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-colors duration-300"
+                  >
+                    <span className="w-12 h-12 shrink-0 rounded-2xl border border-blue-800/40 bg-blue-950/40 flex items-center justify-center">
+                      <Icono className="w-6 h-6 text-blue-400" aria-hidden="true" />
+                    </span>
+                    <span className="text-gray-200 leading-snug">{texto}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
