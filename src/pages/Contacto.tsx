@@ -5,6 +5,7 @@ import {
   Route, Radio, Globe
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
+import { DISCORD_TEXTO, DISCORD_URL } from '../lib/enlaces'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
    INSCRIPCIONES_ABIERTAS.
@@ -64,9 +65,9 @@ const canales = [
     icon: MessageSquare,
     titulo: "Discord",
     descripcion: "Comunidad activa 24/7",
-    valor: "discord.gg/eS6zkvfkp",
+    valor: DISCORD_TEXTO,
     accion: "Unirse al servidor",
-    href: "https://discord.gg/eS6zkvfkp",
+    href: DISCORD_URL,
     externo: true,
     acento: "#5865F2",
     aria: "Discord: unirse al servidor de LQC (abre en pestaña nueva)"

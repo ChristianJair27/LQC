@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Twitch, Facebook, MessageSquare, Mail, MapPin, ArrowUpRight } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
+import { DISCORD_URL } from '../../lib/enlaces'
 
 /* Enlaces de la lista de Navegación. Quedan en constantes —aunque hoy cada una se use en un
    solo lugar— para reponer una segunda lista con el mismo aspecto sin copiar la cadena.
@@ -230,7 +231,7 @@ export default function Footer() {
               </a>
 
               <a
-                href="https://discord.gg/eS6zkvfkp"
+                href={DISCORD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LQC en Discord (abre en pestaña nueva)"

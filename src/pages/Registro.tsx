@@ -12,6 +12,7 @@ import { RUTA_REGLAMENTO, NOMBRE_DESCARGA, PESO_REGLAMENTO } from '../lib/reglam
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { validarRiotId } from '../lib/atak'
 import type { ResultadoRiotId } from '../lib/atak'
+import { DISCORD_URL } from '../lib/enlaces'
 
 /* ------------------------------------------------------------------ */
 /*  Modelo del formulario                                              */
@@ -1849,7 +1850,7 @@ export default function Registro() {
                       Facebook
                     </a>
                     <a
-                      href="https://discord.gg/eS6zkvfkp"
+                      href={DISCORD_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Discord (abre en pestaña nueva)"
