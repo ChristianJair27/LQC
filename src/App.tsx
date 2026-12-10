@@ -94,9 +94,12 @@ export default function App() {
                       cualquier `text-*` puesto en el <h1> (la misma trampa que el hero de
                       Inicio). `bg-none` y `[text-shadow:none]` apagan el degradado y la sombra
                       que la base le pone a todo <h1>, que si no se pintarían detrás de los dos
-                      <span>. El botón es un <Link>: con <a href> recargaba la SPA entera. */}
+                      <span>. El botón es un <Link>: con <a href> recargaba la SPA entera.
+                      El margen derecho negativo del «404» vale lo mismo que su tracking: el
+                      tracking agrega aire también después de la última letra, y sin
+                      devolverlo el número queda corrido a la izquierda (como «LQC» en Inicio). */}
                   <h1 className="mb-10 flex flex-col items-center gap-5 bg-none [text-shadow:none]">
-                    <span className="block bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent bg-clip-text font-heading text-[6.5rem] font-black leading-none tracking-[0.04em] text-transparent [filter:drop-shadow(0_0_28px_rgba(0,212,255,0.4))] sm:text-[8rem] md:text-[10rem]">
+                    <span className="block bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent bg-clip-text font-heading text-[6.5rem] font-black leading-none tracking-[0.04em] -mr-[0.04em] text-transparent [filter:drop-shadow(0_0_28px_rgba(0,212,255,0.4))] sm:text-[8rem] md:text-[10rem]">
                       404
                     </span>{' '}
                     <span className="titulo-seccion titulo-centrado">Página no encontrada</span>

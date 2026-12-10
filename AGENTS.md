@@ -822,6 +822,8 @@ src/
     HistorialSeries.tsx    rondas del suizo serie por serie, plegadas (/torneos)
     TarjetaSerie.tsx       tarjeta de una serie, compartida por los dos de arriba
     DecoradoPoster.tsx     decorado de las tarjetas de póster (franjas, halo, filo, esquinas HUD)
+    clasesCta.ts           CLASE_CTA_PRIMARIO / CLASE_CTA_SECUNDARIO: los CTA con forma de
+                           botón que son <a> o <Link> (Home, Torneos, Acerca, la 404)
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
       Footer.tsx
@@ -841,6 +843,9 @@ src/
     datadragon.ts          catálogo y arte de campeones (Riot Data Dragon) para la carta
     reglamento.ts          ruta, nombre de descarga y peso del PDF del reglamento
     inscripciones.ts       bandera INSCRIPCIONES_ABIERTAS: si se ve el formulario (no si la base acepta)
+    enlaces.ts             DISCORD_URL / DISCORD_TEXTO: la invitación de Discord en un solo lugar
+                           (pie, Contacto, Registro, Acerca). index.html la repite en el JSON-LD
+                           (`sameAs`): HTML estático, ahí se cambia a mano
   pages/                   Home · Torneos · Galeria · Acerca · Contacto · Registro · Reglamento · Carta
     admin/                 panel protegido: Login · RutaProtegida · Panel ·
                            ListaInscripciones · SubirGaleria · GestionGaleria
@@ -891,12 +896,19 @@ autocontenido con su markup y sus clases de Tailwind inline.
   abierto, relleno en degradado blanco → cian claro con glow, marca «//» a la izquierda
   (`::before`) y línea que se apaga a la derecha (`::after`, oculta por debajo de 640 px).
   Variante `titulo-centrado` para tarjetas centradas. Reemplaza al encabezado viejo «barrita
-  vertical + `<h2 className="text-3xl font-light">`», que sigue vivo en las páginas que aún no
-  pasaron (Galería, Acerca, Contacto, Carta…). Home y Torneos ya lo usan en todos sus `<h2>` de
-  sección. **No la uses en un `<h1>`**: el hero de Home tiene su propia composición de portada
-  (ver «Canon del título de hero») y no puede ser una sola línea. «Transmisión en Vivo» de
-  Home la usa desde el 2026-12-07 con `min-w-0 flex-1`, para que la línea corra hasta el badge
-  de estado.
+  vertical + `<h2 className="text-3xl font-light">`», que ya no queda en ninguna página: Home,
+  Torneos, Acerca, Contacto, Reglamento, Carta y Registro usan el canon en todos sus `<h2>` de
+  sección, y Galería no tiene títulos de sección. **No la uses como clase de un `<h1>`**: el
+  hero de Home tiene su propia composición de portada (ver «Canon del título de hero») y no
+  puede ser una sola línea. «Transmisión en Vivo» de Home la usa desde el 2026-12-07 con
+  `min-w-0 flex-1`, para que la línea corra hasta el badge de estado.
+  **Excepción: la 404 (`src/App.tsx`).** Ahí «Página no encontrada» lleva
+  `titulo-seccion titulo-centrado` en un `<span>` **dentro** del `<h1>`, nunca en el `<h1>`
+  mismo (que además trae degradado, sombra y tamaño propios de la base `h1`). En ese `<span>`
+  `titulo-centrado` es **obligatorio**: el `<h1>` es una columna flex con `items-center`, así
+  que el `<span>` es un ítem ajustado a su contenido y la línea del `::after` (con
+  `flex: 1 1 0`) no tiene adónde crecer — queda como un muñón de `min-width` a la derecha. La
+  variante centrada la cambia por la marca en espejo, que tiene ancho fijo.
   ⚠ Vive **fuera de toda capa** (para ganarle a la regla `h2` del `@media (max-width: 768px)`,
   que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo
   `<h2>` **no hace nada**. Los pesos 800/900 de Orbitron se cargan en las dos líneas de Google
