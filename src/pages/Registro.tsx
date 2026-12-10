@@ -599,13 +599,10 @@ function OpcionPill({
   )
 }
 
+/* Título de sección del canon (`.titulo-seccion`, index.css), el de Inicio y Torneos. Desde el
+   2026-12-10; antes era la barra azul con el h2 en font-light. */
 function TituloSeccion({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-4 mb-8">
-      <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-      <h2 className="text-2xl md:text-3xl font-light">{children}</h2>
-    </div>
-  )
+  return <h2 className="titulo-seccion mb-8">{children}</h2>
 }
 
 const CLASE_TARJETA =
