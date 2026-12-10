@@ -5,9 +5,9 @@ import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
 
    Vive como componente compartido y no dentro de una página porque la pintan DOS
    —Torneos (tabla completa) y Home (bloque compacto)— con el mismo agrupado de empates
-   y la misma degradación. Copiarlo en las dos es el defecto que el repo ya arrastra con
-   CLASE_CTA_PRIMARIO, duplicada en Home.tsx y Torneos.tsx con un comentario que avisa
-   «si se retoca una hay que mirar la otra».
+   y la misma degradación. Copiarlo en las dos es el defecto que el repo arrastró con
+   CLASE_CTA_PRIMARIO, duplicada en Home.tsx y Torneos.tsx hasta el 2026-12-10, cuando pasó
+   a components/clasesCta.ts.
 
    Es SOLO PRESENTACIÓN: no pide nada. El fetch y el sondeo de 30 s viven en
    `src/hooks/useTorneoAtak.ts` y los llama la página, que le pasa el resultado por

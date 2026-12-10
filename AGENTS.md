@@ -1436,7 +1436,9 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   secundario con `bg-black/50` igual se pinta con el gradiente completo y termina
   viéndose **más vívido que el CTA primario**. Los secundarios necesitan `bg-none`.
 - **Canon del CTA primario:** `from-lqc-700 to-lqc-500` con
-  `hover:from-lqc-600 hover:to-lqc-400`.
+  `hover:from-lqc-600 hover:to-lqc-400`. Para un CTA con forma de botón que sea `<a>` o
+  `<Link>`, usar `CLASE_CTA_PRIMARIO` / `CLASE_CTA_SECUNDARIO` de
+  `src/components/clasesCta.ts` (Home, Torneos, Acerca y la 404): no copiar la cadena.
 - **Canon del título de hero** (idéntico en 6 páginas: Torneos, Acerca, Galería, Contacto,
   Reglamento y Carta; Registro con su variante de abajo): tipografía pesada
   `font-heading font-bold uppercase` con `text-4xl sm:text-5xl md:text-7xl leading-[0.95]`,

@@ -19,7 +19,7 @@ const navItems = [
    header arrastraba: la regla base `a::after` de index.css le dibuja a todo <a> una barra de
    gradiente al 100% del ancho en hover, y en una caja con borde queda colgando 2px por debajo.
    Es el mismo parche —y la misma razón— que CLASE_ICONO en Footer.tsx y CLASE_CTA_SECUNDARIO
-   en Home.tsx. Se aplica a los dos para que no se comporten distinto al pasar el mouse.
+   (components/clasesCta.ts). Se aplica a los dos para que no se comporten distinto al pasar el mouse.
    El resto es el estilo del botón de Revolution505 tal cual, con dos ajustes de ancho que el
    segundo botón obliga (ver el comentario de la navegación): `px-3` en vez de `px-5` hasta xl,
    y `gap-2` en vez de `gap-3`.

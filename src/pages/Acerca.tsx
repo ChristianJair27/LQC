@@ -3,7 +3,10 @@
    el avatar de las tarjetas y el segundo el chevron del botón «Contactar al equipo», y
    ninguno de los dos se usaba en otra parte del archivo. Con `noUnusedLocals` en
    tsconfig.app.json, dejarlos importados no es un detalle de prolijidad: rompe el build. */
+import { Link } from 'react-router-dom'
 import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-react'
+import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
+import { DISCORD_URL } from '../lib/enlaces'
 
 
 export default function Acerca() { 
@@ -233,12 +236,22 @@ export default function Acerca() {
               </p>
 
               <div className="flex flex-wrap justify-center gap-6">
-                <button className="px-10 py-4 border border-blue-800/40 text-gray-200 rounded-xl hover:bg-blue-900/30 transition-all duration-300">
+                {/* Antes eran dos <button> sin destino: no hacían nada al hacer clic, y el
+                    primero salía pintado como primario por el gradiente que index.css le pone
+                    a todo <button>. Ahora son enlaces con las clases del canon
+                    (components/clasesCta.ts). */}
+                <Link to="/torneos" className={CLASE_CTA_SECUNDARIO}>
                   Ver Temporada Actual
-                </button>
-                <button className="px-10 py-4 bg-gradient-to-r from-lqc-700 to-lqc-500 rounded-xl hover:from-lqc-600 hover:to-lqc-400 transition-all duration-300 shadow-lg shadow-blue-900/30">
+                </Link>
+                <a
+                  href={DISCORD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Unirse a Discord (abre en pestaña nueva)"
+                  className={CLASE_CTA_PRIMARIO}
+                >
                   Unirse a Discord
-                </button>
+                </a>
               </div>
             </div>
           </div>

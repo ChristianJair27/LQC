@@ -9,36 +9,7 @@ import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
-
-/* Canon del CTA primario (AGENTS.md, "Canon del CTA primario"). Al ser un <a>/<Link> y no un
-   <button> necesita dos cosas que la capa base de index.css no le da: `text-white` explícito
-   —si no, `a { color: #66a3ff }` le pisa el texto y el contraste sobre azul se cae— y el
-   anillo de foco, que index.css solo aplica a <button>. `after:hidden` mata la barra de
-   gradiente de `a::after`, pensada para enlaces de texto, que en un botón queda colgando. */
-/* `outline-hidden` y no `outline-none`: en Tailwind 4 `outline-none` compila a
-   `outline-style: none` a secas, y como el anillo de foco es un `box-shadow` —que el modo de
-   alto contraste forzado de Windows no pinta— el foco desaparecería del todo ahí.
-   `outline-hidden` deja un outline transparente que ese modo sí convierte en visible. */
-const CLASE_CTA_PRIMARIO =
-  'after:hidden inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl ' +
-  'bg-gradient-to-r from-lqc-700 to-lqc-500 hover:from-lqc-600 hover:to-lqc-400 ' +
-  'font-medium text-white transition-all duration-300 shadow-lg shadow-blue-900/30 ' +
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
-
-/* Secundario. Ojo con `bg-none`: acá NO hace nada. El gradiente de la capa base que AGENTS.md
-   manda desactivar en los secundarios vive en `button { background: var(--gradient-primary) }`
-   (index.css:152) y esto es un <a>, al que la base solo le toca `color` y el `::after`
-   (index.css:124-149). Queda puesto porque la constante es compartida y salva el día que
-   alguien se la pegue a un <button>, que es el caso que el documento describe.
-   Lo que sí hace falta en un <a> es `text-gray-200`, que pisa `a { color: #66a3ff }`. */
-const CLASE_CTA_SECUNDARIO =
-  'after:hidden inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl ' +
-  'bg-none bg-black/40 border border-blue-800/40 text-gray-200 ' +
-  'hover:bg-blue-950/40 hover:border-blue-600/60 hover:text-white ' +
-  'font-medium transition-all duration-300 ' +
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 
 /* La marca «//» de `.titulo-seccion` (index.css), en un <span> para poder ponerla a los dos
    lados de «Otoño 2026» en el hero. Mismo dibujo —un paralelogramo recortado cian → hueco →
