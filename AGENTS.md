@@ -1598,6 +1598,8 @@ es anónimo (`anon` no tiene SELECT), así que ningún jugador tiene sesión.
 
 **Por qué es seguro hoy:** no hay nadie no-staff con sesión autenticada. Verificado
 2026-08-09: 3 usuarios en `auth.users`, todos admins creados por el equipo.
+**Ojo (2026-12-10):** ese «nadie» no está garantizado, porque el registro de Auth sigue
+abierto. Ver «RIESGO ACEPTADO: el registro de Supabase Auth está abierto».
 
 **GATILLO (P1) — antes de habilitar CUALQUIER login de jugador/capitán:** crear una tabla
 `app_admins(user_id uuid)` con los uuids del staff y cambiar AMBAS policies a
@@ -1819,6 +1821,40 @@ No romper esto: las llamadas internas (registrar_jugador -> sincronizar_capitan
   `authenticated` no tiene UPDATE sobre `jugadores`. No aflojar ninguna de
   las dos cosas sin hablar con Kister.
 
+### RIESGO ACEPTADO: el registro de Supabase Auth está abierto (Oscar, 2026-12-10)
+
+**Estado, verificado el 2026-12-10 en `GET /auth/v1/settings`:** `disable_signup: false`,
+`external.email: true`, `external.phone: true`, `phone_autoconfirm: true`, `sms_provider: ""`.
+Es decir: cualquiera puede crearse una cuenta, y por teléfono queda confirmada al instante sin
+recibir ningún SMS. Hoy hay 3 cuentas en `auth.users`, todas de staff (dato reportado por
+Oscar el 2026-12-10). Oscar decidió aceptar el riesgo y no cerrarlo todavía.
+
+**Qué obtiene quien se registre.** Una cuenta nueva tiene el rol `authenticated`, el mismo
+que el staff. La base no distingue admins (ver «Policies de `jugadores`» y los permisos de
+`authenticated` en «Continuación (19 al 25 de septiembre de 2026)»). Con esa sola sesión:
+- **Lee `jugadores` completo**, con nombres, gamertags y CORREOS: la policy de SELECT es
+  `qual = true`.
+- **Ejecuta `editar_jugador`**, que es SECURITY DEFINER y no verifica que quien llama sea
+  admin: puede cambiar nombre y correo de cualquier jugador, y el cambio se propaga a ATAK.
+- **Tiene UPDATE en `equipos`.**
+- **Tiene INSERT y DELETE en `galeria_media` y en el bucket `galeria`.**
+
+El argumento «es seguro porque no hay nadie no-staff con sesión», que sostiene esas
+policies, depende de que NADIE pueda abrirse una sesión. Con el registro abierto, eso hoy
+no está garantizado: solo se cumple porque nadie lo ha hecho.
+
+**Gatillos: cualquiera de estos obliga a cerrarlo ANTES de seguir.**
+1. Integrar `replace-player` de ATAK.
+2. Habilitar cualquier login de jugador o capitán.
+3. Abrir las inscripciones del siguiente split.
+
+**Cómo cerrarlo.** En el servicio de Supabase de Coolify, `DISABLE_SIGNUP=true` y
+`ENABLE_PHONE_SIGNUP=false`, y redeploy. Después, comprobarlo en `/auth/v1/settings`:
+`disable_signup` tiene que dar `true` y `external.phone`, `false`. El sitio no depende del
+registro: el único uso de Auth en el SPA es `signInWithPassword` (`src/pages/admin/Login.tsx`),
+y el staff ya tiene sus cuentas. Al cerrarlo, contar `auth.users` y revisar que solo estén
+las de staff. Si apareció alguna otra, se registró mientras estuvo abierto.
+
 ### Candado de inscripciones (2026-09-18)
 
 Hay **dos interruptores** y hacen cosas distintas:
@@ -1925,3 +1961,7 @@ llamar desde el editor SQL.
    integración es invisible; así estuvo semanas el 409 de la fase del torneo.
 4. **Policies de `jugadores` / `app_admins`**, con su gatillo de siempre: antes
    de habilitar cualquier login de jugador o capitán.
+5. **Cerrar el registro de Supabase Auth.** Es un riesgo aceptado (Oscar, 2026-12-10)
+   con tres gatillos: integrar `replace-player`, habilitar un login de jugador o
+   capitán, o abrir las inscripciones del siguiente split. Ver «RIESGO ACEPTADO: el
+   registro de Supabase Auth está abierto».
