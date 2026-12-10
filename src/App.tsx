@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import { Suspense, lazy } from 'react' // ← Para lazy loading (mejor performance)
 
 // Import directo (no lazy): son estructura, no páginas. El boundary tiene que
@@ -7,6 +7,7 @@ import { Suspense, lazy } from 'react' // ← Para lazy loading (mejor performan
 import ErrorBoundary from './components/ErrorBoundary'
 import LayoutPublico from './components/layout/LayoutPublico'
 import ScrollToTop from './components/ScrollToTop'
+import { CLASE_CTA_PRIMARIO } from './components/clasesCta'
 
 // Lazy loading de páginas (carga solo cuando se necesita)
 const Home = lazy(() => import('./pages/Home'))
@@ -86,14 +87,23 @@ export default function App() {
                   de AA. El wrapper es lo que separa «tinte inofensivo» de «texto atenuado». */}
               <Route path="*" element={
                 <div className="relative z-10 min-h-[60vh] flex flex-col items-center justify-center text-center px-6">
-                  <h1 className="text-6xl md:text-8xl font-bold text-blue-500 mb-6">404</h1>
-                  <p className="text-2xl md:text-3xl mb-8">Página no encontrada</p>
-                  <a
-                    href="/"
-                    className="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-full text-lg font-medium text-white transition-all"
-                  >
+                  {/* Desde el 2026-12-10, con el canon: el «404» con el tratamiento de los
+                      títulos de portada a escala grande, y «Página no encontrada» como título de
+                      sección. El TAMAÑO va en los <span> y no en el <h1>: la regla `h1` del
+                      `@media (max-width: 768px)` de index.css está fuera de capas y le gana a
+                      cualquier `text-*` puesto en el <h1> (la misma trampa que el hero de
+                      Inicio). `bg-none` y `[text-shadow:none]` apagan el degradado y la sombra
+                      que la base le pone a todo <h1>, que si no se pintarían detrás de los dos
+                      <span>. El botón es un <Link>: con <a href> recargaba la SPA entera. */}
+                  <h1 className="mb-10 flex flex-col items-center gap-5 bg-none [text-shadow:none]">
+                    <span className="block bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent bg-clip-text font-heading text-[6.5rem] font-black leading-none tracking-[0.04em] text-transparent [filter:drop-shadow(0_0_28px_rgba(0,212,255,0.4))] sm:text-[8rem] md:text-[10rem]">
+                      404
+                    </span>{' '}
+                    <span className="titulo-seccion titulo-centrado">Página no encontrada</span>
+                  </h1>
+                  <Link to="/" className={CLASE_CTA_PRIMARIO}>
                     Volver al Inicio
-                  </a>
+                  </Link>
                 </div>
               } />
             </Route>
