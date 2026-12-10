@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-react'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
+import DecoradoPoster from '../components/DecoradoPoster'
 import { DISCORD_URL } from '../lib/enlaces'
 import { tournaments } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
@@ -394,12 +395,28 @@ export default function Acerca() {
           </div>
         </section>
 
-        {/* Misión y Valores */}
+        {/* Misión y Valores. LOS DOS TÍTULOS COMPARTEN UNA FILA DE LA GRILLA desde lg: antes
+            cada columna era su propio bloque y, a 1440, «Valores Fundamentales» parte en dos
+            renglones y «Nuestra Misión» no, así que el contenido de la derecha arrancaba un
+            renglón más abajo que el de la izquierda. Con los títulos en la fila 1 y el
+            contenido en la 2, la fila 1 mide lo que el título más alto y los dos contenidos
+            arrancan a la misma altura, mida lo que mida cada título. `self-end` apoya el título
+            de un renglón sobre el mismo piso que el último renglón del otro.
+            El tamaño del título NO se puede tocar desde acá: `.titulo-seccion` vive fuera de
+            capas y le gana a cualquier `text-*` del <h2> (ver index.css).
+            El orden del DOM es título, contenido, título, contenido: en teléfono se apila igual
+            que antes y el lector de pantalla lee cada título con lo suyo. La ubicación en lg+
+            va con `col-start`/`row-start` explícitos. `gap-y-10` es el `space-y-10` de antes
+            entre título y contenido; el `mt-6` del segundo título repone, apilado, el `gap-16`
+            que separaba las dos columnas (2,5 + 1,5 = 4 rem).
+            DOS COLUMNAS DESDE lg Y NO DESDE md: entre 768 y 1023 px la palabra «FUNDAMENTALES»
+            mide más que media columna (386 px contra 335 a 768, medido) y, como no se puede
+            partir, estiraba la grilla y abría ~30 px de scroll horizontal en toda la página. */}
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="grid md:grid-cols-2 gap-16">
-              <div className="space-y-10">
-                <h2 className="titulo-seccion">Nuestra Misión</h2>
+            <div className="grid gap-y-10 lg:grid-cols-2 lg:gap-x-16">
+              <h2 className="titulo-seccion lg:col-start-1 lg:row-start-1 lg:self-end">Nuestra Misión</h2>
+              <div className="space-y-10 lg:col-start-1 lg:row-start-2">
                 <p className="text-gray-300 leading-relaxed text-lg">
                   Crear y mantener el ecosistema competitivo de esports más sólido en Querétaro, proporcionando a jugadores de todos los niveles una plataforma profesional para demostrar su talento, mientras construimos una comunidad unida alrededor de la pasión por League of Legends.
                 </p>
@@ -422,9 +439,10 @@ export default function Acerca() {
                 </div>
               </div>
 
-              <div className="space-y-10">
-                <h2 className="titulo-seccion">Valores Fundamentales</h2>
-
+              <h2 className="titulo-seccion mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:self-end">
+                Valores Fundamentales
+              </h2>
+              <div className="lg:col-start-2 lg:row-start-2">
                 <div className="grid gap-6">
                   {values.map((value, index) => (
                     <div 
@@ -462,32 +480,37 @@ export default function Acerca() {
             la sección vuelve, ese CTA necesita destino —/contacto es el candidato— antes de
             volver a pintarse. */}
 
-        {/* CTA final */}
+        {/* CTA final. Tarjeta de póster, con el patrón de /torneos y de Contacto: el decorado
+            en <DecoradoPoster> y el contenido en un hijo `relative` para pintarse encima. El
+            fondo es el de las tarjetas oscuras de CTA del canon; los botones no cambian. */}
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-4xl text-center">
-            <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-12 shadow-2xl shadow-black/50">
-              <h2 className="titulo-seccion titulo-centrado mb-6">Forma Parte de la Historia</h2>
-              <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Únete a nosotros en la próxima temporada.
-              </p>
+            <div className="relative overflow-hidden bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-12 shadow-2xl shadow-black/50">
+              <DecoradoPoster />
+              <div className="relative">
+                <h2 className="titulo-seccion titulo-centrado mb-6">Forma Parte de la Historia</h2>
+                <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                  Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Únete a nosotros en la próxima temporada.
+                </p>
 
-              <div className="flex flex-wrap justify-center gap-6">
-                {/* Antes eran dos <button> sin destino: no hacían nada al hacer clic, y el
-                    primero salía pintado como primario por el gradiente que index.css le pone
-                    a todo <button>. Ahora son enlaces con las clases del canon
-                    (components/clasesCta.ts). */}
-                <Link to="/torneos" className={CLASE_CTA_SECUNDARIO}>
-                  Ver Temporada Actual
-                </Link>
-                <a
-                  href={DISCORD_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Unirse a Discord (abre en pestaña nueva)"
-                  className={CLASE_CTA_PRIMARIO}
-                >
-                  Unirse a Discord
-                </a>
+                <div className="flex flex-wrap justify-center gap-6">
+                  {/* Antes eran dos <button> sin destino: no hacían nada al hacer clic, y el
+                      primero salía pintado como primario por el gradiente que index.css le pone
+                      a todo <button>. Ahora son enlaces con las clases del canon
+                      (components/clasesCta.ts). */}
+                  <Link to="/torneos" className={CLASE_CTA_SECUNDARIO}>
+                    Ver Temporada Actual
+                  </Link>
+                  <a
+                    href={DISCORD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Unirse a Discord (abre en pestaña nueva)"
+                    className={CLASE_CTA_PRIMARIO}
+                  >
+                    Unirse a Discord
+                  </a>
+                </div>
               </div>
             </div>
           </div>
