@@ -504,7 +504,7 @@ tipo no los recoge).
 | `src/components/Clasificacion.tsx` | **Solo presentación.** Variantes `completa` (tabla de los 19) y `compacta` (bloque de portada). |
 | `src/hooks/useBracketAtak.ts` | Sondeo del **bracket**, 30 s, gemelo del anterior. |
 | `src/components/Emparejamientos.tsx` | **Solo presentación.** La ronda en curso, en `/torneos`. Se oculta cuando hay playoffs. |
-| `src/lib/bracket.ts` | Lectura del bracket para el cierre del split, sin React: `rondasDePlayoffs`, `estadoSerie` (4 estados), `campeonDe`. Ver [Cierre del split](#cierre-del-split-desde-el-2026-12-06). |
+| `src/lib/bracket.ts` | Lectura del bracket para el cierre del split, sin React: `rondasDePlayoffs`, `estadoSerie` (4 estados), `campeonDe` y `resumenDeSerie` (series disputadas y partidas jugadas, para las cifras de `/acerca`). Ver [Cierre del split](#cierre-del-split-desde-el-2026-12-06). |
 | `src/components/Campeon.tsx` | **Solo presentación.** `BloqueCampeon` (portada) y `LineaCampeon` (tarjeta del split de `/torneos`). |
 | `src/components/BracketPlayoffs.tsx` | **Solo presentación.** El cuadro de playoffs, en `/torneos`, en el lugar de los emparejamientos. |
 | `src/components/HistorialSeries.tsx` | **Solo presentación.** Las rondas del suizo serie por serie, plegadas, en `/torneos`. |
@@ -696,7 +696,8 @@ deriva de `standings`. Son 18 filas y no 19 porque **Game Over Qro fue baja volu
 aparece desde la ronda 9): no es un bug.
 
 **El nombre «Split Otoño 2026» va escrito** en `Campeon.tsx`, como en el `<h2>` de la
-tarjeta de `/torneos`. Al cambiar `SLUG_TORNEO` para el split siguiente, cambia también
+tarjeta de `/torneos` y, desde el 2026-12-10, en `Acerca.tsx` (el rótulo de las cifras y la
+ficha del split en la línea de tiempo). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia también
 ahí. Lo demás se resuelve solo: sin final con ganador no hay campeón ni cuadro, y
 `/torneos` vuelve a verse como durante el suizo.
 
@@ -713,7 +714,10 @@ ahí. Lo demás se resuelve solo: sin final con ganador no hay campeón ni cuadr
 
 **`teamsRegistered` es el único campo suelto que sí se usa**: es el «19 equipos
 participantes» del bloque destacado de `/torneos`, que hasta el 2026-09-15 era un «Hasta
-32 equipos» escrito a mano.
+32 equipos» escrito a mano. Desde el 2026-12-10 también lo lee `/acerca`, con el mismo
+criterio, en su fila de cifras vivas (equipos, series disputadas y partidas jugadas, estas
+dos con `resumenDeSerie`). Allá **no** hay respaldo: si la API falla, o el número es 0, la
+cifra no se pinta, y si no queda ninguna, la fila tampoco.
 
 **Dice «participantes» y no «19 de 32», a propósito.** Una fracción comunica lugares
 libres —«quedan 13»— y ese renglón está a cuatro líneas del badge «Inscripciones
@@ -839,7 +843,10 @@ src/
     supabase.ts            cliente de Supabase (perezoso; devuelve null sin credenciales)
     atak.ts                API pública de ATAK.GG: valida un Riot ID y trae el torneo
                            con su clasificación; nunca lanza ni bloquea
-    bracket.ts             lectura del bracket: rondas de playoffs, estado de cada serie, campeón
+    bracket.ts             lectura del bracket: rondas de playoffs, estado de cada serie, campeón,
+                           resumen de series y partidas
+    temporadas.ts          las temporadas cerradas (el archivo de /torneos y la línea de tiempo
+                           de /acerca); el split en curso sale de ATAK, no de acá
     datadragon.ts          catálogo y arte de campeones (Riot Data Dragon) para la carta
     reglamento.ts          ruta, nombre de descarga y peso del PDF del reglamento
     inscripciones.ts       bandera INSCRIPCIONES_ABIERTAS: si se ve el formulario (no si la base acepta)

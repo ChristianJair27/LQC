@@ -60,6 +60,34 @@ export function estadoSerie(partida: PartidaBracket): EstadoSerie {
   return 'jugada'
 }
 
+/* Resumen del split para las cifras de /acerca: cuántas SERIES se disputaron y cuántas
+   PARTIDAS se jugaron. Pura: recibe el bracket ya validado y cuenta.
+
+   · Serie disputada = estado 'jugada', y nada más:
+       - 'descansa' (BYE) no: nadie jugó, aunque el BYE cuente como victoria en la tabla.
+       - 'por-jugar' no: todavía no tiene ganador.
+       - 'administrativo' TAMPOCO. Tiene ganador y marcador, pero `gamesPlayed: 0` y ningún
+         `gameId`: los datos no muestran que se haya jugado nada. Contarla como «disputada»
+         afirmaría justo lo que el sitio se cuida de no afirmar en el ⓘ (que puede ser un
+         W.O. y nadie lo confirmó). Mejor quedarse corto que inventar series.
+   · Partidas jugadas = suma de `gamesPlayed` donde no es null. Un `null` no es evidencia de
+     nada y no suma (como en `estadoSerie`). Los BYE se saltan aunque hoy traigan 0: un
+     descanso no es una partida, y si algún día trajeran otro número no se colaría. Las
+     series 'por-jugar' SÍ suman: una serie a medias ya tiene partidas jugadas de verdad.
+   Al quedarse corto ante un dato faltante, una serie 'jugada' con `gamesPlayed: null`
+   cuenta como serie pero no aporta partidas: la cifra puede quedar por debajo, nunca por
+   encima. */
+export function resumenDeSerie(partidas: PartidaBracket[]): { series: number; partidas: number } {
+  let series = 0
+  let jugadas = 0
+  for (const p of partidas) {
+    if (esBye(p)) continue
+    if (estadoSerie(p) === 'jugada') series++
+    if (p.gamesPlayed !== null) jugadas += p.gamesPlayed
+  }
+  return { series, partidas: jugadas }
+}
+
 /* El texto del ⓘ de los resultados administrativos. Uno solo para el tooltip, el
    aria-label y la leyenda de las secciones, así no divergen. */
 export const TEXTO_ADMINISTRATIVO = 'Resultado determinado sin partidas jugadas registradas'

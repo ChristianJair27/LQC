@@ -13,6 +13,7 @@ import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
+import { tournaments } from '../lib/temporadas'
 
 /* Botones del selector de temporada. Antes se veían satinados por una razón que no estaba en
    sus clases: `index.css:152` le pone a TODO <button> `background: var(--gradient-primary)`
@@ -80,57 +81,6 @@ export default function Torneos() {
      exactamente como durante el suizo: sin campeón, con <Emparejamientos>. */
   const campeonato = partidas === null ? null : campeonDe(partidas)
   const hayPlayoffs = partidas !== null && rondasDePlayoffs(partidas).length > 0
-
-  const tournaments = [
-    {
-      id: 1,
-      name: "LQC Otoño 2025",
-      season: "Otoño 2025",
-      date: "Octubre - Diciembre 2025",
-      participants: 24,
-      prizePool: "$45,000 MXN",
-      champion: "Galaxy Gaming",
-      finalist: "CROW GAMING",
-      status: "Finalizado",
-      stats: {
-        matches: 156,
-        viewers: "12.5K",
-        duration: "8 semanas"
-      }
-    },
-    {
-      id: 2,
-      name: "LQC Verano 2025",
-      season: "Verano 2025",
-      date: "Julio - Septiembre 2025",
-      participants: 20,
-      prizePool: "$40,000 MXN",
-      champion: "CROW GAMING",
-      finalist: "Galaxy Gaming",
-      status: "Finalizado",
-      stats: {
-        matches: 132,
-        viewers: "10.2K",
-        duration: "7 semanas"
-      }
-    },
-    {
-      id: 3,
-      name: "LQC Primavera 2025",
-      season: "Primavera 2025",
-      date: "Marzo - Junio 2025",
-      participants: 18,
-      prizePool: "$35,000 MXN",
-      champion: "Querétaro Warriors",
-      finalist: "CROW GAMING",
-      status: "Finalizado",
-      stats: {
-        matches: 120,
-        viewers: "8.7K",
-        duration: "6 semanas"
-      }
-    }
-  ]
 
   const currentTournament = tournaments.find(t => t.season === activeSeason) || tournaments[0]
 
@@ -478,8 +428,8 @@ export default function Torneos() {
             activeStanding, que existían solo para elegir qué iframe pintar.
             Lo de arriba y lo de abajo NO dependía de eso y sigue igual: el selector de
             temporada, `currentTournament`, las tarjetas de stats, el podio y este historial
-            salen del array `tournaments`, que es local (el CTA de más abajo está hardcodeado
-            en el JSX, ni siquiera pasa por ahí).
+            salen del array `tournaments`, de lib/temporadas.ts (el CTA de más abajo está
+            hardcodeado en el JSX, ni siquiera pasa por ahí).
             AL DÍA 2026-09-15: de las tres, «Clasificaciones» ya volvió — con datos reales de
             la API pública de ATAK y no con un iframe, en su propia sección pegada al split
             (ver más arriba), que es mejor lugar que una pestaña. La barra NO vuelve por eso:

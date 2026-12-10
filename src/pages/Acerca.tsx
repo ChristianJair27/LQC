@@ -6,31 +6,229 @@
 import { Link } from 'react-router-dom'
 import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-react'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
+import { EmblemaEquipo } from '../components/Campeon'
 import { DISCORD_URL } from '../lib/enlaces'
+import { tournaments } from '../lib/temporadas'
+import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
+import type { Campeonato } from '../lib/bracket'
+import { useTorneoAtak } from '../hooks/useTorneoAtak'
+import { useBracketAtak } from '../hooks/useBracketAtak'
 
+/* LO QUE NO ESTÁ VERIFICADO NO SE PUBLICA, PERO TAMPOCO SE BORRA. Cada dato de esta página
+   que nadie respaldó lleva `verificado: false` y el render lo filtra; restaurarlo es cambiar
+   el booleano. Si una sección queda vacía después de filtrar, tampoco se pinta su encabezado.
 
-export default function Acerca() { 
-  /* Acá había cuatro cifras y se fueron dos: «200+ Equipos» y «$500K+ En Premios».
-     Ninguna estaba verificada, y la de premios además CONTRADECÍA al reglamento
-     publicado, que para esta temporada dice «Premiación: Por definir» — o sea que el
-     sitio prometía medio millón mientras el documento oficial no promete nada.
-     Vuelven cuando haya un número que alguien pueda respaldar.
-     Las dos que quedan tampoco están verificadas contra una fuente: se conservan
-     porque no contradicen nada, no porque estén comprobadas. Si se confirman, vale
-     anotar de dónde salen; si se desmienten, se van igual que las otras. */
-  const stats = [
-    { value: "12+", label: "Temporadas", icon: Trophy },
-    { value: "1000+", label: "Partidos", icon: Target },
-  ]
+   Acá había cuatro cifras y se fueron dos: «200+ Equipos» y «$500K+ En Premios».
+   Ninguna estaba verificada, y la de premios además CONTRADECÍA al reglamento
+   publicado, que para esta temporada dice «Premiación: Por definir» — o sea que el
+   sitio prometía medio millón mientras el documento oficial no promete nada.
+   Las otras dos, «12+ Temporadas» y «1000+ Partidos», tampoco tienen fuente: desde el
+   2026-12-10 quedan marcadas y en su lugar van las cifras VIVAS del split (ver
+   `cifras` dentro del componente). Si alguien las respalda, se cambia el booleano y
+   vuelven solas a la misma fila. */
+const stats = [
+  { value: "12+", label: "Temporadas", verificado: false },
+  { value: "1000+", label: "Partidos", verificado: false },
+]
 
-  const milestones = [
-    { year: "2019", event: "Primera temporada del LQC", detail: "8 equipos participantes" },
-    { year: "2020", event: "Expansión a formato profesional", detail: "Stream oficial en Twitch" },
-    { year: "2022", event: "Alianza con patrocinadores", detail: "Premios en efectivo" },
-    { year: "2023", event: "Comunidad de 10K+", detail: "Cobertura regional" },
-    { year: "2024", event: "Formato competitivo", detail: "Sistema de playoffs" },
-    { year: "2025", event: "Ecosistema establecido", detail: "Temporadas regulares" },
-  ]
+/* Los hitos 2019-2025 no tienen respaldo en ninguna fuente del repo (ni el reglamento ni
+   ATAK los mencionan), así que no se pintan. La línea de tiempo se arma con lo que sí lo
+   tiene: las temporadas de lib/temporadas.ts (el mismo archivo de /torneos) y el split en
+   curso, de ATAK. */
+const milestones = [
+  { year: "2019", event: "Primera temporada del LQC", detail: "8 equipos participantes", verificado: false },
+  { year: "2020", event: "Expansión a formato profesional", detail: "Stream oficial en Twitch", verificado: false },
+  { year: "2022", event: "Alianza con patrocinadores", detail: "Premios en efectivo", verificado: false },
+  { year: "2023", event: "Comunidad de 10K+", detail: "Cobertura regional", verificado: false },
+  { year: "2024", event: "Formato competitivo", detail: "Sistema de playoffs", verificado: false },
+  { year: "2025", event: "Ecosistema establecido", detail: "Temporadas regulares", verificado: false },
+]
+
+/* Tarjeta de cifra y chip de dato: las MISMAS clases que TARJETA_CIFRA y CHIP_DATO de
+   Torneos.tsx (el archivo de temporadas). Copiadas y no importadas porque allá son
+   constantes locales de la página; si se retoca una, mirar la otra. */
+const TARJETA_CIFRA =
+  'relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-5 text-center backdrop-blur-sm md:p-6'
+
+const CHIP_DATO =
+  'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-gray-300'
+
+/* Columnas y ancho de la fila de cifras según cuántas quedan. Clases ENTERAS: Tailwind solo
+   genera las que encuentra escritas. En teléfono siempre son dos columnas (como el archivo
+   de /torneos), y si el número es impar la última ocupa las dos. */
+const FILA_CIFRAS = {
+  1: 'max-w-xs',
+  2: 'max-w-2xl md:grid-cols-2',
+  3: 'max-w-4xl md:grid-cols-3',
+  4: 'max-w-5xl md:grid-cols-4'
+} as const
+
+/* Una cifra de la fila. `valor: null` es el esqueleto de la PRIMERA carga, y solo existe
+   mientras el sondeo correspondiente dice `cargando`. */
+type Cifra = { clave: string; etiqueta: string; valor: string | null }
+
+/* Una ficha de la línea de tiempo, con el canon de las tarjetas del historial de /torneos.
+   `actual` es el split en curso: borde y marca en cian, y su emblema gira (en el archivo de
+   /torneos el que gira es el del split, y los del historial van quietos). */
+function FichaTemporada({
+  nombre,
+  estado,
+  datos,
+  campeon,
+  subcampeon,
+  final,
+  actual = false
+}: {
+  nombre: string
+  estado: string
+  datos: { icono: typeof Calendar; texto: string }[]
+  campeon: string | null
+  subcampeon: string | null
+  final?: string | null
+  actual?: boolean
+}) {
+  return (
+    <li className="relative">
+      {/* El nodo de la línea: un rombo sobre el filo del <ol>. `-left-6`/`md:-left-10` es el
+          mismo valor que el padding del <ol>, así cae justo sobre su borde. */}
+      <span
+        aria-hidden="true"
+        className={`absolute -left-6 top-8 h-3 w-3 -translate-x-1/2 rotate-45 border md:-left-10 md:top-10 ${
+          actual
+            ? 'border-lqc-accent bg-lqc-accent shadow-lqc'
+            : 'border-lqc-accent/60 bg-lqc-900'
+        }`}
+      />
+      <article
+        className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br from-lqc-900/50 to-black/60 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-lqc-accent/40 md:p-8 ${
+          actual ? 'border-lqc-accent/30' : 'border-white/10'
+        }`}
+      >
+        <div
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent"
+          aria-hidden="true"
+        />
+        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h4 className="font-heading text-lg font-bold uppercase tracking-[0.06em] md:text-2xl">
+                {nombre}
+              </h4>
+              <span
+                className={`rounded-md border px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] ${
+                  actual
+                    ? 'border-lqc-accent/40 bg-lqc-accent/10 text-lqc-accent'
+                    : 'border-white/10 bg-black/40 text-gray-300'
+                }`}
+              >
+                {estado}
+              </span>
+            </div>
+            {datos.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {datos.map(({ icono: Icono, texto }) => (
+                  <span key={texto} className={CHIP_DATO}>
+                    <Icono className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                    {texto}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {campeon && (
+            <div className="flex shrink-0 items-center gap-4 border-t border-white/10 pt-5 lg:w-[22rem] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <EmblemaEquipo nombre={campeon} tamano="chico" quieto={!actual} />
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
+                  Campeón
+                </div>
+                <div className="mt-1 break-words font-heading text-base font-bold uppercase tracking-[0.04em] text-white">
+                  {campeon}
+                </div>
+                {subcampeon && (
+                  <>
+                    <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">
+                      Subcampeón
+                    </div>
+                    <div className="mt-1 break-words text-gray-300">
+                      {subcampeon}
+                      {final && ` · Final ${final}`}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </article>
+    </li>
+  )
+}
+
+/* Los datos del split en curso para su ficha. `null` si ATAK no trajo NADA que contar: una
+   ficha con solo el nombre sería una tarjeta vacía. */
+function fichaDelSplit(
+  equipos: number | null,
+  campeonato: Campeonato | null
+): { datos: { icono: typeof Calendar; texto: string }[] } | null {
+  const datos = equipos !== null ? [{ icono: Users, texto: `${equipos} equipos participantes` }] : []
+  if (datos.length === 0 && campeonato === null) return null
+  return { datos }
+}
+
+export default function Acerca() {
+  /* Las dos fuentes de ATAK, las mismas de /torneos. Cada una falla por su cuenta y su
+     cifra se va con ella; ninguna pinta un «0» de respaldo. */
+  const { torneo, cargando: cargandoTorneo } = useTorneoAtak()
+  const { partidas, cargando: cargandoBracket } = useBracketAtak()
+
+  /* Equipos: el MISMO número y el mismo criterio que el chip del split de /torneos —
+     `teamsRegistered`, «participantes», sin cupo ni fracción—. Un 0 no se pinta: allá cae
+     en el respaldo del reglamento porque «0 equipos participantes» suena a error, y acá no
+     hay respaldo que valga, así que la cifra simplemente no está. */
+  const equipos =
+    torneo?.teamsRegistered != null && torneo.teamsRegistered > 0 ? torneo.teamsRegistered : null
+  const resumen = partidas === null ? null : resumenDeSerie(partidas)
+  const campeonato = partidas === null ? null : campeonDe(partidas)
+
+  /* La fila de cifras: las fijas que estén verificadas y las vivas del split. Una viva tiene
+     tres destinos: esqueleto mientras su sondeo carga por primera vez, el número si llegó
+     y es mayor que 0, o NADA (la API falló o no hay qué contar). Nunca un 0 de respaldo ni
+     un esqueleto que se queda: `cargando` pasa a false también cuando el primer intento
+     falla (ver los hooks). */
+  const formato = (n: number) => n.toLocaleString('es-MX')
+  const cifras: Cifra[] = stats
+    .filter((s) => s.verificado)
+    .map((s) => ({ clave: s.label, etiqueta: s.label, valor: s.value }))
+  const vivas: Cifra[] = []
+  if (equipos !== null) {
+    vivas.push({ clave: 'equipos', etiqueta: 'Equipos participantes', valor: formato(equipos) })
+  } else if (cargandoTorneo) {
+    vivas.push({ clave: 'equipos', etiqueta: 'Equipos participantes', valor: null })
+  }
+  if (resumen !== null) {
+    if (resumen.series > 0) {
+      vivas.push({ clave: 'series', etiqueta: 'Series disputadas', valor: formato(resumen.series) })
+    }
+    if (resumen.partidas > 0) {
+      vivas.push({ clave: 'partidas', etiqueta: 'Partidas jugadas', valor: formato(resumen.partidas) })
+    }
+  } else if (cargandoBracket) {
+    vivas.push({ clave: 'series', etiqueta: 'Series disputadas', valor: null })
+    vivas.push({ clave: 'partidas', etiqueta: 'Partidas jugadas', valor: null })
+  }
+  cifras.push(...vivas)
+
+  /* La línea de tiempo, de la más vieja a la actual (como iban los hitos): los hitos que
+     estén verificados, las temporadas del archivo —que lib/temporadas.ts guarda de la más
+     nueva a la más vieja, de ahí el `reverse` sobre una copia— y al final el split en curso,
+     si ATAK trajo algo que contar. */
+  const hitos = milestones.filter((m) => m.verificado)
+  const archivo = [...tournaments].reverse()
+  const split = fichaDelSplit(equipos, campeonato)
+  const marcadorFinal = campeonato ? marcadorDelCampeon(campeonato) : null
+  const hayLineaDeTiempo = hitos.length > 0 || archivo.length > 0 || split !== null
 
   const values = [
     { title: "Competitividad", description: "Fomentamos el juego al más alto nivel con integridad deportiva", icon: Trophy },
@@ -75,31 +273,54 @@ export default function Acerca() {
           </div>
         </section>
 
-        {/* Estadísticas */}
-        <section className="py-20">
-          <div className="container mx-auto px-6 max-w-6xl">
-            {/* Era `md:grid-cols-4` con cuatro celdas. Con dos, esa rejilla las dejaba
-                encogidas contra el borde izquierdo y media sección vacía a la derecha;
-                `max-w-2xl mx-auto` las centra y les devuelve un ancho razonable dentro
-                del contenedor de 6xl. */}
-            <div className="grid grid-cols-2 gap-8 max-w-2xl mx-auto">
-              {stats.map((stat, index) => (
-                <div 
-                  key={index} 
-                  className="bg-black/30 backdrop-blur-sm p-8 rounded-2xl border border-white/5 text-center hover:border-blue-500/30 hover:shadow-blue-900/20 transition-all duration-300 group"
-                >
-                  <div className="flex justify-center mb-4">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-900/40 to-blue-800/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <stat.icon className="w-8 h-8 text-blue-400" />
+        {/* Estadísticas. Si no queda ninguna cifra —las fijas filtradas y la API caída— la
+            sección entera no se pinta: no tiene encabezado, pero un `py-20` vacío también
+            es un hueco. Las tarjetas son las de las cifras del archivo de /torneos.
+            El rótulo de arriba dice de dónde salen las vivas: sin él, «19 equipos» en la
+            página de la liga se lee como el total histórico. Va solo si hay alguna viva; si
+            algún día vuelven «12+ Temporadas» o «1000+ Partidos», que son de toda la liga,
+            hay que repensar ese rótulo. */}
+        {cifras.length > 0 && (
+          <section className="py-20">
+            <div className="container mx-auto px-6 max-w-6xl">
+              {vivas.length > 0 && (
+                <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
+                  Split Otoño 2026 · datos de ATAK
+                </p>
+              )}
+              <div
+                className={`mx-auto grid grid-cols-2 gap-4 md:gap-6 ${FILA_CIFRAS[Math.min(cifras.length, 4) as 1 | 2 | 3 | 4]}`}
+              >
+                {cifras.map((c, i) => (
+                  <div
+                    key={c.clave}
+                    className={`${TARJETA_CIFRA} ${
+                      i === cifras.length - 1 && cifras.length % 2 === 1 ? 'col-span-2 md:col-span-1' : ''
+                    }`}
+                  >
+                    <div
+                      className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent"
+                      aria-hidden="true"
+                    />
+                    {c.valor === null ? (
+                      <div
+                        className="mx-auto h-8 w-16 animate-pulse rounded-lg bg-white/[0.06] md:h-10 md:w-20"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <div className="font-heading text-2xl font-black text-white [filter:drop-shadow(0_0_12px_rgba(0,212,255,0.35))] md:text-4xl">
+                        {c.valor}
+                      </div>
+                    )}
+                    <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+                      {c.etiqueta}
                     </div>
                   </div>
-                  <div className="text-4xl font-light mb-2">{stat.value}</div>
-                  <div className="text-sm text-gray-400 uppercase tracking-wider">{stat.label}</div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Nuestra Historia */}
         <section className="py-20 bg-black/20">
@@ -122,30 +343,54 @@ export default function Acerca() {
               </div>
             </div>
 
-            {/* Línea de tiempo */}
-            <div className="space-y-10">
-              <div className="flex items-center gap-4 mb-8">
-                <Calendar className="w-6 h-6 text-blue-400" />
-                <h3 className="text-2xl font-light">Hitos Importantes</h3>
-              </div>
+            {/* Línea de tiempo: un <ol> con un filo a la izquierda y un rombo por ficha. Las
+                fichas son las del historial de /torneos. Si se filtra todo, no queda ni el
+                encabezado. */}
+            {hayLineaDeTiempo && (
+              <div>
+                <div className="flex items-center gap-4 mb-8">
+                  <Calendar className="w-6 h-6 text-blue-400" aria-hidden="true" />
+                  <h3 className="text-2xl font-light">Hitos Importantes</h3>
+                </div>
 
-              <div className="space-y-8">
-                {milestones.map((milestone, index) => (
-                  <div 
-                    key={index} 
-                    className="flex items-start gap-6 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-300"
-                  >
-                    <div className="w-20 flex-shrink-0 text-center">
-                      <div className="text-2xl font-medium text-blue-400">{milestone.year}</div>
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="text-xl font-medium mb-2">{milestone.event}</h4>
-                      <p className="text-gray-400">{milestone.detail}</p>
-                    </div>
-                  </div>
-                ))}
+                <ol className="space-y-5 border-l border-lqc-accent/20 pl-6 md:pl-10">
+                  {hitos.map((h) => (
+                    <FichaTemporada
+                      key={h.year + h.event}
+                      nombre={h.event}
+                      estado={h.year}
+                      datos={[{ icono: Calendar, texto: h.detail }]}
+                      campeon={null}
+                      subcampeon={null}
+                    />
+                  ))}
+                  {archivo.map((t) => (
+                    <FichaTemporada
+                      key={t.id}
+                      nombre={t.name}
+                      estado={t.status}
+                      datos={[
+                        { icono: Calendar, texto: t.date },
+                        { icono: Users, texto: `${t.participants} equipos` }
+                      ]}
+                      campeon={t.champion}
+                      subcampeon={t.finalist}
+                    />
+                  ))}
+                  {split && (
+                    <FichaTemporada
+                      nombre="LQC Split Otoño 2026"
+                      estado="Split actual"
+                      datos={split.datos}
+                      campeon={campeonato?.campeon ?? null}
+                      subcampeon={campeonato?.subcampeon ?? null}
+                      final={marcadorFinal}
+                      actual
+                    />
+                  )}
+                </ol>
               </div>
-            </div>
+            )}
           </div>
         </section>
 
