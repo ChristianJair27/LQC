@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
-  Mail, MapPin, MessageSquare, Facebook, Twitch, ChevronRight, ChevronDown,
+  Mail, MessageSquare, Facebook, Twitch, ChevronRight, ChevronDown,
   Route, Radio, Globe
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
@@ -198,10 +198,7 @@ export default function Contacto() {
                 se separa con `mt-6`: así las tres arrancan su contenido a la misma altura
                 tenga o no tenga bajada. */}
             <div className="mb-12">
-              <div className="flex items-center gap-4">
-                <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                <h2 className="text-3xl font-light">Canales oficiales</h2>
-              </div>
+              <h2 className="titulo-seccion">Canales oficiales</h2>
               <p className="mt-6 text-gray-300 leading-relaxed max-w-3xl">
                 Por correo y Discord respondemos normalmente en 24-48 horas. En Facebook y
                 Twitch puedes seguir a la liga.
@@ -297,10 +294,7 @@ export default function Contacto() {
         <section className="py-20 bg-black/20">
           <div className="container mx-auto px-6 max-w-4xl">
             <div className="mb-12">
-              <div className="flex items-center gap-4">
-                <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                <h2 className="text-3xl font-light">Preguntas Frecuentes</h2>
-              </div>
+              <h2 className="titulo-seccion">Preguntas Frecuentes</h2>
             </div>
 
             {/* Acordeón de apertura única. Antes eran cuatro tarjetas siempre abiertas: la
@@ -421,15 +415,12 @@ export default function Contacto() {
             El párrafo y los tres puntos son el copy nuevo, entregado ya resuelto. El anterior
             decía «capital y zona metropolitana» en el párrafo y «todo el estado y más allá» en
             el punto, que eran dos alcances distintos; el nuevo dice lo mismo en los dos lados.
-            `MapPin` se conserva en el encabezado, así que su import sigue en uso. */}
+            El `MapPin` que acompañaba al encabezado se fue el 2026-12-10, cuando el título pasó
+            a `.titulo-seccion`: ningún título de sección del canon lleva ícono. */}
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="mb-12">
-              <div className="flex items-center gap-4">
-                <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                <h2 className="text-3xl font-light">Ubicación</h2>
-                <MapPin className="w-6 h-6 text-blue-400 shrink-0" aria-hidden="true" />
-              </div>
+              <h2 className="titulo-seccion">Ubicación</h2>
               <p className="mt-6 text-gray-300 leading-relaxed text-lg max-w-3xl">
                 El LQC tiene su base en Querétaro. No tenemos una sede fija: los torneos
                 son online y los eventos presenciales van rotando por distintas sedes del

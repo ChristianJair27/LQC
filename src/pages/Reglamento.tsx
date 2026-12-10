@@ -281,14 +281,9 @@ export default function Reglamento() {
             Solo títulos: ver el comentario de SECCIONES_REGLAMENTO. */}
         <section className="pb-14 md:pb-20" aria-labelledby="titulo-secciones">
           <div className="container mx-auto px-6 max-w-5xl">
-            {/* Mismo encabezado de sección que usa TituloSeccion en Registro.tsx: la barra
-                de gradiente más el h2 en font-light. */}
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-              <h2 id="titulo-secciones" className="text-2xl md:text-3xl font-light">
-                Qué cubre
-              </h2>
-            </div>
+            {/* Título de sección del canon (`.titulo-seccion`, index.css), el de Inicio y
+                Torneos. Conserva el `id`: lo usa el `aria-labelledby` de la sección. */}
+            <h2 id="titulo-secciones" className="titulo-seccion mb-6">Qué cubre</h2>
 
             <p className="text-gray-400 leading-relaxed mb-8 max-w-3xl">
               Las secciones del documento, en el orden en que aparecen. Lo que dice cada una

@@ -104,10 +104,7 @@ export default function Acerca() {
         {/* Nuestra Historia */}
         <section className="py-20 bg-black/20">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="flex items-center gap-4 mb-16">
-              <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-              <h2 className="text-3xl font-light">Nuestra Historia</h2>
-            </div>
+            <h2 className="titulo-seccion mb-16">Nuestra Historia</h2>
 
             <div className="grid md:grid-cols-2 gap-12 mb-16">
               <div className="space-y-6">
@@ -157,10 +154,7 @@ export default function Acerca() {
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="grid md:grid-cols-2 gap-16">
               <div className="space-y-10">
-                <div className="flex items-center gap-4">
-                  <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                  <h2 className="text-3xl font-light">Nuestra Misión</h2>
-                </div>
+                <h2 className="titulo-seccion">Nuestra Misión</h2>
                 <p className="text-gray-300 leading-relaxed text-lg">
                   Crear y mantener el ecosistema competitivo de esports más sólido en Querétaro, proporcionando a jugadores de todos los niveles una plataforma profesional para demostrar su talento, mientras construimos una comunidad unida alrededor de la pasión por League of Legends.
                 </p>
@@ -184,10 +178,7 @@ export default function Acerca() {
               </div>
 
               <div className="space-y-10">
-                <div className="flex items-center gap-4">
-                  <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                  <h2 className="text-3xl font-light">Valores Fundamentales</h2>
-                </div>
+                <h2 className="titulo-seccion">Valores Fundamentales</h2>
 
                 <div className="grid gap-6">
                   {values.map((value, index) => (
@@ -230,7 +221,7 @@ export default function Acerca() {
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-4xl text-center">
             <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-12 shadow-2xl shadow-black/50">
-              <h2 className="text-3xl font-light mb-6">Forma Parte de la Historia</h2>
+              <h2 className="titulo-seccion titulo-centrado mb-6">Forma Parte de la Historia</h2>
               <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
                 Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Únete a nosotros en la próxima temporada.
               </p>

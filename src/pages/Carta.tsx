@@ -381,10 +381,7 @@ export default function Carta() {
             <div className="grid gap-12 lg:grid-cols-2">
               {/* Controles */}
               <div>
-                <div className="flex items-center gap-4 mb-10">
-                  <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                  <h2 className="text-3xl font-light">Tu carta</h2>
-                </div>
+                <h2 className="titulo-seccion mb-10">Tu carta</h2>
 
                 <div className="space-y-6">
                   <div>
@@ -518,10 +515,7 @@ export default function Carta() {
 
               {/* Vista previa */}
               <div>
-                <div className="flex items-center gap-4 mb-10">
-                  <div className="w-1.5 h-12 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full" />
-                  <h2 className="text-3xl font-light">Vista previa</h2>
-                </div>
+                <h2 className="titulo-seccion mb-10">Vista previa</h2>
 
                 <div className={modo === 'vertical' ? 'mx-auto w-full max-w-[300px]' : 'mx-auto w-full max-w-[560px]'}>
                   <canvas
