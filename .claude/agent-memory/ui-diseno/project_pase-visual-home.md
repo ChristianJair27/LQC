@@ -6,7 +6,7 @@ metadata:
 ---
 
 El 2026-12-06 el dueño pidió Home "más atrevida, más de juegos, más de League of Legends".
-Intocables por pedido suyo: hero, TiraHud y «Transmisión en Vivo». Torneos se hace en
+Intocables entonces: hero, TiraHud y «Transmisión en Vivo» (el 2026-12-07 pidió cambiar hero y Transmisión). Torneos se hace en
 otra pasada y debe reusar estas piezas, no inventar otras.
 
 **Why:** sin un vocabulario fijo cada página nueva inventa su propio "gamer"; el dueño
@@ -34,7 +34,14 @@ misma familia.
 
 Pase de /torneos (2026-12-07), mismas piezas más:
 - `DecoradoPoster` (src/components) es el decorado extraído; la tarjeta lleva `relative
-  overflow-hidden` y el contenido en un hijo `relative`. Home sigue con su copia en línea.
+  overflow-hidden` y el contenido en un hijo `relative`. Desde eab72f3 (2026-12-07) TODAS
+  las tarjetas de póster lo usan (campeón `halo="izquierda"`, carta `halo="derecha"
+  esquinas={false}`); no volver a escribirlo en línea. Extras propios (monograma del
+  campeón) van como hermanos `aria-hidden` después del componente. Variaciones
+  imperceptibles (halo 0.18 vs 0.16) se igualaron al componente en vez de abrir props.
+- Capturas a 375: la raíz de 14px deja offsets fraccionarios y aparecen saltos de 1px
+  (esquinas HUD, texto del bracket) que NO se repiten entre corridas; ante la duda,
+  correr dos veces y quedarse con lo que persiste.
 - Series (TarjetaSerie, Emparejamientos): equipo en franja, ganador con
   `shadow-[inset_3px_0_0_0_#00d4ff]` + `bg-lqc-accent/[0.07]`, marcador en caja.
 - **Números chicos en Inter, no Orbitron**: el 0 de Orbitron lleva barra y a 14px se lee «Ø».
@@ -45,5 +52,20 @@ Pase de /torneos (2026-12-07), mismas piezas más:
 - Conectores del bracket: solo decorado de columna; la API no dice qué serie alimenta a cuál.
 - `npm run capturas` falla con EBUSY si la sesión tiene `capturas/` como cwd: correr una
   copia del script desde el scratchpad con SALIDA en `path.resolve(...)` (si no, 403).
+
+Pase del 2026-12-07 (hero, Transmisión, campeón, pie), validado por el dueño como pedido:
+- El hero y «Transmisión» YA NO son intocables: el dueño pidió cambiarlos. Hero = portada en
+  tres pisos (kicker mono con el nombre oficial, «LQC» gigante con eco en contorno, «Otoño
+  2026» entre marcas «//»). Nunca «League of Legends» como titular: el pie dice que no hay
+  afiliación con Riot.
+- Base `h1` hereda degradado/`color: transparent`/`text-shadow` a los hijos y el
+  `@media (max-width:768px) h1 {font-size}` le gana a `text-*` en el h1: tamaño en cada span.
+- Manta de reduced-motion NO deja el último fotograma: deja el estilo sin animar. Animación
+  cuyo reposo depende del keyframe → declarar ese reposo en la clase.
+- Color por equipo: hex por `style` (8 dígitos para alfa), nunca clases; medir el kicker
+  contra el fondo real de la tarjeta (~#02325d), no solo contra #0a0a0f.
+- Decorado vacío estático dentro de un flex con gap se come un gap: `absolute inset-0`.
+- Scripts de captura con rutas tipo `/torneos` como argumento: Git Bash las convierte a
+  rutas de Windows; usar `MSYS_NO_PATHCONV=1`.
 
 Ver [[contraste-y-reglas-base]], [[registro-espanol-tuteo]], [[medir-con-navegador-real]].

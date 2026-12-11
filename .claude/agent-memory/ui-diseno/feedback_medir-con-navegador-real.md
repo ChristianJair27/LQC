@@ -31,3 +31,20 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
   delta 1-2 (dithering de gradientes casi negros): sin control, eso se lee como que la capa
   llega mucho más lejos de lo que llega. Un umbral de `n >= 20 px && delta RGB >= 5` separa
   limpio la capa real del ruido.
+
+**Más trampas de la receta (2026-12-10):**
+- `playwright-core` ya está en `node_modules` del repo: `createRequire('C:/Dev/LQC/package.json')`
+  desde un script del scratchpad, sin instalar nada.
+- En Git Bash, un argumento `/contacto` se convierte en `C:/Program Files/Git/contacto`: pasar
+  la ruta sin barra inicial.
+- Las capturas por elemento quedan tapadas por el header `sticky`: inyectar
+  `header{position:static!important}`.
+- Para un toggle temporal (p. ej. `verificado: true` para probar restauración) NO usar
+  `sed -i` de Git Bash en archivos CRLF: los deja en LF. Editar y revertir con un `node -e`
+  que reescriba con `\r\n`, y confirmar con un conteo de `\r\n` antes de commitear.
+- Bloquear una sola API de ATAK: bracket con `'**/tournaments/lqc-2026/bracket*'`, torneo con
+  la regex `/\/tournaments\/lqc-2026(\?.*)?$/`. `vite preview` lista `dist/` al arrancar:
+  tras rebuild, reiniciarlo.
+- Medir `scrollWidth` a 768 y 1024, no solo a 375 y 1440: un `.titulo-seccion` de dos palabras
+  largas («VALORES FUNDAMENTALES») no entra en media columna de `md` y abre scroll horizontal.
+  Para hallar al culpable, ocultar `section` por `section` y volver a medir.
