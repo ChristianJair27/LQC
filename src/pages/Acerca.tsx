@@ -8,7 +8,7 @@ import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-re
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
-import { DISCORD_URL } from '../lib/enlaces'
+import { DISCORD_URL, TWITCH_URL } from '../lib/enlaces'
 import { temporadasVerificadas } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
 import type { Campeonato } from '../lib/bracket'
@@ -358,7 +358,7 @@ export default function Acerca() {
                       /registro (`after:hidden` apaga la barra de hover de `a::after`, pensada
                       para la navegación) más el anillo de foco del sitio. */}
                   <a
-                    href="https://twitch.tv/lqroc"
+                    href={TWITCH_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="lqroc, canal del LQC en Twitch (abre en pestaña nueva)"

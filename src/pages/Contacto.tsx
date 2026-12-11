@@ -5,7 +5,7 @@ import {
   Route, Radio, Globe
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
-import { DISCORD_TEXTO, DISCORD_URL } from '../lib/enlaces'
+import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
 import DecoradoPoster from '../components/DecoradoPoster'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
@@ -97,9 +97,9 @@ const canales = [
     icon: Twitch,
     titulo: "Twitch",
     descripcion: { texto: "Transmisiones en vivo", verificado: true },
-    valor: "twitch.tv/lqroc",
+    valor: TWITCH_TEXTO,
     accion: "Ver el canal",
-    href: "https://twitch.tv/lqroc",
+    href: TWITCH_URL,
     externo: true,
     acento: "#00d4ff",
     aria: "Twitch: ver el canal de LQC (abre en pestaña nueva)"

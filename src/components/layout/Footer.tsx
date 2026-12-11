@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Twitch, Facebook, MessageSquare, Mail, MapPin, ArrowUpRight } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
-import { DISCORD_URL } from '../../lib/enlaces'
+import { DISCORD_URL, TWITCH_URL } from '../../lib/enlaces'
 
 /* Enlaces de la lista de Navegación. Quedan en constantes —aunque hoy cada una se use en un
    solo lugar— para reponer una segunda lista con el mismo aspecto sin copiar la cadena.
@@ -204,7 +204,7 @@ export default function Footer() {
             <h4 className={CLASE_ENCABEZADO}>Conectar</h4>
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="https://twitch.tv/lqroc"
+                href={TWITCH_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LQC en Twitch (abre en pestaña nueva)"
