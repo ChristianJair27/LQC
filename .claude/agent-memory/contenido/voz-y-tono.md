@@ -26,3 +26,12 @@ rioplatense, pero **eso no aplica a la UI**: no arrastrar ese registro al copy.
   ("es por jugador: cada integrante llena sus propios datos") — patrón ya usado
   y aceptado.
 - Ver [[no-prometer-enlaces-ni-plazos]] para lo que **no** debe entrar en el copy.
+- **Voseo cero en la UI** (barrido del 2026-12-10: Home, Carta). Incluye mensajes de
+  error en constantes, aria-label, title, alt y placeholders. Fórmulas fijas del sitio
+  para errores: «Recarga la página.» e «Inténtalo de nuevo.» (no «Prueba de nuevo»).
+  Imperativo con enclítico lleva tilde: «descárgala», «únete», «regístrate».
+- Los **comentarios** de código siguen en voseo (como AGENTS.md): no son UI y no se
+  tocan salvo pedido explícito.
+- Barrido de voseo que funciona sin PCRE: buscar `[^r\W]á\b`, `[^r\W]é\b`, `\w+í\b`,
+  `(ás|és|ís)\b` y `r[áé]\b` (para mirá/entrá; el resto son futuros) con -o, y aparte una
+  lista de raíces + `[aei](te|la|nos…)` para los enclíticos sin tilde.

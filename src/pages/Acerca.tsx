@@ -524,7 +524,7 @@ export default function Acerca() {
               <div className="relative">
                 <h2 className="titulo-seccion titulo-centrado mb-6">Forma Parte de la Historia</h2>
                 <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                  Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Síguenos en Twitch y Discord para enterarte del siguiente split.
+                  Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Únete a nuestro Discord para enterarte del siguiente split.
                 </p>
 
                 <div className="flex flex-wrap justify-center gap-6">
@@ -533,7 +533,7 @@ export default function Acerca() {
                       a todo <button>. Ahora son enlaces con las clases del canon
                       (components/clasesCta.ts). */}
                   <Link to="/torneos" className={CLASE_CTA_SECUNDARIO}>
-                    Ver Temporada Actual
+                    Ver el último split
                   </Link>
                   <a
                     href={DISCORD_URL}

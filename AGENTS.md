@@ -1216,8 +1216,8 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   `font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95]`
   más el glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
   `from-blue-400 via-blue-300 to-lqc-accent` (bg-clip-text text-transparent). El escalón base
-  `text-4xl` existe para que títulos largos en mayúsculas (ej. "ARCHIVO DE TORNEOS", 18
-  caracteres) no desborden a 375px. Debajo del `<h1>` va una línea divisoria (ver más abajo).
+  `text-4xl` existe para que títulos largos en mayúsculas (ej. "CARTA DE JUGADOR", 16
+  caracteres, el más largo de hoy) no desborden a 375px. Debajo del `<h1>` va una línea divisoria (ver más abajo).
   El hero usa padding mobile-first `pt-28 pb-16 md:py-40` (excepción: Reglamento ya tenía el
   suyo, `pt-24 pb-12 md:pt-32 md:pb-16`).
 - **CTA primario:** `from-lqc-700 to-lqc-500` con

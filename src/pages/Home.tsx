@@ -906,7 +906,7 @@ export default function Home() {
         <Reveal>
           <section className="py-20">
             <div className="container mx-auto px-6 max-w-6xl">
-              <h2 className="titulo-seccion mb-12">Armá tu carta de jugador</h2>
+              <h2 className="titulo-seccion mb-12">Arma tu carta de jugador</h2>
 
               {/* `group` engancha el abanico del mazo al pasar el mouse por la tarjeta entera. */}
               <div className="group relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md">
@@ -918,12 +918,12 @@ export default function Home() {
                       Carta de jugador
                     </p>
                     <p className="mt-4 text-lg text-gray-200 leading-relaxed md:max-w-xl">
-                      Elegí tu campeón, poné tu nick y descargá una carta con los colores del LQC
+                      Elige tu campeón, pon tu nick y descarga una carta con los colores del LQC
                       para compartir en tus redes.
                     </p>
 
                     {/* Los tres pasos, en SUSTANTIVOS: el texto de arriba ya dice qué hacer, y
-                        así esta lista no toma partido entre «elegí» y «elige». */}
+                        así esta lista no repite los verbos del párrafo. */}
                     <ol className="mt-8 grid gap-3 sm:grid-cols-3">
                       {['Tu campeón', 'Tu nick', 'Tu carta en PNG'].map((paso, i) => (
                         <li

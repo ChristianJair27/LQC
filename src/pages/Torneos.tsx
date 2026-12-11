@@ -115,7 +115,7 @@ export default function Torneos() {
               <div className="h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
 
               <p className="text-xl text-gray-300 max-w-3xl mt-6 leading-relaxed">
-                Consulta el campeón, el cuadro de playoffs, la clasificación y los resultados del League Querétaro Championship.
+                Clasificación, resultados y playoffs de la liga, con datos de ATAK.
               </p>
 
               <div className="inline-flex items-center gap-4 mt-8">

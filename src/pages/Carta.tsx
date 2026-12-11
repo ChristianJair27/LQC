@@ -31,8 +31,8 @@ const URL_LOGO = '/assets/2 LQC.png'
 const MAX_NICK = 16
 const MAX_FRASE = 24
 
-const AVISO_CATALOGO = 'No se pudo cargar el catálogo de campeones. Recargá la página.'
-const AVISO_EXPORT = 'No se pudo generar la imagen. Probá de nuevo.'
+const AVISO_CATALOGO = 'No se pudo cargar el catálogo de campeones. Recarga la página.'
+const AVISO_EXPORT = 'No se pudo generar la imagen. Inténtalo de nuevo.'
 
 /* Descargo de Riot Games. Es un REQUISITO legal por usar su arte y sus marcas, no un
    adorno: no se saca, no se resume y no se traduce de nuevo. El texto es literal.
@@ -371,7 +371,7 @@ export default function Carta() {
             {/* Línea divisoria estilo póster */}
             <div className="h-px w-40 mx-auto mb-6 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
             <p className="text-xl text-gray-300 max-w-2xl mx-auto mt-6 leading-relaxed">
-              Armá tu carta con tu nick y tu campeón, y descargala para compartirla.
+              Arma tu carta con tu nick y tu campeón, y descárgala para compartirla.
             </p>
           </div>
         </section>
