@@ -25,8 +25,9 @@ import { useBracketAtak } from '../hooks/useBracketAtak'
    sitio prometía medio millón mientras el documento oficial no promete nada.
    Las otras dos, «12+ Temporadas» y «1000+ Partidos», tampoco tienen fuente: desde el
    2026-12-10 quedan marcadas y en su lugar van las cifras VIVAS del split (ver
-   `cifras` dentro del componente). Si alguien las respalda, se cambia el booleano y
-   vuelven solas a la misma fila. */
+   `vivas` dentro del componente). Si alguien las respalda, se cambia el booleano y
+   vuelven solas, en SU grupo: arriba y sin el rótulo de ATAK, porque son de toda la liga y
+   no del split. */
 const stats = [
   { value: "12+", label: "Temporadas", verificado: false },
   { value: "1000+", label: "Partidos", verificado: false },
@@ -57,22 +58,60 @@ const TARJETA_CIFRA =
 const CHIP_DATO =
   'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-gray-300'
 
-/* Columnas y ancho de la fila de cifras según cuántas quedan. Clases ENTERAS: Tailwind solo
-   genera las que encuentra escritas. En teléfono siempre son dos columnas (como el archivo
-   de /torneos), y si el número es impar la última ocupa las dos. */
-const FILA_CIFRAS = {
-  1: 'max-w-xs',
-  2: 'max-w-2xl md:grid-cols-2',
-  3: 'max-w-4xl md:grid-cols-3',
-  4: 'max-w-5xl md:grid-cols-4'
-} as const
+/* Ancho de cada tarjeta de cifra. LA TARJETA MIDE LO MISMO HAYA UNA, DOS O TRES: la fila es
+   un flex centrado y lo que sobra queda repartido a los costados. Antes era una grilla con
+   columnas según la cantidad, y con una sola cifra (una de las dos APIs caída) la grilla
+   seguía en dos columnas desde md: la tarjeta ocupaba media fila pegada a la izquierda.
+   Cómo se arma, con `flex-1` más un tope en vez de un ancho fijo:
+   · Teléfono, dos por renglón: `basis-[40%]` hace que entren dos (80% + hueco) y no tres
+     (120%), y el `flex-1` las estira hasta el tope de media fila menos medio hueco
+     (`gap-4`). La impar que queda sola NO se estira a todo el ancho: llega al mismo tope
+     que las de arriba y se centra.
+   · Desde md, tres por renglón: `basis-[25%]` entra tres veces (75% + dos huecos) y el tope
+     es un tercio menos los dos huecos de `gap-6`.
+   La base va por debajo del tope a propósito: con un ancho exacto (`w-1/3` menos huecos) el
+   redondeo de subpíxeles puede mandar la tercera tarjeta al renglón siguiente.
+   Los dos grupos (manuales y vivas) usan las mismas tarjetas, así que miden igual. */
+const ANCHO_CIFRA =
+  'min-w-0 flex-1 basis-[40%] max-w-[calc(50%_-_0.5rem)] md:basis-[25%] md:max-w-[calc((100%_-_3rem)/3)]'
 
 /* Una cifra de la fila. `valor: null` es el esqueleto de la PRIMERA carga, y solo existe
    mientras el sondeo correspondiente dice `cargando`. */
 type Cifra = { clave: string; etiqueta: string; valor: string | null }
 
+/* Un grupo de cifras. Lo usan los dos grupos de la sección (las manuales de `stats` y las
+   vivas de ATAK); quien lo llama decide si se pinta, así que nunca recibe una lista vacía. */
+function FilaCifras({ cifras }: { cifras: Cifra[] }) {
+  return (
+    <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-4 md:gap-6">
+      {cifras.map((c) => (
+        <div key={c.clave} className={`${TARJETA_CIFRA} ${ANCHO_CIFRA}`}>
+          <div
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent"
+            aria-hidden="true"
+          />
+          {c.valor === null ? (
+            <div
+              className="mx-auto h-8 w-16 animate-pulse rounded-lg bg-white/[0.06] md:h-10 md:w-20"
+              aria-hidden="true"
+            />
+          ) : (
+            <div className="font-heading text-2xl font-black text-white [filter:drop-shadow(0_0_12px_rgba(0,212,255,0.35))] md:text-4xl">
+              {c.valor}
+            </div>
+          )}
+          <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+            {c.etiqueta}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /* Una ficha de la línea de tiempo, con el canon de las tarjetas del historial de /torneos.
-   `actual` es el split en curso: borde y marca en cian, y su emblema gira (en el archivo de
+   `actual` es la ficha del split de ATAK, el último (su chip dice «Último split» desde que
+   tiene campeón): borde y marca en cian, y su emblema gira (en el archivo de
    /torneos el que gira es el del split, y los del historial van quietos). */
 function FichaTemporada({
   nombre,
@@ -196,13 +235,15 @@ export default function Acerca() {
   const resumen = partidas === null ? null : resumenDeSerie(partidas)
   const campeonato = partidas === null ? null : campeonDe(partidas)
 
-  /* La fila de cifras: las fijas que estén verificadas y las vivas del split. Una viva tiene
+  /* Las cifras van en DOS grupos: las manuales que estén verificadas y las vivas del split,
+     cada una con su lista. Juntas en una sola, una manual restaurada caía debajo del rótulo
+     «datos de ATAK», que no es de donde sale. Una viva tiene
      tres destinos: esqueleto mientras su sondeo carga por primera vez, el número si llegó
      y es mayor que 0, o NADA (la API falló o no hay qué contar). Nunca un 0 de respaldo ni
      un esqueleto que se queda: `cargando` pasa a false también cuando el primer intento
      falla (ver los hooks). */
   const formato = (n: number) => n.toLocaleString('es-MX')
-  const cifras: Cifra[] = stats
+  const manuales: Cifra[] = stats
     .filter((s) => s.verificado)
     .map((s) => ({ clave: s.label, etiqueta: s.label, valor: s.value }))
   const vivas: Cifra[] = []
@@ -222,7 +263,6 @@ export default function Acerca() {
     vivas.push({ clave: 'series', etiqueta: 'Series disputadas', valor: null })
     vivas.push({ clave: 'partidas', etiqueta: 'Partidas jugadas', valor: null })
   }
-  cifras.push(...vivas)
 
   /* La línea de tiempo, de la más vieja a la actual (como iban los hitos): los hitos que
      estén verificados, las temporadas verificadas del archivo —que lib/temporadas.ts guarda
@@ -277,51 +317,28 @@ export default function Acerca() {
           </div>
         </section>
 
-        {/* Estadísticas. Si no queda ninguna cifra —las fijas filtradas y la API caída— la
-            sección entera no se pinta: no tiene encabezado, pero un `py-20` vacío también
-            es un hueco. Las tarjetas son las de las cifras del archivo de /torneos.
-            El rótulo de arriba dice de dónde salen las vivas: sin él, «19 equipos» en la
-            página de la liga se lee como el total histórico. Va solo si hay alguna viva; si
-            algún día vuelven «12+ Temporadas» o «1000+ Partidos», que son de toda la liga,
-            hay que repensar ese rótulo. */}
-        {cifras.length > 0 && (
+        {/* Estadísticas, en dos grupos que se pintan cada uno por su cuenta. Si no queda
+            ninguna cifra —las manuales filtradas y la API caída— la sección entera no se
+            pinta: no tiene encabezado, pero un `py-20` vacío también es un hueco. Las
+            tarjetas son las de las cifras del archivo de /torneos.
+            · Las MANUALES van primero y sin rótulo: «12+ Temporadas» o «1000+ Partidos» son
+              de toda la liga, no del split.
+            · Las VIVAS van después, debajo de su rótulo, que dice de dónde salen: sin él,
+              «19 equipos» en la página de la liga se lee como el total histórico.
+            En ese orden el rótulo queda ENTRE los dos grupos, encabezando el de abajo; al
+            revés, las manuales quedarían colgando debajo de «datos de ATAK». */}
+        {(manuales.length > 0 || vivas.length > 0) && (
           <section className="py-20">
-            <div className="container mx-auto px-6 max-w-6xl">
+            <div className="container mx-auto px-6 max-w-6xl space-y-12">
+              {manuales.length > 0 && <FilaCifras cifras={manuales} />}
               {vivas.length > 0 && (
-                <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
-                  Split Otoño 2026 · datos de ATAK
-                </p>
+                <div>
+                  <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
+                    Split Otoño 2026 · datos de ATAK
+                  </p>
+                  <FilaCifras cifras={vivas} />
+                </div>
               )}
-              <div
-                className={`mx-auto grid grid-cols-2 gap-4 md:gap-6 ${FILA_CIFRAS[Math.min(cifras.length, 4) as 1 | 2 | 3 | 4]}`}
-              >
-                {cifras.map((c, i) => (
-                  <div
-                    key={c.clave}
-                    className={`${TARJETA_CIFRA} ${
-                      i === cifras.length - 1 && cifras.length % 2 === 1 ? 'col-span-2 md:col-span-1' : ''
-                    }`}
-                  >
-                    <div
-                      className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent"
-                      aria-hidden="true"
-                    />
-                    {c.valor === null ? (
-                      <div
-                        className="mx-auto h-8 w-16 animate-pulse rounded-lg bg-white/[0.06] md:h-10 md:w-20"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <div className="font-heading text-2xl font-black text-white [filter:drop-shadow(0_0_12px_rgba(0,212,255,0.35))] md:text-4xl">
-                        {c.valor}
-                      </div>
-                    )}
-                    <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
-                      {c.etiqueta}
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           </section>
         )}
@@ -335,14 +352,28 @@ export default function Acerca() {
               <div className="space-y-6">
                 <h3 className="text-2xl font-light">Qué es el LQC</h3>
                 <p className="text-gray-300 leading-relaxed text-lg">
-                  La League Querétaro Championship (LQC) es una liga de League of Legends en Querétaro, organizada por Revolution505. Síguela en Twitch, en el canal lqroc.
+                  El LQC (League Querétaro Championship) es una liga de League of Legends en Querétaro, organizada por Revolution505. Síguelo en Twitch, en el canal{' '}
+                  {/* El canal va como enlace, como en Contacto y en el pie: un nombre de canal
+                      en texto plano hay que buscarlo a mano. Clases de los enlaces de texto de
+                      /registro (`after:hidden` apaga la barra de hover de `a::after`, pensada
+                      para la navegación) más el anillo de foco del sitio. */}
+                  <a
+                    href="https://twitch.tv/lqroc"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="lqroc, canal del LQC en Twitch (abre en pestaña nueva)"
+                    className="after:hidden rounded-sm font-medium text-lqc-accent underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  >
+                    lqroc
+                  </a>
+                  .
                 </p>
               </div>
               
               <div className="space-y-6">
                 <h3 className="text-2xl font-light">Cómo se juega</h3>
                 <p className="text-gray-300 leading-relaxed text-lg">
-                  El Split Otoño se juega en dos fases: primero la fase suiza y después los playoffs.
+                  El Split Otoño 2026 se juega en dos fases: primero la fase suiza y después los playoffs.
                 </p>
               </div>
             </div>
@@ -384,7 +415,7 @@ export default function Acerca() {
                   {split && (
                     <FichaTemporada
                       nombre="LQC Split Otoño 2026"
-                      estado="Split actual"
+                      estado="Último split"
                       datos={split.datos}
                       campeon={campeonato?.campeon ?? null}
                       subcampeon={campeonato?.subcampeon ?? null}

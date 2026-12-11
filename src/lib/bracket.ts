@@ -70,8 +70,11 @@ export function estadoSerie(partida: PartidaBracket): EstadoSerie {
          `gameId`: los datos no muestran que se haya jugado nada. Contarla como «disputada»
          afirmaría justo lo que el sitio se cuida de no afirmar en el ⓘ (que puede ser un
          W.O. y nadie lo confirmó). Mejor quedarse corto que inventar series.
-   · Partidas jugadas = suma de `gamesPlayed` donde no es null. Un `null` no es evidencia de
-     nada y no suma (como en `estadoSerie`). Los BYE se saltan aunque hoy traigan 0: un
+   · Partidas jugadas = suma de `gamesPlayed` donde es MAYOR QUE 0. Un `null` no es evidencia
+     de nada y no suma (como en `estadoSerie`). Un negativo tampoco: `numeroFinito` en
+     lib/atak.ts deja pasar cualquier número finito, y un -2 no restaría partidas jugadas de
+     verdad sino que sería un dato roto, así que se ignora igual que un null (un 0 no cambia
+     la suma, da lo mismo que entre o no). Los BYE se saltan aunque hoy traigan 0: un
      descanso no es una partida, y si algún día trajeran otro número no se colaría. Las
      series 'por-jugar' SÍ suman: una serie a medias ya tiene partidas jugadas de verdad.
    Al quedarse corto ante un dato faltante, una serie 'jugada' con `gamesPlayed: null`
@@ -83,7 +86,7 @@ export function resumenDeSerie(partidas: PartidaBracket[]): { series: number; pa
   for (const p of partidas) {
     if (esBye(p)) continue
     if (estadoSerie(p) === 'jugada') series++
-    if (p.gamesPlayed !== null) jugadas += p.gamesPlayed
+    if (p.gamesPlayed !== null && p.gamesPlayed > 0) jugadas += p.gamesPlayed
   }
   return { series, partidas: jugadas }
 }

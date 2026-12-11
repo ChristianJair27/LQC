@@ -696,8 +696,9 @@ deriva de `standings`. Son 18 filas y no 19 porque **Game Over Qro fue baja volu
 aparece desde la ronda 9): no es un bug.
 
 **El nombre «Split Otoño 2026» va escrito** en `Campeon.tsx`, como en el `<h2>` de la
-tarjeta de `/torneos` y, desde el 2026-12-10, en `Acerca.tsx` (el rótulo de las cifras y la
-ficha del split en la línea de tiempo). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia también
+tarjeta de `/torneos` y, desde el 2026-12-10, en `Acerca.tsx` (el rótulo de las cifras, el
+párrafo «Cómo se juega» y la ficha del split en la línea de tiempo, cuyo chip dice «Último
+split»). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia también
 ahí. Lo demás se resuelve solo: sin final con ganador no hay campeón ni cuadro, y
 `/torneos` vuelve a verse como durante el suizo.
 
@@ -716,8 +717,12 @@ ahí. Lo demás se resuelve solo: sin final con ganador no hay campeón ni cuadr
 participantes» del bloque destacado de `/torneos`, que hasta el 2026-09-15 era un «Hasta
 32 equipos» escrito a mano. Desde el 2026-12-10 también lo lee `/acerca`, con el mismo
 criterio, en su fila de cifras vivas (equipos, series disputadas y partidas jugadas, estas
-dos con `resumenDeSerie`). Allá **no** hay respaldo: si la API falla, o el número es 0, la
-cifra no se pinta, y si no queda ninguna, la fila tampoco.
+dos con `resumenDeSerie`, que solo suma `gamesPlayed` mayores que 0). Allá **no** hay
+respaldo: si la API falla, o el número es 0, la cifra no se pinta. Las vivas van en su
+propio grupo, bajo el rótulo «Split Otoño 2026 · datos de ATAK»; las manuales de `stats`
+(hoy ocultas) van en otro grupo, arriba y sin rótulo. Cada grupo se centra solo con 1, 2 o
+3 tarjetas del mismo ancho, no se pinta si queda vacío, y si no queda ninguno tampoco la
+sección.
 
 **Dice «participantes» y no «19 de 32», a propósito.** Una fracción comunica lugares
 libres —«quedan 13»— y ese renglón está a cuatro líneas del badge «Inscripciones
