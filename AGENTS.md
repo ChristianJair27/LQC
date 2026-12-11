@@ -641,7 +641,7 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   (`iniciales()`: «2 DOPE» → «2D», «Nephyx Esports» → «NE», una sola palabra → sus dos
   primeros caracteres). Tiene `tamano` (`grande` en la portada, `chico` en `/torneos`),
   `conTrofeo` (la medalla, solo para un campeón) y `quieto` (sin giro, cuando hay varios en
-  pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los tres campeones `quieto`). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
+  pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los campeones `quieto`; hoy oculto, ver «Lo no verificado no se publica»). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
   el día que exista una fuente; si la imagen falla, vuelve al monograma. Hoy nadie lo pasa: no
   inventes ni descargues logos.
   **Color de acento por equipo (2026-12-07):** `ACENTOS_EQUIPO` en `Campeon.tsx`, una tabla
@@ -846,7 +846,9 @@ src/
     bracket.ts             lectura del bracket: rondas de playoffs, estado de cada serie, campeón,
                            resumen de series y partidas
     temporadas.ts          las temporadas cerradas (el archivo de /torneos y la línea de tiempo
-                           de /acerca); el split en curso sale de ATAK, no de acá
+                           de /acerca); el split en curso sale de ATAK, no de acá. Las
+                           páginas leen `temporadasVerificadas`; hoy las tres de 2025 están
+                           en `verificado: false` (ver «Lo no verificado no se publica»)
     datadragon.ts          catálogo y arte de campeones (Riot Data Dragon) para la carta
     reglamento.ts          ruta, nombre de descarga y peso del PDF del reglamento
     inscripciones.ts       bandera INSCRIPCIONES_ABIERTAS: si se ve el formulario (no si la base acepta)
@@ -1245,9 +1247,37 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
    **más** una revisión del layout a 768px. Está anotado también en `App.tsx`, al lado de
    la ruta.
 3. **No inventar contenido** (fechas, resultados, nombres de torneos, patrocinadores).
-   Si falta un dato, marcarlo como pendiente y preguntar.
+   Si falta un dato, marcarlo como pendiente y preguntar. Lo que ya está escrito y no
+   tiene respaldo se oculta con `verificado: false` (ver la subsección siguiente).
 4. Rama de trabajo: `main`. Remoto: `github.com/ChristianJair27/LQC`.
 5. Fix mínimo: no refactorizar de más ni tocar lo no relacionado.
+
+### Lo no verificado no se publica, pero no se borra (`verificado: false`)
+
+Un dato sin respaldo (una cifra, un hito, una afirmación, una temporada entera) **no se
+borra**: lleva `verificado: false` en su propio objeto y el render lo filtra. Restaurarlo
+es cambiar ese booleano y nada más: ni tocar el JSX ni reponer datos. **Si después de
+filtrar una sección queda vacía, se va entera con su encabezado**: nada de títulos
+colgando sobre un hueco, listas vacías ni «0 temporadas». Hoy se usa en:
+
+- **`src/pages/Contacto.tsx`**: `descripcion.verificado` dentro de cada canal (un campo
+  suelto de una tarjeta que se queda va como `{ texto, verificado }`) y `puntosUbicacion`.
+- **`src/pages/Acerca.tsx`**: `stats` (las cifras fijas) y `milestones` (los hitos
+  2019-2025).
+- **`src/lib/temporadas.ts`**: el archivo de temporadas cerradas. `verificado` es
+  **obligatorio** en el tipo `Temporada`, y el filtro vive en un solo lugar: las páginas
+  leen `temporadasVerificadas`, nunca `tournaments`.
+
+**El archivo 2025 está oculto desde el 2026-12-10.** Las tres temporadas de
+`temporadas.ts` (Otoño, Verano y Primavera 2025, con Galaxy Gaming, CROW GAMING y
+Querétaro Warriors, sus fechas, equipos, premios y cifras) vienen de la **plantilla del
+commit inicial `3566743` (2026-02-01)**, y la página y ATAK.GG arrancaron en 2026: no
+tienen respaldo. Las tres llevan `false`, así que en `/torneos` no se pinta el archivo
+(selector, temporada elegida, podio e historial: la página termina en «Resultados por
+serie») y la línea de tiempo de `/acerca` queda solo con la ficha del split en curso, que
+sale de ATAK; si ATAK no responde, tampoco se pinta «Hitos Importantes». Con una sola
+temporada en `true` vuelve todo su bloque, y la temporada inicial del selector es la
+primera verificada, no un literal.
 
 ## Cómo trabajar en este proyecto
 

@@ -9,7 +9,7 @@ import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCt
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
 import { DISCORD_URL } from '../lib/enlaces'
-import { tournaments } from '../lib/temporadas'
+import { temporadasVerificadas } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
 import type { Campeonato } from '../lib/bracket'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
@@ -33,9 +33,12 @@ const stats = [
 ]
 
 /* Los hitos 2019-2025 no tienen respaldo en ninguna fuente del repo (ni el reglamento ni
-   ATAK los mencionan), así que no se pintan. La línea de tiempo se arma con lo que sí lo
-   tiene: las temporadas de lib/temporadas.ts (el mismo archivo de /torneos) y el split en
-   curso, de ATAK. */
+   ATAK los mencionan), así que no se pintan. La línea de tiempo junta tres fuentes y cada
+   una pasa por su filtro: estos hitos, las temporadas VERIFICADAS de lib/temporadas.ts (el
+   mismo archivo de /torneos) y el split en curso, de ATAK. Desde el 2026-12-10 ninguna
+   temporada del archivo está verificada (las tres de 2025 venían de la plantilla inicial),
+   así que hoy la línea de tiempo es solo la ficha del split, y si ATAK no responde no queda
+   ni el encabezado. */
 const milestones = [
   { year: "2019", event: "Primera temporada del LQC", detail: "8 equipos participantes", verificado: false },
   { year: "2020", event: "Expansión a formato profesional", detail: "Stream oficial en Twitch", verificado: false },
@@ -222,11 +225,11 @@ export default function Acerca() {
   cifras.push(...vivas)
 
   /* La línea de tiempo, de la más vieja a la actual (como iban los hitos): los hitos que
-     estén verificados, las temporadas del archivo —que lib/temporadas.ts guarda de la más
-     nueva a la más vieja, de ahí el `reverse` sobre una copia— y al final el split en curso,
-     si ATAK trajo algo que contar. */
+     estén verificados, las temporadas verificadas del archivo —que lib/temporadas.ts guarda
+     de la más nueva a la más vieja, de ahí el `reverse` sobre una copia— y al final el split
+     en curso, si ATAK trajo algo que contar. */
   const hitos = milestones.filter((m) => m.verificado)
-  const archivo = [...tournaments].reverse()
+  const archivo = [...temporadasVerificadas].reverse()
   const split = fichaDelSplit(equipos, campeonato)
   const marcadorFinal = campeonato ? marcadorDelCampeon(campeonato) : null
   const hayLineaDeTiempo = hitos.length > 0 || archivo.length > 0 || split !== null

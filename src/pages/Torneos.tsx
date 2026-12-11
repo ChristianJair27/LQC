@@ -13,7 +13,8 @@ import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
-import { tournaments } from '../lib/temporadas'
+import { temporadasVerificadas } from '../lib/temporadas'
+import type { Temporada } from '../lib/temporadas'
 
 /* Botones del selector de temporada. Antes se veían satinados por una razón que no estaba en
    sus clases: `index.css:152` le pone a TODO <button> `background: var(--gradient-primary)`
@@ -63,7 +64,10 @@ const TARJETA_CIFRA =
   'relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-5 text-center backdrop-blur-sm md:p-6'
 
 export default function Torneos() {
-  const [activeSeason, setActiveSeason] = useState("Otoño 2025")
+  /* La temporada inicial del selector es la primera VERIFICADA (la más nueva), no un literal:
+     si la que estaba escrita acá se marca `verificado: false`, el selector no arranca
+     apuntando a una temporada que no se pinta. Con la lista vacía queda en '' y no se usa. */
+  const [activeSeason, setActiveSeason] = useState(temporadasVerificadas[0]?.season ?? '')
 
   /* El torneo en curso, de la API pública de ATAK. Se pide UNA vez acá y no dentro de
      <Clasificacion> porque esta página tiene dos consumidores del mismo dato: la tabla
@@ -82,7 +86,11 @@ export default function Torneos() {
   const campeonato = partidas === null ? null : campeonDe(partidas)
   const hayPlayoffs = partidas !== null && rondasDePlayoffs(partidas).length > 0
 
-  const currentTournament = tournaments.find(t => t.season === activeSeason) || tournaments[0]
+  /* `undefined` si no queda ninguna temporada verificada (el caso desde el 2026-12-10: las
+     tres de 2025 venían de la plantilla inicial, ver lib/temporadas.ts). Con eso el archivo
+     entero —selector, temporada, podio e historial— no se pinta. */
+  const currentTournament: Temporada | undefined =
+    temporadasVerificadas.find((t) => t.season === activeSeason) ?? temporadasVerificadas[0]
 
   return (
     <div className="min-h-screen text-white">
@@ -279,6 +287,13 @@ export default function Torneos() {
             playoffs no se repiten acá (están en el cuadro). Sin datos no pinta nada. */}
         <HistorialSeries partidas={partidas} />
 
+        {/* ARCHIVO DE TEMPORADAS: selector, temporada elegida, podio e historial. Va entero
+            detrás de `currentTournament`, que solo existe si hay al menos una temporada con
+            `verificado: true` en lib/temporadas.ts. Sin ninguna no queda nada colgando —ni
+            encabezado, ni selector vacío, ni «0 temporadas»— y la página termina en el
+            historial de series del split. Lo envuelto NO está re-indentado, a propósito (como
+            en Registro.tsx): sangrarlo haría de un cambio de dos líneas un diff de doscientas. */}
+        {currentTournament && (<>
         {/* Selector de Temporada */}
         <section className="py-16 bg-black/20">
           <div className="container mx-auto px-6 max-w-5xl">
@@ -294,7 +309,7 @@ export default function Torneos() {
                   JSX en posición de HIJO, y pegado antes del elemento raíz de un `=> ( … )` el
                   parser lo lee como código y descarrila el resto del archivo. */}
               <div className="flex flex-wrap justify-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2 shadow-lqc backdrop-blur-md">
-                {tournaments.map((t) => (
+                {temporadasVerificadas.map((t) => (
                   <button
                     key={t.id}
                     onClick={() => setActiveSeason(t.season)}
@@ -428,7 +443,7 @@ export default function Torneos() {
             activeStanding, que existían solo para elegir qué iframe pintar.
             Lo de arriba y lo de abajo NO dependía de eso y sigue igual: el selector de
             temporada, `currentTournament`, las tarjetas de stats, el podio y este historial
-            salen del array `tournaments`, de lib/temporadas.ts (el CTA de más abajo está
+            salen de `temporadasVerificadas`, de lib/temporadas.ts (el CTA de más abajo está
             hardcodeado en el JSX, ni siquiera pasa por ahí).
             AL DÍA 2026-09-15: de las tres, «Clasificaciones» ya volvió — con datos reales de
             la API pública de ATAK y no con un iframe, en su propia sección pegada al split
@@ -446,7 +461,7 @@ export default function Torneos() {
             {/* Una tarjeta de póster por temporada. Los emblemas van QUIETOS: tres girando a
                 la vez serían ruido (ver `quieto` en Campeon.tsx). */}
             <div className="space-y-5">
-              {tournaments.map((t) => (
+              {temporadasVerificadas.map((t) => (
                 <div
                   key={t.id}
                   className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-lqc-accent/40 md:p-8"
@@ -502,6 +517,7 @@ export default function Torneos() {
             </div>
           </div>
         </section>
+        </>)}
 
         {/* ACÁ NO HAY UNA SECCIÓN «PRÓXIMA TEMPORADA». Se fue entera, y la reemplaza el bloque
             del split actual que ahora abre la página, arriba del selector. Tres razones:
