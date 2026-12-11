@@ -109,18 +109,18 @@ export default function Torneos() {
               </div>
 
               <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-                Archivo de Torneos
+                Torneos
               </h1>
               {/* Línea divisoria estilo póster */}
               <div className="h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
 
               <p className="text-xl text-gray-300 max-w-3xl mt-6 leading-relaxed">
-                Revive campeones, resultados y momentos históricos de todas las temporadas del League Querétaro Championship.
+                Consulta el campeón, el cuadro de playoffs, la clasificación y los resultados del League Querétaro Championship.
               </p>
 
               <div className="inline-flex items-center gap-4 mt-8">
                 <span className="px-6 py-2.5 text-base bg-blue-950/40 text-blue-300 backdrop-blur-sm border border-blue-800/30 rounded-full shadow-lg">
-                  Histórico Completo
+                  League Querétaro Championship
                 </span>
               </div>
             </div>
@@ -128,9 +128,11 @@ export default function Torneos() {
         </section>
 
         {/* SPLIT ACTUAL. Va acá, pegado al hero y ANTES de todo lo demás, porque es el único
-            torneo del presente: el selector, el podio y el historial que siguen son archivo.
+            torneo del presente. Lo único de archivo que puede venir después —el selector, el
+            podio y el historial— se pinta solo si hay temporadas verificadas en
+            lib/temporadas.ts; desde el 2026-12-10 no hay ninguna y no se pinta.
             Sin `py` propio arriba —el hero ya trae `py-32 md:py-40` de sobra— y con `pb-20`
-            abajo para despegarse de la banda tintada del selector.
+            abajo para despegarse de la sección que sigue.
             Reusa la tarjeta de gradiente que AGENTS.md marca como canon, que es la misma que
             llevaba la sección «Próxima Temporada» del final: esa se eliminó y su tratamiento
             se muda acá, así que la página no pierde el bloque destacado, lo asciende.
@@ -274,17 +276,19 @@ export default function Torneos() {
         {!hayPlayoffs && <Emparejamientos partidas={partidas} cargando={cargandoBracket} />}
 
         {/* CLASIFICACIÓN EN VIVO. Va acá por la misma razón que el bloque de arriba: es
-            presente, y todo lo que sigue —el selector, el podio, el historial— es archivo.
-            Pegada al split y antes de que empiece el pasado.
+            presente. Lo que viene después —el selector, el podio, el historial— es archivo,
+            y solo existe si hay temporadas verificadas (hoy no hay: ver `currentTournament`).
+            Pegada al split y antes de que empiece el pasado, si lo hay.
             Fuera de la tarjeta destacada y no adentro: esa tarjeta es un bloque de CTA
             centrado y 19 filas tabulares la convierten en un contenedor.
             El <section> y el <h2> viven DENTRO del componente: si la API falla no queda un
             encabezado colgado sobre un hueco, no se pinta nada. Ver Clasificacion.tsx. */}
         <Clasificacion variante="completa" torneo={torneo} cargando={cargando} />
 
-        {/* RESULTADOS POR SERIE (desde el 2026-12-06). Último bloque del presente, antes de
-            que empiece el archivo: el detalle va después del acumulado. Las rondas de
-            playoffs no se repiten acá (están en el cuadro). Sin datos no pinta nada. */}
+        {/* RESULTADOS POR SERIE (desde el 2026-12-06). Último bloque del presente: el detalle va
+            después del acumulado. Si hay temporadas verificadas, después empieza el archivo; si
+            no (el caso desde el 2026-12-10), la página termina acá. Las rondas de playoffs no
+            se repiten acá (están en el cuadro). Sin datos no pinta nada. */}
         <HistorialSeries partidas={partidas} />
 
         {/* ARCHIVO DE TEMPORADAS: selector, temporada elegida, podio e historial. Va entero
@@ -443,8 +447,8 @@ export default function Torneos() {
             activeStanding, que existían solo para elegir qué iframe pintar.
             Lo de arriba y lo de abajo NO dependía de eso y sigue igual: el selector de
             temporada, `currentTournament`, las tarjetas de stats, el podio y este historial
-            salen de `temporadasVerificadas`, de lib/temporadas.ts (el CTA de más abajo está
-            hardcodeado en el JSX, ni siquiera pasa por ahí).
+            salen de `temporadasVerificadas`, de lib/temporadas.ts, y se pintan solo si esa
+            lista no está vacía (ver `currentTournament`). Debajo del historial no hay nada más.
             AL DÍA 2026-09-15: de las tres, «Clasificaciones» ya volvió — con datos reales de
             la API pública de ATAK y no con un iframe, en su propia sección pegada al split
             (ver más arriba), que es mejor lugar que una pestaña. La barra NO vuelve por eso:
@@ -458,8 +462,9 @@ export default function Torneos() {
           <div className="container mx-auto px-6 max-w-6xl">
             <h2 className="titulo-seccion mb-12">Historial de Temporadas</h2>
 
-            {/* Una tarjeta de póster por temporada. Los emblemas van QUIETOS: tres girando a
-                la vez serían ruido (ver `quieto` en Campeon.tsx). */}
+            {/* Una tarjeta de póster por temporada verificada. Los emblemas van QUIETOS: con
+                más de una temporada, varios girando a la vez serían ruido (ver `quieto` en
+                Campeon.tsx). */}
             <div className="space-y-5">
               {temporadasVerificadas.map((t) => (
                 <div
@@ -520,7 +525,7 @@ export default function Torneos() {
         </>)}
 
         {/* ACÁ NO HAY UNA SECCIÓN «PRÓXIMA TEMPORADA». Se fue entera, y la reemplaza el bloque
-            del split actual que ahora abre la página, arriba del selector. Tres razones:
+            del split actual que ahora abre la página, pegado al hero. Tres razones:
             1. Anunciaba «Otoño 2026 • ¡Prepárate!», que es EXACTAMENTE el mismo torneo que el
                bloque de arriba. Dejar las dos era la misma temporada contada dos veces y con
                distinto estado —una «próxima», la otra con inscripciones abiertas—, que es una
@@ -532,8 +537,9 @@ export default function Torneos() {
                nombre y muestra sus fechas.
             3. Sus dos botones no llevaban a ningún lado. Eran <button> sin `onClick`:
                «Notificarme» no notificaba nada —no hay lista de correo en el proyecto— y «Ver
-               detalles» no tenía detalles que abrir. Los dos del bloque nuevo sí navegan: uno
-               a /registro y el otro al torneo en ATAK.
+               detalles» no tenía detalles que abrir. Los del bloque nuevo sí navegan: «Ver en
+               ATAK» al torneo, y «Registrarme» a /registro solo con INSCRIPCIONES_ABIERTAS
+               (cerradas desde el 2026-08-25, así que hoy queda uno solo).
             Lo que NO hay que perder de lo que decía su comentario, porque sigue vigente para
             cualquier cifra que alguien quiera reponer en esta página: acá hubo tres stats
             hardcodeadas sin fuente y se borraron. «Enero / Inicio» era falsa de plano (una
@@ -541,9 +547,9 @@ export default function Torneos() {
             «$50K+ Premios» contradecía al reglamento publicado, que dice «Premiación: Por
             definir» — el sitio prometía un monto que el documento oficial no promete. «20+
             Equipos» no se sabía falsa, pero tampoco tenía de dónde salir. La regla que dejaron:
-            vuelven con cifras que tengan fuente, y anotándola. Es la misma razón por la que el
-            bloque de arriba dice «Hasta 32 equipos» —el techo, que es un dato de reglamento— y
-            no un conteo de inscritos, que nadie en el repo sabe. */}
+            vuelven con cifras que tengan fuente, y anotándola. Así volvió el conteo de equipos
+            del bloque de arriba: sale de `teamsRegistered` de ATAK, y «Hasta 32 equipos» —el
+            techo, que es un dato de reglamento— queda solo de respaldo si la API no responde. */}
       </div>
     </div>
   )
