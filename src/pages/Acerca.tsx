@@ -270,7 +270,7 @@ export default function Acerca() {
 
               <div className="inline-flex items-center gap-4 mt-8">
                 <span className="px-6 py-2.5 text-base bg-blue-950/40 text-blue-300 backdrop-blur-sm border border-blue-800/30 rounded-full shadow-lg">
-                  Desde 2019
+                  League of Legends · Querétaro
                 </span>
               </div>
             </div>
@@ -333,16 +333,16 @@ export default function Acerca() {
 
             <div className="grid md:grid-cols-2 gap-12 mb-16">
               <div className="space-y-6">
-                <h3 className="text-2xl font-light">Orígenes</h3>
+                <h3 className="text-2xl font-light">Qué es el LQC</h3>
                 <p className="text-gray-300 leading-relaxed text-lg">
-                  Fundado en 2019, el LQC nació de la visión de crear un espacio competitivo serio para la creciente comunidad de League of Legends en Querétaro. Lo que comenzó como un torneo local entre amigos rápidamente evolucionó en el campeonato más importante de la región.
+                  La League Querétaro Championship (LQC) es una liga de League of Legends en Querétaro, organizada por Revolution505. Síguela en Twitch, en el canal lqroc.
                 </p>
               </div>
               
               <div className="space-y-6">
-                <h3 className="text-2xl font-light">Evolución</h3>
+                <h3 className="text-2xl font-light">Cómo se juega</h3>
                 <p className="text-gray-300 leading-relaxed text-lg">
-                  A lo largo de más de 12 temporadas, hemos refinado nuestro formato, implementado sistemas profesionales de competencia y construido una comunidad sólida. Hoy, el LQC es referencia de esports estudiantil y amateur en el centro de México.
+                  El Split Otoño se juega en dos fases: primero la fase suiza y después los playoffs.
                 </p>
               </div>
             </div>
@@ -436,7 +436,7 @@ export default function Acerca() {
                     <Globe className="w-6 h-6 text-blue-400 flex-shrink-0" />
                     <div>
                       <div className="font-medium">Alcance</div>
-                      <div className="text-gray-400 text-sm">Comunidad regional y streaming internacional</div>
+                      <div className="text-gray-400 text-sm">Comunidad regional y transmisiones en vivo</div>
                     </div>
                   </div>
                 </div>
