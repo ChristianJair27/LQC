@@ -698,9 +698,14 @@ aparece desde la ronda 9): no es un bug.
 **El nombre «Split Otoño 2026» va escrito** en `Campeon.tsx`, como en el `<h2>` de la
 tarjeta de `/torneos` y, desde el 2026-12-10, en `Acerca.tsx` (el rótulo de las cifras, el
 párrafo «Cómo se juega» y la ficha del split en la línea de tiempo, cuyo chip dice «Último
-split»). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia también
-ahí. Lo demás se resuelve solo: sin final con ganador no hay campeón ni cuadro, y
-`/torneos` vuelve a verse como durante el suizo.
+split»). También va escrito, como «Otoño 2026» o «Split Otoño 2026», en: el hero de
+`Home.tsx` (el piso entre las marcas «//»), el `subtitulo="Otoño 2026"` del `<HeroPagina>`
+de `Registro.tsx`, el aviso de cierre y la «Finalidad» del Aviso de Privacidad de
+`Registro.tsx`, la respuesta de inscripción cerrada de las FAQ de `Contacto.tsx` y el
+`<caption>` de `Clasificacion.tsx` (sin contar comentarios; fuera de `src/`, las meta
+descripciones de `index.html`). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia
+también en todos esos lugares. Lo demás se resuelve solo: sin final con ganador no hay
+campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo.
 
 ### Lo que NO se pinta, y por qué
 
@@ -833,6 +838,9 @@ src/
     DecoradoPoster.tsx     decorado de las tarjetas de póster (franjas, halo, filo, esquinas HUD)
     clasesCta.ts           CLASE_CTA_PRIMARIO / CLASE_CTA_SECUNDARIO: los CTA con forma de
                            botón que son <a> o <Link> (Home, Torneos, Acerca, la 404)
+    HeroPagina.tsx         hero de las páginas interiores: todas menos Home y la 404
+    marcaHud.ts            MARCA_HUD / MARCA_HUD_ESPEJO: clases de las marcas «//» de los
+                           hero (Home y HeroPagina)
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
       Footer.tsx
@@ -1245,12 +1253,14 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   `font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl` con el degradado
   `from-blue-400 via-blue-300 to-lqc-accent`, glow por `text-shadow` y una línea divisoria
   debajo. Ya no lo usa ninguna página: no lo copies.
-- **Quedan aparte solo Home y la 404.** Home conserva su `<section>` de portada (logo y copa
-  más grandes y con `alt`, «LQC» como palabra central, «Otoño 2026» entre las `MARCA_HUD` de
-  `marcaHud.ts`), así que la lógica del `<h1>` está en dos copias: es deuda, migrar Home al
-  componente más adelante. La 404 (`src/App.tsx`) compone su `<h1>` con un «404» gigante y
-  «Página no encontrada» en `titulo-seccion titulo-centrado`. Detalle de las dos en «Canon del
-  título de hero».
+- **En el sitio público, quedan aparte solo Home y la 404.** Fuera de `LayoutPublico` hay
+  otros `<h1>` propios, más sobrios y sin la gramática del hero: el de `ErrorBoundary.tsx`
+  (envuelve toda la app) y los de `/admin` (`Login.tsx` y `Panel.tsx`).
+  Home conserva su `<section>` de portada (logo y copa más grandes y con `alt`, «LQC» como
+  palabra central, «Otoño 2026» entre las `MARCA_HUD` de `marcaHud.ts`), así que la lógica
+  del `<h1>` está en dos copias: es deuda, migrar Home al componente más adelante. La 404
+  (`src/App.tsx`) compone su `<h1>` con un «404» gigante y «Página no encontrada» en
+  `titulo-seccion titulo-centrado`. Detalle de las dos en «Canon del título de hero».
 - **CTA primario:** `from-lqc-700 to-lqc-500` con
   `hover:from-lqc-600 hover:to-lqc-400` y `shadow-blue-900/30`. Rampa dentro de
   la escala `lqc` (#003d99 → #0066ff): salto de luminancia visible y ~4.8:1 con

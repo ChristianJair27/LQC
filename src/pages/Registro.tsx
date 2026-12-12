@@ -1710,8 +1710,8 @@ export default function Registro() {
                escribiste»— ni el verde que significaba «abiertas». Que la convocatoria
                esté cerrada no es un error de quien llegó hasta acá, y pintarlo de rojo
                lo leería como si algo le hubiera fallado.
-               El <h1> del hero NO cambia: la página sigue siendo la del Split Otoño
-               2026, y el estado de la convocatoria es un dato de la página, no su
+               El <h1> del hero NO cambia con el estado: sigue diciendo «Registro» +
+               «Otoño 2026». El estado de la convocatoria es un dato de la página, no su
                título.
                `w-full text-left`: el hero centra todo (`items-center text-center`); la caja
                se centra, pero su contenido sigue alineado como antes. */
