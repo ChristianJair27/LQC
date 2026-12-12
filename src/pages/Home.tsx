@@ -9,6 +9,7 @@ import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
+import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 
 /* La marca «//» de `.titulo-seccion` (index.css), en un <span> para poder ponerla a los dos
@@ -353,7 +354,7 @@ export default function Home() {
      siguientes del intervalo reemplazan un estado ya resuelto por otro, sin pasar por el
      esqueleto, así que el player no parpadea una vez por minuto. */
   const [streamStatus, setStreamStatus] = useState<'online' | 'offline' | 'cargando'>('cargando')
-  const twitchChannel = "lqroc"
+  const twitchChannel = TWITCH_CANAL
 
   /* Clasificación en vivo del split, de la API pública de ATAK. Nunca lanza ni escribe en
      consola; si falla, `torneo` se queda en null y la sección entera no se pinta. */

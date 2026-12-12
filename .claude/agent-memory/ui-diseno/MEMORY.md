@@ -12,4 +12,5 @@
 - [Medir con navegador real](feedback_medir-con-navegador-real.md) — alturas y solapamientos se miden con playwright-core + Chrome del sistema; ojo con el root de 14px a 375px.
 - [Copy en tuteo mexicano](project_registro-espanol-tuteo.md) — el sitio usa "Recarga/inténtalo", no el voseo de mis instrucciones; no mezclar registros.
 - [Pase visual Home + Torneos](project_pase-visual-home.md) — `titulo-seccion`, póster, hero en 3 pisos, color por equipo, trampas de reduced-motion; reusar.
+- [Sin stash con autocrlf](feedback_no-stash-con-autocrlf.md) — stash/checkout reescriben en CRLF los archivos LF; comparar con `git show HEAD:ruta`.
 - [Verificado y cifras vivas](project_verificado-y-cifras-vivas.md) — `verificado:false` + filter; cifras sin 0 de respaldo; grupos centrados con flex (no grid).

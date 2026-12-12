@@ -178,7 +178,7 @@ export default function Contacto() {
     },
     {
       question: "¿Dónde se transmiten los partidos?",
-      answer: "Los encuentros oficiales se transmiten en vivo por Twitch.tv/lqroc."
+      answer: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.`
     },
     /* Esta respuesta SÍ tiene fuente, a diferencia de lo que advierte el comentario de arriba
        sobre las cifras: sale de la sección «Restricciones y Modalidad de Juego» del reglamento,

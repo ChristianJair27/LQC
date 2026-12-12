@@ -857,9 +857,12 @@ src/
     datadragon.ts          catálogo y arte de campeones (Riot Data Dragon) para la carta
     reglamento.ts          ruta, nombre de descarga y peso del PDF del reglamento
     inscripciones.ts       bandera INSCRIPCIONES_ABIERTAS: si se ve el formulario (no si la base acepta)
-    enlaces.ts             DISCORD_URL / DISCORD_TEXTO: la invitación de Discord en un solo lugar
-                           (pie, Contacto, Registro, Acerca). index.html la repite en el JSON-LD
-                           (`sameAs`): HTML estático, ahí se cambia a mano
+    enlaces.ts             Discord y Twitch en un solo lugar. DISCORD_URL / DISCORD_TEXTO: la
+                           invitación (pie, Contacto, Registro, Acerca). TWITCH_CANAL, del que
+                           salen TWITCH_URL / TWITCH_TEXTO: el canal lo leen Home (reproductor,
+                           chat y botón) y Acerca (texto del enlace); la URL, el pie, Acerca y
+                           Contacto; el texto, Contacto (tarjeta y FAQ). index.html repite ambos
+                           enlaces en el JSON-LD (`sameAs`): HTML estático, ahí se cambian a mano
   pages/                   Home · Torneos · Galeria · Acerca · Contacto · Registro · Reglamento · Carta
     admin/                 panel protegido: Login · RutaProtegida · Panel ·
                            ListaInscripciones · SubirGaleria · GestionGaleria

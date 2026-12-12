@@ -8,7 +8,7 @@ import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-re
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
-import { DISCORD_URL, TWITCH_URL } from '../lib/enlaces'
+import { DISCORD_URL, TWITCH_CANAL, TWITCH_URL } from '../lib/enlaces'
 import { temporadasVerificadas } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
 import type { Campeonato } from '../lib/bracket'
@@ -361,10 +361,10 @@ export default function Acerca() {
                     href={TWITCH_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="lqroc, canal del LQC en Twitch (abre en pestaña nueva)"
+                    aria-label={`${TWITCH_CANAL}, canal del LQC en Twitch (abre en pestaña nueva)`}
                     className="after:hidden rounded-sm font-medium text-lqc-accent underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                   >
-                    lqroc
+                    {TWITCH_CANAL}
                   </a>
                   .
                 </p>
