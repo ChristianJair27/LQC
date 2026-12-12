@@ -740,7 +740,7 @@ conseguir; mientras tanto se ven con monograma. Para sumar uno: el WebP en
     del campeón, así que nunca están juntos. **`colorFromLogo` no es un color oficial**: lo
     calculó Kister del logo como punto de partida;
   - **curado** (`curado`): un token de la paleta que pasa 4,5:1 (`lqc-accent`, `lqc-metal`,
-    `lqc-50`, `lqc-100`, `lqc-200`; `lqc-300` da 3,8:1 y no entra). Va así cuando el color del
+    `lqc-50`, `lqc-100`, `lqc-200`; `lqc-300` da 4,2:1 y no entra). Va así cuando el color del
     logo es **morado** (matiz HSL de 255° a 300°: False Promise y Heralds), cuando el logo es
     blanco y no tiene color (Galaxy Gaming, Los Rokosos, RAKU) o cuando no hay logo. El porqué
     de cada uno está comentado en la tabla. Un `colorLogo` morado que se cuele no se aclara:

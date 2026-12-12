@@ -31,7 +31,7 @@
        color del logo es morado (regla «sin morado», AGENTS.md: matiz HSL de 255° a 300°), o
        cuando no hay color —logo blanco sin `colorFromLogo`, o directamente sin logo—. El
        porqué de cada uno va al lado. De la paleta solo entran los que pasan 4,5:1:
-       `lqc-accent`, `lqc-metal`, `lqc-50`, `lqc-100` y `lqc-200` (`lqc-300` da 3,8:1).
+       `lqc-accent`, `lqc-metal`, `lqc-50`, `lqc-100` y `lqc-200` (`lqc-300` da 4,2:1).
    Para sumar un equipo: su slug, `logo: true` si hay archivo, y `colorLogo` o `curado`.
    Un `colorLogo` morado no rompe nada: cae en el acento por defecto (ver `acentoDesdeLogo`).
 
