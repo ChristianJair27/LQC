@@ -33,8 +33,13 @@ function fraseFinal(c: Campeonato): string {
 const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%,6.7%_25%)]'
 
 /* EMBLEMA DEL EQUIPO: hexágono con borde de energía que gira, y adentro el LOGO si llega una
-   URL o el MONOGRAMA si no. Preparado para logos que todavía no existen: el día que haya una
-   fuente se le pasa `logoUrl` y nada más cambia. No se inventan ni se descargan.
+   URL o el MONOGRAMA si no. El logo lo pasa quien lo usa, con `logoUrl` y `fondoOpaco` de
+   `datosDeEquipo` (lib/equipos.ts): el campeón (`BloqueCampeon`, `LineaCampeon`) sí; Acerca y
+   el archivo de /torneos no, y ahí sigue el monograma. Los dos tipos de logo van al 60 % del
+   hexágono, que es más o menos el cuadrado más grande que entra en él. Uno con FONDO PROPIO
+   (cuadro blanco, negro, ilustración) va como placa de esquinas redondeadas con un anillo
+   fino, la misma de `LogoEquipo`. NO va a sangre: el hexágono le recortaba las esquinas y los
+   costados, y ahí suelen estar las letras del nombre (probado con Tlacuaches y Mythical).
    Si la imagen falla se vuelve al monograma. El fallo se recuerda POR URL (`urlRota`), no con
    un booleano: si después llega otra URL se vuelve a intentar sin un efecto que resetee nada,
    y no hay bucle posible porque el monograma no es una imagen que pueda volver a fallar.
@@ -70,12 +75,15 @@ const TAMANOS_EMBLEMA = {
 export function EmblemaEquipo({
   nombre,
   logoUrl,
+  fondoOpaco = false,
   tamano = 'grande',
   conTrofeo = true,
   quieto = false
 }: {
   nombre: string
   logoUrl?: string
+  /* El logo trae fondo propio: va como placa redondeada, no suelto sobre el hexágono. */
+  fondoOpaco?: boolean
   tamano?: 'grande' | 'chico'
   /* La medalla del trofeo. Solo para un CAMPEÓN: un subcampeón lleva el emblema sin ella. */
   conTrofeo?: boolean
@@ -107,7 +115,10 @@ export function EmblemaEquipo({
             <img
               src={logoUrl}
               alt=""
-              className="relative h-3/5 w-3/5 object-contain"
+              decoding="async"
+              className={`relative h-3/5 w-3/5 ${
+                fondoOpaco ? 'rounded-[18%] object-cover ring-1 ring-lqc-200/25' : 'object-contain'
+              }`}
               onError={() => setUrlRota(logoUrl)}
             />
           ) : monograma ? (
@@ -150,14 +161,8 @@ const CLASE_ENLACE_CUADRO =
    anunciaría algo que casi nunca llega.
    Desde el 2026-12-06 es una tarjeta de póster: emblema a la izquierda, nombre gigante con
    un barrido de luz (`texto-barrido`, index.css) y el marcador de la final como tablero.
-   `logoUrl` es opcional y hoy nadie lo pasa: ver `EmblemaEquipo`. */
-export function BloqueCampeon({
-  campeonato,
-  logoUrl
-}: {
-  campeonato: Campeonato | null
-  logoUrl?: string
-}) {
+   El logo del emblema y el acento salen de `datosDeEquipo` (lib/equipos.ts). */
+export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null }) {
   if (campeonato === null) return null
 
   const marcador = marcadorDelCampeon(campeonato)
@@ -171,7 +176,7 @@ export function BloqueCampeon({
      el borde, el filo de la izquierda, el halo detrás del emblema, el monograma de fondo, el
      glow del nombre, la barra bajo el nombre y el kicker. El decorado de póster, el emblema, el tablero y el enlace
      siguen en los azules del sitio. Con el cian de respaldo todo queda como antes. */
-  const acento = datosDeEquipo(campeonato.campeon).acento
+  const { acento, logo, fondoOpaco } = datosDeEquipo(campeonato.campeon)
 
   return (
     <section className="py-20">
@@ -213,7 +218,7 @@ export function BloqueCampeon({
                 className="absolute left-1/2 top-1/2 aspect-square h-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
                 style={{ backgroundImage: `radial-gradient(circle, ${conAlfa(acento, 0.5)}, transparent 65%)` }}
               />
-              <EmblemaEquipo nombre={campeonato.campeon} logoUrl={logoUrl} />
+              <EmblemaEquipo nombre={campeonato.campeon} logoUrl={logo} fondoOpaco={fondoOpaco} />
             </div>
 
             <div className="min-w-0">
@@ -291,8 +296,8 @@ export function BloqueCampeon({
 export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
   const marcador = marcadorDelCampeon(campeonato)
   /* El mismo acento que la portada, solo en el borde y el kicker: dos colores, cero cambios
-     de layout. */
-  const acento = datosDeEquipo(campeonato.campeon).acento
+     de layout. Y el mismo logo en el emblema. */
+  const { acento, logo, fondoOpaco } = datosDeEquipo(campeonato.campeon)
 
   return (
     <div
@@ -304,7 +309,12 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
         aria-hidden="true"
       />
       <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:text-left">
-        <EmblemaEquipo nombre={campeonato.campeon} tamano="chico" />
+        <EmblemaEquipo
+          nombre={campeonato.campeon}
+          logoUrl={logo}
+          fondoOpaco={fondoOpaco}
+          tamano="chico"
+        />
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: acento }}>
             Campeón
