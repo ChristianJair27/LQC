@@ -11,19 +11,8 @@ import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
-
-/* La marca «//» de `.titulo-seccion` (index.css), en un <span> para poder ponerla a los dos
-   lados de «Otoño 2026» en el hero. Mismo dibujo —un paralelogramo recortado cian → hueco →
-   azul— y medidas en `em`, así escala con el texto de al lado. La de la derecha va en espejo,
-   igual que la variante `titulo-centrado`. Decorado: siempre con `aria-hidden`. */
-const MARCA_HUD =
-  'h-[1em] w-[0.62em] shrink-0 ' +
-  'bg-[linear-gradient(90deg,#00d4ff_0_42%,transparent_42%_58%,#0066ff_58%_100%)] ' +
-  '[clip-path:polygon(45%_0,100%_0,55%_100%,0_100%)]'
-const MARCA_HUD_ESPEJO =
-  'h-[1em] w-[0.62em] shrink-0 ' +
-  'bg-[linear-gradient(90deg,#0066ff_0_42%,transparent_42%_58%,#00d4ff_58%_100%)] ' +
-  '[clip-path:polygon(0_0,55%_0,100%_100%,45%_100%)]'
+/* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
+import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
 
 /* Piezas del reproductor de «Transmisión en Vivo» (desde el 2026-12-07).
    ESQUINA_VISOR: las cuatro «L» del marco de visor, FUERA de la tarjeta (en `-2`), como el

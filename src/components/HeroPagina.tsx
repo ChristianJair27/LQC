@@ -1,0 +1,96 @@
+import type { ReactNode } from 'react'
+import { MARCA_HUD, MARCA_HUD_ESPEJO } from './marcaHud'
+
+type PropsHeroPagina = {
+  /* Línea chica de arriba, en mono con rayas a los lados. Se escribe en caja normal: el
+     `uppercase` lo pone el CSS y un lector de pantalla no deletrea. */
+  kicker: string
+  /* La palabra protagonista. También en caja normal («Torneos»), por la misma razón. */
+  titulo: string
+  /* Piso de abajo, entre las dos marcas «//» (p. ej. «Otoño 2026»). */
+  subtitulo?: string
+  descripcion?: string
+  /* Logo + copa con `animate-hero-glow`, el mismo par que la portada. */
+  logos?: boolean
+  /* Lo que vaya debajo: CTA, avisos. */
+  children?: ReactNode
+}
+
+/* HERO DE PÁGINA INTERIOR (desde el 2026-12-11). La misma gramática que la portada de Home
+   —kicker mono, palabra central en Orbitron 900 con eco en contorno, piso entre «//»— en
+   escala menor: la portada es Home y se queda con su <section> propio, no usa este componente.
+   El <h1> desarma las trampas de la base de index.css (las documenta el hero de Home):
+   · `bg-none` + `[text-shadow:none]`: la base `h1` hereda degradado, `color: transparent` y
+     sombra a los <span>; cada piso pinta su color.
+   · Tamaño en cada <span>, nunca en el <h1>: el `h1 { font-size }` del `@media (max-width:
+     768px)` está fuera de capas y le gana a cualquier `text-*` del <h1>.
+   · Tracking por piso, con margen derecho negativo igual al tracking para que el espacio que
+     queda tras la última letra no descentre el texto.
+   · `{' '}` entre pisos: sin ellos el nombre accesible sale pegado («ChampionshipTorneos»).
+   El escalón móvil de la palabra central se midió a 360 px con «Torneos», «Galería»,
+   «Registro» y «Contacto», el más ajustado: 293 de 318 px útiles (Orbitron es ancho). Si se
+   pasa una palabra más larga, hay que volver a medir. */
+export default function HeroPagina({ kicker, titulo, subtitulo, descripcion, logos, children }: PropsHeroPagina) {
+  return (
+    <section className="pt-20 pb-12 md:py-28">
+      <div className="container mx-auto max-w-5xl px-6 text-center">
+        <div className="flex flex-col items-center gap-6">
+          {logos && (
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              <img
+                src="/assets/2 LQC.png"
+                alt="LQC Querétaro Logo"
+                className="h-16 w-auto object-contain animate-hero-glow md:h-24"
+              />
+              <img
+                src="/assets/logo-copa.webp"
+                alt="Copa LQC"
+                className="h-14 w-auto object-contain animate-hero-glow md:h-20"
+              />
+            </div>
+          )}
+
+          <h1 className="flex flex-col items-center bg-none [text-shadow:none]">
+            <span className="flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-lqc-accent sm:gap-4 sm:text-sm sm:tracking-[0.4em]">
+              <span className="h-px w-5 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
+              <span className="-mr-[0.2em] sm:-mr-[0.4em]">{kicker}</span>
+              <span className="h-px w-5 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
+            </span>{' '}
+            {/* Eco en contorno azul, corrido abajo a la derecha: es una copia, va `aria-hidden`. */}
+            <span className="relative mt-3 block font-heading text-5xl font-black uppercase leading-[0.95] tracking-[0.06em] sm:mt-4 sm:text-7xl md:text-8xl">
+              <span
+                className="absolute inset-0 translate-x-[0.045em] translate-y-[0.045em] select-none text-transparent [-webkit-text-stroke:2px_rgba(0,102,255,0.6)]"
+                aria-hidden="true"
+              >
+                {titulo}
+              </span>
+              <span className="relative -mr-[0.06em] block bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_24px_rgba(0,212,255,0.4))]">
+                {titulo}
+              </span>
+            </span>
+            {subtitulo && (
+              <>
+                {' '}
+                <span className="mt-4 flex items-center gap-3 font-heading text-lg font-black uppercase leading-none tracking-[0.3em] sm:mt-5 sm:gap-4 sm:text-2xl md:text-3xl">
+                  <span className="hidden h-px w-8 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/60 min-[360px]:block sm:w-16" aria-hidden="true" />
+                  <span className={MARCA_HUD} aria-hidden="true" />
+                  <span className="-mr-[0.3em] whitespace-nowrap bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.3))]">
+                    {subtitulo}
+                  </span>
+                  <span className={MARCA_HUD_ESPEJO} aria-hidden="true" />
+                  <span className="hidden h-px w-8 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/60 min-[360px]:block sm:w-16" aria-hidden="true" />
+                </span>
+              </>
+            )}
+          </h1>
+
+          {descripcion && (
+            <p className="max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{descripcion}</p>
+          )}
+
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}

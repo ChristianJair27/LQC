@@ -1219,7 +1219,7 @@ migraron a azul/cian el 2026-07-22. La verificación es
 
 Convenciones que dejó esa migración, a respetar en páginas nuevas:
 
-- **Título de hero (canon, idéntico en 6 páginas; Home tiene portada propia: ver «Canon del título de hero»).** Clases:
+- **Título de hero (canon, idéntico en 5 páginas: Acerca, Galería, Contacto, Reglamento y Carta; Home tiene portada propia: ver «Canon del título de hero»; Torneos usa `<HeroPagina>`, viñeta siguiente).** Clases:
   `font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95]`
   más el glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
   `from-blue-400 via-blue-300 to-lqc-accent` (bg-clip-text text-transparent). El escalón base
@@ -1227,6 +1227,12 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   caracteres, el más largo de hoy) no desborden a 375px. Debajo del `<h1>` va una línea divisoria (ver más abajo).
   El hero usa padding mobile-first `pt-28 pb-16 md:py-40` (excepción: Reglamento ya tenía el
   suyo, `pt-24 pb-12 md:pt-32 md:pb-16`).
+- **Torneos usa `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el 2026-12-11): la
+  gramática de la portada de Home en escala menor —kicker mono, palabra central en Orbitron 900
+  con eco en contorno, piso entre marcas «//»—, con padding `pt-20 pb-12 md:py-28`. Las clases de
+  las marcas «//» (`MARCA_HUD*`) viven en `src/components/marcaHud.ts`, compartidas con Home.
+  **Home NO usa el componente**: conserva su `<section>` propio, así que la lógica del `<h1>`
+  está en dos copias. Es deuda: migrar Home al componente más adelante.
 - **CTA primario:** `from-lqc-700 to-lqc-500` con
   `hover:from-lqc-600 hover:to-lqc-400` y `shadow-blue-900/30`. Rampa dentro de
   la escala `lqc` (#003d99 → #0066ff): salto de luminancia visible y ~4.8:1 con
@@ -1500,16 +1506,16 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   `hover:from-lqc-600 hover:to-lqc-400`. Para un CTA con forma de botón que sea `<a>` o
   `<Link>`, usar `CLASE_CTA_PRIMARIO` / `CLASE_CTA_SECUNDARIO` de
   `src/components/clasesCta.ts` (Home, Torneos, Acerca y la 404): no copiar la cadena.
-- **Canon del título de hero** (idéntico en 6 páginas: Torneos, Acerca, Galería, Contacto,
-  Reglamento y Carta; Registro con su variante de abajo): tipografía pesada
+- **Canon del título de hero** (idéntico en 5 páginas: Acerca, Galería, Contacto, Reglamento
+  y Carta; Registro con su variante de abajo): tipografía pesada
   `font-heading font-bold uppercase` con `text-4xl sm:text-5xl md:text-7xl leading-[0.95]`,
   glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
   `from-blue-400 via-blue-300 to-lqc-accent`. Debajo, una **línea divisoria** en dos
   variantes según la alineación del hero:
-  - Heros **centrados** (Torneos, Acerca, Galería, Contacto, Reglamento, Carta): la línea
+  - Heros **centrados** (Acerca, Galería, Contacto, Reglamento, Carta): la línea
     en sí es `h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent`
     — corta, simétrica. El centrado y la separación dependen del hero: si usa
-    `flex flex-col items-center` (Torneos, Acerca) la línea hereda el centro y el gap; si
+    `flex flex-col items-center` (Acerca) la línea hereda el centro y el gap; si
     no (Galería, Contacto, Reglamento, Carta) la línea lleva `mx-auto mb-6` propios.
   - Hero de **Registro** (alineado a la izquierda):
     `h-px w-full bg-gradient-to-r from-lqc-accent/60 via-blue-500/20 to-transparent`
@@ -1527,6 +1533,10 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
     cualquier `text-*` en el `<h1>` (de ahí que el tamaño vaya en cada piso). El texto visible
     ya no coincide con el `<title>`/OG de `index.html` («LQC | League Querétaro Championship»)
     palabra por palabra, pero dice lo mismo; `index.html` no tiene copia del `<h1>`.
+  - **Torneos tampoco sigue este canon desde el 2026-12-11:** usa `<HeroPagina>`
+    (`src/components/HeroPagina.tsx`), la gramática de la portada en escala menor y sin línea
+    divisoria aparte. Una página que se migre de hero va a ese componente, no a una copia del
+    `<h1>` de Home (ver la viñeta de `<HeroPagina>` en «Morado heredado — ya migrado»).
 - **Un guard derivado de estado NO protege contra el doble clic.** Un
   `const ocupado = estado === 'x'` recién se vuelve true **después de un re-render**, así
   que si el handler hace `await` **antes** de tocar estado, un segundo clic entra por esa
