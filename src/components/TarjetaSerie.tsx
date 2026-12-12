@@ -1,6 +1,7 @@
 import { Check, Info, Trophy } from 'lucide-react'
 import type { PartidaBracket } from '../lib/atak'
 import { equipoQueDescansa, estadoSerie, TEXTO_ADMINISTRATIVO } from '../lib/bracket'
+import LogoEquipo from './LogoEquipo'
 
 /* Una serie del bracket, con los CUATRO estados de `estadoSerie` (lib/bracket.ts). La usan
    <BracketPlayoffs> y <HistorialSeries>; es SOLO presentación.
@@ -45,7 +46,11 @@ export function LeyendaAdministrativo() {
    ganador lleva filo cian a la izquierda y fondo apenas encendido, y el marcador va en una
    caja (en Inter: ver abajo). `campeon` es el ganador de la FINAL: en lugar de la palomita lleva el
    trofeo (el lector de pantalla sigue oyendo «(ganó)»; la final es la tarjeta destacada y su
-   columna ya dice «Final»). */
+   columna ya dice «Final»).
+   El logo (`LogoEquipo`, 20 px, decorativo) va antes del nombre, con `-my-0.5`: en una fila
+   sin marcador («Por jugar») el alto lo pone el renglón, y en móvil (root de 14 px) el
+   renglón mide menos de 20 px. Una fila nunca es del BYE: esa partida se pinta como
+   «descansa», abajo, con el logo del equipo que descansa y ninguno para el BYE. */
 function FilaEquipo({
   nombre,
   marcador,
@@ -66,11 +71,12 @@ function FilaEquipo({
       }`}
     >
       <span
-        className={`flex min-w-0 items-center gap-2 break-words ${
+        className={`flex min-w-0 items-center gap-2 ${
           ganador ? 'font-medium text-white' : 'text-gray-300'
         }`}
       >
-        {nombre}
+        <LogoEquipo nombre={nombre} size={20} className="-my-0.5" />
+        <span className="min-w-0 break-words">{nombre}</span>
         {ganador && (
           <>
             <span className="sr-only">(ganó)</span>
@@ -135,7 +141,10 @@ export default function TarjetaSerie({
       )}
       {estado === 'descansa' ? (
         <div className="space-y-1 px-3.5 py-3">
-          <div className="break-words text-gray-100">{equipoQueDescansa(partida)}</div>
+          <div className="flex items-center gap-2 text-gray-100">
+            <LogoEquipo nombre={equipoQueDescansa(partida)} size={20} className="-my-0.5" />
+            <span className="min-w-0 break-words">{equipoQueDescansa(partida)}</span>
+          </div>
           <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
             {enPlayoffs ? 'Pasa directo' : 'Sin rival · cuenta como victoria'}
           </div>
