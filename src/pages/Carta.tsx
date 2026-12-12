@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Download, Loader2, Search } from 'lucide-react'
 import { obtenerCampeones, obtenerVersion, splashUrl, squareUrl, VERSION_FALLBACK } from '../lib/datadragon'
 import type { Campeon } from '../lib/datadragon'
+import HeroPagina from '../components/HeroPagina'
 
 type Modo = 'vertical' | 'horizontal'
 
@@ -363,18 +364,13 @@ export default function Carta() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        <section className="pt-28 pb-16 md:py-40">
-          <div className="container mx-auto px-6 max-w-5xl text-center">
-            <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-              Carta de Jugador
-            </h1>
-            {/* Línea divisoria estilo póster */}
-            <div className="h-px w-40 mx-auto mb-6 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
-            <p className="text-xl text-gray-300 max-w-2xl mx-auto mt-6 leading-relaxed">
-              Arma tu carta con tu nick y tu campeón, y descárgala para compartirla.
-            </p>
-          </div>
-        </section>
+        <HeroPagina
+          kicker="League Querétaro Championship"
+          titulo="Carta"
+          subtitulo="de jugador"
+          descripcion="Arma tu carta con tu nick y tu campeón, y descárgala para compartirla."
+          compacto
+        />
 
         <section className="pb-24">
           <div className="container mx-auto px-6 max-w-6xl">
