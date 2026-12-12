@@ -9,6 +9,7 @@ import {
   X
 } from 'lucide-react'
 import { obtenerSupabase } from '../lib/supabase'
+import HeroPagina from '../components/HeroPagina'
 
 /* ------------------------------------------------------------------ */
 /*  Datos                                                              */
@@ -321,19 +322,11 @@ export default function Galeria() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        {/* Hero */}
-        <section className="pt-28 pb-16 md:py-40">
-          <div className="container mx-auto px-6 max-w-5xl text-center">
-            <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-              Galería LQC
-            </h1>
-            {/* Línea divisoria estilo póster */}
-            <div className="h-px w-40 mx-auto mb-6 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
-            <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              Momentos legendarios, jugadas inolvidables y celebraciones que definieron nuestras temporadas.
-            </p>
-          </div>
-        </section>
+        <HeroPagina
+          kicker="League Querétaro Championship"
+          titulo="Galería"
+          descripcion="Momentos legendarios, jugadas inolvidables y celebraciones que definieron nuestras temporadas."
+        />
 
         {/* Filtros. Solo se montan si hay más de un tipo que filtrar — ver el comentario de
             `hayVariosTipos`. Con la tabla vacía o con solo fotos, esta banda no existe. */}
