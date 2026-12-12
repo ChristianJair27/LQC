@@ -7,6 +7,7 @@ import {
   Loader2, FileText, ExternalLink, Download, Lock
 } from 'lucide-react'
 import Reveal from '../components/Reveal'
+import HeroPagina from '../components/HeroPagina'
 import { obtenerSupabase } from '../lib/supabase'
 import { RUTA_REGLAMENTO, NOMBRE_DESCARGA, PESO_REGLAMENTO } from '../lib/reglamento'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
@@ -1690,77 +1691,61 @@ export default function Registro() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        {/* Hero */}
-        <section className="pt-28 pb-16 md:pt-40 md:pb-24">
-          <div className="container mx-auto px-6 max-w-4xl">
-            {/* Encuadre tipo póster LQC. El «QRO, MX.» que iba a la derecha SE FUE el
-                2026-09-15: la tira de datos del layout ya dice «QRO · MX» en todas las
-                páginas, y acá quedaban las dos a ~110px una de otra. No lo reemplaces por
-                otra cosa «para que no quede vacío» — la marca sola, alineada a la
-                izquierda, es el encuadre. */}
-            <div className="mb-8 text-xs sm:text-sm font-heading tracking-[0.25em] text-lqc-accent/70">
-              <span>LQC 2026</span>
-            </div>
-
-            {/* Título protagonista: pesado, mayúsculas, alineado a la izquierda */}
-            <h1 className="font-heading font-bold uppercase leading-[0.95] tracking-tight mb-6 [text-shadow:0_0_40px_rgba(0,212,255,0.35)]">
-              <span className="block text-4xl sm:text-6xl md:text-7xl text-white">
-                Split Otoño
-              </span>
-              <span className="block text-6xl sm:text-8xl md:text-9xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-                2026
-              </span>
-            </h1>
-
-            {/* Línea divisoria estilo póster */}
-            <div className="h-px w-full bg-gradient-to-r from-lqc-accent/60 via-blue-500/20 to-transparent mb-8" />
-
-            {INSCRIPCIONES_ABIERTAS ? (
-              <p className="text-lg md:text-xl text-gray-300 max-w-2xl leading-relaxed">
-                Cada jugador se registra por su cuenta. Si tu equipo ya está inscrito,
-                elígelo de las sugerencias para no crear uno repetido.
-              </p>
-            ) : (
-              /* Aviso de cierre (2026-08-25). Neutro a propósito: ni el rose de los
-                 banners de error —que en esta página significa «revisá lo que
-                 escribiste»— ni el verde que significaba «abiertas». Que la convocatoria
-                 esté cerrada no es un error de quien llegó hasta acá, y pintarlo de rojo
-                 lo leería como si algo le hubiera fallado.
-                 El <h1> del hero NO cambia: la página sigue siendo la del Split Otoño
-                 2026, y el estado de la convocatoria es un dato de la página, no su
-                 título. */
-              <div className="max-w-2xl rounded-2xl border border-white/15 bg-black/40 backdrop-blur-sm p-6 md:p-8 shadow-lqc">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/15 flex items-center justify-center shrink-0">
-                    <Lock className="w-6 h-6 text-gray-300" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-lg md:text-xl font-medium text-white mb-2">
-                      Inscripciones cerradas
-                    </p>
-                    <p className="text-base md:text-lg text-gray-300 leading-relaxed">
-                      Las inscripciones para el Split Otoño 2026 están cerradas. Si tu
-                      equipo ya se registró, su lugar sigue en pie.
-                    </p>
-                    {/* El correo va como enlace y no dentro de la cadena: mismo criterio
-                        que los avisos de rechazo de abajo — en un teléfono, un correo en
-                        texto plano hay que transcribirlo a mano. */}
-                    <p className="mt-4 text-sm md:text-base text-gray-400 leading-relaxed">
-                      ¿Dudas sobre tu registro? Escríbenos a{' '}
-                      <a
-                        href="mailto:contactolqc@revolution505.com"
-                        className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
-                      >
-                        contactolqc@revolution505.com
-                      </a>
-                      .
-                    </p>
-                  </div>
+        {/* La bajada de la convocatoria abierta va como `descripcion`; cerrada, el aviso va
+            como children, centrado bajo el hero. */}
+        <HeroPagina
+          kicker="League Querétaro Championship"
+          titulo="Registro"
+          subtitulo="Otoño 2026"
+          descripcion={
+            INSCRIPCIONES_ABIERTAS
+              ? 'Cada jugador se registra por su cuenta. Si tu equipo ya está inscrito, elígelo de las sugerencias para no crear uno repetido.'
+              : undefined
+          }
+          compacto
+        >
+          {!INSCRIPCIONES_ABIERTAS && (
+            /* Aviso de cierre (2026-08-25). Neutro a propósito: ni el rose de los
+               banners de error —que en esta página significa «revisá lo que
+               escribiste»— ni el verde que significaba «abiertas». Que la convocatoria
+               esté cerrada no es un error de quien llegó hasta acá, y pintarlo de rojo
+               lo leería como si algo le hubiera fallado.
+               El <h1> del hero NO cambia: la página sigue siendo la del Split Otoño
+               2026, y el estado de la convocatoria es un dato de la página, no su
+               título.
+               `w-full text-left`: el hero centra todo (`items-center text-center`); la caja
+               se centra, pero su contenido sigue alineado como antes. */
+            <div className="w-full max-w-2xl text-left rounded-2xl border border-white/15 bg-black/40 backdrop-blur-sm p-6 md:p-8 shadow-lqc">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/15 flex items-center justify-center shrink-0">
+                  <Lock className="w-6 h-6 text-gray-300" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-lg md:text-xl font-medium text-white mb-2">
+                    Inscripciones cerradas
+                  </p>
+                  <p className="text-base md:text-lg text-gray-300 leading-relaxed">
+                    Las inscripciones para el Split Otoño 2026 están cerradas. Si tu
+                    equipo ya se registró, su lugar sigue en pie.
+                  </p>
+                  {/* El correo va como enlace y no dentro de la cadena: mismo criterio
+                      que los avisos de rechazo de abajo — en un teléfono, un correo en
+                      texto plano hay que transcribirlo a mano. */}
+                  <p className="mt-4 text-sm md:text-base text-gray-400 leading-relaxed">
+                    ¿Dudas sobre tu registro? Escríbenos a{' '}
+                    <a
+                      href="mailto:contactolqc@revolution505.com"
+                      className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
+                    >
+                      contactolqc@revolution505.com
+                    </a>
+                    .
+                  </p>
                 </div>
               </div>
-            )}
-          </div>
-        </section>
+            </div>
+          )}
+        </HeroPagina>
 
         {/* Formulario */}
         <section className="pb-28">
