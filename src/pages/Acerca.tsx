@@ -8,6 +8,7 @@ import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-re
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
+import HeroPagina from '../components/HeroPagina'
 import { DISCORD_URL, TWITCH_CANAL, TWITCH_URL } from '../lib/enlaces'
 import { temporadasVerificadas } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
@@ -284,38 +285,12 @@ export default function Acerca() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        {/* Hero */}
-        <section className="pt-28 pb-16 md:py-40">
-          <div className="container mx-auto px-6 max-w-5xl text-center">
-            <div className="flex flex-col items-center gap-6">
-              <div className="flex items-center justify-center gap-6 flex-wrap">
-                <img
-                  src="/assets/2 LQC.png"
-                  alt="LQC Logo"
-                  className="h-24 md:h-32 w-auto object-contain drop-shadow-xl"
-                />
-                <Trophy className="w-20 md:w-28 h-20 md:h-28 text-blue-500 opacity-80" />
-              </div>
-
-              <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-                Acerca de LQC
-              </h1>
-              {/* Línea divisoria estilo póster */}
-              <div className="h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
-
-              <p className="text-xl text-gray-300 max-w-3xl mt-6 leading-relaxed">
-                El torneo más competitivo y prestigioso de League of Legends en Querétaro, 
-                donde la pasión por los esports se encuentra con la excelencia competitiva.
-              </p>
-
-              <div className="inline-flex items-center gap-4 mt-8">
-                <span className="px-6 py-2.5 text-base bg-blue-950/40 text-blue-300 backdrop-blur-sm border border-blue-800/30 rounded-full shadow-lg">
-                  League of Legends · Querétaro
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+        <HeroPagina
+          kicker="League Querétaro Championship"
+          titulo="Acerca"
+          descripcion="El torneo más competitivo y prestigioso de League of Legends en Querétaro, donde la pasión por los esports se encuentra con la excelencia competitiva."
+          logos
+        />
 
         {/* Estadísticas, en dos grupos que se pintan cada uno por su cuenta. Si no queda
             ninguna cifra —las manuales filtradas y la API caída— la sección entera no se
