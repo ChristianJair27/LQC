@@ -3,6 +3,7 @@ import { FileText, ExternalLink, Download, AlertCircle } from 'lucide-react'
 /* La ruta, el nombre de descarga y el peso del PDF ya no viven acá: los comparte esta
    página con la tarjeta del reglamento de /registro. Ver src/lib/reglamento.ts. */
 import { RUTA_REGLAMENTO, NOMBRE_DESCARGA, PESO_REGLAMENTO } from '../lib/reglamento'
+import HeroPagina from '../components/HeroPagina'
 
 /* Condición para montar el visor. El ancho SOLO no alcanza, y ese fue el primer intento:
    lo que hay que saber es "¿este navegador sabe dibujar un PDF embebido?", no "¿la pantalla
@@ -228,20 +229,14 @@ export default function Reglamento() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        {/* Hero. El h1 toma Orbitron de la regla base de index.css (h1–h6). */}
-        <section className="pt-24 pb-12 md:pt-32 md:pb-16">
-          <div className="container mx-auto px-6 max-w-5xl text-center">
-            <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-              Reglamento
-            </h1>
-            {/* Línea divisoria estilo póster */}
-            <div className="h-px w-40 mx-auto mb-6 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              Las reglas oficiales de la League Querétaro Championship: formato de
-              competencia, requisitos de los equipos y conducta dentro y fuera del juego.
-            </p>
-          </div>
-        </section>
+        {/* «de la liga» y no «de la League Querétaro Championship»: el kicker ya la nombra
+            justo arriba. */}
+        <HeroPagina
+          kicker="League Querétaro Championship"
+          titulo="Reglamento"
+          descripcion="Las reglas oficiales de la liga: formato de competencia, requisitos de los equipos y conducta dentro y fuera del juego."
+          largo
+        />
 
         {/* Acciones. Van ARRIBA del visor y fuera de él a propósito: son el único camino que
             funciona en todos los dispositivos, así que no pueden depender de que el visor
