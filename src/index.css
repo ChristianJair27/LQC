@@ -292,7 +292,8 @@
     animation: var(--animate-pulse-slow);
   }
 
-  /* GLOW QUE RESPIRA, para los dos logos del hero de Home.tsx. Reusa la TÉCNICA de
+  /* GLOW QUE RESPIRA, para los dos logos del hero de Home.tsx y los de <HeroPagina> con
+     `logos` (Torneos y Acerca). Reusa la TÉCNICA de
      `.pill-marca img` —tres `drop-shadow` apilados sobre un PNG calado: filo, cuerpo y halo—
      pero es una regla aparte a propósito. Los pills del navbar son una pareja de luminancia
      balanceada cuya paridad es regla dura (ver el comentario de `.pill-marca img` más abajo);
@@ -455,7 +456,9 @@
 
      UN SOLO SVG PARA TODAS LAS PÁGINAS, sin reglas por página. Se evaluó apagar las letras
      donde el hero ya lleva el logo LQC (Home, Torneos, Acerca) con `:has()` y un segundo SVG, y
-     se descartó: el logo del hero mide ~24–32 px de alto (móvil–escritorio) contra letras de
+     se descartó: el wordmark del logo del hero (25 % del alto de su PNG cuadrado) mide
+     ~21–32 px de alto (móvil–escritorio) en Home y ~14–24 px en Torneos y Acerca, que usan
+     <HeroPagina> con el logo más chico, contra letras de
      ~260 px en móvil y ~970–1 300 px en escritorio (1440–1920 px de ancho) —el alto de letra
      es 0,683 × el ancho de `main`—, más separación de escala que el propio póster (~8 a 1),
      así que nunca competían. Lo que

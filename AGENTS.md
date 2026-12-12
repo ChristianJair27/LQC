@@ -1129,9 +1129,11 @@ retoca, se vuelve a medir contra ella, no a ojo.
 
 **Una sola regla para todas las páginas, sin `:has()`.** Se evaluó apagar las letras donde el
 hero ya lleva el logo LQC (Home, Torneos y Acerca) con `:has()` y un segundo SVG, y **se
-descartó**. La hipótesis era que había «tres marcas en el mismo centro», pero medido: el logo
-del hero mide **~24–32 px** de alto en móvil y escritorio (el wordmark ocupa el 25 % de su PNG
-cuadrado) contra letras de **~260 px en móvil y ~970–1 300 px en escritorio** (1440–1920 px de
+descartó**. La hipótesis era que había «tres marcas en el mismo centro», pero medido: el
+wordmark del logo del hero mide **~21–32 px** de alto en Home (imagen `h-24 md:h-32`: 84 px en
+móvil, con el root de 14 px, y 128 px en escritorio) y **~14–24 px** en Torneos y Acerca
+(`<HeroPagina>`, `h-16 md:h-24`: 56 y 96 px), porque el wordmark ocupa el 25 % del alto de su
+PNG cuadrado, contra letras de **~260 px en móvil y ~970–1 300 px en escritorio** (1440–1920 px de
 ancho; el alto de letra es 0,683 × el ancho de `main`), más separación de escala que el propio
 póster (~8 a 1). **Lo que competía era
 la copa**, de 405 px en el mismo centro, y a esta escala las letras ya la contienen. **No
@@ -1219,20 +1221,36 @@ migraron a azul/cian el 2026-07-22. La verificación es
 
 Convenciones que dejó esa migración, a respetar en páginas nuevas:
 
-- **Título de hero (canon, idéntico en 5 páginas: Acerca, Galería, Contacto, Reglamento y Carta; Home tiene portada propia: ver «Canon del título de hero»; Torneos usa `<HeroPagina>`, viñeta siguiente).** Clases:
-  `font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95]`
-  más el glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
-  `from-blue-400 via-blue-300 to-lqc-accent` (bg-clip-text text-transparent). El escalón base
-  `text-4xl` existe para que títulos largos en mayúsculas (ej. "CARTA DE JUGADOR", 16
-  caracteres, el más largo de hoy) no desborden a 375px. Debajo del `<h1>` va una línea divisoria (ver más abajo).
-  El hero usa padding mobile-first `pt-28 pb-16 md:py-40` (excepción: Reglamento ya tenía el
-  suyo, `pt-24 pb-12 md:pt-32 md:pb-16`).
-- **Torneos usa `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el 2026-12-11): la
-  gramática de la portada de Home en escala menor —kicker mono, palabra central en Orbitron 900
-  con eco en contorno, piso entre marcas «//»—, con padding `pt-20 pb-12 md:py-28`. Las clases de
-  las marcas «//» (`MARCA_HUD*`) viven en `src/components/marcaHud.ts`, compartidas con Home.
-  **Home NO usa el componente**: conserva su `<section>` propio, así que la lógica del `<h1>`
-  está en dos copias. Es deuda: migrar Home al componente más adelante.
+- **Hero de página interior: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
+  2026-12-11). Lo usan las siete páginas interiores: Torneos, Galería, Acerca, Contacto,
+  Reglamento, Carta y Registro. Es la gramática de la portada de Home en escala menor —kicker
+  mono, palabra central en Orbitron 900 con eco en contorno, piso opcional entre marcas «//»—,
+  con padding `pt-20 pb-12 md:py-28`. Props que cambian el resultado:
+  - `logos`: logo + copa con `animate-hero-glow`, decorativos (`alt=""`, la marca ya la dice el
+    kicker): `h-16 md:h-24` el logo y `h-14 md:h-20` la copa. Solo Torneos y Acerca.
+  - `largo`: escala menor de la palabra central (`text-4xl sm:text-7xl lg:text-8xl` en vez de
+    `text-5xl sm:text-7xl md:text-8xl`). Solo Reglamento: «Reglamento» no entra en la escala
+    normal a 360 px. Las medidas por palabra están en el comentario del componente; una palabra
+    más ancha que «Contacto» sin `largo`, o que «Reglamento» con él, pide volver a medir.
+  - `compacto`: padding `pt-12 pb-8 md:pt-16 md:pb-12`, para no empujar la herramienta o el
+    formulario fuera del primer pantallazo. Carta y Registro.
+  - `subtitulo`: el piso entre «//». Carta («Carta» + «de jugador») y Registro («Registro» +
+    «Otoño 2026»).
+  - `children`: lo que va debajo de la descripción. Registro pasa ahí el aviso de cierre de
+    inscripciones (y no pasa `descripcion` mientras estén cerradas).
+  **Una página nueva usa `<HeroPagina>`**, no una copia del `<h1>` de Home ni el canon viejo
+  (nota al final de esta viñeta). Las clases de las marcas «//» (`MARCA_HUD*`) viven en
+  `src/components/marcaHud.ts`, compartidas con Home.
+  *Nota histórica:* hasta el 2026-12-11 las páginas interiores llevaban un `<h1>` de
+  `font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl` con el degradado
+  `from-blue-400 via-blue-300 to-lqc-accent`, glow por `text-shadow` y una línea divisoria
+  debajo. Ya no lo usa ninguna página: no lo copies.
+- **Quedan aparte solo Home y la 404.** Home conserva su `<section>` de portada (logo y copa
+  más grandes y con `alt`, «LQC» como palabra central, «Otoño 2026» entre las `MARCA_HUD` de
+  `marcaHud.ts`), así que la lógica del `<h1>` está en dos copias: es deuda, migrar Home al
+  componente más adelante. La 404 (`src/App.tsx`) compone su `<h1>` con un «404» gigante y
+  «Página no encontrada» en `titulo-seccion titulo-centrado`. Detalle de las dos en «Canon del
+  título de hero».
 - **CTA primario:** `from-lqc-700 to-lqc-500` con
   `hover:from-lqc-600 hover:to-lqc-400` y `shadow-blue-900/30`. Rampa dentro de
   la escala `lqc` (#003d99 → #0066ff): salto de luminancia visible y ~4.8:1 con
@@ -1506,21 +1524,16 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   `hover:from-lqc-600 hover:to-lqc-400`. Para un CTA con forma de botón que sea `<a>` o
   `<Link>`, usar `CLASE_CTA_PRIMARIO` / `CLASE_CTA_SECUNDARIO` de
   `src/components/clasesCta.ts` (Home, Torneos, Acerca y la 404): no copiar la cadena.
-- **Canon del título de hero** (idéntico en 5 páginas: Acerca, Galería, Contacto, Reglamento
-  y Carta; Registro con su variante de abajo): tipografía pesada
-  `font-heading font-bold uppercase` con `text-4xl sm:text-5xl md:text-7xl leading-[0.95]`,
-  glow `[text-shadow:0_0_40px_rgba(0,212,255,0.35)]` y el gradiente
-  `from-blue-400 via-blue-300 to-lqc-accent`. Debajo, una **línea divisoria** en dos
-  variantes según la alineación del hero:
-  - Heros **centrados** (Acerca, Galería, Contacto, Reglamento, Carta): la línea
-    en sí es `h-px w-40 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent`
-    — corta, simétrica. El centrado y la separación dependen del hero: si usa
-    `flex flex-col items-center` (Acerca) la línea hereda el centro y el gap; si
-    no (Galería, Contacto, Reglamento, Carta) la línea lleva `mx-auto mb-6` propios.
-  - Hero de **Registro** (alineado a la izquierda):
-    `h-px w-full bg-gradient-to-r from-lqc-accent/60 via-blue-500/20 to-transparent`
-    — ancha, asimétrica.
-  - **Home NO sigue este canon desde el 2026-12-07, a propósito: es la portada.** Su `<h1>` se
+- **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
+  2026-12-11). Lo usan las siete páginas interiores: Torneos y Acerca (con `logos`), Galería,
+  Contacto, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;
+  Registro además con el aviso de cierre como `children`). Props y medidas en la viñeta de
+  `<HeroPagina>` de «Morado heredado — ya migrado». **Una página nueva usa el componente.**
+  *Nota histórica:* el canon anterior —`font-heading font-bold uppercase text-4xl sm:text-5xl
+  md:text-7xl`, degradado `from-blue-400 via-blue-300 to-lqc-accent`, glow por `text-shadow` y
+  una línea divisoria `h-px w-40` debajo (`w-full` y alineada a la izquierda en Registro)— ya
+  no lo usa ninguna página. Quedan aparte, a propósito, solo dos:
+  - **Home, desde el 2026-12-07: es la portada.** No usa `<HeroPagina>`. Su `<h1>` se
     compone en tres pisos —«League Querétaro Championship» chico en `font-mono` cian, «LQC»
     gigante en Orbitron 900 con degradado blanco → `#8be9ff`, glow por `drop-shadow` y un eco en
     contorno azul detrás, y «Otoño 2026» en Orbitron 900 entre dos marcas «//»—, sin línea
@@ -1533,10 +1546,11 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
     cualquier `text-*` en el `<h1>` (de ahí que el tamaño vaya en cada piso). El texto visible
     ya no coincide con el `<title>`/OG de `index.html` («LQC | League Querétaro Championship»)
     palabra por palabra, pero dice lo mismo; `index.html` no tiene copia del `<h1>`.
-  - **Torneos tampoco sigue este canon desde el 2026-12-11:** usa `<HeroPagina>`
-    (`src/components/HeroPagina.tsx`), la gramática de la portada en escala menor y sin línea
-    divisoria aparte. Una página que se migre de hero va a ese componente, no a una copia del
-    `<h1>` de Home (ver la viñeta de `<HeroPagina>` en «Morado heredado — ya migrado»).
+  - **La 404 (`src/App.tsx`, desde el 2026-12-10).** Un «404» en Orbitron 900 a
+    `text-[6.5rem] sm:text-[8rem] md:text-[10rem]` con degradado `from-blue-400 via-blue-300
+    to-lqc-accent` y glow por `drop-shadow`, y debajo «Página no encontrada» en un `<span>` con
+    `titulo-seccion titulo-centrado` (ver «Título de sección»). Desarma las mismas dos trampas
+    que Home: `bg-none [text-shadow:none]` en el `<h1>` y el tamaño en cada `<span>`.
 - **Un guard derivado de estado NO protege contra el doble clic.** Un
   `const ocupado = estado === 'x'` recién se vuelve true **después de un re-render**, así
   que si el handler hace `await` **antes** de tocar estado, un segundo clic entra por esa

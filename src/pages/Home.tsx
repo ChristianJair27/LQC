@@ -452,9 +452,9 @@ export default function Home() {
                   abajo entre dos marcas «//». Es la energía de `.titulo-seccion` —Orbitron 900 en
                   mayúsculas, degradado blanco → cian claro, glow por `drop-shadow`— pero NO usa
                   esa clase: aquella arma una sola línea con su línea a la derecha, y esto son
-                  tres piezas de tamaños distintos. Desde este cambio el hero de Home ya no sigue
-                  el canon de h1 de las otras seis páginas (ver AGENTS.md, «Canon del título de
-                  hero»): es la portada.
+                  tres piezas de tamaños distintos. Es la portada: las páginas interiores usan
+                  <HeroPagina> (src/components/HeroPagina.tsx), la misma gramática en escala menor,
+                  y este <h1> se queda aparte (ver AGENTS.md, «Canon del título de hero»).
                   La línea de arriba dice el nombre OFICIAL de la liga y no «League of Legends»:
                   el pie aclara que el evento no está afiliado con Riot Games ni con League of
                   Legends, y la marca de Riot como titular de la portada diría lo contrario.
