@@ -48,3 +48,16 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
 - Medir `scrollWidth` a 768 y 1024, no solo a 375 y 1440: un `.titulo-seccion` de dos palabras
   largas («VALORES FUNDAMENTALES») no entra en media columna de `md` y abre scroll horizontal.
   Para hallar al culpable, ocultar `section` por `section` y volver a medir.
+
+**Más recetas (2026-12-12, tanda de logos):**
+- **Contraste contra un fondo con capas `fixed`:** capturar el recuadro del texto con
+  `color: transparent` y forzar los halos de `.lqc-lienzo::before` a su pico con
+  `addStyleTag`. Así el resultado vale para cualquier posición de scroll. Usar el píxel más
+  claro, no el percentil 95.
+- **Simular otro dato sin tocar el repo:** con `page.route` + `route.fetch()`, reescribir la
+  respuesta (p. ej. cambiar el campeón en `/bracket`) para ver cómo queda un caso que la API
+  real no tiene hoy.
+- **¿Por qué crece una fila?** Clonar el nombre con `white-space:nowrap` y comparar su ancho
+  con el disponible: da los px que faltan, que sirven para descartar retoques que no alcanzan.
+- **Antes/después:** medir el «antes» con el build de HEAD ANTES de editar, y guardarlo en JSON.
+- Un `vite preview` detenido con `taskkill` sale «failed exit 1»: es esperable, no es un error.

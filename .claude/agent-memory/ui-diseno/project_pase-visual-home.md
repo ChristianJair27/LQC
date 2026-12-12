@@ -28,7 +28,8 @@ misma familia.
   Un `skew` en un elemento animado va DENTRO del keyframe (la utilidad pisa `transform`).
   Centrado con `-translate-*` de Tailwind 4 usa la propiedad `translate` y convive con un
   `transform: rotate` animado.
-- Sin logos de equipos: `EmblemaEquipo` (Campeon.tsx) pinta monograma; acepta `logoUrl`.
+- Logos de equipo desde el 2026-12-12: ver [[logos-equipos]]. `EmblemaEquipo` lleva el logo
+  solo en el campeón; el archivo de /torneos y Acerca siguen con monograma.
 - Trampa: `sed -i` de Git Bash pasa index.css/Footer.tsx (CRLF) a LF entero; editar con
   Edit o Python con `newline=''`, y verificar con `file`.
 
