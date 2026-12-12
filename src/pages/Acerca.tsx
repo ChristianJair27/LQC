@@ -524,7 +524,7 @@ export default function Acerca() {
               <div className="relative">
                 <h2 className="titulo-seccion titulo-centrado mb-6">Forma Parte de la Historia</h2>
                 <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                  Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Únete a nuestro Discord para enterarte del siguiente split.
+                  Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Entérate del siguiente split en nuestro Discord.
                 </p>
 
                 <div className="flex flex-wrap justify-center gap-6">
