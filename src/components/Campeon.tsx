@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
 import { marcadorDelCampeon } from '../lib/bracket'
+import { datosDeEquipo } from '../lib/equipos'
 import DecoradoPoster from './DecoradoPoster'
 
 /* El campeón del split, en dos formas. SOLO presentación: el campeonato lo deriva la
@@ -14,57 +15,6 @@ import DecoradoPoster from './DecoradoPoster'
    /torneos y el pie de Clasificacion.tsx: la API lo trae en `name`, pero el tipo
    `TorneoAtak` no lo recoge y esto se alimenta del bracket, no del torneo. Al cambiar
    `SLUG_TORNEO` hay que cambiarlo acá también. */
-
-/* manual hasta que ATAK exponga esto, ver nota a Kister.
-   COLOR DE ACENTO POR EQUIPO. La API de ATAK no trae colores (ni logos) de los equipos y no hay
-   colores oficiales de ninguno en ninguna fuente, así que ESTOS NO SON UN DATO: son criterio
-   de diseño, elegidos el 2026-12-07 para convivir con la paleta azul/negro del sitio. Los
-   equipos son los 19 reales del Split Otoño 2026 (los 18 de `/standings` más Game Over Qro,
-   baja voluntaria, que solo aparece en `/bracket`).
-   Reglas de la tabla, para el que la toque:
-     · la CLAVE es el nombre pasado por `normalizarEquipo` (minúsculas, sin acentos, espacios
-       colapsados); el nombre como lo escribe ATAK va en el comentario de al lado;
-     · el VALOR es un hex de seis dígitos (`conAlfa` le pega el alfa al final). Nada de clases
-       de Tailwind: el color va por estilo en línea;
-     · todos dan más de 4,5:1 sobre #0a0a0f y sobre el fondo de la tarjeta detrás del kicker
-       (#02325d, el percentil 95 medido en captura; el peor es Mythical Dragons, 4,64:1): el
-       kicker lo usa como color de texto chico. Un color nuevo se mide igual antes de entrar;
-     · nada de morados: es la regla de color del sitio aunque acá vaya en hex.
-   Un equipo que no esté en la tabla —el split siguiente, un nombre que ATAK escriba distinto—
-   cae en el cian de la casa y se ve exactamente como antes de que existiera la tabla. */
-const ACENTO_POR_DEFECTO = '#00d4ff'
-
-const ACENTOS_EQUIPO: Record<string, string> = {
-  '2 dope': '#4be38a', //               2 DOPE — verde neón; lejos del cian, para que el campeón se distinga
-  'nephyx esports': '#7ab8ff', //       Nephyx Esports — azul nocturno («Nyx»)
-  'mythical dragons': '#ff6b5c', //     Mythical Dragons — fuego de dragón
-  hive: '#ffb627', //                   Hive — miel de colmena
-  'galaxy gaming': '#9db4ff', //        Galaxy Gaming — luz de estrella, azul pálido
-  breakersstorm: '#5fd0ff', //          BreakersStorm — relámpago
-  'false promise gaming': '#e0d35a', // False Promise Gaming — pirita, «el oro falso»
-  raku: '#e0a27c', //                   RAKU — barro cocido de la cerámica raku
-  'los rokosos': '#cdb594', //          Los Rokosos — piedra arenisca
-  rev505: '#1ee8d0', //                 REV505 — turquesa del logo de Revolution505 (Header.tsx: hue 173–180°)
-  axolotl: '#ff9cc2', //                Axolotl — rosa de ajolote
-  'ct&s': '#a7c0d8', //                 CT&S — acero frío; sin asociación en el nombre
-  'heralds of cthulhu': '#3fd4a8', //   Heralds Of Cthulhu — verde abisal
-  'the town boys': '#ff8d7a', //        The Town Boys — ladrillo de barrio
-  requiem: '#d6e4ff', //                Requiem — blanco hielo, solemne
-  dinoratas: '#a5e34a', //              DinoRatas — verde dinosaurio
-  tlacuaches: '#c8ccd6', //             Tlacuaches — gris plata del pelaje
-  'los forjadores': '#ffa53d', //       Los Forjadores — brasa de fragua
-  'game over qro': '#ff7a3d' //         Game Over Qro — naranja de pantalla de «game over»
-}
-
-/* Minúsculas, sin acentos (NFD y fuera las marcas combinantes) y espacios colapsados: así
-   «Nephyx  Esports» o «NEPHYX ESPORTS» encuentran la misma clave. */
-function normalizarEquipo(nombre: string): string {
-  return nombre.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
-}
-
-function acentoDeEquipo(nombre: string): string {
-  return ACENTOS_EQUIPO[normalizarEquipo(nombre)] ?? ACENTO_POR_DEFECTO
-}
 
 /* El hex de seis dígitos con un alfa (0–1) como dos dígitos más: `#4be38a` + 0.25 → `#4be38a40`. */
 function conAlfa(hex: string, alfa: number): string {
@@ -237,11 +187,11 @@ export function BloqueCampeon({
   const campeonEsTeam1 = campeonato.campeon === final.team1
   const puntosCampeon = campeonEsTeam1 ? final.score1 : final.score2
   const puntosRival = campeonEsTeam1 ? final.score2 : final.score1
-  /* El acento del equipo (ver ACENTOS_EQUIPO). Es un ACENTO de la tarjeta, no su paleta: tiñe
+  /* El acento del equipo (ver `datosDeEquipo`, lib/equipos.ts). Es un ACENTO de la tarjeta, no su paleta: tiñe
      el borde, el filo de la izquierda, el halo detrás del emblema, el monograma de fondo, el
      glow del nombre, la barra bajo el nombre y el kicker. El decorado de póster, el emblema, el tablero y el enlace
      siguen en los azules del sitio. Con el cian de respaldo todo queda como antes. */
-  const acento = acentoDeEquipo(campeonato.campeon)
+  const acento = datosDeEquipo(campeonato.campeon).acento
 
   return (
     <section className="py-20">
@@ -362,7 +312,7 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
   const marcador = marcadorDelCampeon(campeonato)
   /* El mismo acento que la portada, solo en el borde y el kicker: dos colores, cero cambios
      de layout. */
-  const acento = acentoDeEquipo(campeonato.campeon)
+  const acento = datosDeEquipo(campeonato.campeon).acento
 
   return (
     <div
