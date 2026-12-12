@@ -97,11 +97,11 @@ export default function Torneos() {
     <div className="min-h-screen text-white">
       <div className="relative z-10">
         {/* Hero de página interior (2026-12-11): la gramática de la portada en escala menor.
-            «Otoño 2026» va literal: todavía no hay una constante de temporada en curso. */}
+            Sin `subtitulo`: «Otoño 2026» repetía el título de la tarjeta de abajo («LQC Split
+            Otoño 2026»), que es donde la temporada se nombra. */}
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Torneos"
-          subtitulo="Otoño 2026"
           descripcion="Clasificación, resultados y playoffs de la liga, con datos de ATAK."
           logos
         />

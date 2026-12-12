@@ -10,8 +10,14 @@ type PropsHeroPagina = {
   /* Piso de abajo, entre las dos marcas «//» (p. ej. «Otoño 2026»). */
   subtitulo?: string
   descripcion?: string
-  /* Logo + copa con `animate-hero-glow`, el mismo par que la portada. */
+  /* Logo + copa con `animate-hero-glow`, el mismo par que la portada. Decorativos (`alt=""`):
+     la marca ya la dice el kicker. */
   logos?: boolean
+  /* Palabra central que no entra en la escala normal. Hoy solo «Reglamento»; ver medidas abajo. */
+  largo?: boolean
+  /* Menos aire arriba y abajo, para páginas cuyo contenido es una herramienta o un formulario
+     que no conviene empujar fuera del primer pantallazo (pensado para Carta y Registro). */
+  compacto?: boolean
   /* Lo que vaya debajo: CTA, avisos. */
   children?: ReactNode
 }
@@ -27,24 +33,41 @@ type PropsHeroPagina = {
    · Tracking por piso, con margen derecho negativo igual al tracking para que el espacio que
      queda tras la última letra no descentre el texto.
    · `{' '}` entre pisos: sin ellos el nombre accesible sale pegado («ChampionshipTorneos»).
-   El escalón móvil de la palabra central se midió a 360 px con «Torneos», «Galería»,
-   «Registro» y «Contacto», el más ajustado: 293 de 318 px útiles (Orbitron es ancho). Si se
-   pasa una palabra más larga, hay que volver a medir. */
-export default function HeroPagina({ kicker, titulo, subtitulo, descripcion, logos, children }: PropsHeroPagina) {
+   TAMAÑO DE LA PALABRA CENTRAL, medido en Chrome a 360 px (318 px útiles, root de 14 px) con
+   Orbitron 900 ya cargada. Escala normal `text-5xl sm:text-7xl md:text-8xl` (42 px a 360):
+   Carta 184 · Acerca 221 · Galería 231 · Torneos 255 · Registro 267 · Contacto 293 (el más
+   ajustado que entra) · Reglamento 368, que NO entra.
+   `largo` es para «Reglamento» (8,75 em de ancho con el tracking): `text-4xl sm:text-7xl
+   lg:text-8xl`. Baja el móvil a 31,5 px (274 px: entra incluso a 320, con 278 útiles) y
+   también el escalón md: a `md:text-8xl` mide 730 px en 768 (726 útiles, root aún de 14 px) y
+   834 desde 769 (96 px), que no entra hasta unos 882 de viewport; con `largo` se queda en
+   `sm:text-7xl` (547 de 598 a 640, 626 de 752 a 800) y desde lg vuelve a `text-8xl` (834 de 976).
+   Una palabra más ancha que «Contacto» sin `largo`, o más que «Reglamento» con él, pide
+   volver a medir. */
+export default function HeroPagina({
+  kicker,
+  titulo,
+  subtitulo,
+  descripcion,
+  logos,
+  largo,
+  compacto,
+  children,
+}: PropsHeroPagina) {
   return (
-    <section className="pt-20 pb-12 md:py-28">
+    <section className={compacto ? 'pt-12 pb-8 md:pt-16 md:pb-12' : 'pt-20 pb-12 md:py-28'}>
       <div className="container mx-auto max-w-5xl px-6 text-center">
         <div className="flex flex-col items-center gap-6">
           {logos && (
             <div className="flex flex-wrap items-center justify-center gap-5">
               <img
                 src="/assets/2 LQC.png"
-                alt="LQC Querétaro Logo"
+                alt=""
                 className="h-16 w-auto object-contain animate-hero-glow md:h-24"
               />
               <img
                 src="/assets/logo-copa.webp"
-                alt="Copa LQC"
+                alt=""
                 className="h-14 w-auto object-contain animate-hero-glow md:h-20"
               />
             </div>
@@ -57,7 +80,11 @@ export default function HeroPagina({ kicker, titulo, subtitulo, descripcion, log
               <span className="h-px w-5 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
             </span>{' '}
             {/* Eco en contorno azul, corrido abajo a la derecha: es una copia, va `aria-hidden`. */}
-            <span className="relative mt-3 block font-heading text-5xl font-black uppercase leading-[0.95] tracking-[0.06em] sm:mt-4 sm:text-7xl md:text-8xl">
+            <span
+              className={`relative mt-3 block font-heading font-black uppercase leading-[0.95] tracking-[0.06em] sm:mt-4 ${
+                largo ? 'text-4xl sm:text-7xl lg:text-8xl' : 'text-5xl sm:text-7xl md:text-8xl'
+              }`}
+            >
               <span
                 className="absolute inset-0 translate-x-[0.045em] translate-y-[0.045em] select-none text-transparent [-webkit-text-stroke:2px_rgba(0,102,255,0.6)]"
                 aria-hidden="true"
