@@ -1,6 +1,6 @@
 ---
 name: pase-visual-home
-description: Lenguaje visual "póster esports" de Home (2026-12-06) y Torneos (2026-12-07): títulos HUD, tarjetas de póster, series en franjas, animaciones seguras — reusar en las demás páginas
+description: Lenguaje visual "póster esports" de Home (2026-12-06), Torneos (2026-12-07) y HeroPagina (2026-12-11): títulos HUD, tarjetas de póster, series en franjas, animaciones seguras — reusar en las demás páginas
 metadata:
   type: project
 ---
@@ -67,5 +67,16 @@ Pase del 2026-12-07 (hero, Transmisión, campeón, pie), validado por el dueño 
 - Decorado vacío estático dentro de un flex con gap se come un gap: `absolute inset-0`.
 - Scripts de captura con rutas tipo `/torneos` como argumento: Git Bash las convierte a
   rutas de Windows; usar `MSYS_NO_PATHCONV=1`.
+
+Hero de páginas interiores (2026-12-11, `HeroPagina`): misma gramática que la portada en
+escala menor; migrado solo /torneos, Galería/Acerca/Registro quedan para otra tanda y Home
+NO usa el componente. `MARCA_HUD*` viven en `components/marcaHud.ts`.
+- Escalones medidos en Chrome real: palabra central `text-5xl sm:text-7xl md:text-8xl`. A 360
+  (útil 318 px) miden Torneos 255, Galería 231, Registro 267, Contacto 293 px: cabe sin bajar
+  escalón. A 768 la raíz sigue en 14px y md ya aplica (84px): Contacto 585/726.
+- Padding `pt-20 pb-12 md:py-28`; logos achicados (`h-16 md:h-24` / `h-14 md:h-20`).
+- El `textContent` del h1 duplica la palabra (eco); lo que vale es el nombre accesible
+  (`ariaSnapshot`): «League Querétaro Championship Torneos Otoño 2026».
+- Comparar Home antes/después con diff de píxeles del `<section>`: dio 0 px distintos.
 
 Ver [[contraste-y-reglas-base]], [[registro-espanol-tuteo]], [[medir-con-navegador-real]].
