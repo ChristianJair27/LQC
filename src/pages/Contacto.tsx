@@ -7,6 +7,7 @@ import {
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
 import DecoradoPoster from '../components/DecoradoPoster'
+import HeroPagina from '../components/HeroPagina'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
    INSCRIPCIONES_ABIERTAS.
@@ -204,19 +205,11 @@ export default function Contacto() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        {/* Hero */}
-        <section className="pt-28 pb-16 md:py-40">
-          <div className="container mx-auto px-6 max-w-5xl text-center">
-            <h1 className="font-heading font-bold uppercase text-4xl sm:text-5xl md:text-7xl tracking-tight leading-[0.95] [text-shadow:0_0_40px_rgba(0,212,255,0.35)] bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-blue-300 to-lqc-accent">
-              Contacto LQC
-            </h1>
-            {/* Línea divisoria estilo póster */}
-            <div className="h-px w-40 mx-auto mb-6 bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent" />
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              Estamos aquí para resolver tus dudas, recibir propuestas y ayudarte a formar parte de la comunidad competitiva de Querétaro.
-            </p>
-          </div>
-        </section>
+        <HeroPagina
+          kicker="League Querétaro Championship"
+          titulo="Contacto"
+          descripcion="Estamos aquí para resolver tus dudas, recibir propuestas y ayudarte a formar parte de la comunidad competitiva de Querétaro."
+        />
 
         {/* Canales de contacto: el camino principal de la página desde que no hay
             formulario. La tarjeta ENTERA es el <a>, así que el área clickeable es toda la
