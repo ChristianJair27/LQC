@@ -5,12 +5,15 @@
    siguiente, o uno que ATAK escriba distinto— devuelve solo el acento por defecto: sin logo
    (el monograma lo pone el componente) y en el cian de la casa.
 
-   DE DÓNDE SALE ESTO. La API pública de ATAK no trae logos ni colores (`teams` es `name` +
-   `checkedIn`). Los logos y su color se exportaron a mano de ATAK el 2026-12-09 (Kister): un
-   PNG de 256 px por equipo y `colorFromLogo`, el tono dominante del logo CALCULADO ese día
-   como punto de partida — NO es un color oficial del equipo, ni está guardado en ATAK. Los
-   logos viven en `public/equipos/<slug>.webp` (128 px); NO se hotlinkea atakgg: se
-   autoalojan. Faltan los de BreakersStorm, CT&S y Los Forjadores.
+   DE DÓNDE SALE ESTO. La API pública de ATAK trae `teams[].logoUrl` (una URL a atakgg) pero
+   no colores, y el sitio no lee ese campo: para este split, ya cerrado, los logos se
+   autoalojan. Se exportaron a mano de ATAK el 2026-12-09 (Kister): un PNG de 256 px por
+   equipo y `colorFromLogo`, el tono dominante del logo CALCULADO ese día como punto de
+   partida — NO es un color oficial del equipo, ni está guardado en ATAK. Los logos viven en
+   `public/equipos/<slug>.webp`, a 128 px salvo `2-dope.webp`, a 256 por el emblema del
+   campeón; NO se hotlinkea atakgg, porque el dominio puede cambiar. Desde el split siguiente,
+   la idea es leer `teams[].logoUrl` (ver AGENTS.md). Faltan los de BreakersStorm, CT&S y
+   Los Forjadores.
 
    LA CLAVE es el SLUG del nombre (`slugEquipo`), el mismo con el que se llama el archivo del
    logo: minúsculas, sin acentos, y cualquier tramo que no sea letra o dígito —espacios, «&»,

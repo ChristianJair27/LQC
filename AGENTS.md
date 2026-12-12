@@ -636,23 +636,20 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   `<h2>`). Sale de la **final**, no de la clasificación.
   Desde el 2026-12-06 `BloqueCampeon` es una tarjeta de póster: **`EmblemaEquipo`** (exportado
   del mismo archivo; hexágono con borde que gira) a la izquierda, nombre gigante con barrido de
-  luz (`.texto-barrido`) y el marcador de la final como tablero. **No hay logos de equipos en
-  ningún lado** —la API de ATAK no los trae—, así que el emblema muestra un **monograma**
-  (`iniciales()`: «2 DOPE» → «2D», «Nephyx Esports» → «NE», una sola palabra → sus dos
-  primeros caracteres). Tiene `tamano` (`grande` en la portada, `chico` en `/torneos`),
-  `conTrofeo` (la medalla, solo para un campeón) y `quieto` (sin giro, cuando hay varios en
-  pantalla). `LineaCampeon` lo usa en chico desde el 2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los campeones `quieto`; hoy oculto, ver «Lo no verificado no se publica»). Ya acepta `logoUrl` opcional (en `BloqueCampeon` y en el emblema) para
-  el día que exista una fuente; si la imagen falla, vuelve al monograma. Hoy nadie lo pasa: no
-  inventes ni descargues logos.
-  **Color de acento por equipo (2026-12-07):** `ACENTOS_EQUIPO` en `Campeon.tsx`, una tabla
-  manual de nombre normalizado → hex con los 19 equipos reales del split («manual hasta que
-  ATAK exponga esto, ver nota a Kister»). **Los colores NO son un dato**: ningún equipo tiene
-  colores oficiales en ninguna fuente; son criterio de diseño (sin morados, ≥ 4,5:1 contra el
-  fondo de la tarjeta porque el kicker los usa como texto). Tiñen el borde, un filo vertical,
-  el halo detrás del emblema, el monograma de fondo, el glow del nombre, una barra bajo el
-  nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, solo borde y kicker. El emblema,
-  el tablero y el decorado siguen en azul. Un equipo que no está en la tabla cae en
-  `#00d4ff`. Al cambiar de split hay que sumar los equipos nuevos o se verán en cian.
+  luz (`.texto-barrido`) y el marcador de la final como tablero. Desde el 2026-12-12 el
+  emblema lleva adentro el **logo del equipo** (ver [Logos y color de cada
+  equipo](#logos-y-color-de-cada-equipo-desde-el-2026-12-11)); sin logo, o si la imagen falla,
+  muestra un **monograma** (`iniciales()`, en `lib/equipos.ts`: «2 DOPE» → «2D», «Nephyx
+  Esports» → «NE», una sola palabra → sus dos primeros caracteres). Tiene `tamano` (`grande`
+  en la portada, `chico` en `/torneos`), `conTrofeo` (la medalla, solo para un campeón) y
+  `quieto` (sin giro, cuando hay varios en pantalla). `LineaCampeon` lo usa en chico desde el
+  2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los campeones `quieto`; hoy oculto, ver «Lo no verificado no se publica»). El logo entra por
+  `logoUrl` y `fondoOpaco`, y **solo los pasan `BloqueCampeon` y `LineaCampeon`**: el archivo
+  de `/torneos` y la línea de tiempo de `/acerca` siguen con monograma.
+  **Color de acento por equipo:** sale de `datosDeEquipo` (misma subsección). Tiñe el borde,
+  un filo vertical, el halo detrás del emblema, el monograma de fondo, el glow del nombre,
+  una barra bajo el nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, solo borde y
+  kicker. El emblema, el tablero y el decorado siguen en azul.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».
@@ -706,6 +703,77 @@ de `Registro.tsx`, el aviso de cierre y la «Finalidad» del Aviso de Privacidad
 descripciones de `index.html`). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia
 también en todos esos lugares. Lo demás se resuelve solo: sin final con ganador no hay
 campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo.
+
+### Logos y color de cada equipo (desde el 2026-12-11)
+
+**De dónde salen.** Los logos del Split Otoño 2026 están **autoalojados** en
+`public/equipos/<slug>.webp`: WebP de 128 px, salvo `2-dope.webp`, que va a **256 px** porque
+es el campeón y el emblema de la portada lo pinta a ~100 px CSS (a 128 se veía blando en
+pantallas 2x). Se convirtieron de una exportación manual de ATAK del 2026-12-09 (PNG de
+256 px más un `colorFromLogo` por equipo). **No se hotlinkea `atakgg.revolution505.com`**:
+el split está cerrado y ese dominio puede cambiar, así que los archivos viven en el repo.
+La API pública **sí** trae hoy `teams[].logoUrl` (verificado el 2026-12-12: URL a un PNG en
+atakgg, `null` para los que no tienen), pero el tipo `TorneoAtak` no lo recoge y el sitio no
+lo usa. **Desde el split siguiente** el plan es leer `teams[].logoUrl` de la API, con caché,
+y dejar de autoalojar. Colores, la API no trae.
+
+**Faltan tres:** BreakersStorm, CT&S y Los Forjadores no tienen logo en ATAK. Oscar los va a
+conseguir; mientras tanto se ven con monograma. Para sumar uno: el WebP en
+`public/equipos/<slug>.webp` y `logo: true` en su entrada de `equipos.ts`.
+
+**`src/lib/equipos.ts` — `datosDeEquipo(nombre)` → `{ logo?, acento, fondoOpaco? }`.**
+- Recibe el nombre **tal como lo escribe ATAK**. La clave de la tabla es el **slug**
+  (`slugEquipo`): NFD sin acentos, minúsculas, y cualquier tramo que no sea letra o dígito
+  —espacios, `&`, puntos— pasa a un guion. «CT&S» → `ct-s`. Es el mismo nombre del archivo
+  del logo. Los 19 nombres reales del split empatan (verificado contra la API el
+  2026-12-11). Un nombre desconocido devuelve solo `acento: '#00d4ff'`: sin logo, en cian.
+- `fondoOpaco`: el logo trae fondo propio en vez de transparencia (Mythical Dragons con
+  cuadro blanco, False Promise con cuadro negro, Tlacuaches con ilustración a sangre).
+- **El acento se pinta como TEXTO** (el kicker del campeón), así que tiene que dar ≥ 4,5:1
+  contra `FONDO_ACENTO = #01416c`. Ese es el píxel más claro detrás del kicker de la portada,
+  medido en Chrome a 375, 768 y 1440 px con los halos del lienzo forzados a su pico. Si cambia
+  el fondo de la tarjeta del campeón o del lienzo, hay que volver a medirlo. Dos clases:
+  - **derivado** (`colorLogo`): el `colorFromLogo` de ATAK con la luminosidad HSL subida lo
+    justo, mismo matiz, hasta pasar 4,5:1. Lo calcula el código, no hay una tabla de
+    resultados que se desactualice. Por eso los seis rojos (DinoRatas, Mythical, Nephyx,
+    Requiem, REV505, The Town Boys) salen en salmones parecidos: hoy solo se pinta el acento
+    del campeón, así que nunca están juntos. **`colorFromLogo` no es un color oficial**: lo
+    calculó Kister del logo como punto de partida;
+  - **curado** (`curado`): un token de la paleta que pasa 4,5:1 (`lqc-accent`, `lqc-metal`,
+    `lqc-50`, `lqc-100`, `lqc-200`; `lqc-300` da 3,8:1 y no entra). Va así cuando el color del
+    logo es **morado** (matiz HSL de 255° a 300°: False Promise y Heralds), cuando el logo es
+    blanco y no tiene color (Galaxy Gaming, Los Rokosos, RAKU) o cuando no hay logo. El porqué
+    de cada uno está comentado en la tabla. Un `colorLogo` morado que se cuele no se aclara:
+    cae en el cian por defecto.
+- **Para sumar un equipo:** su slug, `logo: true` si hay archivo, `fondoOpaco: true` si
+  corresponde, y `colorLogo` o `curado`. Al cambiar de split hay que sumar los nuevos o se
+  verán en cian y con monograma.
+
+**`src/components/LogoEquipo.tsx` — `<LogoEquipo nombre size soloLogo? />`.** Una **placa**
+cuadrada de esquinas redondeadas, igual para todos (`size` en px). Con un logo transparente,
+`object-contain` con relleno sobre azul profundo y una luz suave al centro; con uno de fondo
+opaco, `object-cover` a sangre. El anillo fino va en una capa encima de la imagen. Sin logo,
+o si la imagen falla, muestra el monograma: el fallo se recuerda por URL, así que no hay bucle.
+Mientras carga no muestra el monograma debajo, para que no parpadee. `<img>` con `width` y
+`height` explícitos, `loading="lazy"` y `decoding="async"`. Es decorativo por defecto
+(`alt=""`) porque el nombre va escrito al lado; con `soloLogo` se anuncia con el nombre.
+
+**Dónde se ve:**
+- **Campeón** (`Campeon.tsx`): dentro del hexágono de `EmblemaEquipo`, al 60 %. El logo opaco
+  va como placa redondeada y no a sangre, porque el hexágono le cortaba las letras de los
+  costados.
+- **Clasificación** (`Clasificacion.tsx`, tabla y resumen de la portada): `LogoEquipo` de
+  28 px. En la tabla va al lado del bloque nombre + barra, no del renglón del nombre.
+- **Playoffs e historial** (`TarjetaSerie.tsx`): 20 px junto a cada nombre y junto al equipo
+  que descansa. El BYE nunca llega a una fila de equipo, así que no lleva logo.
+- **Siguen con monograma** el archivo de `/torneos` y la línea de tiempo de `/acerca`.
+
+**No crecen las filas, salvo que el nombre se parta.** Los logos llevan margen vertical
+negativo (`-my-1` y `-my-0.5`) para no estirar filas que miden un renglón más su padding.
+Lo que sí puede pasar es que un nombre largo pierda el ancho del logo y se parta en dos
+renglones. Se aceptó el 2026-12-12: a 375 px False Promise Gaming en la tabla (+17,5 px esa
+fila), y a 1440 px dos tarjetas del cuadro de 4 columnas (+16 px cada una; el panel no cambia
+de alto).
 
 ### Lo que NO se pinta, y por qué
 
@@ -835,6 +903,7 @@ src/
     BracketPlayoffs.tsx    cuadro de playoffs (/torneos)
     HistorialSeries.tsx    rondas del suizo serie por serie, plegadas (/torneos)
     TarjetaSerie.tsx       tarjeta de una serie, compartida por los dos de arriba
+    LogoEquipo.tsx         logo de un equipo en placa cuadrada; sin logo o si falla, monograma
     DecoradoPoster.tsx     decorado de las tarjetas de póster (franjas, halo, filo, esquinas HUD)
     clasesCta.ts           CLASE_CTA_PRIMARIO / CLASE_CTA_SECUNDARIO: los CTA con forma de
                            botón que son <a> o <Link> (Home, Torneos, Acerca, la 404)
@@ -858,6 +927,8 @@ src/
                            con su clasificación; nunca lanza ni bloquea
     bracket.ts             lectura del bracket: rondas de playoffs, estado de cada serie, campeón,
                            resumen de series y partidas
+    equipos.ts             datosDeEquipo(nombre): logo autoalojado, acento legible (4,5:1) y
+                           fondo opaco de cada equipo, más el monograma (iniciales)
     temporadas.ts          las temporadas cerradas (el archivo de /torneos y la línea de tiempo
                            de /acerca); el split en curso sale de ATAK, no de acá. Las
                            páginas leen `temporadasVerificadas`; hoy las tres de 2025 están
@@ -916,8 +987,9 @@ autocontenido con su markup y sus clases de Tailwind inline.
   `--color-lqc-metal`. En el markup conviven las clases `lqc-*` (superficies de
   marca: acento, CTA, tarjetas) y las `blue-*` de Tailwind para el resto.
 - **REGLA "sin morado": nada de clases `purple-*`.** Es la regla de color central
-  del proyecto. Ya no queda morado heredado (ver más abajo): `grep -rn "purple" src/`
-  debe seguir dando **0 resultados**.
+  del proyecto. Ya no queda morado heredado (ver más abajo): `grep -rnE "purple-[0-9]" src/`
+  debe seguir dando **0 resultados**. El grep con la palabra sola da 1, y es correcto: un
+  comentario de `Header.tsx` que enuncia esta misma regla («Nada de `purple-*`»).
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
@@ -1225,7 +1297,8 @@ del sistema y medía distinto en cada aparato. Va en las **dos** líneas de `ind
 **No queda morado en el sitio.** Las 25 ocurrencias de `purple-*` que había en 6
 archivos (`App.tsx`, `Home`, `Torneos`, `Acerca`, `Contacto`, `Galeria`) se
 migraron a azul/cian el 2026-07-22. La verificación es
-`grep -rn "purple" src/` → **0 resultados**.
+`grep -rnE "purple-[0-9]" src/` → **0 resultados** (la palabra sola aparece una vez, en el
+comentario de `Header.tsx` que enuncia la regla).
 
 Convenciones que dejó esa migración, a respetar en páginas nuevas:
 

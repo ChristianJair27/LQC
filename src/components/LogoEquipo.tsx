@@ -4,7 +4,7 @@ import { datosDeEquipo, iniciales } from '../lib/equipos'
 /* LOGO DE EQUIPO, en una PLACA cuadrada de esquinas redondeadas, igual para todos.
 
    El dato sale de `datosDeEquipo(nombre)` (lib/equipos.ts): el nombre tal como lo escribe
-   ATAK → la ruta del WebP autoalojado (`/equipos/<slug>.webp`, 128 px) y si trae fondo propio.
+   ATAK → la ruta del WebP autoalojado (`/equipos/<slug>.webp`) y si trae fondo propio.
 
    LA PLACA es lo que hace que convivan los dos tipos de logo:
      · `fondoOpaco` (Mythical Dragons, False Promise, Tlacuaches): la imagen va A SANGRE
