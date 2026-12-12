@@ -188,3 +188,23 @@ export function datosDeEquipo(nombre: string): DatosEquipo {
   if (entrada.fondoOpaco) datos.fondoOpaco = true
   return datos
 }
+
+/* Monograma del equipo: lo que se ve en lugar del logo cuando el equipo no tiene uno o la
+   imagen falla (`LogoEquipo`), y el del emblema y la marca de agua del campeón (Campeon.tsx).
+   Dos caracteres, letras o dígitos, nada más:
+     · dos palabras o más → la inicial de las dos primeras: «2 DOPE» → «2D», «Nephyx
+       Esports» → «NE»;
+     · una sola palabra → sus dos primeros caracteres: «RAKU» → «RA», «CT&S» → «CT».
+   `Array.from` y no `charAt`/`slice` sobre el string: cuenta por punto de código, así una
+   letra fuera del plano básico no se parte en dos mitades ilegibles. Vacío si el nombre no
+   trae ni una letra ni un dígito; el emblema pinta entonces un trofeo. */
+export function iniciales(nombre: string): string {
+  const palabras = nombre
+    .split(/[\s._·-]+/)
+    .map((p) => Array.from(p).filter((c) => /[\p{L}\p{N}]/u.test(c)))
+    .filter((p) => p.length > 0)
+  const [primera, segunda] = palabras
+  if (primera === undefined) return ''
+  const letras = segunda === undefined ? primera.slice(0, 2) : [primera[0], segunda[0]]
+  return letras.join('').toLocaleUpperCase('es-MX')
+}

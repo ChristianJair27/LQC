@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
 import { marcadorDelCampeon } from '../lib/bracket'
-import { datosDeEquipo } from '../lib/equipos'
+import { datosDeEquipo, iniciales } from '../lib/equipos'
 import DecoradoPoster from './DecoradoPoster'
 
 /* El campeón del split, en dos formas. SOLO presentación: el campeonato lo deriva la
@@ -26,26 +26,6 @@ function conAlfa(hex: string, alfa: number): string {
 function fraseFinal(c: Campeonato): string {
   const marcador = marcadorDelCampeon(c)
   return marcador ? `Ganó la final ${marcador} a ${c.subcampeon}` : `Ganó la final a ${c.subcampeon}`
-}
-
-/* Monograma del equipo: lo que se ve en lugar del logo mientras no haya logos — o sea hoy,
-   siempre: la API de ATAK no los trae (`teams` es `name` + `checkedIn`) y no hay ninguno en
-   el repo. Dos caracteres, letras o dígitos, nada más:
-     · dos palabras o más → la inicial de las dos primeras: «2 DOPE» → «2D», «Nephyx
-       Esports» → «NE»;
-     · una sola palabra → sus dos primeros caracteres: «RAKU» → «RA», «CT&S» → «CT».
-   `Array.from` y no `charAt`/`slice` sobre el string: cuenta por punto de código, así una
-   letra fuera del plano básico no se parte en dos mitades ilegibles. Vacío si el nombre no
-   trae ni una letra ni un dígito; el emblema pinta entonces un trofeo. */
-function iniciales(nombre: string): string {
-  const palabras = nombre
-    .split(/[\s._·-]+/)
-    .map((p) => Array.from(p).filter((c) => /[\p{L}\p{N}]/u.test(c)))
-    .filter((p) => p.length > 0)
-  const [primera, segunda] = palabras
-  if (primera === undefined) return ''
-  const letras = segunda === undefined ? primera.slice(0, 2) : [primera[0], segunda[0]]
-  return letras.join('').toLocaleUpperCase('es-MX')
 }
 
 /* Silueta hexagonal del emblema. Va en una constante porque la llevan DOS capas: el marco y
