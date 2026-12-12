@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
+import LogoEquipo from './LogoEquipo'
 
 /* Clasificación en vivo del split, leída de la API pública de ATAK.GG.
 
@@ -309,20 +310,30 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
                   </td>
                   <th
                     scope="row"
-                    className={`${CELDA} break-words font-sans text-sm font-medium text-gray-100 md:text-base`}
+                    className={`${CELDA} font-sans text-sm font-medium text-gray-100 md:text-base`}
                   >
-                    {fila.team}
-                    {/* Barra de puntos contra el puntaje más alto. Decorado: el número
-                        exacto está en la columna Pts. */}
-                    <span
-                      className="mt-1.5 block h-1 overflow-hidden rounded-full bg-white/5"
-                      aria-hidden="true"
-                    >
-                      <span
-                        className="block h-full rounded-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
-                        style={{ width: `${(fila.points / maxPuntos) * 100}%` }}
-                      />
-                    </span>
+                    {/* El logo va al lado del BLOQUE nombre + barra, no del renglón del
+                        nombre: así sus 28 px caben en el alto que ya tenía la celda. El
+                        `-my-1` es el margen que falta en móvil, donde el renglón es más bajo
+                        (root de 14 px): sin él la fila crecía ~2 px. Decorativo: el nombre
+                        está escrito al lado. */}
+                    <div className="flex items-center gap-2.5">
+                      <LogoEquipo nombre={fila.team} size={28} className="-my-1" />
+                      <div className="min-w-0 flex-1 break-words">
+                        {fila.team}
+                        {/* Barra de puntos contra el puntaje más alto. Decorado: el número
+                            exacto está en la columna Pts. */}
+                        <span
+                          className="mt-1.5 block h-1 overflow-hidden rounded-full bg-white/5"
+                          aria-hidden="true"
+                        >
+                          <span
+                            className="block h-full rounded-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
+                            style={{ width: `${(fila.points / maxPuntos) * 100}%` }}
+                          />
+                        </span>
+                      </div>
+                    </div>
                   </th>
                   <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
                     {fila.wins}
@@ -435,8 +446,13 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
                     key={clave(fila)}
                     className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 shadow-[inset_3px_0_0_0_#00d4ff]"
                   >
-                    <span className="min-w-0 break-words font-medium text-gray-100">
-                      {fila.team}
+                    {/* `-my-1`: el logo de 28 px no estira la fila, que mide lo que el
+                        renglón de texto más su padding (ver la tabla completa). */}
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <LogoEquipo nombre={fila.team} size={28} className="-my-1" />
+                      <span className="min-w-0 break-words font-medium text-gray-100">
+                        {fila.team}
+                      </span>
                     </span>
                     <span className="shrink-0 rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-sm tabular-nums text-gray-200">
                       <Marcador fila={fila} />
