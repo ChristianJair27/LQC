@@ -48,10 +48,57 @@ type FilaGaleria = {
   alto: number | null
 }
 
-/* Lo que consume el render. Es la fila más la URL pública ya resuelta: `getPublicUrl` se
-   llama UNA vez por fila al cargar y no en cada render, que con la grilla completa serían
-   decenas de llamadas por repintado. */
-type MediaItem = FilaGaleria & { url: string }
+/* Lo que consume el render. Es la fila más las URLs públicas ya resueltas: `getPublicUrl` se
+   llama al cargar y no en cada render, que con la grilla completa serían decenas de
+   llamadas por repintado.
+   - `url`: el archivo original del bucket. Es la red de seguridad (ver `FotoGaleria`).
+   - `miniatura` / `miniaturas`: la grilla, por el transformador de Storage. `miniatura` es
+     el `src` y `miniaturas` el `srcSet` con los anchos de `ANCHOS_MINIATURA`.
+   - `grande`: lo que abre el modal. */
+type UrlsMedia = { url: string; miniatura: string; miniaturas: string; grande: string }
+type MediaItem = FilaGaleria & UrlsMedia
+
+/* ------------------------------------------------------------------ */
+/*  Imágenes optimizadas                                               */
+/* ------------------------------------------------------------------ */
+
+/* Las fotos del bucket pesan ~140 KB y miden 960×1280 o 1280×960, pero en la grilla se
+   pintan a ~290 px de ancho. Storage las redimensiona al vuelo con
+   `/storage/v1/render/image/…?width=…&quality=…` (imgproxy en el servidor de Supabase, con
+   Cloudflare delante que las cachea), así que la grilla pide miniaturas y el navegador
+   elige el ancho con `srcSet` + `sizes`.
+
+   Medido el 2026-12-14 con una foto de 152 KB: 320 → 13 KB, 480 → 24 KB, 720 → 42 KB, y
+   1600 → 99 KB a calidad 70. imgproxy NO agranda: pedir 1600 de un original de 1280 da
+   la misma imagen que pedir 1280, solo recomprimida. Así que `ANCHO_GRANDE` en la práctica
+   es «el original entero, recomprimido», y si algún día se suben fotos más grandes, las
+   recorta a 1600.
+
+   Tres anchos y no más: cada ancho distinto es una petición distinta al transformador por
+   foto (62 fotos × 3 anchos + 62 del modal = 248 URLs posibles), y Cloudflare cachea cada
+   una por separado. Más anchos = más trabajo en frío para imgproxy. */
+const ANCHOS_MINIATURA = [320, 480, 720] as const
+const CALIDAD_MINIATURA = 70
+const ANCHO_GRANDE = 1600
+const CALIDAD_GRANDE = 75
+
+/* Ancho real de cada tarjeta según la grilla `columns-1 sm:columns-2 lg:columns-3
+   xl:columns-4` dentro de `container max-w-7xl px-6`, medido en Chrome el 2026-12-14:
+   ≥1280 px fijo en 290; de 1024 a 1279, tres columnas de (100vw − 96)/3; de 640 a 1023,
+   dos de ~(100vw − 64)/2; debajo de 640, una de 100vw − 42.
+   Si cambian las columnas, el padding o el `gap` de la grilla, hay que volver a medir esto:
+   un `sizes` más chico que la realidad baja miniaturas borrosas, uno más grande baja de
+   más. Las media queries van en rem porque así están los breakpoints de Tailwind 4. */
+const SIZES_GRILLA = [
+  '(min-width: 80rem) 290px',
+  '(min-width: 64rem) calc((100vw - 96px) / 3)',
+  '(min-width: 40rem) calc((100vw - 64px) / 2)',
+  'calc(100vw - 42px)'
+].join(', ')
+
+/* Cuántas fotos de la primera pantalla van con prioridad (`eager` + `fetchPriority`). El
+   resto queda `lazy`. Ver `idsPrioritarios`. */
+const FOTOS_PRIORITARIAS = 6
 
 type Estado = 'cargando' | 'listo' | 'error'
 
@@ -79,7 +126,7 @@ function proporcion(item: FilaGaleria): string {
    acepta solo si tiene la forma exacta y se descarta si no.
    Lo que de verdad importa acá es `storage_path`: una fila sin él produciría una URL
    pública inválida y un hueco roto en la grilla. Vale más no pintarla. */
-function normalizarItems(cuerpo: unknown, urlPublica: (path: string) => string): MediaItem[] {
+function normalizarItems(cuerpo: unknown, resolverUrls: (path: string) => UrlsMedia): MediaItem[] {
   if (!Array.isArray(cuerpo)) return []
 
   const items: MediaItem[] = []
@@ -110,10 +157,165 @@ function normalizarItems(cuerpo: unknown, urlPublica: (path: string) => string):
       es_vertical: es_vertical === true,
       ancho: typeof ancho === 'number' && Number.isFinite(ancho) ? ancho : null,
       alto: typeof alto === 'number' && Number.isFinite(alto) ? alto : null,
-      url: urlPublica(storage_path)
+      ...resolverUrls(storage_path)
     })
   }
   return items
+}
+
+/* Cuántas columnas pinta HOY la grilla. Mismos cortes que `sm:` / `lg:` / `xl:`.
+   Se lee una sola vez al montar: solo decide qué fotos cargan con prioridad la primera
+   vez, así que no vale la pena seguir el resize. */
+function columnasGrilla(): number {
+  if (typeof window === 'undefined' || !window.matchMedia) return 1
+  if (window.matchMedia('(min-width: 80rem)').matches) return 4
+  if (window.matchMedia('(min-width: 64rem)').matches) return 3
+  if (window.matchMedia('(min-width: 40rem)').matches) return 2
+  return 1
+}
+
+/* Qué fotos se ven primero. NO son las primeras N del array: la grilla es de COLUMNAS
+   CSS, que llenan de arriba abajo la primera columna y recién después pasan a la segunda.
+   Con cuatro columnas, las fotos 0 a ~15 son la columna de la izquierda entera; la fila
+   de arriba es la 0, la ~16, la ~31 y la ~47.
+
+   Así que se simula el reparto como lo hace el navegador: como todas las tarjetas tienen
+   el mismo ancho, el alto de cada una es proporcional a alto/ancho; las columnas miden lo
+   MÍNIMO que deja meter todo en N columnas, y cada una se llena en orden hasta que la
+   foto siguiente no entra entera (`break-inside-avoid`). Ese alto mínimo se busca por
+   bisección. Después se ordenan las fotos por su altura dentro de la columna.
+   Es una aproximación —el ancho real de la columna cambia el peso del hueco—, pero en
+   Chrome eligió las mismas 6 que se ven arriba a 1440, 1024, 768 y 375 px. */
+function idsPrioritarios(items: FilaGaleria[], columnas: number, cuantas: number): Set<string> {
+  /* Los videos ocupan alto en las columnas, así que entran en la simulación, pero no en
+     el resultado: un `<video>` no tiene `fetchPriority` y ya va con `preload="metadata"`. */
+  if (items.length === 0) return new Set()
+
+  /* El hueco vertical (`space-y-6`, 24 px) en unidades de ancho de tarjeta (~290 px). En
+     el corte de columna el navegador lo trunca, así que la primera de cada columna no lo
+     lleva. */
+  const HUECO = 24 / 290
+  const altos = items.map((item) => {
+    const [ancho, alto] = proporcion(item).split('/').map(Number)
+    return alto / ancho
+  })
+
+  /* Reparte con columnas de alto `limite`; devuelve dónde arranca cada foto. */
+  const repartir = (limite: number) => {
+    let columna = 0
+    let arriba = 0
+    return altos.map((alto, i) => {
+      const inicio = arriba === 0 ? 0 : arriba + HUECO
+      if (arriba > 0 && inicio + alto > limite) {
+        columna++
+        arriba = alto
+        return { id: items[i].id, arriba: 0, columna }
+      }
+      arriba = inicio + alto
+      return { id: items[i].id, arriba: inicio, columna }
+    })
+  }
+
+  const total = altos.reduce((suma, a) => suma + a + HUECO, 0)
+  let bajo = Math.max(...altos)
+  let alto = total
+  for (let paso = 0; paso < 40; paso++) {
+    const medio = (bajo + alto) / 2
+    const ultima = repartir(medio).at(-1)
+    if (ultima && ultima.columna < columnas) alto = medio
+    else bajo = medio
+  }
+
+  const posiciones = repartir(alto)
+  posiciones.sort((a, b) => a.arriba - b.arriba || a.columna - b.columna)
+  const videos = new Set(items.filter((i) => i.tipo === 'video').map((i) => i.id))
+  return new Set(
+    posiciones
+      .filter((p) => !videos.has(p.id))
+      .slice(0, cuantas)
+      .map((p) => p.id)
+  )
+}
+
+/* Una foto con red de seguridad.
+
+   El transformador de Storage es imgproxy en un servidor casero: no puede ser un punto
+   único de fallo. Si la versión optimizada no carga, se pide UNA vez el archivo original
+   (sin `srcSet`, para que el navegador no vuelva a elegir una miniatura). Si el original
+   tampoco carga, la foto se desmonta y queda el hueco con su fondo, en vez del icono de
+   imagen rota.
+
+   No hay bucle posible: la fase solo avanza (`optimizada` → `original` → `rota`) y en
+   `rota` no hay `<img>` que pueda volver a disparar `onError`. Eso ya fue un bug en el
+   muro de patrocinadores de Home.tsx; no lo "simplifiques" con un `onError` que reasigne
+   el `src` directo en el DOM.
+
+   Lo que NO cubre: si imgproxy se cuelga sin responder, el navegador espera su propio
+   timeout antes de disparar `onError`. Un 5xx o un corte de conexión sí caen rápido.
+
+   El padre tiene que ser `relative`: el esqueleto es `absolute inset-0`.
+
+   Mientras carga se ve un esqueleto que late (`animate-pulse`); al cargar, la foto entra
+   con un fundido. Las dos animaciones las apaga la manta de `prefers-reduced-motion` de
+   index.css. */
+type Fase = 'optimizada' | 'original' | 'rota'
+
+function FotoGaleria({
+  src,
+  srcSet,
+  sizes,
+  original,
+  alt,
+  ancho,
+  alto,
+  prioritaria = false,
+  className = ''
+}: {
+  src: string
+  srcSet?: string
+  sizes?: string
+  original: string
+  alt: string
+  ancho?: number | null
+  alto?: number | null
+  prioritaria?: boolean
+  className?: string
+}) {
+  const [fase, setFase] = useState<Fase>('optimizada')
+  const [cargada, setCargada] = useState(false)
+
+  if (fase === 'rota') return null
+
+  const optimizada = fase === 'optimizada'
+
+  return (
+    <>
+      {!cargada && (
+        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-white/[0.04]" />
+      )}
+      <img
+        /* Al crear el `<img>`, React 19 asigna `srcSet` y `src` al final, después de
+           `sizes` y `loading`, sin importar el orden del JSX: el navegador nunca baja el
+           `src` antes de ver el `srcSet`. Al pasar a `original` sí sigue este orden: quita
+           `srcset` y `sizes` antes de cambiar el `src`. */
+        srcSet={optimizada ? srcSet : undefined}
+        sizes={optimizada ? sizes : undefined}
+        src={optimizada ? src : original}
+        alt={alt}
+        width={ancho ?? undefined}
+        height={alto ?? undefined}
+        loading={prioritaria ? 'eager' : 'lazy'}
+        fetchPriority={prioritaria ? 'high' : undefined}
+        decoding={prioritaria ? undefined : 'async'}
+        className={`relative transition-opacity duration-500 ${cargada ? 'opacity-100' : 'opacity-0'} ${className}`}
+        onLoad={() => setCargada(true)}
+        onError={() => {
+          setCargada(false)
+          setFase(optimizada && original !== src ? 'original' : 'rota')
+        }}
+      />
+    </>
+  )
 }
 
 /* ------------------------------------------------------------------ */
@@ -215,6 +417,7 @@ export default function Galeria() {
   const [filtro, setFiltro] = useState('todos')
   /* El id ahora es un uuid, así que el seleccionado es `string | null` y no `number | null`. */
   const [seleccionado, setSeleccionado] = useState<string | null>(null)
+  const [columnas] = useState(columnasGrilla)
 
   useEffect(() => {
     let montado = true
@@ -239,12 +442,23 @@ export default function Galeria() {
 
         /* `getPublicUrl` es SÍNCRONO —no pega a la red, arma la URL con la del proyecto—
            así que se puede resolver acá mismo, al normalizar, y no en el render.
-           El bucket es público: la URL sirve directo en un `src`, sin firmar nada. */
+           El bucket es público: la URL sirve directo en un `src`, sin firmar nada. Con
+           `transform` apunta a `/render/image/public/…` en vez de a `/object/public/…`.
+           El orden de los parámetros lo fija la librería, así que la URL de cada ancho
+           sale idéntica para todos los visitantes y Cloudflare la sirve de su caché. */
+        const almacen = supabase.storage.from(BUCKET)
+        const transformada = (path: string, width: number, quality: number) =>
+          almacen.getPublicUrl(path, { transform: { width, quality } }).data.publicUrl
+
         setItems(
-          normalizarItems(
-            data,
-            (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
-          )
+          normalizarItems(data, (path) => ({
+            url: almacen.getPublicUrl(path).data.publicUrl,
+            miniatura: transformada(path, 480, CALIDAD_MINIATURA),
+            miniaturas: ANCHOS_MINIATURA.map(
+              (ancho) => `${transformada(path, ancho, CALIDAD_MINIATURA)} ${ancho}w`
+            ).join(', '),
+            grande: transformada(path, ANCHO_GRANDE, CALIDAD_GRANDE)
+          }))
         )
         setEstado('listo')
       } catch {
@@ -268,6 +482,12 @@ export default function Galeria() {
      sin ningún control a la vista que explique por qué. */
   const visibles =
     hayVariosTipos && filtro !== 'todos' ? items.filter((i) => i.tipo === filtro) : items
+
+  const prioritarias = idsPrioritarios(
+    visibles,
+    columnas,
+    FOTOS_PRIORITARIAS
+  )
 
   /* Se busca UNA vez, no cinco como hacía el modal antes (un `find` por cada campo que
      pintaba). Si el id ya no está en la lista, `?? null` cierra el modal solo. */
@@ -389,7 +609,7 @@ export default function Galeria() {
                           grilla no se rearma a medida que cargan las imágenes. Antes el alto
                           salía de clases fijas y `es_vertical` era `Math.random() > 0.6`, o
                           sea que la disposición cambiaba en CADA render. Ahora es estable. */}
-                      <div style={{ aspectRatio: proporcion(item) }}>
+                      <div style={{ aspectRatio: proporcion(item) }} className="relative">
                         {item.tipo === 'video' ? (
                           <video
                             src={item.url}
@@ -402,23 +622,18 @@ export default function Galeria() {
                             controls={false}
                           />
                         ) : (
-                          /* Si el archivo no existe en el bucket se OCULTA la imagen y queda
-                             el hueco con su fondo, en vez del icono de imagen rota.
-                             El manejador NO apunta a un archivo de reserva a propósito: un
-                             fallback que a su vez no cargue vuelve a disparar onError y entra
-                             en bucle. Eso ya fue un bug en el muro de patrocinadores de
-                             Home.tsx; no lo "mejores" apuntándolo a una imagen.
-                             Con los datos en una tabla esto pesa más que antes: una fila cuyo
-                             `storage_path` ya no esté en el bucket llega igual al render. */
-                          <img
-                            src={item.url}
+                          /* Miniatura con `srcSet`; si el transformador falla, cae UNA vez
+                             al original y, si tampoco está, deja el hueco con su fondo. Una
+                             fila cuyo `storage_path` ya no esté en el bucket llega igual al
+                             render, así que ese último caso existe. Ver `FotoGaleria`. */
+                          <FotoGaleria
+                            src={item.miniatura}
+                            srcSet={item.miniaturas}
+                            sizes={SIZES_GRILLA}
+                            original={item.url}
                             alt={item.titulo ?? ''}
+                            prioritaria={prioritarias.has(item.id)}
                             className="w-full h-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none'
-                            }}
                           />
                         )}
                       </div>
@@ -509,14 +724,24 @@ export default function Galeria() {
                   />
                 </div>
               ) : (
-                <img
-                  src={itemAbierto.url}
-                  alt={itemAbierto.titulo ?? ''}
-                  className="w-full h-auto max-h-[90vh] object-contain"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none'
-                  }}
-                />
+                /* La versión grande, no el original de entrada. `key` reinicia la fase de
+                   la red de seguridad en cada foto: si una cayó al original, la siguiente
+                   vuelve a probar la optimizada.
+                   `width`/`height` le dan al `<img>` su proporción ANTES de cargar, así el
+                   modal no nace con alto 0 y salta cuando llega la foto: la grilla ya no
+                   deja el original en caché, así que esta foto siempre es una descarga. */
+                <div className="relative">
+                  <FotoGaleria
+                    key={itemAbierto.id}
+                    src={itemAbierto.grande}
+                    original={itemAbierto.url}
+                    alt={itemAbierto.titulo ?? ''}
+                    ancho={itemAbierto.ancho}
+                    alto={itemAbierto.alto}
+                    prioritaria
+                    className="w-full h-auto max-h-[90vh] object-contain"
+                  />
+                </div>
               )}
 
               {itemAbierto.titulo && (
