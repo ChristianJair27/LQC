@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
-  Mail, MessageSquare, Facebook, Twitch, ChevronRight, ChevronDown,
+  Mail, Facebook, Twitch, ChevronRight, ChevronDown,
   Route, Radio, Globe
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
 import DecoradoPoster from '../components/DecoradoPoster'
 import HeroPagina from '../components/HeroPagina'
+import IconoDiscord from '../components/IconoDiscord'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
    INSCRIPCIONES_ABIERTAS.
@@ -71,7 +72,7 @@ const canales = [
     aria: "Correo electrónico: escribir a contactolqc@revolution505.com"
   },
   {
-    icon: MessageSquare,
+    icon: IconoDiscord,
     titulo: "Discord",
     /* «24/7» no tiene respaldo: nadie confirmó que el servidor tenga actividad o moderación
        a toda hora. */

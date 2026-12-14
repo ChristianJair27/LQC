@@ -3,11 +3,12 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Users, Gamepad2, User, Calendar, Phone, GraduationCap,
   MapPin, Mail, UserCircle, ShieldCheck, CreditCard, Crown,
-  Send, CheckCircle, AlertCircle, Check, Facebook, MessageSquare,
+  Send, CheckCircle, AlertCircle, Check, Facebook,
   Loader2, FileText, ExternalLink, Download, Lock
 } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import HeroPagina from '../components/HeroPagina'
+import IconoDiscord from '../components/IconoDiscord'
 import { obtenerSupabase } from '../lib/supabase'
 import { RUTA_REGLAMENTO, NOMBRE_DESCARGA, PESO_REGLAMENTO } from '../lib/reglamento'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
@@ -1838,7 +1839,7 @@ export default function Registro() {
                       aria-label="Discord (abre en pestaña nueva)"
                       className={CLASE_ENLACE_COMUNIDAD}
                     >
-                      <MessageSquare className="w-5 h-5" />
+                      <IconoDiscord className="w-5 h-5" />
                       Discord
                     </a>
                   </div>

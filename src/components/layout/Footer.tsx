@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Twitch, Facebook, MessageSquare, Mail, MapPin, ArrowUpRight } from 'lucide-react'
+import { Twitch, Facebook, Mail, MapPin, ArrowUpRight } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 import { DISCORD_URL, TWITCH_URL } from '../../lib/enlaces'
+import IconoDiscord from '../IconoDiscord'
 
 /* Enlaces de la lista de Navegación. Quedan en constantes —aunque hoy cada una se use en un
    solo lugar— para reponer una segunda lista con el mismo aspecto sin copiar la cadena.
@@ -237,7 +238,7 @@ export default function Footer() {
                 aria-label="LQC en Discord (abre en pestaña nueva)"
                 className={CLASE_ICONO}
               >
-                <MessageSquare className="w-5 h-5" />
+                <IconoDiscord className="w-5 h-5" />
               </a>
 
               <a
