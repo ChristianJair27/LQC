@@ -1380,7 +1380,7 @@ filtrar una sección queda vacía, se va entera con su encabezado**: nada de tí
 colgando sobre un hueco, listas vacías ni «0 temporadas». Hoy se usa en:
 
 - **`src/pages/Contacto.tsx`**: `descripcion.verificado` dentro de cada canal (un campo
-  suelto de una tarjeta que se queda va como `{ texto, verificado }`) y `puntosUbicacion`.
+  suelto de una tarjeta que se queda va como `{ texto, verificado }`) y `COMO_SE_JUEGA.tarjetas` (la sección «Cómo se juega», antes «Ubicación»).
 - **`src/pages/Acerca.tsx`**: `stats` (las cifras fijas) y `milestones` (los hitos
   2019-2025).
 - **`src/lib/temporadas.ts`**: el archivo de temporadas cerradas. `verificado` es
