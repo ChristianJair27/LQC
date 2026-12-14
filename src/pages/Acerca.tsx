@@ -57,7 +57,9 @@ const milestones = [
      pareo suizo».
    · Playoffs al cierre del suizo: «Play Offs: Fecha acorde a la finalización del pareo
      suizo» (en «Formato de Juego» el PDF dice «fase de grupos», pero es la misma fase).
-   · Gran final presencial: «Gran final: …» y «final PRESENCIAL OBLIGATORIA».
+   · Gran final: «Gran final: …». El PDF 2026 dice «final PRESENCIAL OBLIGATORIA», pero la
+     liga confirmó (2026-12-14) que según la edición la final es en línea o presencial; por
+     eso dice «Online o presencial» y no «Presencial», igual que Contacto («algunas ediciones»).
    El PDF NO dice a cuántas partidas son los playoffs ni la final, ni cuántos equipos pasan:
    por eso esos pasos no llevan formato. Que la final del Split Otoño 2026 fuera al mejor de
    5 sale de ATAK, no del reglamento, y no se publica como regla. Sin fechas ni nombre de
@@ -65,7 +67,7 @@ const milestones = [
 const pasosFormato = [
   { titulo: 'Pareo suizo', detalle: 'Series al mejor de 3', icono: Shuffle },
   { titulo: 'Playoffs', detalle: 'Al cierre del suizo', icono: Swords },
-  { titulo: 'Gran final', detalle: 'Presencial', icono: Trophy },
+  { titulo: 'Gran final', detalle: 'Online o presencial', icono: Trophy },
 ]
 
 /* Tarjeta de cifra y chip de dato: las MISMAS clases que TARJETA_CIFRA y CHIP_DATO de
