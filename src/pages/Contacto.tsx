@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
   Mail, Facebook, Twitch, ChevronRight, ChevronDown,
-  Route, Radio, Globe
+  Route, Radio, Globe, MonitorPlay
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
@@ -108,22 +108,55 @@ const canales = [
   }
 ]
 
-/* Los puntos de la sección Ubicación. Cada uno lleva `verificado`: lo que nadie respaldó no
-   se publica, pero tampoco se borra — se pinta solo lo que está en `true`, y restaurar un
-   punto es cambiar su booleano.
-   Al 2026-12-10 dos no tienen respaldo: nadie confirmó que la liga tenga un estudio de
-   transmisión PROPIO, ni que su alcance cubra TODO el estado. */
-const puntosUbicacion = [
-  { icon: Route, texto: 'Eventos presenciales en sedes rotativas', verificado: true },
-  { icon: Radio, texto: 'Estudio de transmisión propio', verificado: false },
-  { icon: Globe, texto: 'Cobertura en todo el estado de Querétaro', verificado: false }
-]
-const ubicacionVisible = puntosUbicacion.filter((p) => p.verificado)
+/* ===================================================================================
+   TEXTO EDITABLE DE «CÓMO SE JUEGA». Para cambiar el copy de esa sección, se toca SOLO esto.
+   ===================================================================================
+   La liga no tiene sede fija: los partidos se juegan en línea y algunas ediciones suman un
+   evento presencial. Por eso la sección dejó de llamarse «Ubicación» y ya no habla de un
+   lugar: no hay dirección, sede ni mapa que publicar, y NO se inventan.
 
-/* Columnas de la grilla de Ubicación según cuántas tarjetas quedan. Clases ENTERAS: Tailwind
-   solo genera las que encuentra escritas. Una sola tarjeta no se estira a todo el ancho: se
-   queda en un ancho de tarjeta. */
-const COLUMNAS_UBICACION = {
+   Cada tarjeta lleva `verificado`: lo que nadie respaldó no se publica, pero tampoco se
+   borra —se pinta solo lo que está en `true`, y restaurar una tarjeta es cambiar su
+   booleano—. Las dos últimas vienen de la vieja sección «Ubicación» y al 2026-12-10 nadie
+   había confirmado que la liga tenga un estudio de transmisión PROPIO, ni que su alcance
+   cubra TODO el estado. */
+const COMO_SE_JUEGA = {
+  titulo: 'Cómo se juega',
+  bajada:
+    'El LQC tiene su base en Querétaro. No tenemos una sede fija: la liga se juega en línea y algunas ediciones suman un evento presencial.',
+  tarjetas: [
+    {
+      icon: MonitorPlay,
+      titulo: 'Online',
+      texto: 'Los partidos de liga se juegan en línea y se transmiten por Twitch.',
+      verificado: true
+    },
+    {
+      icon: Route,
+      titulo: 'Presencial',
+      texto: 'Algunas ediciones incluyen evento en sede. La sede y la fecha se anuncian en Discord.',
+      verificado: true
+    },
+    {
+      icon: Radio,
+      titulo: 'Estudio',
+      texto: 'Estudio de transmisión propio.',
+      verificado: false
+    },
+    {
+      icon: Globe,
+      titulo: 'Cobertura',
+      texto: 'Cobertura en todo el estado de Querétaro.',
+      verificado: false
+    }
+  ]
+}
+const tarjetasComoSeJuega = COMO_SE_JUEGA.tarjetas.filter((t) => t.verificado)
+
+/* Columnas de la grilla de «Cómo se juega» según cuántas tarjetas quedan. Clases ENTERAS:
+   Tailwind solo genera las que encuentra escritas. Una sola tarjeta no se estira a todo el
+   ancho: se queda en un ancho de tarjeta. */
+const COLUMNAS_COMO_SE_JUEGA = {
   1: 'sm:max-w-sm',
   2: 'sm:grid-cols-2',
   3: 'sm:grid-cols-3'
@@ -330,7 +363,7 @@ export default function Contacto() {
             fondo, una detrás de la otra, y se leían como una sola mancha de 160px. */}
 
         {/* FAQs. Toma el fondo tintado que tenía Horarios para conservar la alternancia:
-            Hero y Canales sin fondo, esta tintada, Ubicación sin fondo. */}
+            Hero y Canales sin fondo, esta tintada, «Cómo se juega» sin fondo. */}
         <section className="py-20 bg-black/20">
           <div className="container mx-auto px-6 max-w-4xl">
             <div className="mb-12">
@@ -443,51 +476,39 @@ export default function Contacto() {
           </div>
         </section>
 
-        {/* Ubicación. Acá había una grilla de dos columnas con un PLACEHOLDER DE MAPA a la
-            derecha: una caja 4:3 vacía con un pin gigante al 30% de opacidad y dos líneas de
-            texto. Se fue entera, y con ella «Querétaro, México» y «Centro de operaciones LQC»,
-            que no se reubicaron. Dos razones: sugería un mapa que no existía, y hablaba de un
-            «centro de operaciones» en una liga que justamente NO tiene sede fija.
-            Al irse la columna derecha, la sección deja de ser una grilla 2×1: el texto pasa a
-            ancho de lectura y los tres puntos, que eran una lista de viñetas apilada, pasan a
-            tres tarjetas en fila. Es lo que hace que la sección se sostenga sola sin la caja de
-            al lado, en vez de quedar media página vacía.
-            El párrafo y los tres puntos son el copy nuevo, entregado ya resuelto. El anterior
-            decía «capital y zona metropolitana» en el párrafo y «todo el estado y más allá» en
-            el punto, que eran dos alcances distintos; el nuevo dice lo mismo en los dos lados.
-            El `MapPin` que acompañaba al encabezado se fue el 2026-12-10, cuando el título pasó
-            a `.titulo-seccion`: ningún título de sección del canon lleva ícono. */}
+        {/* Cómo se juega. Fue «Ubicación» hasta el 2026-12-14. Antes de eso fue una grilla con
+            un PLACEHOLDER DE MAPA —una caja 4:3 vacía con un pin gigante— y un «Centro de
+            operaciones LQC», que se fueron porque sugerían un lugar que no existe: la liga NO
+            tiene sede fija. Ahora la sección dice cómo se juega —en línea, y a veces en sede—
+            en dos tarjetas, sin dirección, sede ni mapa.
+            Todo el texto vive en `COMO_SE_JUEGA`, arriba del componente, para editarlo sin
+            tocar el JSX. Las tarjetas comparten la caja estándar de la página —la misma de las
+            tarjetas de canales—, el ícono va `aria-hidden` porque el título de al lado dice lo
+            mismo, y la grilla toma tantas columnas como tarjetas verificadas queden.
+            El encabezado es `.titulo-seccion` sin ícono, como todo título de sección del canon. */}
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="mb-12">
-              <h2 className="titulo-seccion">Ubicación</h2>
+              <h2 className="titulo-seccion">{COMO_SE_JUEGA.titulo}</h2>
               <p className="mt-6 text-gray-300 leading-relaxed text-lg max-w-3xl">
-                El LQC tiene su base en Querétaro. No tenemos una sede fija: los torneos
-                son online y los eventos presenciales van rotando por distintas sedes del
-                estado.
+                {COMO_SE_JUEGA.bajada}
               </p>
             </div>
 
-            {/* Tres tarjetas en vez de tres viñetas. Comparten la caja estándar de la página
-                —la misma de las tarjetas de canales— para que la sección se lea como parte del
-                mismo sistema y no como un apéndice.
-                Los iconos son los que nombran el concepto de cada una: un recorrido para las
-                sedes rotativas, una señal para el estudio y un globo para el alcance. Van con
-                `aria-hidden` porque el texto de al lado ya dice lo mismo.
-                Se pintan solo las verificadas (ver `puntosUbicacion`, arriba del componente), y
-                la grilla toma tantas columnas como tarjetas queden: con una sola en una grilla
-                de tres quedaba un tercio de tarjeta y dos huecos. */}
-            {ubicacionVisible.length > 0 && (
-              <div className={`grid gap-6 ${COLUMNAS_UBICACION[Math.min(ubicacionVisible.length, 3) as 1 | 2 | 3]}`}>
-                {ubicacionVisible.map(({ icon: Icono, texto }) => (
+            {tarjetasComoSeJuega.length > 0 && (
+              <div className={`grid gap-6 ${COLUMNAS_COMO_SE_JUEGA[Math.min(tarjetasComoSeJuega.length, 3) as 1 | 2 | 3]}`}>
+                {tarjetasComoSeJuega.map(({ icon: Icono, titulo, texto }) => (
                   <div
-                    key={texto}
+                    key={titulo}
                     className="flex flex-col gap-4 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-colors duration-300"
                   >
-                    <span className="w-12 h-12 shrink-0 rounded-2xl border border-blue-800/40 bg-blue-950/40 flex items-center justify-center">
-                      <Icono className="w-6 h-6 text-blue-400" aria-hidden="true" />
-                    </span>
-                    <span className="text-gray-200 leading-snug">{texto}</span>
+                    <div className="flex items-center gap-4">
+                      <span className="w-12 h-12 shrink-0 rounded-2xl border border-blue-800/40 bg-blue-950/40 flex items-center justify-center">
+                        <Icono className="w-6 h-6 text-blue-400" aria-hidden="true" />
+                      </span>
+                      <h3 className="text-xl font-medium text-white">{titulo}</h3>
+                    </div>
+                    <p className="text-gray-300 leading-relaxed">{texto}</p>
                   </div>
                 ))}
               </div>
