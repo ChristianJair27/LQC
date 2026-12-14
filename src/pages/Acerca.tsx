@@ -4,7 +4,7 @@
    ninguno de los dos se usaba en otra parte del archivo. Con `noUnusedLocals` en
    tsconfig.app.json, dejarlos importados no es un detalle de prolijidad: rompe el build. */
 import { Link } from 'react-router-dom'
-import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart } from 'lucide-react'
+import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart, Shuffle, Swords } from 'lucide-react'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
@@ -48,6 +48,24 @@ const milestones = [
   { year: "2023", event: "Comunidad de 10K+", detail: "Cobertura regional", verificado: false },
   { year: "2024", event: "Formato competitivo", detail: "Sistema de playoffs", verificado: false },
   { year: "2025", event: "Ecosistema establecido", detail: "Temporadas regulares", verificado: false },
+]
+
+/* «Cómo se juega», en tres pasos. CADA DATO SALE DEL PDF del reglamento
+   (public/reglamento-lqc-2026.pdf, «Fechas y horarios», «Formato de Juego» y «Restricciones
+   y Modalidad de Juego»; se lee con `pdftotext -layout -enc UTF-8`) y nada más:
+   · Pareo suizo, series al mejor de 3: «Se jugarán series al mejor de 3 en un sistema de
+     pareo suizo».
+   · Playoffs al cierre del suizo: «Play Offs: Fecha acorde a la finalización del pareo
+     suizo» (en «Formato de Juego» el PDF dice «fase de grupos», pero es la misma fase).
+   · Gran final presencial: «Gran final: …» y «final PRESENCIAL OBLIGATORIA».
+   El PDF NO dice a cuántas partidas son los playoffs ni la final, ni cuántos equipos pasan:
+   por eso esos pasos no llevan formato. Que la final del Split Otoño 2026 fuera al mejor de
+   5 sale de ATAK, no del reglamento, y no se publica como regla. Sin fechas ni nombre de
+   split: esto describe el formato, no una temporada. */
+const pasosFormato = [
+  { titulo: 'Pareo suizo', detalle: 'Series al mejor de 3', icono: Shuffle },
+  { titulo: 'Playoffs', detalle: 'Al cierre del suizo', icono: Swords },
+  { titulo: 'Gran final', detalle: 'Presencial', icono: Trophy },
 ]
 
 /* Tarjeta de cifra y chip de dato: las MISMAS clases que TARJETA_CIFRA y CHIP_DATO de
@@ -294,8 +312,11 @@ export default function Acerca() {
 
         {/* Estadísticas, en dos grupos que se pintan cada uno por su cuenta. Si no queda
             ninguna cifra —las manuales filtradas y la API caída— la sección entera no se
-            pinta: no tiene encabezado, pero un `py-20` vacío también es un hueco. Las
+            pinta: no tiene encabezado, pero un `pb-14` vacío también es un hueco. Las
             tarjetas son las de las cifras del archivo de /torneos.
+            SIN PADDING ARRIBA (solo `pb-14`): la sección sigue pegada al hero, y el `pb-12
+            md:py-28` de <HeroPagina> ya separa la descripción de las cifras. Con el `py-20`
+            de antes se sumaban los dos y quedaban 192 px de nada a 1440 (112 a 375).
             · Las MANUALES van primero y sin rótulo: «12+ Temporadas» o «1000+ Partidos» son
               de toda la liga, no del split.
             · Las VIVAS van después, debajo de su rótulo, que dice de dónde salen: sin él,
@@ -303,7 +324,7 @@ export default function Acerca() {
             En ese orden el rótulo queda ENTRE los dos grupos, encabezando el de abajo; al
             revés, las manuales quedarían colgando debajo de «datos de ATAK». */}
         {(manuales.length > 0 || vivas.length > 0) && (
-          <section className="py-20">
+          <section className="pb-14">
             <div className="container mx-auto px-6 max-w-6xl space-y-12">
               {manuales.length > 0 && <FilaCifras cifras={manuales} />}
               {vivas.length > 0 && (
@@ -319,7 +340,7 @@ export default function Acerca() {
         )}
 
         {/* Nuestra Historia */}
-        <section className="py-20 bg-black/20">
+        <section className="py-14 bg-black/20">
           <div className="container mx-auto px-6 max-w-6xl">
             <h2 className="titulo-seccion mb-16">Nuestra Historia</h2>
 
@@ -345,11 +366,38 @@ export default function Acerca() {
                 </p>
               </div>
               
+              {/* Los pasos de `pasosFormato`. Apilados en filas (icono a la izquierda) hasta lg,
+                  y desde lg en tres columnas con el icono arriba: apilados, a 1440, los tres
+                  pasos medirían unos 215 px contra 88 del párrafo de «Qué es el LQC» (cuenta
+                  a mano, no medido) y el hueco se mudaría a la otra columna. En columnas
+                  miden 130 (medido) y el desfase queda en 42. A 1024 «Pareo suizo» parte en
+                  dos renglones: es esperable, no desborda. El filo entre pasos es un `after:` decorativo: vertical bajo el
+                  icono en la pila (`left-9` = `p-4` + medio `w-10`, en rem para que siga al
+                  root de 14 px) y horizontal sobre el hueco `gap-3` en lg. */}
               <div className="space-y-6">
                 <h3 className="text-2xl font-light">Cómo se juega</h3>
-                <p className="text-gray-300 leading-relaxed text-lg">
-                  El Split Otoño 2026 se juega en dos fases: primero la fase suiza y después los playoffs.
-                </p>
+                <ol className="grid gap-3 lg:grid-cols-3">
+                  {pasosFormato.map(({ titulo, detalle, icono: Icono }, i) => (
+                    <li
+                      key={titulo}
+                      className={`relative flex items-center gap-4 rounded-xl border border-white/10 bg-black/30 p-4 backdrop-blur-sm lg:flex-col lg:items-start lg:gap-3 ${
+                        i < pasosFormato.length - 1
+                          ? 'after:absolute after:left-9 after:top-full after:h-3 after:w-px after:bg-lqc-accent/40 lg:after:left-full lg:after:top-1/2 lg:after:h-px lg:after:w-3'
+                          : ''
+                      }`}
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-lqc-accent/30 bg-lqc-accent/10">
+                        <Icono className="h-5 w-5 text-lqc-accent" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-heading text-sm font-bold uppercase tracking-[0.06em] text-white">
+                          {titulo}
+                        </div>
+                        <div className="mt-1 text-sm text-gray-400">{detalle}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
 
@@ -420,8 +468,13 @@ export default function Acerca() {
             que separaba las dos columnas (2,5 + 1,5 = 4 rem).
             DOS COLUMNAS DESDE lg Y NO DESDE md: entre 768 y 1023 px la palabra «FUNDAMENTALES»
             mide más que media columna (386 px contra 335 a 768, medido) y, como no se puede
-            partir, estiraba la grilla y abría ~30 px de scroll horizontal en toda la página. */}
-        <section className="py-20">
+            partir, estiraba la grilla y abría ~30 px de scroll horizontal en toda la página.
+            VALORES EN 2×2 DESDE sm: en una sola columna los cuatro medían 661 px a 1440 contra
+            385 de la misión, y quedaban 276 px muertos bajo las tarjetas de la izquierda. En la
+            grilla de dos cada tarjeta va con el icono arriba (mide ~250 px de ancho y, con el
+            icono al costado, al texto le quedarían ~125); en teléfono, una columna y en fila,
+            como antes. Con 2×2 la derecha mide 441 y el desfase baja a 55 px (medido a 1440). */}
+        <section className="py-14">
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="grid gap-y-10 lg:grid-cols-2 lg:gap-x-16">
               <h2 className="titulo-seccion lg:col-start-1 lg:row-start-1 lg:self-end">Nuestra Misión</h2>
@@ -452,18 +505,18 @@ export default function Acerca() {
                 Valores Fundamentales
               </h2>
               <div className="lg:col-start-2 lg:row-start-2">
-                <div className="grid gap-6">
+                <div className="grid gap-5 sm:grid-cols-2">
                   {values.map((value, index) => (
-                    <div 
-                      key={index} 
-                      className="flex items-start gap-5 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-300 group"
+                    <div
+                      key={index}
+                      className="flex items-start gap-5 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-300 group sm:flex-col sm:gap-4 sm:p-5"
                     >
-                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-900/40 to-blue-800/30 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                        <value.icon className="w-7 h-7 text-blue-300" />
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-900/40 to-blue-800/30 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                        <value.icon className="w-6 h-6 text-blue-300" />
                       </div>
-                      <div>
-                        <h3 className="text-xl font-medium mb-2">{value.title}</h3>
-                        <p className="text-gray-400">{value.description}</p>
+                      <div className="min-w-0">
+                        <h3 className="text-lg font-medium mb-2">{value.title}</h3>
+                        <p className="text-sm leading-relaxed text-gray-400">{value.description}</p>
                       </div>
                     </div>
                   ))}
