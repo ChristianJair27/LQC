@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import LogoBrillo from './LogoBrillo'
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from './marcaHud'
 
 type PropsHeroPagina = {
@@ -10,7 +11,7 @@ type PropsHeroPagina = {
   /* Piso de abajo, entre las dos marcas «//» (p. ej. «Otoño 2026»). */
   subtitulo?: string
   descripcion?: string
-  /* Logo + copa con `animate-hero-glow`, el mismo par que la portada. Decorativos (`alt=""`):
+  /* Logo + copa con el glow de <LogoBrillo>, el mismo par que la portada. Decorativos (`alt=""`):
      la marca ya la dice el kicker. */
   logos?: boolean
   /* Palabra central que no entra en la escala normal. Hoy solo «Reglamento»; ver medidas abajo. */
@@ -60,15 +61,15 @@ export default function HeroPagina({
         <div className="flex flex-col items-center gap-6">
           {logos && (
             <div className="flex flex-wrap items-center justify-center gap-5">
-              <img
+              <LogoBrillo
                 src="/assets/2 LQC.png"
                 alt=""
-                className="h-16 w-auto object-contain animate-hero-glow md:h-24"
+                className="h-16 w-auto object-contain md:h-24"
               />
-              <img
+              <LogoBrillo
                 src="/assets/logo-copa.webp"
                 alt=""
-                className="h-14 w-auto object-contain animate-hero-glow md:h-20"
+                className="h-14 w-auto object-contain md:h-20"
               />
             </div>
           )}

@@ -38,11 +38,9 @@
   /* Animaciones personalizadas */
   --animate-pulse-slow: pulse-slow 3s ease-in-out infinite;
   --animate-shimmer: shimmer 3s ease-in-out infinite;
-  /* `hero-glow` NO va acá. El motivo es mecánico: Tailwind 4 genera una utilidad `animate-X`
-     por cada `--animate-X`, y esa utilidad solo sabe declarar `animation`. La del hero necesita
-     ADEMÁS un `filter` de reposo (ver `.animate-hero-glow` más abajo para el porqué), así que la
-     generada y la escrita a mano salían las dos al CSS con el mismo nombre y el resultado
-     quedaba atado a cuál emitía última el bundle. Vive entera en su regla, en una sola pieza.
+  /* `hero-brillo` NO va acá: no es una utilidad `animate-X` sino la capa `::before` de
+     `.brillo-hero`, que además del `animation` necesita contenido, fondo y filtro propios. Vive
+     entera en su regla, en una sola pieza (ver `.brillo-hero` más abajo).
      Las dos de la copa de fondo (`.lqc-copa-deriva` y `.lqc-copa-balanceo`) TAMPOCO van acá:
      no son utilidades para reusar sino una pieza única, con los periodos atados a los de
      LayoutPublico.tsx y su propio bloque de `prefers-reduced-motion`. Viven junto al lienzo. */
@@ -293,32 +291,70 @@
   }
 
   /* GLOW QUE RESPIRA, para los dos logos del hero de Home.tsx y los de <HeroPagina> con
-     `logos` (Torneos y Acerca). Reusa la TÉCNICA de
-     `.pill-marca img` —tres `drop-shadow` apilados sobre un PNG calado: filo, cuerpo y halo—
-     pero es una regla aparte a propósito. Los pills del navbar son una pareja de luminancia
-     balanceada cuya paridad es regla dura (ver el comentario de `.pill-marca img` más abajo);
-     colgar el hero de esa clase ataría dos cosas que se retocan por motivos distintos.
-     Las otras dos diferencias con el navbar: el color va fijo en los tokens de marca
+     `logos` (Torneos y Acerca). Se usa SOLO a través de <LogoBrillo>
+     (src/components/LogoBrillo.tsx), que envuelve la <img> en este <span> y le pasa la misma
+     imagen en `--brillo-img`. Reusa la TÉCNICA de `.pill-marca img` —tres `drop-shadow`
+     apilados sobre un PNG calado: filo, cuerpo y halo— pero es una regla aparte a propósito.
+     Los pills del navbar son una pareja de luminancia balanceada cuya paridad es regla dura
+     (ver el comentario de `.pill-marca img` más abajo); colgar el hero de esa clase ataría dos
+     cosas que se retocan por motivos distintos. El color va fijo en los tokens de marca
      —#0066ff (`lqc-500`) en filo y cuerpo, #00d4ff (`lqc-accent`) en el halo— y no por
      `--pill-rgb`, porque acá no hay dos marcas que parametrizar; y el glow late solo en vez de
-     encenderse en hover, porque un logo de portada no es un control y no tiene estado de hover
-     que comunicar.
+     encenderse en hover, porque un logo de portada no es un control.
 
-     EL REPOSO SE DECLARA ACÁ, no solo en el keyframe, y esa línea es lo que hace que la
-     animación sobreviva a `prefers-reduced-motion`. La manta del final de este archivo deja
-     toda animación en 0.01ms con una sola iteración; con `animation-fill-mode: none` —el valor
-     por defecto— el `filter` vuelve al del elemento apenas termina. Sin esta declaración, quien
-     pide menos movimiento se quedaría SIN glow (filtro `none`), no con el glow quieto. Con
-     ella se queda exactamente en el fotograma 0%/100%, que es el ciclo cerrado del keyframe.
+     POR QUÉ DOS CAPAS Y NO UN `filter` ANIMADO (2026-12-15). Hasta esa fecha esto era
+     `.animate-hero-glow`: un keyframe que interpolaba los tres `drop-shadow` en bucle. Un
+     `filter` que cambia en cada cuadro obliga a recalcular el filtro en cada cuadro, y ese
+     costo crece con el área de la imagen. Ahora se reparte en dos capas que no cambian nunca:
+     · la <img> lleva el glow de REPOSO, estático;
+     · el `::before`, detrás, pinta la misma imagen con el glow EXTRA del pico, y lo único que
+       se anima es su `opacity` (0 → 1 → 0 en 4 s). La opacidad la compone la GPU sin volver a
+       pintar ni a filtrar la capa.
+     Los valores del `::before` NO son los del pico viejo (3/12/26 px a 0,55/0,40/0,30): esa
+     capa se suma DEBAJO de la de reposo, así que lleva solo lo que falta para llegar al pico.
+     Salieron de comparar píxel a píxel contra el ciclo anterior en Home, Torneos y Acerca a 375
+     y 1440 (2026-12-15): de 72 combinaciones, 4/14/30 px a 0,10/0,20/0,27 es la más cercana.
+     Lo que queda de diferencia es un filo de un píxel en el borde del glifo, no el halo.
+     `isolation: isolate` crea el contexto de apilamiento que deja al `z-index: -1` del
+     `::before` detrás de la <img> pero delante del fondo de la página. `background-size:
+     contain` sobre la caja del <span> reproduce la <img>, que tiene `w-auto` (su caja es la
+     de la imagen, sin bandas). `--brillo-img` va con ruta absoluta (`/assets/…`): un `url()`
+     relativo dentro de una variable se resolvería contra la hoja y no contra el documento.
+
+     REDUCIR MOVIMIENTO: la manta del final de este archivo deja la animación en 0.01ms con una
+     sola iteración y sin `animation-fill-mode`, así que la capa vuelve a la `opacity: 0`
+     declarada ACÁ y la <img> conserva su glow de reposo, que no depende de ninguna animación.
+     Es el mismo resultado que antes —glow quieto, no apagado— sin el truco de declarar el
+     reposo dos veces.
      Los radios van en px absolutos, así que el halo pesa proporcionalmente más en el logo
-     chico (`h-20`) que en el grande (`h-32`). Es deliberado: iguala el glow en el aire, no
-     respecto de cada silueta, que es lo que los hace leerse como un solo par encendido. */
-  .animate-hero-glow {
+     chico que en el grande. Es deliberado: iguala el glow en el aire, no respecto de cada
+     silueta, que es lo que los hace leerse como un solo par encendido. */
+  .brillo-hero {
+    position: relative;
+    display: inline-flex;
+    isolation: isolate;
+  }
+
+  .brillo-hero > img {
     filter:
       drop-shadow(0 0 2px rgba(0, 102, 255, 0.35))
       drop-shadow(0 0 8px rgba(0, 102, 255, 0.25))
       drop-shadow(0 0 18px rgba(0, 212, 255, 0.15));
-    animation: hero-glow 4s ease-in-out infinite;
+  }
+
+  .brillo-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--brillo-img) center / contain no-repeat;
+    filter:
+      drop-shadow(0 0 4px rgba(0, 102, 255, 0.1))
+      drop-shadow(0 0 14px rgba(0, 102, 255, 0.2))
+      drop-shadow(0 0 30px rgba(0, 212, 255, 0.27));
+    opacity: 0;
+    animation: hero-brillo 4s ease-in-out infinite;
   }
 
   /* EL COLOR DEL SITIO PÚBLICO. Va en el FONDO DE `main` y no en `body`, ni en las raíces
@@ -392,7 +428,7 @@
 
      NO SE ANIMA, A PROPÓSITO, así que `prefers-reduced-motion` no tiene nada que apagar acá:
      un fondo quieto ya es lo que pide quien reduce el movimiento. Si algún día se animara,
-     tiene que ser un ciclo cerrado tipo `hero-glow` —mismo estado en 0% y 100%, y el reposo
+     tiene que ser un ciclo cerrado tipo `hero-brillo` —mismo estado en 0% y 100%, y el reposo
      declarado también en la regla—, porque la manta de `prefers-reduced-motion` del final de
      este archivo ACELERA a 0.01ms en vez de apagar: con un keyframe abierto el fondo quedaría
      congelado a mitad de camino, justo en el estado que nadie diseñó.
@@ -949,26 +985,17 @@
   }
 }
 
-/* CICLO CERRADO: el fotograma 0% y el 100% son idénticos, y el 50% solo sube el alfa y unos px
-   de blur. Las tres capas están declaradas en los DOS fotogramas —ninguna aparece o desaparece
-   a mitad de camino— para que lo único que interpole sea la intensidad y el glow respire en su
-   sitio en vez de verse expandirse, que es el mismo criterio que `.pill-marca img`.
-   Que el ciclo cierre es además lo que lo hace seguro bajo `prefers-reduced-motion`: la manta
-   del final de este archivo lo corta en la primera iteración, y ahí el último fotograma ES el
-   de reposo. Una animación que terminara distinto de como empieza dejaría a ese usuario
-   congelado en la pose intermedia. */
-@keyframes hero-glow {
+/* CICLO CERRADO: el fotograma 0% y el 100% son idénticos (capa apagada) y el 50% la enciende
+   entera. Solo interpola `opacity`, así que el glow respira en su sitio y nunca se ve
+   expandirse. Que el ciclo cierre es además lo que lo hace seguro bajo
+   `prefers-reduced-motion`: la manta lo corta en la primera iteración y el último fotograma ES
+   el de reposo. Ver `.brillo-hero`. */
+@keyframes hero-brillo {
   0%, 100% {
-    filter:
-      drop-shadow(0 0 2px rgba(0, 102, 255, 0.35))
-      drop-shadow(0 0 8px rgba(0, 102, 255, 0.25))
-      drop-shadow(0 0 18px rgba(0, 212, 255, 0.15));
+    opacity: 0;
   }
   50% {
-    filter:
-      drop-shadow(0 0 3px rgba(0, 102, 255, 0.55))
-      drop-shadow(0 0 12px rgba(0, 102, 255, 0.4))
-      drop-shadow(0 0 26px rgba(0, 212, 255, 0.3));
+    opacity: 1;
   }
 }
 

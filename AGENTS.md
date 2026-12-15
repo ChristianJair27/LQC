@@ -1087,7 +1087,7 @@ Lo demás que conviene saber antes de tocarlo:
 - **`position: fixed`, nunca `background-attachment: fixed`**: el segundo repinta en cada
   frame de scroll y iOS lo ignora.
 - **No se anima**, así que `prefers-reduced-motion` no tiene nada que apagar. Si alguna vez se
-  animara, tiene que ser ciclo cerrado tipo `hero-glow` — ver «Animación y movimiento».
+  animara, tiene que ser ciclo cerrado tipo `hero-brillo` — ver «Animación y movimiento».
 - **Los canales van literales** (`rgb(0 102 255 / 4%)`), no `var(--color-lqc-500)`, por lo
   mismo que `.pill-marca`. Están anotados en el comentario de la regla.
 - **⚠ NO agregues una capa oscura al `::before`.** Se intentó —un oscurecedor vertical a
@@ -1324,7 +1324,7 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   Reglamento, Carta y Registro. Es la gramática de la portada de Home en escala menor —kicker
   mono, palabra central en Orbitron 900 con eco en contorno, piso opcional entre marcas «//»—,
   con padding `pt-20 pb-12 md:py-28`. Props que cambian el resultado:
-  - `logos`: logo + copa con `animate-hero-glow`, decorativos (`alt=""`, la marca ya la dice el
+  - `logos`: logo + copa con `<LogoBrillo>` (glow `.brillo-hero`), decorativos (`alt=""`, la marca ya la dice el
     kicker): `h-16 md:h-24` el logo y `h-14 md:h-20` la copa. Solo Torneos y Acerca.
   - `largo`: escala menor de la palabra central (`text-4xl sm:text-7xl lg:text-8xl` en vez de
     `text-5xl sm:text-7xl md:text-8xl`). Solo Reglamento: «Reglamento» no entra en la escala
@@ -1752,6 +1752,15 @@ propio commit, con su propio análisis:
 - **Glow reusable de 3 capas: no colgarlo de `.pill-marca`.** El glow son 3 capas y está
   pensado para reusarse. Si se acopla a `.pill-marca` solo funciona ahí y se rompe al
   reusarlo en otro elemento. Debe vivir como utilidad propia, independiente de esa clase.
+- **Un glow que late se anima con `opacity`, no con `filter` (2026-12-15).** El de los logos del
+  hero (`.brillo-hero`, vía `<LogoBrillo>`) era un keyframe que interpolaba tres `drop-shadow`:
+  el filtro se recalcula en cada cuadro y cuesta más cuanto más grande la imagen. Ahora la
+  `<img>` lleva el glow de reposo ESTÁTICO y una capa `::before` con la misma imagen y el glow
+  extra del pico es lo único que se anima, solo en `opacity`. Se comparó píxel a píxel contra el
+  ciclo viejo en Home, Torneos y Acerca. Ojo al medirlo: en Chrome de escritorio la traza no ve
+  diferencia (también componía el `filter` animado en la GPU, sin `Paint` en el hilo
+  principal); la ganancia es que la GPU deja de re-filtrar en cada cuadro, y en motores que
+  repintan los filtros animados. Cualquier glow que respire nuevo va con este patrón.
 - **`prefers-reduced-motion` acelera a 0.01ms, no apaga — y no cubre la animación por JS.**
   El reset típico pone `animation-duration: 0.01ms` (ver la manta en `index.css:595-603`),
   que **acelera** a casi-instantáneo pero **no desactiva**. Como es media query de CSS,

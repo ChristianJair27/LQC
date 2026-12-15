@@ -12,6 +12,7 @@ import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 /* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
+import LogoBrillo from '../components/LogoBrillo'
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
 
 /* Piezas del reproductor de «Transmisión en Vivo» (desde el 2026-12-07).
@@ -425,25 +426,22 @@ export default function Home() {
         <section className="pt-28 pb-16 md:py-40">
           <div className="container mx-auto px-6 max-w-5xl text-center">
             <div className="flex flex-col items-center gap-6">
-              {/* `animate-hero-glow` REEMPLAZA a `drop-shadow-xl`, no se suma. Las dos escriben
-                  la propiedad `filter`, que es una sola: con ambas puestas gana la que el
-                  bundle emita última dentro de `@layer utilities`, o sea que el resultado
-                  dependería del orden de compilación. El glow azul es lo que se quiere
-                  dominante, así que es el único filtro.
-                  La clase vive en index.css —keyframe, token y utilidad— y NO en un <style>
-                  al final de este archivo, que es como estuvo `animate-float-slow`, repetido en
-                  seis páginas hasta que la copa de fondo se mudó a LayoutPublico. Ver el
-                  comentario de la regla allá. */}
+              {/* El glow es el de <LogoBrillo>: la <img> lleva el `filter` de reposo, así que no
+                  se le suma ningún otro (`drop-shadow-xl` y compañía escriben la MISMA propiedad
+                  `filter` y le ganaría la que el bundle emitiera última). La regla vive en
+                  index.css (`.brillo-hero`) y NO en un <style> al final de este archivo, que es
+                  como estuvo `animate-float-slow`, repetido en seis páginas hasta que la copa de
+                  fondo se mudó a LayoutPublico. */}
               <div className="flex items-center justify-center gap-6 flex-wrap">
-                <img
+                <LogoBrillo
                   src="/assets/2 LQC.png"
                   alt="LQC Querétaro Logo"
-                  className="h-24 md:h-32 w-auto object-contain animate-hero-glow"
+                  className="h-24 md:h-32 w-auto object-contain"
                 />
-                <img
+                <LogoBrillo
                   src="/assets/logo-copa.webp"
                   alt="Copa LQC"
-                  className="h-20 md:h-28 w-auto object-contain animate-hero-glow"
+                  className="h-20 md:h-28 w-auto object-contain"
                 />
               </div>
               
