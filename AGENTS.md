@@ -466,6 +466,10 @@ Cambio de RLS → probar en local (Cabo B) antes de prod.
 Hallazgos de reconocimiento sobre producción; nada de esto se puede verificar desde el
 repo:
 
+> **⚠ Por re-verificar (2026-12-14).** Esto se midió cuando Supabase corría como servicio de
+> Coolify. Hoy está en Dokploy (ver «Despliegue del frontend»). La ruta
+> `/data/coolify/services/…`, el uuid y los nombres de contenedor son de esa etapa.
+
 - El Supabase de producción está montado como **servicio de Coolify**, no como una
   instalación a mano. Sus archivos viven en
   `/data/coolify/services/dd3pab1anj2tgzmw5xt6nvxd/` — ese uuid **es** el servicio
@@ -1677,7 +1681,8 @@ Con eso:
 - **`/galeria/`**: `$uri` ya es ese directorio → nginx busca `galeria/index.html`, no
   existe, y sin `autoindex` responde **403**. Nunca llega al `/index.html` de la SPA.
 - **`/galeria`**: `$uri/` encuentra el directorio → nginx manda **301 a
-  `http://…/galeria/`** —`http` porque escucha en el 80 detrás del proxy de Coolify—, el
+  `http://…/galeria/`** —`http` porque escucha en el 80 detrás del proxy (entonces el de Coolify; hoy Dokploy, ver
+  «Despliegue del frontend»)—, el
   proxy lo sube a https y termina en el mismo 403.
 
 > **REGLA: en `nginx.conf` va `try_files $uri /index.html;` y NUNCA `$uri/`.** Una SPA no
@@ -1694,10 +1699,12 @@ Con eso:
   responden `/galeria/` con la SPA y 200 (verificado). Para probar algo de nginx hay que
   construir la imagen con el `Dockerfile` y pedir las rutas **con `curl`, en carga
   directa y con y sin barra**. Clickear en el sitio no prueba nada.
-- **Producción usa ESTE `nginx.conf`**, con el build pack Dockerfile y no con la config que
-  Coolify genera para Nixpacks. Verificado desde afuera: `/50x.html` se sirve —la de Coolify
-  lo marca `internal`— y `/50x` cae al index —la de Coolify probaría `$uri.html`—.
-- **Finales de línea.** En git `nginx.conf` está en **LF**, y así lo clona Coolify. El CRLF
+- **Producción usa ESTE `nginx.conf`**: Dokploy construye `lqc-front-test` con el
+  `Dockerfile` (ver «Despliegue del frontend»). Cuando prod estaba en Coolify se verificó
+  desde afuera que no usaba la config que Coolify genera para Nixpacks: `/50x.html` se servía
+  —la de Coolify lo marca `internal`— y `/50x` caía al index —la de Coolify probaría
+  `$uri.html`—. En Dokploy esa prueba está por re-verificar.
+- **Finales de línea.** En git `nginx.conf` está en **LF**, y así lo clona Dokploy desde GitHub. El CRLF
   que se ve en Windows lo pone `core.autocrlf=true` al hacer checkout. Ojo: `sed -i` de Git
   Bash convierte la copia de trabajo a LF sin avisar. Al commitear da igual, porque git
   guarda LF, pero `cat -A` lo delata.
@@ -1780,6 +1787,18 @@ inscritos, menores incluidos. Es cambio de modelo de auth → va probado en loca
 (Cabo B), no en caliente sobre prod.
 
 ### Cabo B — entorno local que espeje prod (MONTADO y verificado el 2026-09-26)
+
+> **⚠ Por re-verificar (2026-12-14): todo lo de prod en esta subsección es de la etapa
+> Coolify.** Supabase y el frontend se movieron a Dokploy (`192.168.1.202`, ver «Despliegue
+> del frontend»), una IP que no aparece en la tabla de abajo. Quedan sin confirmar:
+> - la tabla de servidores y el guardia de hostname;
+> - la ruta `/data/coolify/services/dd3pab1anj2tgzmw5xt6nvxd/`;
+> - los nombres de contenedor y de volumen con el uuid de Coolify
+>   (`supabase-db-dd3pab1anj2tgzmw5xt6nvxd`, `dd3pab1anj2tgzmw5xt6nvxd_supabase-db-data`);
+> - las rutas de backups (`/root/backups/lqc/`).
+>
+> No corras nada contra prod con esos nombres sin confirmarlos de nuevo en el servidor.
+> Los nuevos todavía no están documentados. Lo del entorno local (CLI, `supabase/`) no cambia.
 
 **⚠ Dos servidores con nombres parecidos. El ancla es el HOSTNAME, no el usuario ni la IP:**
 
@@ -1917,6 +1936,30 @@ se confirmó un **registro real de punta a punta** — una inscripción anónima
 producción llegó a la tabla `inscripciones`. Por eso `/registro` ya es una página
 normal del nav (está en `navItems`).
 
+## Despliegue del frontend (Dokploy)
+
+**Ya no es Coolify.** Desde diciembre de 2026 el frontend y Supabase están en **Dokploy**.
+Este dato lo dio el organizador el 2026-12-14 y no se puede verificar desde el repo.
+
+- **Panel:** `http://192.168.1.202:3000`, proyecto **LQC**.
+- **App del frontend: `lqc-front-test`.** Se construye desde GitHub `ChristianJair27/LQC`,
+  rama `main`, con el `Dockerfile` del repo, y por lo tanto con su `nginx.conf`.
+- **Build args:** `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`, guardados en la pestaña
+  **Environment** de esa app. Va solo la anon, **nunca** la `service_role` (ver «Variables
+  de entorno»).
+- **Dominio:** `lqc.revolution505.com` apunta a `lqc-front-test`, puerto 80, HTTP y sin
+  certificado en Dokploy. El HTTPS lo termina Cloudflare.
+- **Respaldo: `lqc-front`.** Es la app vieja migrada de Coolify, con la imagen fija
+  `localhost:5000/rev505/lqc-front:dbeb73cd85da`, en `lqc-old.192.168.1.202.sslip.io`.
+  **No borrarla antes de que pase una semana desde el cambio** (indicado el 2026-12-14).
+
+**Flujo de release:**
+1. Push a `main`.
+2. **Deploy MANUAL** de `lqc-front-test` en Dokploy. El webhook de GitHub no alcanza la IP
+   privada del servidor, así que el push solo no cambia producción.
+
+**Reversa:** intercambiar los hosts de los dominios entre `lqc-front-test` y `lqc-front`.
+
 ## Comandos
 
 ```bash
@@ -2018,7 +2061,8 @@ no está garantizado: solo se cumple porque nadie lo ha hecho.
 2. Habilitar cualquier login de jugador o capitán.
 3. Abrir las inscripciones del siguiente split.
 
-**Cómo cerrarlo.** En el servicio de Supabase de Coolify, `DISABLE_SIGNUP=true` y
+**Cómo cerrarlo.** En el servicio de Supabase (era de Coolify; hoy está en Dokploy y dónde se
+editan sus variables está por re-verificar), `DISABLE_SIGNUP=true` y
 `ENABLE_PHONE_SIGNUP=false`, y redeploy. Después, comprobarlo en `/auth/v1/settings`:
 `disable_signup` tiene que dar `true` y `external.phone`, `false`. El sitio no depende del
 registro: el único uso de Auth en el SPA es `signInWithPassword` (`src/pages/admin/Login.tsx`),
