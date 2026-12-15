@@ -994,6 +994,19 @@ autocontenido con su markup y sus clases de Tailwind inline.
   del proyecto. Ya no queda morado heredado (ver más abajo): `grep -rnE "purple-[0-9]" src/`
   debe seguir dando **0 resultados**. El grep con la palabra sola da 1, y es correcto: un
   comentario de `Header.tsx` que enuncia esta misma regla («Nada de `purple-*`»).
+- **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
+  cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
+  Reglamento + Privacidad + botón = verde (`green-400`; el botón, degradado `green-800` →
+  `green-700`). **La razón: guiar a quien se registra por los pasos** de un formulario
+  largo; con todo en el mismo azul no se distinguía dónde estaba. El rosa sigue siendo
+  SOLO de errores y no hay violeta ni magenta. Acotada a esa página: **no copies estos
+  colores a otra**. Los tokens viven en un solo lugar, `TONO_PASO` de
+  `src/pages/Registro.tsx`, junto con `PASOS` (la cinta de pasos). La cinta tiene **4
+  pasos y el formulario 5 secciones**: «Enviar» agrupa Reglamento, Aviso de Privacidad y
+  el botón, a propósito. Contraste medido con Playwright sobre el fondo real (la caja de
+  cada texto, con el texto ocultado): el mínimo es «Registrarme», blanco sobre `green-700`,
+  con **4,95:1**; los textos de color van de 8,1:1 a 13,7:1. El color nunca va solo: cada
+  paso lleva número, icono y etiqueta.
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**

@@ -581,19 +581,20 @@ function OpcionPill({
           flex items-center gap-3 px-4 py-3.5 rounded-xl border text-sm md:text-base transition-all duration-300
           peer-focus:ring-2 peer-focus:ring-lqc-accent/60 peer-focus:ring-offset-2 peer-focus:ring-offset-black
           ${seleccionado
-            ? 'bg-lqc-900/50 border-lqc-accent/50 text-white shadow-lqc'
+            /* Esmeralda: las píldoras solo viven en «Tus Datos» (ver TONO_PASO). */
+            ? 'bg-emerald-950/50 border-emerald-300/50 text-white'
             : error
               ? 'bg-black/40 border-rose-500/50 text-gray-300 hover:border-rose-400/70'
-              : 'bg-black/40 border-white/10 text-gray-300 hover:border-blue-500/40 hover:text-white'
+              : 'bg-black/40 border-white/10 text-gray-300 hover:border-emerald-300/40 hover:text-white'
           }
         `}
       >
         <span
           className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${
-            seleccionado ? 'border-lqc-accent' : 'border-white/25'
+            seleccionado ? 'border-emerald-300' : 'border-white/25'
           }`}
         >
-          {seleccionado && <span className="w-2 h-2 rounded-full bg-lqc-accent" />}
+          {seleccionado && <span className="w-2 h-2 rounded-full bg-emerald-300" />}
         </span>
         {valor}
       </span>
@@ -601,14 +602,121 @@ function OpcionPill({
   )
 }
 
-/* Título de sección del canon (`.titulo-seccion`, index.css), el de Inicio y Torneos. Desde el
-   2026-12-10; antes era la barra azul con el h2 en font-light. */
-function TituloSeccion({ children }: { children: React.ReactNode }) {
-  return <h2 className="titulo-seccion mb-8">{children}</h2>
+/* ------------------------------------------------------------------ */
+/*  Pasos y su color (2026-12-15)                                      */
+/* ------------------------------------------------------------------ */
+
+/* EXCEPCIÓN DE PALETA, solo en esta página (ver AGENTS.md, «Sistema de diseño»). El resto
+   del sitio es azul/negro; acá cada paso lleva su color para que quien se registra sepa en
+   qué parte está:
+     · Equipo = cian de la marca      · Datos = esmeralda
+     · Pago   = ámbar                 · Enviar (Reglamento + Privacidad + botón) = verde
+   El rosa queda SOLO para errores, y no hay violeta ni magenta. El color nunca va solo:
+   cada paso lleva también número, icono y etiqueta.
+   Estos tokens son el ÚNICO lugar donde se elige el color de un paso. Las clases van
+   enteras y literales porque Tailwind las detecta leyendo el código: una clase armada
+   concatenando trozos no se generaría. Contraste de `texto` medido sobre el fondo real
+   de su tarjeta (≥ 4,5:1; ver AGENTS.md).
+   Esmeralda (Datos) y verde (Enviar) son vecinos en el círculo cromático: por eso Datos
+   va en el 300, más claro y frío, y Enviar en el 400, más saturado. La diferencia de
+   verdad la hacen el número y la etiqueta, no el tono. */
+type ClavePaso = 'equipo' | 'datos' | 'pago' | 'enviar'
+
+const TONO_PASO: Record<
+  ClavePaso,
+  { texto: string; borde: string; fondo: string; tarjeta: string; icono: string }
+> = {
+  equipo: {
+    texto: 'text-lqc-accent',
+    borde: 'border-lqc-accent/40',
+    fondo: 'bg-lqc-accent/10',
+    tarjeta: 'border-lqc-accent/20',
+    icono: 'text-lqc-accent'
+  },
+  datos: {
+    texto: 'text-emerald-300',
+    borde: 'border-emerald-300/40',
+    fondo: 'bg-emerald-300/10',
+    tarjeta: 'border-emerald-300/20',
+    icono: 'text-emerald-300'
+  },
+  pago: {
+    texto: 'text-amber-300',
+    borde: 'border-amber-300/40',
+    fondo: 'bg-amber-300/10',
+    tarjeta: 'border-amber-300/25',
+    icono: 'text-amber-300'
+  },
+  enviar: {
+    texto: 'text-green-400',
+    borde: 'border-green-400/40',
+    fondo: 'bg-green-400/10',
+    tarjeta: 'border-green-400/25',
+    icono: 'text-green-400'
+  }
 }
 
+/* Los pasos de la cinta. Son CUATRO y el formulario tiene CINCO secciones: «Enviar»
+   agrupa Reglamento, Aviso de Privacidad y el botón, porque las tres son lo último antes
+   de mandar y ninguna pide escribir datos. Su ancla cae en el Reglamento, el primero de
+   los tres.
+   `claves` son las claves de error de `validar()` que cubre cada paso: de ahí sale el
+   «completado» de la cinta, derivado del estado que ya existe. Pago no tiene campos —es
+   informativo—, así que nunca se marca completado ni puede ser el paso activo. */
+const PASOS: {
+  clave: ClavePaso
+  numero: number
+  etiqueta: string
+  ancla: string
+  icono: LucideIcon
+  claves: string[] | null
+}[] = [
+  { clave: 'equipo', numero: 1, etiqueta: 'Equipo', ancla: 'paso-equipo', icono: Users, claves: ['equipo'] },
+  {
+    clave: 'datos',
+    numero: 2,
+    etiqueta: 'Datos',
+    ancla: 'paso-datos',
+    icono: User,
+    claves: [
+      'gamertag', 'nombre', 'fecha_nacimiento', 'celular', 'correo', 'municipio',
+      'escolaridad', 'escolaridad_otro', 'genero', 'genero_otro'
+    ]
+  },
+  { clave: 'pago', numero: 3, etiqueta: 'Pago', ancla: 'paso-pago', icono: CreditCard, claves: null },
+  { clave: 'enviar', numero: 4, etiqueta: 'Enviar', ancla: 'paso-enviar', icono: Send, claves: ['privacidad'] }
+]
+
+const PASO_POR_CLAVE = Object.fromEntries(PASOS.map((p) => [p.clave, p])) as Record<
+  ClavePaso,
+  (typeof PASOS)[number]
+>
+
+/* Encabezado de sección: el título del canon (`.titulo-seccion`, index.css, desde el
+   2026-12-10) con el rótulo del paso encima, en su color. El rótulo solo va con la
+   convocatoria abierta: cerrada, la página arranca en Pago y un «Paso 3» sin el 1 ni el 2
+   se leería como si faltara algo. El color de la tarjeta, en cambio, queda siempre. */
+function EncabezadoPaso({ paso, children }: { paso: ClavePaso; children: React.ReactNode }) {
+  const { numero, etiqueta, icono: Icono } = PASO_POR_CLAVE[paso]
+  const tono = TONO_PASO[paso]
+  return (
+    <div className="mb-8">
+      {INSCRIPCIONES_ABIERTAS && (
+        <p
+          className={`mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] ${tono.texto} ${tono.borde} ${tono.fondo}`}
+        >
+          <Icono className="h-3.5 w-3.5" aria-hidden="true" />
+          Paso {numero} · {etiqueta}
+        </p>
+      )}
+      <h2 className="titulo-seccion">{children}</h2>
+    </div>
+  )
+}
+
+/* Sin color de borde: lo pone cada sección con el `tarjeta` de su paso. */
 const CLASE_TARJETA =
-  'bg-black/30 backdrop-blur-sm border border-white/5 rounded-2xl p-6 md:p-8'
+  'bg-black/30 backdrop-blur-sm border rounded-2xl p-6 md:p-8'
 
 /* Enlace secundario de la página, relleno fantasma: las pastillas de comunidad del
    estado de éxito y la descarga del PDF en la tarjeta del reglamento. (Se llama
@@ -630,7 +738,8 @@ const CLASE_ENLACE_COMUNIDAD =
    trampa que AGENTS.md documenta al revés (secundarios que se ven más vívidos que el
    primario).
    Así que queda un secundario reforzado: mismo esqueleto que CLASE_ENLACE_COMUNIDAD,
-   pero con el borde y el texto en el acento para que gane a la descarga, que reutiliza
+   pero con el borde y el texto en el verde del paso «Enviar» (ver TONO_PASO; antes el
+   acento cian) para que gane a la descarga, que reutiliza
    ese secundario tal cual. Las dos van con `sm:flex-1` en el markup: sin eso el ancho lo
    pone el largo del texto y «Ver reglamento» quedaba MÁS ANGOSTO que «Descargar PDF
    (339 KB)», o sea la acción principal era la más chica de las dos.
@@ -641,8 +750,8 @@ const CLASE_ENLACE_COMUNIDAD =
    ningún indicador, porque el `ring` es un box-shadow y ahí se descarta. */
 const CLASE_VER_REGLAMENTO =
   'after:hidden inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl ' +
-  'bg-lqc-900/40 border border-lqc-accent/40 text-lqc-accent font-semibold ' +
-  'hover:bg-blue-950/60 hover:border-lqc-accent hover:text-white transition-all duration-300 ' +
+  'bg-green-950/40 border border-green-400/40 text-green-400 font-semibold ' +
+  'hover:bg-green-950/70 hover:border-green-400 hover:text-white transition-all duration-300 ' +
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
@@ -1689,6 +1798,19 @@ export default function Registro() {
     { etiqueta: 'Concepto', valor: 'Nombre del Equipo' }
   ]
 
+  /* Estado de la cinta de pasos. Todo DERIVADO, sin estado nuevo: `validar()` es pura
+     —devuelve los errores, no los guarda ni los muestra—, así que llamarla en el render
+     no enciende ningún mensaje ni banner. Un paso está completado cuando ninguna de sus
+     claves tiene error. El paso activo (`aria-current="step"`) es el primero que falta
+     completar; con todo listo, «Enviar», porque lo que queda es el botón. No sigue al
+     scroll a propósito: eso pediría estado y escuchas nuevas para decir algo que el
+     formulario ya sabe. Cerrada la convocatoria no hay cinta, y no se calcula nada. */
+  const erroresVivos: Errores = INSCRIPCIONES_ABIERTAS ? validar() : {}
+  const pasoCompleto = (paso: (typeof PASOS)[number]) =>
+    paso.claves !== null && paso.claves.every((clave) => !erroresVivos[clave])
+  const pasoActivo: ClavePaso =
+    PASOS.find((paso) => paso.claves !== null && !pasoCompleto(paso))?.clave ?? 'enviar'
+
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
@@ -1884,15 +2006,61 @@ export default function Registro() {
               >
                 {INSCRIPCIONES_ABIERTAS && (
                   <>
+                {/* Cinta de pasos. Enlaces de ancla a cada sección, en el orden del
+                    formulario, así que el orden del foco es el mismo que el de lectura.
+                    Va DENTRO del <form> y al principio de los bloques condicionados: con
+                    la convocatoria cerrada, las anclas de Equipo y Datos no existirían.
+                    `after:hidden` y el color explícito por la regla base de `a` en
+                    index.css (barra de gradiente en hover y `color: #66a3ff`).
+                    El número queda siempre a la vista; completado, se le suma el ✓, y el
+                    lector de pantalla oye «Paso 1: Equipo, completado». */}
+                <nav aria-label="Pasos del registro">
+                  <ol className="grid grid-cols-4 gap-2 sm:gap-3">
+                    {PASOS.map((paso) => {
+                      const tono = TONO_PASO[paso.clave]
+                      const completo = pasoCompleto(paso)
+                      const activo = paso.clave === pasoActivo
+                      return (
+                        <li key={paso.clave}>
+                          <a
+                            href={`#${paso.ancla}`}
+                            aria-current={activo ? 'step' : undefined}
+                            className={`after:hidden flex h-full flex-col items-center gap-1.5 rounded-xl border px-1 py-3 text-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+                              activo ? `${tono.borde} ${tono.fondo}` : 'border-white/10 bg-black/30 hover:border-white/25'
+                            }`}
+                          >
+                            <span
+                              className={`relative flex h-8 w-8 items-center justify-center rounded-full border font-heading text-sm font-bold ${tono.borde} ${tono.texto}`}
+                              aria-hidden="true"
+                            >
+                              {paso.numero}
+                              {completo && (
+                                <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-green-400 text-black">
+                                  <Check className="h-3 w-3" strokeWidth={3} />
+                                </span>
+                              )}
+                            </span>
+                            <span className={`text-xs font-medium sm:text-sm ${tono.texto}`}>
+                              <span className="sr-only">Paso {paso.numero}: </span>
+                              {paso.etiqueta}
+                              {completo && <span className="sr-only">, completado</span>}
+                            </span>
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </nav>
+
                 {/* Equipo.
                     `relative z-20` en la SECCIÓN, no en la lista: `CLASE_TARJETA` lleva
                     `backdrop-blur-sm`, y un backdrop-filter crea contexto de apilamiento,
                     así que el `z-20` del desplegable solo vale dentro de su tarjeta. Sin
                     esto, la tarjeta de «Tus Datos» —otro contexto, posterior en el DOM—
                     se pinta encima de las sugerencias desplegadas. */}
-                <div className="relative z-20">
-                  <TituloSeccion>Tu Equipo</TituloSeccion>
-                  <div className={CLASE_TARJETA}>
+                <div id="paso-equipo" className="relative z-20 scroll-mt-28">
+                  <EncabezadoPaso paso="equipo">Tu Equipo</EncabezadoPaso>
+                  <div className={`${CLASE_TARJETA} ${TONO_PASO.equipo.tarjeta}`}>
                     <ComboboxEquipo
                       valor={form.equipo}
                       elegido={equipoElegido}
@@ -1947,9 +2115,9 @@ export default function Registro() {
                 </div>
 
                 {/* Datos del jugador */}
-                <div>
-                  <TituloSeccion>Tus Datos</TituloSeccion>
-                  <div className={CLASE_TARJETA}>
+                <div id="paso-datos" className="scroll-mt-28">
+                  <EncabezadoPaso paso="datos">Tus Datos</EncabezadoPaso>
+                  <div className={`${CLASE_TARJETA} ${TONO_PASO.datos.tarjeta}`}>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="md:col-span-2">
                         <CampoTexto
@@ -2070,7 +2238,7 @@ export default function Registro() {
                           id="escolaridad-label"
                           className="flex items-center gap-2 text-sm text-gray-400 mb-3"
                         >
-                          <GraduationCap className="w-4 h-4 text-blue-400" />
+                          <GraduationCap className={`w-4 h-4 ${TONO_PASO.datos.icono}`} />
                           Escolaridad <span className="text-lqc-accent" aria-hidden="true">*</span>
                         </legend>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2121,7 +2289,7 @@ export default function Registro() {
                           id="genero-label"
                           className="flex items-center gap-2 text-sm text-gray-400 mb-3"
                         >
-                          <UserCircle className="w-4 h-4 text-blue-400" />
+                          <UserCircle className={`w-4 h-4 ${TONO_PASO.datos.icono}`} />
                           Género <span className="text-lqc-accent" aria-hidden="true">*</span>
                         </legend>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2165,14 +2333,15 @@ export default function Registro() {
                     Visible SIEMPRE, cerrada la convocatoria incluida: quien ya se
                     registró sigue necesitando la CLABE y el monto para pagar. */}
                 <Reveal>
-                  <div>
-                    <TituloSeccion>Pago de Inscripción</TituloSeccion>
-                    <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-sm border border-blue-800/30 rounded-2xl p-6 md:p-8 shadow-lqc">
+                  <div id="paso-pago" className="scroll-mt-28">
+                    <EncabezadoPaso paso="pago">Pago de Inscripción</EncabezadoPaso>
+                    {/* Ámbar: el paso del dinero (ver TONO_PASO). */}
+                    <div className={`bg-gradient-to-br from-amber-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.pago.tarjeta} rounded-2xl p-6 md:p-8`}>
                       {/* Encabezado: de qué cuenta se trata + cuánto se transfiere. */}
                       <div className="flex flex-wrap items-center justify-between gap-5 pb-6 mb-6 border-b border-white/5">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-black/40 border border-blue-700/40 flex items-center justify-center shrink-0">
-                            <CreditCard className="w-6 h-6 text-lqc-accent" />
+                          <div className="w-12 h-12 rounded-xl bg-black/40 border border-amber-300/30 flex items-center justify-center shrink-0">
+                            <CreditCard className={`w-6 h-6 ${TONO_PASO.pago.icono}`} />
                           </div>
                           <div>
                             <p className="text-xs uppercase tracking-[0.2em] text-gray-400">
@@ -2182,7 +2351,7 @@ export default function Registro() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-black/40 border border-blue-700/40 px-5 py-3">
+                        <div className="rounded-xl bg-black/40 border border-amber-300/30 px-5 py-3">
                           <p className="text-xs uppercase tracking-[0.2em] text-gray-400 mb-1">
                             Inscripción por equipo
                           </p>
@@ -2204,11 +2373,11 @@ export default function Registro() {
                       </p>
 
                       {/* Dato protagonista */}
-                      <div className="rounded-xl bg-black/40 border border-lqc-accent/20 p-5 md:p-6">
+                      <div className="rounded-xl bg-black/40 border border-amber-300/25 p-5 md:p-6">
                         <p className="text-xs uppercase tracking-[0.2em] text-gray-400 mb-3">
                           CLABE interbancaria
                         </p>
-                        <p className="font-mono text-lqc-accent text-lg sm:text-2xl md:text-3xl tracking-wide break-all select-all leading-snug">
+                        <p className="font-mono text-amber-300 text-lg sm:text-2xl md:text-3xl tracking-wide break-all select-all leading-snug">
                           002680003802575132
                         </p>
                       </div>
@@ -2237,12 +2406,13 @@ export default function Registro() {
                     con el mismo lenguaje de la tarjeta de pago (misma familia de
                     gradiente, mismo azulejo de icono). */}
                 <Reveal>
-                  <div>
-                    <TituloSeccion>Reglamento</TituloSeccion>
-                    <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-sm border border-blue-800/30 rounded-2xl p-6 md:p-8 shadow-lqc">
+                  <div id="paso-enviar" className="scroll-mt-28">
+                    <EncabezadoPaso paso="enviar">Reglamento</EncabezadoPaso>
+                    {/* Verde: Reglamento, Privacidad y el botón son el paso «Enviar». */}
+                    <div className={`bg-gradient-to-br from-green-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
                       <div className="flex items-start gap-4 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-black/40 border border-blue-700/40 flex items-center justify-center shrink-0">
-                          <FileText className="w-6 h-6 text-lqc-accent" aria-hidden="true" />
+                        <div className="w-12 h-12 rounded-xl bg-black/40 border border-green-400/30 flex items-center justify-center shrink-0">
+                          <FileText className={`w-6 h-6 ${TONO_PASO.enviar.icono}`} aria-hidden="true" />
                         </div>
                         <div>
                           {/* «registrarte» y no «enviar»: es la acción que nombra el botón
@@ -2348,11 +2518,11 @@ export default function Registro() {
                     ejerce la misma persona que está leyendo esto. */}
                 <Reveal>
                   <div>
-                    <TituloSeccion>Aviso de Privacidad</TituloSeccion>
-                    <div className="bg-black/40 backdrop-blur-sm border border-lqc-accent/20 rounded-2xl p-6 md:p-8 shadow-lqc">
+                    <EncabezadoPaso paso="enviar">Aviso de Privacidad</EncabezadoPaso>
+                    <div className={`bg-black/40 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
                       <div className="flex items-start gap-4 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-black/40 border border-lqc-accent/30 flex items-center justify-center shrink-0">
-                          <ShieldCheck className="w-6 h-6 text-lqc-accent" />
+                        <div className="w-12 h-12 rounded-xl bg-black/40 border border-green-400/30 flex items-center justify-center shrink-0">
+                          <ShieldCheck className={`w-6 h-6 ${TONO_PASO.enviar.icono}`} />
                         </div>
                         <p className="text-gray-300 leading-relaxed text-sm md:text-base">
                           Tus datos personales se tratan conforme a la{' '}
@@ -2366,14 +2536,14 @@ export default function Registro() {
 
                       <ul className="space-y-4 text-sm md:text-base">
                         <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-lqc-accent mt-2.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
                           <span className="text-gray-300">
                             <span className="text-white font-medium">Finalidad:</span> organización,
                             logística y comunicación del evento LQC Split Otoño 2026.
                           </span>
                         </li>
                         <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-lqc-accent mt-2.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
                           <span className="text-gray-300">
                             {/* La relación con Revolution505 va explícita porque el correo ARCO
                                 es @revolution505.com: si no, el titular no sabe si le escribe
@@ -2383,7 +2553,7 @@ export default function Registro() {
                           </span>
                         </li>
                         <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-lqc-accent mt-2.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
                           <span className="text-gray-300">
                             Tus datos{' '}
                             <span className="text-white font-medium">
@@ -2393,7 +2563,7 @@ export default function Registro() {
                           </span>
                         </li>
                         <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-lqc-accent mt-2.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
                           <span className="text-gray-300">
                             Puedes ejercer tus{' '}
                             <span className="text-white font-medium">
@@ -2539,15 +2709,18 @@ export default function Registro() {
 
                   {/* `disabled` + clases de estado en vez de un `bg-*`: la regla base
                       de index.css le pone un gradiente a todo <button> y las utilidades
-                      de Tailwind solo pisan `background-color`, no `background-image`. */}
+                      de Tailwind solo pisan `background-color`, no `background-image`.
+                      Verde del paso «Enviar» (ver TONO_PASO). 800 → 700 y no más claro: el
+                      texto blanco tiene que pasar 4,5:1 sobre los dos extremos del
+                      degradado, también en hover; el 600 ya no llega. */}
                   <button
                     type="submit"
                     disabled={enviando}
                     aria-busy={enviando}
-                    className={`w-full py-4 bg-gradient-to-r from-lqc-700 to-lqc-500 rounded-xl font-medium transition-all duration-200 shadow-lg shadow-blue-900/30 flex items-center justify-center gap-3 ${
+                    className={`w-full py-4 bg-gradient-to-r from-green-800 to-green-700 rounded-xl font-medium transition-all duration-200 shadow-lg shadow-green-950/40 flex items-center justify-center gap-3 ${
                       enviando
                         ? 'opacity-60 cursor-not-allowed'
-                        : 'hover:from-lqc-600 hover:to-lqc-400 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-lqc-accent/20 active:translate-y-0'
+                        : 'hover:from-green-700 hover:to-green-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-400/20 active:translate-y-0'
                     }`}
                   >
                     {enviando ? (
