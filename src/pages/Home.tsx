@@ -422,8 +422,11 @@ export default function Home() {
     <div className="min-h-screen text-white">
       {/* Contenido principal */}
       <div className="relative z-10">
-        {/* Hero - más limpio y centrado */}
-        <section className="pt-28 pb-16 md:py-40">
+        {/* Hero - más limpio y centrado. Padding desde el 2026-12-15: era `pt-28 pb-16 md:py-40`
+            y bajo «Otoño 2026» quedaban 240 px vacíos hasta «Transmisión en Vivo» a 1440 (126
+            en el teléfono). Ese aire pagó los logos más grandes: quedan 160 y 112 px, que
+            siguen separando el hero de la sección de abajo sin dejarla pegada. */}
+        <section className="pt-20 pb-12 md:pt-24 md:pb-20">
           <div className="container mx-auto px-6 max-w-5xl text-center">
             <div className="flex flex-col items-center gap-6">
               {/* El glow es el de <LogoBrillo>: la <img> lleva el `filter` de reposo, así que no
@@ -431,17 +434,41 @@ export default function Home() {
                   `filter` y le ganaría la que el bundle emitiera última). La regla vive en
                   index.css (`.brillo-hero`) y NO en un <style> al final de este archivo, que es
                   como estuvo `animate-float-slow`, repetido en seis páginas hasta que la copa de
-                  fondo se mudó a LayoutPublico. */}
-              <div className="flex items-center justify-center gap-6 flex-wrap">
+                  fondo se mudó a LayoutPublico.
+                  TAMAÑO (2026-12-15). Antes se veían chicos por el ARCHIVO, no por la clase:
+                  «2 LQC.png» es un lienzo de 2000×2000 donde las letras ocupan el 75 % del
+                  ancho y el 25 % del alto, así que a `h-24` el «LQC» se pintaba con 21 px de alto
+                  en el teléfono y 32 en escritorio. La copa (`logo-copa.webp`) ocupa el 73 × 78 %
+                  de su lienzo. Acá van recortes al contenido visible, en WebP sin pérdida y con
+                  4 px de aire: `lqc-logo-recorte.webp` (600×208, 6 KB) y
+                  `logo-copa-recorte.webp` (422×448, 16 KB). Los originales NO se tocan: los usan
+                  el encabezado, el pie, /admin, /carta y <HeroPagina>. Con el recorte la clase ES
+                  el tamaño visible: letras de 37/54 px y copa de 89/141 px (teléfono/escritorio),
+                  +60 % o más sobre lo que se veía. Como el lienzo ya no trae aire, lo ponen
+                  `gap-8 md:gap-12` entre los dos y `mb-2 md:mb-4` contra el kicker.
+                  `width`/`height` son los intrínsecos: reservan la caja antes de que llegue la
+                  imagen (sin salto de layout). `fetchPriority="high"` y sin `loading="lazy"`
+                  porque es lo primero que se ve. Medido con la convocatoria cerrada: a 1440×900
+                  logos, «LQC» y «Otoño 2026» entran en el primer pantallazo (la temporada termina
+                  en y≈638); a 375×667 el nombre de la liga queda en y≈289; a 320 no desborda. */}
+              <div className="mb-2 flex items-center justify-center gap-8 flex-wrap md:mb-4 md:gap-12">
                 <LogoBrillo
-                  src="/assets/2 LQC.png"
+                  src="/assets/lqc-logo-recorte.webp"
                   alt="LQC Querétaro Logo"
-                  className="h-24 md:h-32 w-auto object-contain"
+                  width={600}
+                  height={208}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-11 md:h-14 w-auto object-contain"
                 />
                 <LogoBrillo
-                  src="/assets/logo-copa.webp"
+                  src="/assets/logo-copa-recorte.webp"
                   alt="Copa LQC"
-                  className="h-20 md:h-28 w-auto object-contain"
+                  width={422}
+                  height={448}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-26 md:h-36 w-auto object-contain"
                 />
               </div>
               
