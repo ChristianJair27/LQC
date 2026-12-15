@@ -4,7 +4,8 @@ import {
   Users, Gamepad2, User, Calendar, Phone, GraduationCap,
   MapPin, Mail, UserCircle, ShieldCheck, CreditCard, Crown,
   Send, CheckCircle, AlertCircle, Check, Facebook,
-  Loader2, FileText, ExternalLink, Download, Lock, ChevronDown
+  Loader2, FileText, ExternalLink, Download, Lock, ChevronDown,
+  ClipboardList, Target, Building2
 } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import HeroPagina from '../components/HeroPagina'
@@ -2592,66 +2593,201 @@ export default function Registro() {
                   <div>
                     <EncabezadoPaso paso="enviar" instruccion="Lee cómo usamos tus datos." titulo="Aviso de Privacidad" />
                     <div className={`bg-black/40 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
-                      <div className="flex items-start gap-4 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-black/40 border border-green-400/30 flex items-center justify-center shrink-0">
-                          <ShieldCheck className={`w-6 h-6 ${TONO_PASO.enviar.icono}`} />
-                        </div>
-                        <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                          Tus datos personales se tratan conforme a la{' '}
-                          <span className="text-white font-medium">
-                            Ley Federal de Protección de Datos Personales en Posesión de los
-                            Particulares
-                          </span>
-                          .
-                        </p>
-                      </div>
+                      {/* AVISO EN DOS CAPAS (2026-12-15). Arriba, el resumen que se lee de un
+                          vistazo; debajo, «Ver aviso completo» con el texto integral.
+                          SOLO HECHOS VERIFICADOS. Lo que sale del código: los campos (los del
+                          formulario de arriba; `escolaridad_otro` y `genero_otro` viajan
+                          resueltos dentro de escolaridad y género), Supabase como base
+                          (`registrar_jugador`) y la validación del Riot ID contra ATAK.GG al
+                          salir del campo (src/lib/atak.ts), que pasa ANTES de enviar. Lo que
+                          dio la organización el 2026-12-15 y no se ve desde el repo: que
+                          Supabase corre en servidores de Revolution505, que ATAK.GG es una
+                          plataforma de torneos operada por Revolution505 y la lista de campos
+                          que le llega (la base la llama al registrar; ver
+                          docs/INTEGRACION-ATAK.md). ATAK recibe también una «localidad», que
+                          este formulario no pide: aquí no se nombra para no listar un dato
+                          que nadie escribió.
+                          PROHIBIDO volver a «no se comparten con terceros»: dejó de ser
+                          cierto con ATAK.GG y Riot Games.
+                          Lo que FALTA y no se inventa (pendiente de la organización): el
+                          domicilio del responsable, el plazo de conservación, el tratamiento
+                          de menores de 16 y 17 años y un apartado de cambios al aviso. Cada
+                          uno tiene su marca «PENDIENTE» donde iría. */}
+                      <dl className="grid gap-4 text-sm md:text-base sm:grid-cols-2">
+                        {[
+                          {
+                            icono: ClipboardList,
+                            titulo: 'Qué datos pedimos',
+                            texto: (
+                              <>
+                                Tu equipo, Riot ID, nombre, fecha de nacimiento, celular, correo,
+                                municipio, escolaridad, género y si eres capitán.
+                              </>
+                            )
+                          },
+                          {
+                            icono: Target,
+                            titulo: 'Para qué',
+                            texto: (
+                              <>
+                                Organizar el torneo y comunicarnos contigo. Se comparten con
+                                ATAK.GG, la plataforma de torneos de Revolution505.
+                              </>
+                            )
+                          },
+                          {
+                            icono: Building2,
+                            titulo: 'Responsable',
+                            texto: (
+                              <>
+                                Revolution505, organizador de la League Querétaro Championship
+                                (LQC).
+                              </>
+                            )
+                          },
+                          {
+                            icono: ShieldCheck,
+                            titulo: 'Tus derechos (ARCO)',
+                            texto: (
+                              <>
+                                Para acceder, rectificar, cancelar u oponerte, escribe a{' '}
+                                <a
+                                  href="mailto:contactolqc@revolution505.com"
+                                  className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
+                                >
+                                  contactolqc@revolution505.com
+                                </a>
+                                .
+                              </>
+                            )
+                          }
+                        ].map(({ icono: Icono, titulo, texto }) => (
+                          <div key={titulo} className="flex items-start gap-3">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-green-400/30 bg-black/40">
+                              <Icono className={`h-4 w-4 ${TONO_PASO.enviar.icono}`} aria-hidden="true" />
+                            </span>
+                            <div>
+                              <dt className="font-medium text-white">{titulo}</dt>
+                              <dd className="mt-0.5 text-gray-300 leading-relaxed">{texto}</dd>
+                            </div>
+                          </div>
+                        ))}
+                      </dl>
 
-                      <ul className="space-y-4 text-sm md:text-base">
-                        <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
-                          <span className="text-gray-300">
-                            <span className="text-white font-medium">Finalidad:</span> organización,
-                            logística y comunicación del evento LQC Split Otoño 2026.
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
-                          <span className="text-gray-300">
+                      {/* El texto integral. <details> nativo, como «Más información»: cerrado
+                          es un renglón; abierto, apartados con título en vez del muro de
+                          viñetas de antes. Visible también con la convocatoria cerrada: es el
+                          aviso vigente para los datos que ya se entregaron.
+                          `[&_p]:` porque la regla base de `p` en index.css fija su propio
+                          tamaño (clamp de 1 a 1,125rem) y no hereda el del contenedor: sin
+                          esto los párrafos salían más grandes que las listas. Los <h3> van en
+                          Inter y no en Orbitron (la base de h1–h6): a este tamaño, Orbitron se
+                          lee mal. */}
+                      <details className="group mt-5">
+                        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm md:text-base font-medium text-green-400 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
+                          <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                          Ver aviso completo
+                        </summary>
+                        <div className="mt-5 space-y-5 text-sm md:text-base text-gray-300 leading-relaxed [&_p]:text-sm md:[&_p]:text-base [&_p]:leading-relaxed">
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Responsable</h3>
                             {/* La relación con Revolution505 va explícita porque el correo ARCO
                                 es @revolution505.com: si no, el titular no sabe si le escribe
                                 al responsable o a un tercero. */}
-                            <span className="text-white font-medium">Responsable:</span> League
-                            Querétaro Championship (LQC), liga organizada por Revolution505.
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
-                          <span className="text-gray-300">
-                            Tus datos{' '}
-                            <span className="text-white font-medium">
-                              no se comparten con terceros
-                            </span>{' '}
-                            sin tu consentimiento.
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 mt-2.5 shrink-0" />
-                          <span className="text-gray-300">
-                            Puedes ejercer tus{' '}
-                            <span className="text-white font-medium">
-                              derechos ARCO (acceso, rectificación, cancelación u oposición)
-                            </span>{' '}
-                            sobre tus propios datos escribiendo a{' '}
-                            <a
-                              href="mailto:contactolqc@revolution505.com"
-                              className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
-                            >
-                              contactolqc@revolution505.com
-                            </a>
-                            .
-                          </span>
-                        </li>
-                      </ul>
+                            <p>
+                              Revolution505, organizador de la League Querétaro Championship
+                              (LQC), es responsable del tratamiento de tus datos personales.
+                              Contacto:{' '}
+                              <a
+                                href="mailto:contactolqc@revolution505.com"
+                                className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
+                              >
+                                contactolqc@revolution505.com
+                              </a>
+                              .
+                            </p>
+                            {/* PENDIENTE (organización): domicilio del responsable. Va acá. */}
+                          </div>
+
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Datos que recabamos</h3>
+                            <p>Los que escribes en este formulario:</p>
+                            <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2 list-disc pl-5 marker:text-green-400">
+                              <li>Tu equipo (el que eliges de la lista o el nombre que escribes)</li>
+                              <li>Riot ID</li>
+                              <li>Nombre completo</li>
+                              <li>Fecha de nacimiento</li>
+                              <li>Celular</li>
+                              <li>Correo electrónico</li>
+                              <li>Municipio donde vives</li>
+                              <li>Escolaridad</li>
+                              <li>Género</li>
+                              <li>Si eres el capitán del equipo</li>
+                            </ul>
+                            {/* PENDIENTE (organización): tratamiento de los datos de menores de
+                                16 y 17 años (la edad mínima es 16). Va acá. */}
+                          </div>
+
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Para qué los usamos</h3>
+                            <p>
+                              Para la organización, logística y comunicación del torneo LQC Split
+                              Otoño 2026: registrarte en tu equipo, darte de alta en ATAK.GG y
+                              contactarte para confirmar tu inscripción y el pago.
+                            </p>
+                          </div>
+
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Dónde se guardan</h3>
+                            <p>En una base de datos (Supabase) alojada en servidores de Revolution505.</p>
+                            {/* PENDIENTE (organización): plazo de conservación. Va acá. */}
+                          </div>
+
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">A quién se comunican</h3>
+                            <ul className="space-y-3 list-disc pl-5 marker:text-green-400">
+                              <li>
+                                <span className="font-medium text-white">ATAK.GG</span>,
+                                plataforma de torneos operada por Revolution505. Al completar tu
+                                registro le enviamos: equipo, Riot ID, nombre, celular, correo,
+                                fecha de nacimiento, escolaridad, municipio, género y si eres
+                                capitán del equipo.
+                              </li>
+                              <li>
+                                <span className="font-medium text-white">Riot Games</span>. Al
+                                salir del campo Riot ID, lo validamos con Riot Games a través de
+                                ATAK.GG para comprobar que existe. Solo viaja tu Riot ID, y pasa
+                                aunque no llegues a enviar el formulario.
+                              </li>
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Tus derechos ARCO</h3>
+                            <p>
+                              Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a
+                              su uso escribiendo a{' '}
+                              <a
+                                href="mailto:contactolqc@revolution505.com"
+                                className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
+                              >
+                                contactolqc@revolution505.com
+                              </a>
+                              . Los ejerces tú, sobre tus propios datos.
+                            </p>
+                          </div>
+
+                          <div>
+                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Marco legal</h3>
+                            <p>
+                              Tus datos se tratan conforme a la Ley Federal de Protección de
+                              Datos Personales en Posesión de los Particulares.
+                            </p>
+                            {/* PENDIENTE (organización): cómo se avisa de cambios a este
+                                aviso. Va acá. */}
+                          </div>
+                        </div>
+                      </details>
 
                       {/* La casilla de consentimiento es un CONTROL del formulario, no
                           parte del aviso: sin envío que consentir, una casilla obligatoria
