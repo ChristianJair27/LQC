@@ -11,8 +11,8 @@ import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
-/* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
 import LogoBrillo from '../components/LogoBrillo'
+/* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
 
 /* Piezas del reproductor de «Transmisión en Vivo» (desde el 2026-12-07).
@@ -430,8 +430,9 @@ export default function Home() {
           <div className="container mx-auto px-6 max-w-5xl text-center">
             <div className="flex flex-col items-center gap-6">
               {/* El glow es el de <LogoBrillo>: la <img> lleva el `filter` de reposo, así que no
-                  se le suma ningún otro (`drop-shadow-xl` y compañía escriben la MISMA propiedad
-                  `filter` y le ganaría la que el bundle emitiera última). La regla vive en
+                  se le suma ningún otro. Un `drop-shadow-*` en el `className` se ignoraría en
+                  silencio: escribe la MISMA propiedad `filter` y `.brillo-hero > img` le gana por
+                  especificidad dentro de la misma capa. La regla vive en
                   index.css (`.brillo-hero`) y NO en un <style> al final de este archivo, que es
                   como estuvo `animate-float-slow`, repetido en seis páginas hasta que la copa de
                   fondo se mudó a LayoutPublico.
@@ -442,7 +443,9 @@ export default function Home() {
                   de su lienzo. Acá van recortes al contenido visible, en WebP sin pérdida y con
                   4 px de aire: `lqc-logo-recorte.webp` (600×208, 6 KB) y
                   `logo-copa-recorte.webp` (422×448, 16 KB). Los originales NO se tocan: los usan
-                  el encabezado, el pie, /admin, /carta y <HeroPagina>. Con el recorte la clase ES
+                  el encabezado, el pie, la copa de fondo (LayoutPublico), otra sección de este
+                  mismo archivo, /admin, /carta, <HeroPagina> e index.html (JSON-LD y
+                  <noscript>). Con el recorte la clase ES
                   el tamaño visible: letras de 37/54 px y copa de 89/141 px (teléfono/escritorio),
                   +60 % o más sobre lo que se veía. Como el lienzo ya no trae aire, lo ponen
                   `gap-8 md:gap-12` entre los dos y `mb-2 md:mb-4` contra el kicker.

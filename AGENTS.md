@@ -834,8 +834,10 @@ portada. Trampas de canvas: ver
   4 onClick deliberados en el Footer** que no hay que borrar.
 - **`Reveal.tsx`.** Animación de entrada al hacer scroll, con `IntersectionObserver`. **Hoy
   solo está en el Home**; extenderlo al resto de páginas es un pendiente menor abierto.
-- **Glow del hero.** Glow animado sutil en los logos del hero. Efecto de 3 capas pensado
-  para reusarse; **no colgarlo de `.pill-marca`** — ver la trampa correspondiente.
+- **Glow del hero.** Glow animado sutil en los logos del hero: `<LogoBrillo>` +
+  `.brillo-hero` (glow de reposo estático en la `<img>` y una capa `::before` que solo anima
+  `opacity`). Efecto de 3 capas pensado para reusarse; **no colgarlo de `.pill-marca`** — ver
+  la trampa correspondiente y «Animación y movimiento».
 
 **El pase visual de la portada (2026-12-06)** sumó siete animaciones decorativas (seis keyframes: `credito-giro` reusa los de
 `emblema-giro`) en
