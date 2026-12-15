@@ -215,17 +215,16 @@ export default function Contacto() {
       question: "¿Dónde se transmiten los partidos?",
       answer: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.`
     },
-    /* Esta respuesta SÍ tiene fuente, a diferencia de lo que advierte el comentario de arriba
-       sobre las cifras: sale de la sección «Restricciones y Modalidad de Juego» del reglamento,
-       verificada contra el PDF el 2026-08-07 con el comando de extracción de más arriba. El
-       documento dice, textual, que el torneo es online con final PRESENCIAL OBLIGATORIA, que
-       los equipos del TOP 4 deben confirmar su participación en la final, y que no presentarse
-       se toma como abandono del torneo. «Play Offs» también es palabra suya.
-       Si el reglamento se reemplaza, esta respuesta hay que volver a verificarla: es de las que
-       envejecen en silencio. */
+    /* Esta respuesta ya NO repite la regla del reglamento 2026. La sección «Restricciones y
+       Modalidad de Juego» del PDF dice que el torneo es online con final PRESENCIAL
+       OBLIGATORIA, que el TOP 4 debe confirmar su participación y que no presentarse es
+       abandono. Pero la modalidad de la final varía por edición, así que el FAQ solo dice lo
+       que vale siempre: fase regular y Play Offs online («Play Offs» es palabra del PDF) y la
+       final online o presencial, anunciada en Discord. Mismo criterio que «Cómo se juega» aquí
+       y en Acerca. Si una edición fija la modalidad, esa regla vive en su reglamento, no acá. */
     {
       question: "¿El torneo es online o presencial?",
-      answer: "La fase regular y los Play Offs se juegan online. La gran final es PRESENCIAL y obligatoria: los equipos que lleguen al Top 4 deben confirmar su asistencia y presentarse en persona. No presentarse a la final presencial se toma como abandono del torneo."
+      answer: "La fase regular y los Play Offs se juegan online. La gran final puede ser online o presencial según la edición; la modalidad y, si es presencial, la sede se anuncian en Discord."
     }
   ]
 

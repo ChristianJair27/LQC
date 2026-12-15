@@ -57,8 +57,8 @@ const milestones = [
      pareo suizo».
    · Playoffs al cierre del suizo: «Play Offs: Fecha acorde a la finalización del pareo
      suizo» (en «Formato de Juego» el PDF dice «fase de grupos», pero es la misma fase).
-   · Gran final: «Gran final: …». El PDF 2026 dice «final PRESENCIAL OBLIGATORIA», pero la
-     liga confirmó (2026-12-14) que según la edición la final es en línea o presencial; por
+   · Gran final: «Gran final: …». El PDF 2026 dice «final PRESENCIAL OBLIGATORIA», pero el
+     organizador indicó (2026-12-14) que según la edición la final es en línea o presencial; por
      eso dice «Online o presencial» y no «Presencial», igual que Contacto («algunas ediciones»).
    El PDF NO dice a cuántas partidas son los playoffs ni la final, ni cuántos equipos pasan:
    por eso esos pasos no llevan formato. Que la final del Split Otoño 2026 fuera al mejor de
