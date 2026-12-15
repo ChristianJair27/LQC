@@ -16,9 +16,9 @@ import { useLocation } from 'react-router-dom'
    componente manual no es una elección de estilo, es la única opción sin migrar el router.
 
    EL GUARD DEL HASH. Si la URL trae ancla, subir al tope sería justamente lo contrario de lo
-   que pidió quien hizo clic. Hoy el sitio no tiene ni un enlace con hash —está verificado— así
-   que esta rama no se ejecuta nunca; va igual porque el día que alguien agregue un ancla, sin
-   esto el scroll-to-top se la comería y el síntoma sería difícil de atribuir a este archivo.
+   que pidió quien hizo clic. Desde el 2026-12-15 esta rama SÍ se ejecuta: la cinta de pasos de
+   /registro enlaza a `#paso-equipo`, `#paso-datos`, etc. Sin esto, el scroll-to-top se comería
+   esos saltos y el síntoma sería difícil de atribuir a este archivo.
    `hash` va en las dependencias además de `pathname` para que la regla de exhaustividad de
    eslint-plugin-react-hooks quede conforme. Con el guard adelante eso no cambia el
    comportamiento: navegar entre dos anclas de la misma página dispara el efecto y sale por el

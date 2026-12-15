@@ -554,7 +554,8 @@ function CampoTexto({
 /* Píldora de radio: evita <select>, cuyos <option> nativos se pintan con los
    colores del sistema y rompen el tema oscuro. Compacta y en 2 columnas desde el
    teléfono (2026-12-15): una por renglón, Escolaridad y Género eran 7 renglones y
-   «Tus Datos» medía ~1155 px a 375. `py-3` deja el blanco táctil en 44 px. */
+   «Tus Datos» medía ~1155 px a 375. `py-3.5` y no menos: con el root de 14 px del
+   teléfono (index.css) son 24,5 + 17,5 de línea + 2 de borde = 44 px de blanco táctil. */
 function OpcionPill({
   id, name, valor, seleccionado, onSelect, error
 }: {
@@ -581,7 +582,7 @@ function OpcionPill({
           anillo no llegaría a dibujarse. */}
       <span
         className={`
-          flex items-center gap-2.5 px-3 py-3 rounded-xl border text-sm md:text-base transition-all duration-300
+          flex items-center gap-2.5 px-3 py-3.5 rounded-xl border text-sm md:text-base transition-all duration-300
           peer-focus:ring-2 peer-focus:ring-lqc-accent/60 peer-focus:ring-offset-2 peer-focus:ring-offset-black
           ${seleccionado
             /* Esmeralda: las píldoras solo viven en «Tus Datos» (ver TONO_PASO). */
@@ -747,19 +748,21 @@ function EncabezadoPaso({
 /* «Más información»: el texto de apoyo que no hace falta para completar la sección. Un
    <details> nativo: abre con teclado y lector sin JS, y cerrado no ocupa más que una
    línea. El marcador nativo se oculta y lo reemplaza el chevron, que gira al abrir. */
-function MasInformacion({ children, resumen = 'Más información' }: { children: React.ReactNode; resumen?: string }) {
+function MasInformacion({ children }: { children: React.ReactNode }) {
   return (
     <details className="group mt-3">
       <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-gray-300 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
         <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-        {resumen}
+        Más información
       </summary>
       <div className="mt-2 text-sm text-gray-400 leading-relaxed">{children}</div>
     </details>
   )
 }
 
-/* Sin color de borde: lo pone cada sección con el `tarjeta` de su paso. */
+/* Sin color de borde: lo pone cada sección con el `tarjeta` de su paso. OJO: en Tailwind 4
+   un `border` sin color usa `currentColor`, así que esta clase SOLA pinta el borde del color
+   del texto. Siempre va acompañada de un `TONO_PASO[…].tarjeta`. */
 const CLASE_TARJETA =
   'bg-black/30 backdrop-blur-sm border rounded-2xl p-6 md:p-8'
 
@@ -1845,13 +1848,16 @@ export default function Registro() {
   /* Estado de la cinta de pasos. Todo DERIVADO, sin estado nuevo: `validar()` es pura
      —devuelve los errores, no los guarda ni los muestra—, así que llamarla en el render
      no enciende ningún mensaje ni banner. Un paso está completado cuando ninguna de sus
-     claves tiene error. El paso activo (`aria-current="step"`) es el primero que falta
+     claves tiene error, ni local ni del servidor: con un rechazo de la base
+     (`campoRechazado`, p. ej. `gamertag_duplicado`) el formulario pasa `validar()` y aun
+     así ese campo está mal, y la cinta no puede decir «completado» justo ahí. El paso activo (`aria-current="step"`) es el primero que falta
      completar; con todo listo, «Enviar», porque lo que queda es el botón. No sigue al
      scroll a propósito: eso pediría estado y escuchas nuevas para decir algo que el
      formulario ya sabe. Cerrada la convocatoria no hay cinta, y no se calcula nada. */
   const erroresVivos: Errores = INSCRIPCIONES_ABIERTAS ? validar() : {}
   const pasoCompleto = (paso: (typeof PASOS)[number]) =>
-    paso.claves !== null && paso.claves.every((clave) => !erroresVivos[clave])
+    paso.claves !== null &&
+    paso.claves.every((clave) => !erroresVivos[clave] && clave !== campoRechazado)
   const pasoActivo: ClavePaso =
     PASOS.find((paso) => paso.claves !== null && !pasoCompleto(paso))?.clave ?? 'enviar'
 
@@ -2477,13 +2483,21 @@ export default function Registro() {
                     paso de enviar, que es cuando de verdad le sirve saber si su equipo
                     es elegible.
                     No es un enlace suelto sino una tarjeta con las dos formas de leerlo,
-                    con el mismo lenguaje de la tarjeta de pago (misma familia de
-                    gradiente, mismo azulejo de icono). */}
+                    con el mismo esqueleto que la tarjeta de pago (gradiente suave y azulejo
+                    de icono), cada una en el color de su paso: ámbar el pago, verde esta. */}
                 <Reveal>
                   <div id="paso-enviar" className="scroll-mt-28">
                     {/* «registrarte» y no «enviar»: es la acción que nombra el botón de abajo,
                         que dice «Registrarme». */}
-                    <EncabezadoPaso paso="enviar" instruccion="Léelo antes de registrarte." titulo="Reglamento" />
+                    <EncabezadoPaso
+                      paso="enviar"
+                      instruccion={
+                        INSCRIPCIONES_ABIERTAS
+                          ? 'Léelo antes de registrarte.'
+                          : 'Consulta las reglas oficiales del torneo.'
+                      }
+                      titulo="Reglamento"
+                    />
                     {/* Verde: Reglamento, Privacidad y el botón son el paso «Enviar». */}
                     <div className={`bg-gradient-to-br from-green-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
                       {/* El resumen, en una frase: lo que antes era título de la tarjeta
@@ -2631,7 +2645,8 @@ export default function Registro() {
                             texto: (
                               <>
                                 Organizar el torneo y comunicarnos contigo. Se comparten con
-                                ATAK.GG, la plataforma de torneos de Revolution505.
+                                ATAK.GG, la plataforma de torneos de Revolution505, y tu Riot ID
+                                se valida con Riot Games.
                               </>
                             )
                           },
@@ -2662,14 +2677,20 @@ export default function Registro() {
                             )
                           }
                         ].map(({ icono: Icono, titulo, texto }) => (
-                          <div key={titulo} className="flex items-start gap-3">
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-green-400/30 bg-black/40">
-                              <Icono className={`h-4 w-4 ${TONO_PASO.enviar.icono}`} aria-hidden="true" />
-                            </span>
-                            <div>
-                              <dt className="font-medium text-white">{titulo}</dt>
-                              <dd className="mt-0.5 text-gray-300 leading-relaxed">{texto}</dd>
-                            </div>
+                          /* `dt` y `dd` hijos DIRECTOS del <div>: es lo único que un <div>
+                             dentro de un <dl> puede contener. El icono va dentro del <dt>,
+                             posicionado a la izquierda, en vez de en un hermano. */
+                          <div key={titulo} className="relative pl-11">
+                            <dt className="font-medium text-white">
+                              <span
+                                className="absolute left-0 top-0.5 flex h-8 w-8 items-center justify-center rounded-lg border border-green-400/30 bg-black/40"
+                                aria-hidden="true"
+                              >
+                                <Icono className={`h-4 w-4 ${TONO_PASO.enviar.icono}`} />
+                              </span>
+                              {titulo}
+                            </dt>
+                            <dd className="mt-0.5 text-gray-300 leading-relaxed">{texto}</dd>
                           </div>
                         ))}
                       </dl>
