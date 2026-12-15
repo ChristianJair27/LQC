@@ -4,7 +4,7 @@ import {
   Users, Gamepad2, User, Calendar, Phone, GraduationCap,
   MapPin, Mail, UserCircle, ShieldCheck, CreditCard, Crown,
   Send, CheckCircle, AlertCircle, Check, Facebook,
-  Loader2, FileText, ExternalLink, Download, Lock
+  Loader2, FileText, ExternalLink, Download, Lock, ChevronDown
 } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import HeroPagina from '../components/HeroPagina'
@@ -551,7 +551,9 @@ function CampoTexto({
 }
 
 /* Píldora de radio: evita <select>, cuyos <option> nativos se pintan con los
-   colores del sistema y rompen el tema oscuro. */
+   colores del sistema y rompen el tema oscuro. Compacta y en 2 columnas desde el
+   teléfono (2026-12-15): una por renglón, Escolaridad y Género eran 7 renglones y
+   «Tus Datos» medía ~1155 px a 375. `py-3` deja el blanco táctil en 44 px. */
 function OpcionPill({
   id, name, valor, seleccionado, onSelect, error
 }: {
@@ -578,7 +580,7 @@ function OpcionPill({
           anillo no llegaría a dibujarse. */}
       <span
         className={`
-          flex items-center gap-3 px-4 py-3.5 rounded-xl border text-sm md:text-base transition-all duration-300
+          flex items-center gap-2.5 px-3 py-3 rounded-xl border text-sm md:text-base transition-all duration-300
           peer-focus:ring-2 peer-focus:ring-lqc-accent/60 peer-focus:ring-offset-2 peer-focus:ring-offset-black
           ${seleccionado
             /* Esmeralda: las píldoras solo viven en «Tus Datos» (ver TONO_PASO). */
@@ -693,24 +695,66 @@ const PASO_POR_CLAVE = Object.fromEntries(PASOS.map((p) => [p.clave, p])) as Rec
 >
 
 /* Encabezado de sección: el título del canon (`.titulo-seccion`, index.css, desde el
-   2026-12-10) con el rótulo del paso encima, en su color. El rótulo solo va con la
-   convocatoria abierta: cerrada, la página arranca en Pago y un «Paso 3» sin el 1 ni el 2
-   se leería como si faltara algo. El color de la tarjeta, en cambio, queda siempre. */
-function EncabezadoPaso({ paso, children }: { paso: ClavePaso; children: React.ReactNode }) {
-  const { numero, etiqueta, icono: Icono } = PASO_POR_CLAVE[paso]
+   2026-12-10) y, debajo, `instruccion`: UNA línea en imperativo (≈12 palabras como
+   máximo), lo único que hay que leer para completar la sección. Lo largo va en un
+   <details> dentro de la tarjeta, no acá.
+   Con la convocatoria abierta, la marca «//» del canon cede su lugar a la insignia del
+   paso: el número en su color, en el mismo renglón del título. Primero hubo un rótulo
+   «Paso N · Etiqueta» encima del título, y se sacó: sumado a la instrucción, cada
+   encabezado crecía tres renglones y «Registrarme» terminaba MÁS abajo que antes del
+   rediseño. El lector de pantalla oye «Paso 1 de 4: Tu Equipo» por el `aria-label` del
+   <h2> (el número visible va `aria-hidden`). NO como un `sr-only` dentro del <h2>: el
+   degradado de `.titulo-seccion` es `background-clip: text`, que pinta el fondo del <h2>
+   sobre TODOS los glifos de adentro, ocultos incluidos, y el «PASO 1 DE 4» aparecía
+   encimado al título. Cerrada la convocatoria no hay insignia y vuelve la «//»: la página
+   arranca en Pago, y un «3» sin el 1 ni el 2 se leería como si faltara algo. El color
+   de la tarjeta, en cambio, queda siempre. */
+function EncabezadoPaso({
+  paso,
+  instruccion,
+  titulo
+}: {
+  paso: ClavePaso
+  instruccion: string
+  titulo: string
+}) {
+  const { numero } = PASO_POR_CLAVE[paso]
   const tono = TONO_PASO[paso]
   return (
-    <div className="mb-8">
-      {INSCRIPCIONES_ABIERTAS && (
-        <p
-          className={`mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] ${tono.texto} ${tono.borde} ${tono.fondo}`}
+    <div className="mb-5">
+      <div className="flex items-center gap-3">
+        {INSCRIPCIONES_ABIERTAS && (
+          <span
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-heading text-sm font-bold ${tono.borde} ${tono.fondo} ${tono.texto}`}
+            aria-hidden="true"
+          >
+            {numero}
+          </span>
+        )}
+        <h2
+          className={`titulo-seccion min-w-0 flex-1 ${INSCRIPCIONES_ABIERTAS ? 'before:hidden' : ''}`}
+          aria-label={INSCRIPCIONES_ABIERTAS ? `Paso ${numero} de ${PASOS.length}: ${titulo}` : undefined}
         >
-          <Icono className="h-3.5 w-3.5" aria-hidden="true" />
-          Paso {numero} · {etiqueta}
-        </p>
-      )}
-      <h2 className="titulo-seccion">{children}</h2>
+          {titulo}
+        </h2>
+      </div>
+      <p className="mt-2 text-sm md:text-base text-gray-300">{instruccion}</p>
     </div>
+  )
+}
+
+/* «Más información»: el texto de apoyo que no hace falta para completar la sección. Un
+   <details> nativo: abre con teclado y lector sin JS, y cerrado no ocupa más que una
+   línea. El marcador nativo se oculta y lo reemplaza el chevron, que gira al abrir. */
+function MasInformacion({ children, resumen = 'Más información' }: { children: React.ReactNode; resumen?: string }) {
+  return (
+    <details className="group mt-3">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-gray-300 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+        {resumen}
+      </summary>
+      <div className="mt-2 text-sm text-gray-400 leading-relaxed">{children}</div>
+    </details>
   )
 }
 
@@ -1266,8 +1310,7 @@ function ComboboxEquipo({
           </>
         ) : (
           <>
-            Escribe y elige tu equipo de la lista para no crear uno repetido. Si todavía
-            no está registrado, escribe el nombre y lo creamos con tu inscripción.
+            Si no aparece, escribe el nombre completo y lo creamos con tu registro.
           </>
         )}
       </p>
@@ -1478,8 +1521,8 @@ export default function Registro() {
      quiere ver la lista otra vez —se equivocó de equipo entre dos nombres
      parecidos—, y vaciar el campo lo obligaría a escribirlo todo de nuevo.
      El riesgo del texto que queda es real y conocido: si se envía tal cual, viaja
-     como `equipo` (nombre libre) y no como `equipo_id`. Por eso la ayuda del campo
-     insiste en elegir de la lista, y por eso al deshacer el foco vuelve al input
+     como `equipo` (nombre libre) y no como `equipo_id`. Por eso la instrucción de la
+     sección insiste en elegir de la lista, y por eso al deshacer el foco vuelve al input
      con las sugerencias a un carácter de distancia. */
   const deshacerEquipo = () => {
     setEquipoElegido(null)
@@ -2002,7 +2045,7 @@ export default function Registro() {
               <form
                 onSubmit={INSCRIPCIONES_ABIERTAS ? handleSubmit : undefined}
                 noValidate
-                className="space-y-12"
+                className="space-y-10"
               >
                 {INSCRIPCIONES_ABIERTAS && (
                   <>
@@ -2012,7 +2055,8 @@ export default function Registro() {
                     la convocatoria cerrada, las anclas de Equipo y Datos no existirían.
                     `after:hidden` y el color explícito por la regla base de `a` en
                     index.css (barra de gradiente en hover y `color: #66a3ff`).
-                    El número queda siempre a la vista; completado, se le suma el ✓, y el
+                    Cada paso lleva número, icono y etiqueta: el color nunca va solo. El
+                    número queda siempre a la vista; completado, se le suma el ✓, y el
                     lector de pantalla oye «Paso 1: Equipo, completado». */}
                 <nav aria-label="Pasos del registro">
                   <ol className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -2025,7 +2069,7 @@ export default function Registro() {
                           <a
                             href={`#${paso.ancla}`}
                             aria-current={activo ? 'step' : undefined}
-                            className={`after:hidden flex h-full flex-col items-center gap-1.5 rounded-xl border px-1 py-3 text-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+                            className={`after:hidden flex h-full flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
                               activo ? `${tono.borde} ${tono.fondo}` : 'border-white/10 bg-black/30 hover:border-white/25'
                             }`}
                           >
@@ -2040,7 +2084,8 @@ export default function Registro() {
                                 </span>
                               )}
                             </span>
-                            <span className={`text-xs font-medium sm:text-sm ${tono.texto}`}>
+                            <span className={`flex items-center gap-1 text-xs font-medium sm:text-sm ${tono.texto}`}>
+                              <paso.icono className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               <span className="sr-only">Paso {paso.numero}: </span>
                               {paso.etiqueta}
                               {completo && <span className="sr-only">, completado</span>}
@@ -2059,7 +2104,7 @@ export default function Registro() {
                     esto, la tarjeta de «Tus Datos» —otro contexto, posterior en el DOM—
                     se pinta encima de las sugerencias desplegadas. */}
                 <div id="paso-equipo" className="relative z-20 scroll-mt-28">
-                  <EncabezadoPaso paso="equipo">Tu Equipo</EncabezadoPaso>
+                  <EncabezadoPaso paso="equipo" instruccion="Busca tu equipo y elígelo de la lista." titulo="Tu Equipo" />
                   <div className={`${CLASE_TARJETA} ${TONO_PASO.equipo.tarjeta}`}>
                     <ComboboxEquipo
                       valor={form.equipo}
@@ -2076,7 +2121,7 @@ export default function Registro() {
                         justo lo que esta tarjeta trata.
                         Sin `required`, sin validación y sin advertencia si nadie la
                         marca: ver el comentario de `validar()`. */}
-                    <div className="mt-8 pt-6 border-t border-white/5">
+                    <div className="mt-6 pt-5 border-t border-white/5">
                       <label className="flex items-start gap-4 cursor-pointer group">
                         <input
                           id="es_capitan"
@@ -2104,19 +2149,27 @@ export default function Registro() {
                             Soy el capitán del equipo
                           </span>
                           <span className="text-gray-400">
-                            El capitán es el contacto con la organización: recibe los
-                            avisos y representa al equipo en las decisiones. Si nadie de
-                            tu equipo la marca, tomamos al primero que se registró.
+                            Es el contacto del equipo con la organización.
                           </span>
                         </span>
                       </label>
+                      {/* Fuera del <label> a propósito: un <summary> dentro marcaría y
+                          desmarcaría la casilla con cada clic. `pl-10` lo alinea con el
+                          texto (casilla `w-6` + `gap-4`). */}
+                      <div className="pl-10">
+                        <MasInformacion>
+                          El capitán recibe los avisos y representa al equipo en las
+                          decisiones. Si nadie de tu equipo marca esta casilla, tomamos al
+                          primero que se registró.
+                        </MasInformacion>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Datos del jugador */}
                 <div id="paso-datos" className="scroll-mt-28">
-                  <EncabezadoPaso paso="datos">Tus Datos</EncabezadoPaso>
+                  <EncabezadoPaso paso="datos" instruccion="Escribe tus datos; todos los campos son obligatorios." titulo="Tus Datos" />
                   <div className={`${CLASE_TARJETA} ${TONO_PASO.datos.tarjeta}`}>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="md:col-span-2">
@@ -2225,7 +2278,7 @@ export default function Registro() {
                         fieldset con `role="radiogroup"`: un `textbox` no es hijo válido
                         de un radiogroup y algunos lectores lo saltan o anuncian mal la
                         posición ("3 de 4"). */}
-                    <div className="mt-8">
+                    <div className="mt-6">
                       <fieldset
                         role="radiogroup"
                         aria-labelledby="escolaridad-label"
@@ -2241,7 +2294,7 @@ export default function Registro() {
                           <GraduationCap className={`w-4 h-4 ${TONO_PASO.datos.icono}`} />
                           Escolaridad <span className="text-lqc-accent" aria-hidden="true">*</span>
                         </legend>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                           {OPCIONES_ESCOLARIDAD.map((opcion, i) => (
                             <OpcionPill
                               key={opcion}
@@ -2276,7 +2329,7 @@ export default function Registro() {
                     </div>
 
                     {/* Género. Mismo criterio que escolaridad con el campo de «Otros». */}
-                    <div className="mt-8">
+                    <div className="mt-6">
                       <fieldset
                         role="radiogroup"
                         aria-labelledby="genero-label"
@@ -2292,7 +2345,7 @@ export default function Registro() {
                           <UserCircle className={`w-4 h-4 ${TONO_PASO.datos.icono}`} />
                           Género <span className="text-lqc-accent" aria-hidden="true">*</span>
                         </legend>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                           {OPCIONES_GENERO.map((opcion, i) => (
                             <OpcionPill
                               key={opcion}
@@ -2334,7 +2387,7 @@ export default function Registro() {
                     registró sigue necesitando la CLABE y el monto para pagar. */}
                 <Reveal>
                   <div id="paso-pago" className="scroll-mt-28">
-                    <EncabezadoPaso paso="pago">Pago de Inscripción</EncabezadoPaso>
+                    <EncabezadoPaso paso="pago" instruccion="Solo paga el capitán, una vez por equipo." titulo="Pago de Inscripción" />
                     {/* Ámbar: el paso del dinero (ver TONO_PASO). */}
                     <div className={`bg-gradient-to-br from-amber-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.pago.tarjeta} rounded-2xl p-6 md:p-8`}>
                       {/* Encabezado: de qué cuenta se trata + cuánto se transfiere. */}
@@ -2361,16 +2414,36 @@ export default function Registro() {
                         </div>
                       </div>
 
-                      {/* Con el registro individual esto importa MÁS que antes, no menos:
-                          cada quien manda su formulario por separado, así que sin decirlo
-                          siete personas podrían pagar $500 cada una. */}
-                      <p className="mb-6 text-sm md:text-base text-gray-300 leading-relaxed">
-                        La inscripción es de{' '}
-                        <span className="text-white font-medium">$500 MXN por equipo</span>,{' '}
-                        <span className="text-white font-medium">no por jugador</span>: se hace{' '}
-                        <span className="text-white font-medium">un solo pago</span> por equipo y lo
-                        realiza el capitán, con el nombre del equipo como concepto.
-                      </p>
+                      {/* Los pasos, con lo que decía el párrafo de antes y nada más: un pago
+                          por equipo y no por jugador, el capitán, la cuenta de abajo y el
+                          nombre del equipo como concepto. Lo de «por equipo, no por jugador»
+                          importa MÁS con el registro individual, no menos: cada quien manda
+                          su formulario por separado, así que sin decirlo siete personas
+                          podrían pagar $500 cada una. */}
+                      <ol className="mb-6 space-y-3 text-sm md:text-base text-gray-300">
+                        {[
+                          <>
+                            Transfiere <span className="text-white font-medium">$500 MXN</span>:{' '}
+                            <span className="text-white font-medium">un solo pago por equipo</span>, no
+                            por jugador.
+                          </>,
+                          <>Usa la CLABE y los datos de la cuenta de abajo.</>,
+                          <>
+                            Escribe el <span className="text-white font-medium">nombre del equipo</span>{' '}
+                            como concepto.
+                          </>
+                        ].map((texto, i) => (
+                          <li key={i} className="flex items-start gap-3">
+                            <span
+                              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${TONO_PASO.pago.borde} ${TONO_PASO.pago.texto}`}
+                              aria-hidden="true"
+                            >
+                              {i + 1}
+                            </span>
+                            <span className="leading-relaxed">{texto}</span>
+                          </li>
+                        ))}
+                      </ol>
 
                       {/* Dato protagonista */}
                       <div className="rounded-xl bg-black/40 border border-amber-300/25 p-5 md:p-6">
@@ -2383,7 +2456,7 @@ export default function Registro() {
                       </div>
 
                       {/* Datos subordinados */}
-                      <dl className="mt-6 grid gap-5 sm:grid-cols-3">
+                      <dl className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3">
                         {datosPago.map((dato) => (
                           <div key={dato.etiqueta}>
                             <dt className="text-xs uppercase tracking-[0.2em] text-gray-400 mb-1.5">
@@ -2407,19 +2480,18 @@ export default function Registro() {
                     gradiente, mismo azulejo de icono). */}
                 <Reveal>
                   <div id="paso-enviar" className="scroll-mt-28">
-                    <EncabezadoPaso paso="enviar">Reglamento</EncabezadoPaso>
+                    {/* «registrarte» y no «enviar»: es la acción que nombra el botón de abajo,
+                        que dice «Registrarme». */}
+                    <EncabezadoPaso paso="enviar" instruccion="Léelo antes de registrarte." titulo="Reglamento" />
                     {/* Verde: Reglamento, Privacidad y el botón son el paso «Enviar». */}
                     <div className={`bg-gradient-to-br from-green-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
-                      <div className="flex items-start gap-4 mb-6">
+                      {/* El resumen, en una frase: lo que antes era título de la tarjeta
+                          («Léelo antes de registrarte») subió a la instrucción del paso. */}
+                      <div className="flex items-center gap-4 mb-6">
                         <div className="w-12 h-12 rounded-xl bg-black/40 border border-green-400/30 flex items-center justify-center shrink-0">
                           <FileText className={`w-6 h-6 ${TONO_PASO.enviar.icono}`} aria-hidden="true" />
                         </div>
                         <div>
-                          {/* «registrarte» y no «enviar»: es la acción que nombra el botón
-                              de abajo, que dice «Registrarme». */}
-                          <p className="text-lg md:text-xl font-medium text-white mb-2">
-                            Léelo antes de registrarte
-                          </p>
                           <p className="text-sm md:text-base text-gray-300 leading-relaxed">
                             El reglamento oficial define{' '}
                             <span className="text-white font-medium">quién puede jugar</span>, el{' '}
@@ -2518,7 +2590,7 @@ export default function Registro() {
                     ejerce la misma persona que está leyendo esto. */}
                 <Reveal>
                   <div>
-                    <EncabezadoPaso paso="enviar">Aviso de Privacidad</EncabezadoPaso>
+                    <EncabezadoPaso paso="enviar" instruccion="Lee cómo usamos tus datos." titulo="Aviso de Privacidad" />
                     <div className={`bg-black/40 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
                       <div className="flex items-start gap-4 mb-6">
                         <div className="w-12 h-12 rounded-xl bg-black/40 border border-green-400/30 flex items-center justify-center shrink-0">
