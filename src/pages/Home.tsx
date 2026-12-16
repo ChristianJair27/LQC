@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Twitch, Calendar, ChevronRight, UserPlus, IdCard } from 'lucide-react'
+import { ChevronRight, UserPlus, IdCard } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import Reveal from '../components/Reveal'
 import Clasificacion from '../components/Clasificacion'
@@ -10,11 +10,12 @@ import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
-import { HORARIO_TRANSMISIONES, NOMBRE_DIA } from '../lib/horarioTransmisiones'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import LogoBrillo from '../components/LogoBrillo'
 import SeccionConPausa from '../components/transmision/SeccionConPausa'
 import VisorTransmision from '../components/transmision/VisorTransmision'
+import HorarioTransmisiones from '../components/transmision/HorarioTransmisiones'
+import BotonTwitch from '../components/transmision/BotonTwitch'
 /* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
 
@@ -417,9 +418,9 @@ export default function Home() {
                   lo que lo reemplaza.
                   El CTA se OCULTA con la convocatoria cerrada, no se reetiqueta: un botón
                   primario que lleva a un cartel de «cerrado» es una promesa rota a un clic
-                  de distancia. Con esto la portada se queda sin CTA primario y el de la
-                  carta de jugador pasa a ser la única acción — es correcto, es la única
-                  que sigue siendo posible. */}
+                  de distancia. Con esto el hero se queda sin CTA primario y suben a
+                  primario los dos que siguen siendo posibles: el de la carta de jugador y,
+                  desde el 2026-12-15, el de Twitch de «Transmisión en Vivo» (BotonTwitch). */}
               {INSCRIPCIONES_ABIERTAS && (
                 <div className="flex flex-col items-center gap-3">
                   <Link
@@ -526,57 +527,12 @@ export default function Home() {
 
                 {/* Sidebar sigue similar pero más limpio */}
                 <div className="space-y-10">
-                  {/* Horario */}
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-4">
-                      <Calendar className="w-6 h-6 text-lqc-accent" aria-hidden="true" />
-                      <h3 className="text-xl font-medium">Horario de Transmisiones</h3>
-                    </div>
-                    {/* Panel de horario (2026-12-07): franjas y filo de póster, cada día como
-                        rótulo de HUD y la hora en su caja. La hora en Inter con `tabular-nums`:
-                        el 0 de Orbitron lleva barra y a este tamaño se lee «Ø». */}
-                    <div className="relative overflow-hidden rounded-2xl border border-lqc-accent/15 bg-black/30 p-6 backdrop-blur-sm">
-                      <div aria-hidden="true">
-                        <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,102,255,0.07)_22px,rgba(0,102,255,0.07)_24px)]" />
-                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent" />
-                      </div>
-                      <div className="relative space-y-4">
-                        {/* Los datos salen de HORARIO_TRANSMISIONES (src/lib/horarioTransmisiones.ts),
-                            la misma fuente que usa el visor «Fuera de línea». */}
-                        {HORARIO_TRANSMISIONES.map((schedule, i) => (
-                          <div key={i} className="flex justify-between items-center gap-4 py-2 border-b border-white/5 last:border-0">
-                            <div className="flex items-center gap-3">
-                              <span className="h-2 w-2 shrink-0 rotate-45 bg-lqc-accent shadow-[0_0_10px_rgba(0,212,255,0.6)]" aria-hidden="true" />
-                              <div>
-                                <div className="font-heading text-sm font-bold uppercase tracking-[0.12em] text-white">{NOMBRE_DIA[schedule.dia]}</div>
-                                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">{schedule.tipo}</div>
-                              </div>
-                            </div>
-                            <div className="shrink-0 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-sm font-medium tabular-nums text-gray-200">{schedule.inicio} - {schedule.fin}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Ir al canal. Pasó de primario a SECUNDARIO: llevaba el gradiente del canon
-                      —el que marca la acción principal de una pantalla— siendo el único CTA de
-                      la portada, así que la acción más destacada del sitio mandaba a Twitch en
-                      vez de al registro. Sigue acá y sigue siendo útil; lo que cambia es la
-                      jerarquía. */}
-                  <div>
-                    <a
-                      href={`https://www.twitch.tv/${twitchChannel}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Ir al canal de Twitch de LQC (abre en pestaña nueva)"
-                      className={`${CLASE_CTA_SECUNDARIO} w-full`}
-                    >
-                      <Twitch className="w-5 h-5 shrink-0" aria-hidden="true" />
-                      Ir al canal de Twitch
-                      <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    </a>
-                  </div>
+                  {/* Panel de horario y botón al canal, cada uno en su archivo desde el
+                      2026-12-15 (src/components/transmision/). El horario sale de
+                      src/lib/horarioTransmisiones.ts; el botón lee `streamStatus` para su texto
+                      y la convocatoria para su jerarquía. */}
+                  <HorarioTransmisiones />
+                  <BotonTwitch estado={streamStatus} canal={twitchChannel} />
                 </div>
               </div>
             </div>

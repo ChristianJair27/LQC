@@ -897,6 +897,39 @@
   .transmision-cursor {
     animation: transmision-cursor 1.1s steps(1, end) infinite;
   }
+
+  /* BARRIDO DE LUZ de un botón (2026-12-15; hoy solo el de Twitch, BotonTwitch.tsx). Una franja
+     que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado. Solo
+     `transform`, y solo en aparatos con hover: en un teléfono el «hover» queda pegado después
+     del toque y la franja se vería trabada a mitad de camino.
+     · `isolation: isolate` + `z-index: -1`: la franja queda ENCIMA del fondo del botón y
+       DEBAJO del texto y los íconos. Sin el contexto propio se iría detrás de la página.
+     · Reposo: fuera de la caja por la izquierda (`-120%`), invisible por el `overflow-hidden`.
+       La vuelta no tiene transición —salta de +120 % a −120 %, los dos fuera de la caja—, así
+       que no se ve volver. Con movimiento reducido la manta deja la transición en 0.01ms: la
+       franja salta al otro lado sin verse, que es su reposo. */
+  .boton-barrido {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .boton-barrido-luz {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+
+  @media (hover: hover) {
+    .boton-barrido:hover .boton-barrido-luz,
+    .boton-barrido:focus-visible .boton-barrido-luz {
+      transform: translateX(120%);
+      transition: transform 0.7s ease;
+    }
+  }
 }
 
 @keyframes transmision-escaneo {

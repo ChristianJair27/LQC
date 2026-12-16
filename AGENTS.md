@@ -864,6 +864,13 @@ azul, que solo anima opacidad), `transmision-vivo-respira` (latido de las «L» 
 es `<SeccionConPausa>`: con `data-fuera-de-pantalla` puesto, una regla sin capa de index.css
 pausa toda animación de adentro. **Animación infinita nueva en una sección: o va dentro de una
 `<SeccionConPausa>`, o explica por qué no.**
+**El horario de transmisiones vive en `src/lib/horarioTransmisiones.ts`** (`HORARIO_TRANSMISIONES`,
+`dia` con la convención de `getDay()`, horas de Querétaro). Lo leen el panel
+(`HorarioTransmisiones.tsx`) y la «Próxima transmisión» del visor; la hora sale de `useHoraLocal`
+(Intl, America/Mexico_City, quieto con la pestaña oculta). **Si el horario deja de estar
+vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
+El botón al canal (`BotonTwitch.tsx`) es primario con la convocatoria cerrada y secundario con
+ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
