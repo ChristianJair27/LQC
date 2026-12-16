@@ -20,3 +20,4 @@
 - [Detalles de TiraHud](project_tira-hud-detalles.md) — adornos laterales sin descentrar (grilla 1fr auto 1fr), «:» que parpadea, pausa con IO propio.
 - [Hover del campeón](project_hover-campeon.md) — transform dentro de background-clip:text desaparece; vaivén pausado, no quitado; kerning de Orbitron.
 - [Leer el JSON completo](feedback_leer-json-completo.md) — antes de afirmar qué trae una API, imprimir el objeto entero (error con teams[].logoUrl).
+- [Bloque compacto HUD](project_bloque-compacto-hud.md) — `.hud-chaflan`/`.boton-hud` genéricos, Líder sin «1», tope +15 % de alto en TODOS los casos, oklch.
