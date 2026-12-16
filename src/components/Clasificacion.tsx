@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
 import LogoEquipo from './LogoEquipo'
 
@@ -369,6 +371,126 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
 /*  Variante compacta (Home)                                           */
 /* ------------------------------------------------------------------ */
 
+/* PIEZAS HUD DEL BLOQUE COMPACTO (2026-12-16). Hasta esa fecha el bloque decía varias cosas a
+   texto suelto —«4 equipos en la punta», los «18 pts · 4 equipos», la leyenda del pie— y su
+   enlace era una pastilla genérica. Ahora habla el idioma de «Transmisión en Vivo» y de la
+   tira de datos: rótulos en mono con el rombo de la marca, cajas con dos esquinas en chaflán
+   (la MISMA pieza que el botón de Twitch: `.hud-chaflan*` en index.css, bloque «BOTÓN DE
+   TWITCH») y un botón HUD. Solo presentación: los datos y su orden salen de la lógica de
+   arriba, intacta. Sin animaciones continuas: lo único que se mueve es el botón, al pasar el
+   mouse, con el foco o al apretarlo. */
+
+/* Rótulo de sección dentro del bloque: el rombo de la marca y el texto en mono, caja alta.
+   El rombo va `aria-hidden`; el texto se lee como antes. */
+function Rotulo({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <p
+      className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-accent ${className}`}
+    >
+      <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-lqc-accent" aria-hidden="true" />
+      {children}
+    </p>
+  )
+}
+
+/* Caja con dos esquinas en chaflán: el anillo del borde, el relleno —con lo decorativo que
+   vaya recortado por el mismo chaflán— y el contenido encima. Los fondos van en clases
+   ENTERAS que pasa quien la usa (Tailwind solo genera las que encuentra escritas). */
+function CajaChaflan({
+  tamano,
+  borde,
+  relleno,
+  decorado,
+  className = '',
+  children
+}: {
+  tamano: 'chico' | 'medio'
+  borde: string
+  relleno: string
+  decorado?: ReactNode
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={`hud-chaflan ${tamano === 'chico' ? 'hud-chaflan-chico' : 'hud-chaflan-medio'} relative ${className}`}>
+      <span className={`hud-chaflan-borde ${borde}`} aria-hidden="true" />
+      <span className={`hud-chaflan-relleno ${relleno}`} aria-hidden="true">
+        {decorado}
+      </span>
+      <div className="relative">{children}</div>
+    </div>
+  )
+}
+
+/* LA CAJA «EN LA PUNTA», junto al marcador grande y dentro de su mismo panel —al lado en el
+   teléfono, debajo desde md—: es la segunda mitad de ese dato (cuántos tienen ese puntaje),
+   así que comparte panel y cian, y no flota aparte. Baja a propósito (2026-12-16): el bloque
+   no debe crecer más del 15 % contra el de texto suelto. Fondo tintado de cian, borde que se
+   apaga hacia abajo y un tic de acento arriba a la izquierda, pegado al chaflán.
+   · 2 o más: el número grande y «EQUIPOS EN LA PUNTA». Con 8 o menos, un rombo por equipo
+     (`aria-hidden`: el número ya lo dice). Con más de 8 —el modo `resumir`— sin rombos: doce
+     rombos serían otra vez la lista que ese modo existe para no mostrar.
+   · 1: «LÍDER» solo, SIN el «1». El número no suma nada que la palabra no diga —un líder es
+     uno—, y un «1» suelto debajo de «27 pts» se lee como un puesto («1.º») o como otro
+     puntaje. La palabra va en la tipografía del número para que la caja pese lo mismo.
+   La lectura es LITERALMENTE la de antes —«4 equipos en la punta» o «Líder»— porque va en
+   un `sr-only` aparte y lo visual es `aria-hidden`: Chromium expone el texto con su
+   `text-transform`, y sin esto el lector recibía «EQUIPOS EN LA PUNTA» partido del «4». */
+function CajaPunta({ cantidad, resumir }: { cantidad: number; resumir: boolean }) {
+  return (
+    <CajaChaflan
+      tamano="medio"
+      borde="bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15"
+      relleno="bg-lqc-accent/[0.08]"
+      decorado={<span className="absolute left-0 top-0 h-0.5 w-12 bg-lqc-accent" />}
+      className="max-w-[10rem] text-left md:mt-3 md:max-w-none"
+    >
+      <p className="sr-only">
+        {cantidad === 1 ? 'Líder' : `${contar(cantidad, 'equipo', 'equipos')} en la punta`}
+      </p>
+      {cantidad === 1 ? (
+        <p
+          className="px-3.5 py-2 font-heading text-lg font-black uppercase leading-none tracking-[0.12em] text-white"
+          aria-hidden="true"
+        >
+          Líder
+        </p>
+      ) : (
+        <p className="flex items-center gap-2.5 px-3 py-1.5" aria-hidden="true">
+          <span className="font-heading text-2xl font-black leading-none tabular-nums text-white">
+            {cantidad}
+          </span>{' '}
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase leading-tight tracking-[0.12em] text-lqc-accent">
+              equipos en la punta
+            </span>
+            {!resumir && (
+              <span className="flex flex-wrap gap-1.5">
+                {Array.from({ length: cantidad }, (_, i) => (
+                  <span key={i} className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" />
+                ))}
+              </span>
+            )}
+          </span>
+        </p>
+      )}
+    </CajaChaflan>
+  )
+}
+
+/* Una etiqueta de la leyenda del pie: la abreviatura en su cajita de cian y lo que significa
+   al lado. Va dentro de un contenedor `aria-hidden`, como la leyenda de antes. */
+function Etiqueta({ sigla, children }: { sigla: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-stretch overflow-hidden rounded-sm border border-white/10 bg-black/40 text-xs">
+      <span className="flex items-center bg-lqc-accent/15 px-1.5 font-mono text-[11px] font-medium tracking-wider text-lqc-accent">
+        {sigla}
+      </span>
+      <span className="px-2 py-0.5 text-gray-300">{children}</span>
+    </span>
+  )
+}
+
 function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
   const marcadas = marcarFilas(standings)
   /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas». Hoy son
@@ -409,22 +531,22 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
             la que más se ve es esta. El récord de cada uno está a la derecha de su nombre.
             Ni corona ni trofeo: al cierre del split el campeón puede no estar en este grupo,
             y el bloque del campeón está justo arriba. */}
-        <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 p-6 text-center md:border-b-0 md:border-r md:p-8 md:text-left">
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-lqc-accent">
-            Puntaje más alto
-          </p>
-          <p className="font-heading font-black leading-none text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]">
-            <span className="text-6xl tabular-nums md:text-7xl">{puntos}</span>
-            <span className="ml-2 text-xl text-gray-300">pts</span>
-          </p>
-          <p className="mt-1 text-sm text-gray-200">
-            {punteros.length === 1
-              ? 'Líder'
-              : `${contar(punteros.length, 'equipo', 'equipos')} en la punta`}
-          </p>
+        <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 px-6 py-5 text-center md:border-b-0 md:border-r md:px-8 md:py-6 md:text-left">
+          <Rotulo className="justify-center md:justify-start">Puntaje más alto</Rotulo>
+          {/* En el teléfono el número y la caja van lado a lado, como un marcador: apilados
+              sumaban casi 50 px de alto. Si no entran (un puntaje de tres cifras en una
+              pantalla angosta), `flex-wrap` baja la caja: nunca hay scroll horizontal. Desde
+              md la columna es angosta y vuelven a apilarse. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:block">
+            <p className="shrink-0 font-heading font-black leading-none text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]">
+              <span className="text-6xl tabular-nums md:text-7xl">{puntos}</span>
+              <span className="ml-2 text-xl text-gray-300">pts</span>
+            </p>
+            <CajaPunta cantidad={punteros.length} resumir={resumir} />
+          </div>
         </div>
 
-        <div className="p-6 md:p-8">
+        <div className="px-6 py-5 md:px-8 md:py-6">
           {/* Pasado el tope NO se nombra a nadie: cualquier subconjunto sería un recorte
               arbitrario dentro del empate, que es justo lo que este bloque existe para no
               hacer. Queda el marcador de la izquierda —que ya dice cuántos son y con
@@ -432,12 +554,17 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
           {resumir ? null : (
             <>
               {/* Rótulos de columna: sin ellos «9-2» es un número suelto. `aria-hidden`
-                  porque cada récord ya trae su lectura larga en `sr-only`. */}
+                  porque cada récord ya trae su lectura larga en `sr-only`. Desde el
+                  2026-12-16 son una cabecera de tabla HUD: el rombo de la marca y una línea de
+                  base, en vez de dos palabras sueltas. */}
               <div
-                className="mb-2 flex justify-between font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300"
+                className="mb-2 flex items-center justify-between border-b border-lqc-accent/15 pb-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300"
                 aria-hidden="true"
               >
-                <span>Equipo</span>
+                <span className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent/70" />
+                  Equipo
+                </span>
                 <span>V-D</span>
               </div>
               <ul className="space-y-2">
@@ -464,46 +591,101 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
           )}
 
           {resto > 0 && (
-            <div className={resumir ? '' : 'mt-6'}>
-              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300">
-                Le siguen
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {escalones.map((e) => (
-                  <li
-                    key={e.puntos}
-                    className="rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 text-xs text-gray-300"
-                  >
-                    <span className="font-heading font-bold text-white">{e.puntos}</span> pts ·{' '}
-                    {contar(e.equipos, 'equipo', 'equipos')}
-                  </li>
-                ))}
+            <div className={resumir ? '' : 'mt-5'}>
+              <Rotulo>Le siguen</Rotulo>
+              {/* Cada escalón es una caja: los puntos grandes, cuántos equipos debajo y una
+                  barra fina con su proporción contra el puntaje más alto (decorativa). La
+                  caja se lee con la MISMA frase de antes, «18 pts · 4 equipos», en `sr-only`;
+                  lo visual va `aria-hidden` para que no se lea dos veces ni partido.
+                  La barra no divide por cero: con el puntaje más alto en 0 —todos en 0-1, que
+                  puede pasar— mide 0, igual que un escalón de 0 pts; y se acota a [0, 1] por
+                  si algún día llegan puntos negativos (una sanción).
+                  Cuatro por fila en el teléfono desde 360 px y, desde sm, columnas automáticas
+                  de 5,25rem (cinco en una fila a 768 y a 1440): con tres por fila, cuatro
+                  escalones abrían una segunda fila casi vacía y el bloque crecía más del 15 %
+                  (2026-12-16). Por debajo de 360 px, TRES por fila: a 320 cada caja tiene ~44 px
+                  por dentro y «12 equipos» (53 px) se salía del borde.
+                  Por eso también «N equipos» va en Inter minúscula y sin cortar: en JetBrains
+                  Mono caja alta «10 EQUIPOS» mide 70 px y la caja tiene 57 por dentro a 375.
+                  Los puntos van en Inter y no en Orbitron: el 0 de Orbitron lleva barra y a este
+                  tamaño se lee «Ø» (un escalón de 0 pts existe). Orbitron queda para las cifras
+                  grandes del marcador. */}
+              <ul className="mt-2 grid grid-cols-3 gap-1.5 min-[360px]:grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] sm:gap-2">
+                {escalones.map((e) => {
+                  const fraccion =
+                    puntos > 0 && Number.isFinite(e.puntos / puntos)
+                      ? Math.min(1, Math.max(0, e.puntos / puntos))
+                      : 0
+                  return (
+                    <li key={e.puntos}>
+                      <CajaChaflan
+                        tamano="chico"
+                        borde="bg-white/15"
+                        relleno="bg-black/35"
+                        decorado={
+                          <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+                            <span
+                              className="block h-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
+                              style={{ width: `${fraccion * 100}%` }}
+                            />
+                          </span>
+                        }
+                      >
+                        <span className="sr-only">
+                          {e.puntos} pts · {contar(e.equipos, 'equipo', 'equipos')}
+                        </span>
+                        <span className="block px-1.5 pb-1.5 pt-1 sm:px-2" aria-hidden="true">
+                          <span className="block leading-none">
+                            <span className="text-lg font-bold tabular-nums text-white">
+                              {e.puntos}
+                            </span>
+                            <span className="ml-1 text-xs text-gray-300">pts</span>
+                          </span>
+                          <span className="mt-0.5 block whitespace-nowrap text-xs leading-tight text-gray-300">
+                            {contar(e.equipos, 'equipo', 'equipos')}
+                          </span>
+                        </span>
+                      </CajaChaflan>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-white/10 bg-black/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
-        {/* Qué mide cada cosa, dicho con palabras. `aria-hidden` porque los récords ya se
-            leen completos («9 victorias, 2 derrotas»). */}
-        <p className="text-xs text-gray-300" aria-hidden="true">
-          V-D: victorias y derrotas · pts: puntos
+      <div className="flex flex-col gap-2.5 border-t border-white/10 bg-black/30 px-6 py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
+        {/* Qué mide cada cosa, en dos etiquetas: la abreviatura y su significado. `aria-hidden`
+            porque los récords ya se leen completos («9 victorias, 2 derrotas»). */}
+        <p className="flex flex-wrap items-center gap-2" aria-hidden="true">
+          <Etiqueta sigla="V-D">victorias y derrotas</Etiqueta>
+          <Etiqueta sigla="PTS">puntos</Etiqueta>
         </p>
-        {/* Secundario, no CTA: la acción primaria de la portada no es esta. Es un <a>:
-            `text-gray-200` pisa el color base de los enlaces, `after:hidden` la barra de
-            `a::after`, y el anillo de foco va explícito. */}
+        {/* BOTÓN HUD, secundario: la acción primaria de la portada no es esta, así que va con
+            relleno oscuro translúcido y solo el borde en color, como el de Twitch en su
+            variante secundaria (mismas capas: anillo, relleno y contenido; ver BotonTwitch.tsx).
+            En hover con mouse y en foco de teclado el borde se enciende en cian y el chevron se
+            corre 4 px; al apretar, `scale(0.98)`. Todo eso vive en index.css (`.boton-hud`),
+            con el hover dentro de `(hover: hover) and (pointer: fine)`.
+            `min-h-[44px]` en px y no `min-h-11`: con la raíz de 14 px del teléfono, 2,75 rem
+            dan 38,5 px, debajo del objetivo táctil de 44. Sin `aria-label`: el nombre es el
+            texto visible. Es un <a>: `text-gray-100` pisa el color base de los enlaces,
+            `after:hidden` la barra de `a::after`, y el anillo de foco va explícito (no se
+            recorta: el `clip-path` está en las capas, no en el <a>). */}
         <Link
           to="/torneos"
-          className="after:hidden group/tabla inline-flex items-center justify-center gap-2 self-start rounded-xl border border-lqc-accent/30 bg-black/40 px-4 py-2 text-sm font-medium text-gray-200 transition-colors duration-300 hover:border-lqc-accent/60 hover:bg-lqc-900/60 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:self-auto"
+          className="boton-hud hud-chaflan hud-chaflan-medio relative inline-flex min-h-[44px] items-center justify-center gap-2 self-start px-5 py-2.5 text-sm font-medium text-gray-100 [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:self-auto"
         >
-          Ver clasificación completa
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-300 group-hover/tabla:translate-x-1"
-          >
-            →
+          <span className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 to-lqc-500/50" aria-hidden="true">
+            <span className="hud-chaflan-luz bg-lqc-accent" />
           </span>
+          <span
+            className="hud-chaflan-relleno bg-gradient-to-r from-lqc-800/60 via-lqc-900/60 to-black/40"
+            aria-hidden="true"
+          />
+          <span className="relative">Ver clasificación completa</span>
+          <ChevronRight className="boton-hud-flecha relative h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
         </Link>
       </div>
     </div>

@@ -1193,19 +1193,46 @@
        animar, no al último fotograma).
      · `:active` con `scale(0.98)` FUERA de la media de hover: es la respuesta al toque en un
        teléfono, y con mouse también se siente. Las transiciones nombran sus propiedades: la
-       base `a { transition: all 0.3s }` animaría también el anillo de foco y el color. */
-  .boton-twitch {
+       base `a { transition: all 0.3s }` animaría también el anillo de foco y el color.
+
+     EL MISMO CHAFLÁN, FUERA DEL BOTÓN DE TWITCH (2026-12-16). El bloque compacto de la
+     clasificación de la portada (`BloqueCompacto`, Clasificacion.tsx) usa esta misma pieza en
+     su caja «en la punta», en los escalones de «Le siguen» y en su botón «Ver clasificación
+     completa». Por eso cada regla de abajo lleva también un nombre genérico, en la misma lista
+     de selectores, y NO una copia: si el anillo se corrige, se corrige para todos.
+     · `.hud-chaflan` (contenedor, define las variables) + `.hud-chaflan-borde` (anillo) +
+       `.hud-chaflan-relleno` (fondo) + `.hud-chaflan-luz` (borde cian que se enciende).
+     · `.hud-chaflan-chico` / `.hud-chaflan-medio`: el cateto en 6 y 10 px, para cajas chicas.
+       Van DESPUÉS de `.hud-chaflan` en la misma capa, así que le ganan.
+     · `.boton-hud` + `.boton-hud-flecha`: lo que hace de la caja un botón (`:active`, flecha y
+       borde encendido en hover con mouse y en foco de teclado), igual que el de Twitch. */
+  .boton-twitch,
+  .hud-chaflan {
     --chaflan: 14px;
     --chaflan-borde: calc(var(--chaflan) + 0.4142px);
     --chaflan-relleno: calc(var(--chaflan) - 0.5858px);
+  }
+
+  .hud-chaflan-chico {
+    --chaflan: 6px;
+  }
+
+  .hud-chaflan-medio {
+    --chaflan: 10px;
+  }
+
+  .boton-twitch,
+  .boton-hud {
     transition: transform 0.15s ease;
   }
 
-  .boton-twitch:active {
+  .boton-twitch:active,
+  .boton-hud:active {
     transform: scale(0.98);
   }
 
-  .boton-twitch-borde {
+  .boton-twitch-borde,
+  .hud-chaflan-borde {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -1228,14 +1255,16 @@
     );
   }
 
-  .boton-twitch-borde-luz {
+  .boton-twitch-borde-luz,
+  .hud-chaflan-luz {
     position: absolute;
     inset: 0;
     opacity: 0;
     transition: opacity 0.3s ease;
   }
 
-  .boton-twitch-relleno {
+  .boton-twitch-relleno,
+  .hud-chaflan-relleno {
     position: absolute;
     inset: 1px;
     pointer-events: none;
@@ -1249,7 +1278,8 @@
     );
   }
 
-  .boton-twitch-flecha {
+  .boton-twitch-flecha,
+  .boton-hud-flecha {
     transition: transform 0.25s ease;
   }
 
@@ -1259,29 +1289,41 @@
   }
 
   /* Foco de teclado: fuera de la media de hover, por lo mismo que el barrido. */
-  .boton-twitch:focus-visible .boton-twitch-borde-luz {
+  .boton-twitch:focus-visible .boton-twitch-borde-luz,
+  .boton-hud:focus-visible .hud-chaflan-luz {
     opacity: 1;
   }
 
-  .boton-twitch:focus-visible .boton-twitch-flecha {
+  .boton-twitch:focus-visible .boton-twitch-flecha,
+  .boton-hud:focus-visible .boton-hud-flecha {
     transform: translateX(4px);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .boton-twitch:hover .boton-twitch-borde-luz {
+    .boton-twitch:hover .boton-twitch-borde-luz,
+    .boton-hud:hover .hud-chaflan-luz {
       opacity: 1;
     }
 
-    .boton-twitch:hover .boton-twitch-flecha {
+    .boton-twitch:hover .boton-twitch-flecha,
+    .boton-hud:hover .boton-hud-flecha {
       transform: translateX(4px);
     }
   }
 
   /* COLORES FORZADOS (alto contraste de Windows): el modo borra los fondos en degradado, así
      que el borde y el relleno desaparecen y el botón quedaría como texto suelto. Un borde real
-     en el color de sistema de los enlaces le devuelve la forma (rectangular: es lo que hay). */
+     en el color de sistema de los enlaces le devuelve la forma (rectangular: es lo que hay).
+     Las cajas `.hud-chaflan` que no son botón, lo mismo en el color del texto. */
   @media (forced-colors: active) {
-    .boton-twitch {
+    .hud-chaflan {
+      border: 1px solid CanvasText;
+    }
+
+    /* `.boton-hud` también es `.hud-chaflan`: gana LinkText porque esta regla va DESPUÉS,
+       con la misma especificidad. No invertir el orden. */
+    .boton-twitch,
+    .boton-hud {
       border: 1px solid LinkText;
     }
   }
@@ -1789,6 +1831,13 @@ iframe:hover {
      manta solo las acelera: quedarían como un salto de golpe. Ver «HOVER DEL CAMPEÓN». */
   .campeon-emblema,
   .campeon-monograma {
+    transform: none;
+  }
+
+  /* Botón HUD de «Ver clasificación completa»: el chevron no se corre y el botón no se achica
+     al apretarlo; el reposo, declarado. El botón de Twitch queda como estaba. */
+  .boton-hud:active,
+  .boton-hud-flecha {
     transform: none;
   }
 }
