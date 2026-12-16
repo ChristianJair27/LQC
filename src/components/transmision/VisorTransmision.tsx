@@ -270,6 +270,8 @@ export default function VisorTransmision({ estado, canal }: { estado: EstadoStre
             · El IDIOMA a la derecha: una cajita con `Languages`, «ES» en mono y «Español» al
               lado desde `sm`. En teléfono queda solo la cajita y «ES»: a 320 px el pie tiene
               unos 243 px útiles y la palabra entera empujaba al nombre del canal a dos renglones.
+            · Por lo mismo, el círculo del icono de Twitch baja a `h-10 w-10` en teléfono
+              (`sm:h-12`): sin esos 8 px «LQROC» y «OFICIAL» no entran en una fila a 320 px.
             ACCESIBILIDAD: lo visible de las dos etiquetas va `aria-hidden` y el lector recibe la
             frase completa en un `sr-only` («Canal oficial», «Idioma: español»): «OFICIAL» suelto
             o «ES» no dicen nada fuera de contexto, y así el lector oye lo mismo en todos los

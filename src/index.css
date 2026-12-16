@@ -903,13 +903,15 @@
      Solo `transform`. Dos piezas:
      · `.boton-barrido` va en el elemento que recibe el hover y el foco (el <a>). Ya NO recorta:
        desde que el botón de Twitch tiene chaflán, quien recorta la franja es la capa del
-       relleno, con su `clip-path`, y un `overflow: hidden` en el <a> le cortaba la sombra.
+       relleno, con su `clip-path`, y el `overflow: hidden` del <a> sobraba.
        Quien use el barrido en otro botón tiene que darle a la franja un contenedor que la
        recorte (`overflow-hidden` o `clip-path`).
      · `.boton-barrido-luz`, la franja, con `z-index: -1`: queda ENCIMA del fondo de su
        contenedor y DEBAJO del texto y los íconos. Hace falta que el contenedor sea un contexto
        de apilamiento: el `clip-path` ya lo crea, y el `isolation` del <a> cubre el caso de un
-       contenedor que solo tenga `overflow-hidden`. Sin eso se iría detrás de la página.
+       contenedor `relative overflow-hidden` SIN fondo propio (el fondo, en el <a>): si el fondo
+       estuviera en ese contenedor, la franja se pintaría debajo de él. Sin contexto alguno se
+       iría detrás de la página.
      · Reposo: fuera de la caja por la izquierda (`-120%`), invisible por el recorte. La vuelta
        no tiene transición —salta de +120 % a −120 %, los dos fuera de la caja—, así que no se
        ve volver. Con movimiento reducido la manta deja la transición en 0.01ms: la franja
@@ -1050,6 +1052,15 @@
 
     .boton-twitch:hover .boton-twitch-flecha {
       transform: translateX(4px);
+    }
+  }
+
+  /* COLORES FORZADOS (alto contraste de Windows): el modo borra los fondos en degradado, así
+     que el borde y el relleno desaparecen y el botón quedaría como texto suelto. Un borde real
+     en el color de sistema de los enlaces le devuelve la forma (rectangular: es lo que hay). */
+  @media (forced-colors: active) {
+    .boton-twitch {
+      border: 1px solid LinkText;
     }
   }
 }

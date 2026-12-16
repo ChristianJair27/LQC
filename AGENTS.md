@@ -870,8 +870,8 @@ es de una vuelta y congelado dejaría invisible una rama montada fuera de pantal
 (`HorarioTransmisiones.tsx`) y la «Próxima transmisión» del visor; la hora sale de `useHoraLocal`
 (Intl, America/Mexico_City, quieto con la pestaña oculta). **Si el horario deja de estar
 vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
-El botón al canal (`BotonTwitch.tsx`) es primario con la convocatoria cerrada y secundario con
-ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
+El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
+primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
@@ -1656,6 +1656,10 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   `hover:from-lqc-600 hover:to-lqc-400`. Para un CTA con forma de botón que sea `<a>` o
   `<Link>`, usar `CLASE_CTA_PRIMARIO` / `CLASE_CTA_SECUNDARIO` de
   `src/components/clasesCta.ts` (Home, Torneos, Acerca y la 404): no copiar la cadena.
+  **Excepción a propósito: `BotonTwitch.tsx`** (Home, «Transmisión en Vivo»), con diseño HUD
+  propio (chaflán, hexágono, subtítulo; index.css, bloque «BOTÓN DE TWITCH»). Su relleno
+  primario va `lqc-700 → lqc-600` y no a `lqc-500` porque el subtítulo `lqc-50` sobre
+  `lqc-500` da 4,2:1. No «arreglarlo» de vuelta a `CLASE_CTA_PRIMARIO`.
 - **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
   2026-12-11). Lo usan las siete páginas interiores: Torneos y Acerca (con `logos`), Galería,
   Contacto, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;

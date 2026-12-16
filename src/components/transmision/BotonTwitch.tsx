@@ -81,7 +81,7 @@ export default function BotonTwitch({ estado, canal }: { estado: EstadoStream; c
           ? 'Ver en vivo ahora en el canal de Twitch de LQC (abre en pestaña nueva)'
           : 'Ir al canal de Twitch de LQC (abre en pestaña nueva)'
       }
-      className={`boton-twitch boton-barrido relative flex min-h-16 w-full items-center gap-3 px-4 py-3 after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black ${VARIANTE.enlace}`}
+      className={`boton-twitch boton-barrido relative flex [-webkit-tap-highlight-color:transparent] min-h-16 w-full items-center gap-3 px-4 py-3 after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black ${VARIANTE.enlace}`}
     >
       <span className="boton-twitch-borde bg-gradient-to-br from-lqc-accent to-lqc-500" aria-hidden="true">
         {/* El borde encendido: cian liso que aparece con opacidad en hover y foco. */}
