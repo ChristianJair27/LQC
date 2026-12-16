@@ -778,6 +778,197 @@
     animation: emblema-giro 10s linear infinite;
   }
 
+  /* HOVER DEL CAMPEÓN (2026-12-16, `BloqueCampeon` en Campeon.tsx). Al pasar el mouse por la
+     tarjeta, o con el foco de teclado adentro, la paleta pasa del cian del sitio al acento del
+     equipo, el nombre hace una onda y destella, el emblema crece y la medalla rebota, el
+     monograma se corre y suben rombos. En REPOSO la tarjeta es la de siempre: cada capa nueva
+     arranca invisible o en su lugar de siempre.
+
+     EL ESTADO ES UNA VARIABLE. `.campeon-tarjeta` en hover o con foco adentro define
+     `--campeon-on: 1` y los NOMBRES de las animaciones que solo corren en ese estado; cada capa
+     lee esas variables. Sin el estado, `--campeon-on` cae en 0 y cada `animation-name` en
+     `none`. Así el estado se escribe UNA vez por disparador —y hay dos, que no pueden ir en el
+     mismo selector—, en vez de repetir cada regla:
+     · `:focus-within`, FUERA de toda media: el teclado existe también en táctiles;
+     · `:hover`, SOLO con `(hover: hover) and (pointer: fine)`, un mouse de verdad. La variante
+       `group-hover:` de Tailwind 4 trae solo `(hover: hover)`, y hay táctiles que lo dicen; en
+       un teléfono el hover queda pegado después del toque.
+     Cuando el nombre de la animación pasa de `none` a uno de verdad, la animación arranca de
+     cero: por eso la onda, el destello y el rebote se repiten en cada entrada.
+
+     QUÉ CRUZA CON QUÉ. Todo es `opacity` o `transform`; nada anima un color, un `filter` ni una
+     sombra (los que hay son estáticos):
+     · `.campeon-capa-acento` (0 → 1 en 400 ms): franjas del decorado en acento, halo de acento
+       del emblema, borde al 60 % y la copia blanco → acento del nombre.
+     · `.campeon-vaiven`, un hijo de cada una: el VAIVÉN, 1 ↔ 0,25 cada 2,4 s, que deja ver lo
+       de abajo (las franjas azules, el borde al 25 %, el nombre blanco con su barrido cian). La
+       primera vez arranca cuando terminó el fundido o la onda, lo que sea más tarde, y empieza
+       en 1: no hay salto.
+       POR QUÉ EN OTRO ELEMENTO Y PAUSADO EN VEZ DE QUITADO. Con fundido y vaivén en el mismo
+       elemento, al salir Chrome no hacía el fundido de vuelta: medido, la capa caía de 0,97 a
+       0 en el acto. Una animación que se quita no le deja a la transición desde dónde partir.
+       Partido en dos, el padre funde y el hijo late; y el vaivén no se quita al salir, se
+       PAUSA (`animation-play-state` por variable): se queda quieto donde estaba y el padre lo
+       apaga suave. Al volver sigue desde ahí. Pausado no gasta nada, así que no es una
+       animación infinita que corra sin hover.
+     · `.emblema-halo` (el halo AZUL propio del emblema) hace lo inverso, 1 → 0: el de acento lo
+       reemplaza en vez de sumarse, porque un acento cálido sobre ese azul tira a morado. Solo
+       con acento propio (`.campeon-con-acento`).
+     · `.campeon-monograma-fuerte`: el contorno del monograma pasa de 12 % a ~25 % (ver el JSX).
+     · Con el cian de respaldo NO se montan las capas de acento, y el halo azul no se apaga:
+       ningún color cambia. Onda, destello, emblema, monograma y rombos siguen igual.
+
+     EL NOMBRE Y LA ONDA. Una letra con `transform` dentro de un texto recortado a un degradado
+     no se pinta, así que la onda va en una capa aparte (`.campeon-onda`, el porqué completo en
+     `NombreCampeon`). Mientras dura la onda —`--campeon-onda-total`, que calcula el componente—
+     esa capa se muestra y el texto corrido (`.campeon-plano`) se oculta, con dos animaciones de
+     la misma duración que arrancan juntas. Al terminar, cada una vuelve a su estilo sin
+     animar: la onda invisible y el texto corrido visible.
+     Las letras: 500 ms cada una, 25 ms de retraso por letra (`--i`). Esos dos números están
+     también en Campeon.tsx (`DURACION_LETRA_MS`, `RETRASO_LETRA_MS`), que con ellos calcula la
+     duración de la onda entera.
+
+     REDUCIR MOVIMIENTO. La manta del final del archivo deja cada animación en 0.01ms y una
+     vuelta, y sin `fill-mode` cada capa vuelve a su estilo SIN animar, que es su reposo: la
+     onda invisible (y el texto corrido, visible), el destello y los rombos invisibles, las
+     capas de acento en su valor de estado —el vaivén no corre—. El fundido de color queda
+     directo, que está bien: es un cambio de estado. El crecimiento del emblema y el desliz del
+     monograma son transiciones de `transform`: esas se APAGAN en el bloque de movimiento
+     reducido (un salto de 12 px de golpe también es movimiento).
+
+     TÁCTIL. Un solo efecto breve: el emblema crece mientras el dedo apoya (`:active`). El resto
+     no, porque sin mouse no hay «durante el hover». */
+  .campeon-tarjeta:focus-within {
+    --campeon-on: 1;
+    --campeon-vaiven-estado: running;
+    --campeon-anim-ocultar: campeon-ocultar;
+    --campeon-anim-mostrar: campeon-mostrar;
+    --campeon-anim-onda: campeon-onda;
+    --campeon-anim-destello: campeon-destello;
+    --campeon-anim-rebote: campeon-rebote;
+    --campeon-anim-rombo: campeon-rombo;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .campeon-tarjeta:hover {
+      --campeon-on: 1;
+      --campeon-vaiven-estado: running;
+      --campeon-anim-ocultar: campeon-ocultar;
+      --campeon-anim-mostrar: campeon-mostrar;
+      --campeon-anim-onda: campeon-onda;
+      --campeon-anim-destello: campeon-destello;
+      --campeon-anim-rebote: campeon-rebote;
+      --campeon-anim-rombo: campeon-rombo;
+    }
+  }
+
+  .campeon-capa-acento {
+    opacity: var(--campeon-on, 0);
+    transition: opacity 0.4s ease;
+  }
+
+  .campeon-vaiven {
+    animation: campeon-vaiven 2.4s ease-in-out max(0.4s, var(--campeon-onda-total, 0ms)) infinite;
+    animation-play-state: var(--campeon-vaiven-estado, paused);
+  }
+
+  .campeon-con-acento .emblema-halo {
+    opacity: calc(1 - var(--campeon-on, 0));
+    transition: opacity 0.4s ease;
+  }
+
+  .campeon-emblema {
+    transform: scale(calc(1 + 0.06 * var(--campeon-on, 0)));
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* La medalla ya se centra con la propiedad `translate` (`-translate-x-1/2`); el rebote usa
+     `transform`, que es otra propiedad, así que no la descentra. */
+  .campeon-tarjeta .emblema-medalla {
+    animation: var(--campeon-anim-rebote, none) 0.55s ease-out 0.12s 1;
+  }
+
+  .campeon-monograma {
+    transform: translateX(calc(-12px * var(--campeon-on, 0)));
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .campeon-monograma-fuerte {
+    opacity: var(--campeon-on, 0);
+    transition: opacity 0.4s ease;
+  }
+
+  .campeon-con-onda .campeon-plano {
+    animation: var(--campeon-anim-ocultar, none) var(--campeon-onda-total, 0ms) linear 1;
+  }
+
+  .campeon-onda {
+    opacity: 0;
+    animation: var(--campeon-anim-mostrar, none) var(--campeon-onda-total, 0ms) linear 1;
+  }
+
+  /* Cada palabra es un bloque en línea: no se parte entre renglones salvo que sea más ancha
+     que el renglón entero, y entonces envuelve sus letras adentro —lo mismo que hace
+     `break-words` con el texto corrido—. */
+  .campeon-palabra {
+    display: inline-block;
+  }
+
+  .campeon-letra {
+    position: relative;
+    display: inline-block;
+    animation: var(--campeon-anim-onda, none) 0.5s cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i, 0) * 25ms) 1;
+  }
+
+  /* Blanco → acento, de arriba abajo, sobre la caja de contenido de cada renglón (`clone`). El
+     acento es `--campeon-acento-texto`, el de `acentoLegible`: ≥ 4,5:1 sobre la tarjeta. Sin
+     soporte de `background-clip: text`, el texto entero en ese acento. */
+  .campeon-texto-acento {
+    color: var(--campeon-acento-texto, #ffffff);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .campeon-texto-acento {
+      background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 30%, var(--campeon-acento-texto, #ffffff) 80%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  /* El destello es SOLO el resplandor: texto transparente con `text-shadow`, sin la letra
+     nítida. Si llevara la letra, durante la onda se vería doble (este texto es el corrido y la
+     onda ya movió las letras). */
+  .campeon-destello {
+    color: transparent;
+    text-shadow: 0 0 0.3em rgb(255 255 255 / 0.85);
+    opacity: 0;
+    animation: var(--campeon-anim-destello, none) 0.3s ease-out 1;
+  }
+
+  /* El rombo gira con `transform` DENTRO del fotograma, no con la utilidad `rotate-45`: las dos
+     escriben la rotación y el orden de composición haría subir al rombo en diagonal. */
+  .campeon-rombo {
+    width: 6px;
+    height: 6px;
+    background-color: var(--campeon-acento-texto, #00d4ff);
+    opacity: 0;
+    transform: rotate(45deg);
+    animation: var(--campeon-anim-rombo, none) 1.6s ease-out var(--retraso, 0s) infinite;
+  }
+
+  /* Subida casi instantánea y bajada con la transición normal de 400 ms: un toque rápido deja
+     `:active` puesto apenas unas decenas de ms, y con una subida lenta el emblema no llegaba a
+     crecer. Así el toque se siente como un pulso, dure lo que dure. */
+  @media (hover: none), (pointer: coarse) {
+    .campeon-tarjeta:active .campeon-emblema {
+      transform: scale(1.06);
+      transition-duration: 0.06s;
+    }
+  }
+
   /* El mazo de la sección de la carta (Home.tsx). La carta del frente FLOTA (sube 10 px y
      vuelve: 0 % y 100 % son el reposo) y un BRILLO la cruza en diagonal. El brillo arranca y
      termina FUERA de la carta —a la izquierda y a la derecha—, invisible en los dos extremos:
@@ -1238,6 +1429,77 @@
   }
 }
 
+/* Hover del campeón: ver «HOVER DEL CAMPEÓN» en la capa de utilidades. */
+@keyframes campeon-vaiven {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes campeon-ocultar {
+  from, to {
+    opacity: 0;
+  }
+}
+
+@keyframes campeon-mostrar {
+  from, to {
+    opacity: 1;
+  }
+}
+
+@keyframes campeon-onda {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-0.14em);
+  }
+}
+
+@keyframes campeon-destello {
+  0% {
+    opacity: 0;
+    transform: translateY(0.15em);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.1em);
+  }
+}
+
+@keyframes campeon-rebote {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-7px);
+  }
+  80% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes campeon-rombo {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(45deg) scale(0.6);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.6em) rotate(45deg) scale(1);
+  }
+}
+
 /* Definiciones de animaciones */
 
 /* La copa de fondo: ver `.lqc-copa-deriva` arriba. Centro en 0 %, 50 % y 100 %; extremos en 25 %
@@ -1517,6 +1779,13 @@ iframe:hover {
   .lqc-copa-deriva,
   .lqc-copa-balanceo {
     animation: none;
+  }
+
+  /* Hover del campeón: el emblema no crece y el monograma no se corre. Son transiciones, y la
+     manta solo las acelera: quedarían como un salto de golpe. Ver «HOVER DEL CAMPEÓN». */
+  .campeon-emblema,
+  .campeon-monograma {
+    transform: none;
   }
 }
 

@@ -169,6 +169,45 @@ function acentoDesdeLogo(hex: string): string {
   return '#ffffff'
 }
 
+/* EL ACENTO HECHO LEGIBLE COMO TEXTO GRANDE, mezclándolo hacia blanco (2026-12-16). Lo usa el
+   hover del campeón (`BloqueCampeon`, Campeon.tsx), que pinta el nombre en un degradado
+   blanco → acento y necesita que la punta de acento siga a ≥ 4,5:1 sobre la tarjeta.
+   Corre EN RUNTIME sobre el `acento` que devuelve `datosDeEquipo`, no sobre una tabla
+   precalculada: un acento curado no pasa por `acentoDesdeLogo`, y si alguien cambia un hex de
+   la tabla, el resultado se recalcula solo.
+   Distinto de `acentoDesdeLogo` a propósito: aquello sube la luminosidad HSL (conserva el
+   matiz y satura hacia el pastel); esto MEZCLA en línea recta con blanco en sRGB, en pasos
+   del 1 %, y se queda con la primera mezcla ya redondeada a hex que da el mínimo. Si el
+   acento ya lo da, sale igual —que es el caso de todos los de hoy: el mínimo es el mismo que
+   garantiza `datosDeEquipo`—. En luminancia relativa, 4,5:1 contra `FONDO_ACENTO` (0,0487)
+   es L ≥ 0,394: por debajo de eso, se mezcla.
+   Un hex mal formado no lanza: sale blanco, que es legible siempre. */
+/* El FONDO de la tarjeta con un velo del propio acento encima: `FONDO_ACENTO` mezclado hacia
+   `acento` en la proporción `alfa`. Es el fondo real detrás del nombre en el hover del campeón,
+   donde las franjas del acento (al 10 %) pasan por detrás de las letras y lo ACLARAN: medido
+   a 375 px con 2 DOPE, el píxel más claro bajo el nombre fue (27,66,114), más claro que
+   #01416c, y contra él el acento crudo daba 4,31:1. Con este fondo como referencia,
+   `acentoLegible` deja margen (#01416c + 10 % de #ff7acc da (26,71,118), algo más claro que lo
+   medido). Un hex mal formado devuelve el fondo sin velo. */
+export function fondoConVelo(acento: string, alfa: number): string {
+  if (!/^#[0-9a-f]{6}$/i.test(acento)) return FONDO_ACENTO
+  const f = hexARgb(FONDO_ACENTO)
+  const a = hexARgb(acento)
+  return rgbAHex(f.map((c, i) => Math.round(c + (a[i] - c) * alfa)) as Rgb)
+}
+
+export function acentoLegible(hex: string, fondo: string = FONDO_ACENTO, minimo: number = CONTRASTE_MINIMO): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex) || !/^#[0-9a-f]{6}$/i.test(fondo)) return '#ffffff'
+  const rgb = hexARgb(hex)
+  const fondoRgb = hexARgb(fondo)
+  for (let paso = 0; paso <= 100; paso++) {
+    const t = paso / 100
+    const mezcla = rgb.map((c) => Math.round(c + (255 - c) * t)) as Rgb
+    if (contraste(mezcla, fondoRgb) >= minimo) return rgbAHex(mezcla)
+  }
+  return '#ffffff'
+}
+
 export type DatosEquipo = {
   /* Ruta pública del logo (`/equipos/<slug>.webp`). Ausente si el equipo no tiene. */
   logo?: string

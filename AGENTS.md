@@ -653,7 +653,20 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   **Color de acento por equipo:** sale de `datosDeEquipo` (misma subsección). Tiñe el borde,
   un filo vertical, el halo detrás del emblema, el monograma de fondo, el glow del nombre,
   una barra bajo el nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, solo borde y
-  kicker. El emblema, el tablero y el decorado siguen en azul.
+  kicker. En reposo, el emblema, el tablero y el decorado siguen en azul.
+  **Hover de `BloqueCampeon` (2026-12-16):** con el mouse encima (solo `(hover: hover) and
+  (pointer: fine)`) o con el foco de teclado adentro, la paleta pasa al acento —franjas, halo
+  del emblema, borde y un degradado blanco → acento en el nombre, con capas que cruzan
+  `opacity`— y hace un vaivén lento acento ↔ cian; el nombre destella y, con ≤ 18 caracteres,
+  hace una onda por letra; el emblema crece y la medalla rebota; el monograma se corre y
+  suben rombos. En táctil, solo el emblema late en `:active`. **El reposo es el de antes,
+  píxel a píxel**, y con el cian de respaldo no cambia ningún color. El acento del nombre pasa
+  por `acentoLegible` (`lib/equipos.ts`), que lo mezcla con blanco EN RUNTIME hasta 4,5:1
+  contra `FONDO_ACENTO` velado por las franjas del acento (`fondoConVelo`): en hover pasan
+  detrás del nombre y aclaran el fondo. Todo el mecanismo —estado por variables, qué cruza con qué, por qué
+  la onda va en una capa aparte— está comentado en `index.css`, «HOVER DEL CAMPEÓN», y en
+  `NombreCampeon` (Campeon.tsx). `EmblemaEquipo` solo ganó dos clases gancho sin estilo
+  (`emblema-halo`, `emblema-medalla`): en `/torneos` y `/acerca` se ve igual.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».
@@ -849,6 +862,10 @@ campeón y crédito del pie), `emblema-giro` (borde del emblema del campeón), `
 patrocinadores, con `animation-delay` por celda) y, en el pie, `credito-giro` (borde de energía
 del crédito de Revolution505) y `pie-chispa` (filo superior). Si agregás una que no cumpla eso,
 necesita su `animation: none` en el bloque de movimiento reducido, como la copa.
+El 2026-12-16 el hover del campeón sumó las `campeon-*` (vaivén, onda, destello, rebote,
+rombos y el cambio de capa del nombre). Solo corren en hover o con foco, el vaivén se PAUSA al
+salir (no se quita: así la capa funde de vuelta sin salto), y las dos transiciones de
+`transform` (emblema y monograma) se apagan en el bloque de movimiento reducido.
 El 2026-12-07 «Transmisión en Vivo» sumó cuatro más, con el mismo criterio: `transmision-chispa`
 (filo del reproductor, fotogramas de `pie-chispa`), `transmision-escaneo` (banda que baja por la
 pantalla en «Fuera de línea» y en el esqueleto), `transmision-radar` (barrido alrededor del ícono,
