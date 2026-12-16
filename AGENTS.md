@@ -872,14 +872,16 @@ es de una vuelta y congelado dejaría invisible una rama montada fuera de pantal
 vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
 El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
 primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
-El sondeo de `twitch-status` (Home.tsx, cada 60 s) se detiene con la pestaña oculta y al volver
-consulta en el acto; la consulta en vuelo no se aborta al ocultar (caería en 'offline'). La regla
-de fondo no cambió: solo `online === true` es 'online'.
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
 reposo depende del fotograma —`transmision-escaneo`, `transmision-onda`—, la clase lo declara
 también (`translateY(-100%)`, `opacity: 0`).
+**El sondeo de `twitch-status`** (Home.tsx, cada 60 s) se detiene con la pestaña oculta y al
+volver consulta en el acto; la consulta en vuelo no se aborta al ocultar (caería en 'offline').
+La regla de fondo no cambió: solo `online === true` es 'online'. Una excepción a propósito, que
+no hay que «arreglar»: la consulta reemplazada por otra más nueva no escribe nada —decide la
+última—; si escribiera, su abort pondría 'offline' y el reproductor parpadearía.
 **El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
 38 px de cada botón de «Conectar» (medido a 1024 px: 38 px por botón, una sola fila), la columna
 del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos subieron de

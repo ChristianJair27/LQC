@@ -222,8 +222,8 @@ export default function Home() {
      VIVO» ni «FUERA DE LÍNEA», solo pinta un esqueleto neutro— y el único camino a 'online'
      sigue siendo una respuesta explícita con `online === true`.
      Es un estado de arranque, no un ciclo: ninguna rama vuelve a 'cargando'. Las consultas
-     siguientes del intervalo reemplazan un estado ya resuelto por otro, sin pasar por el
-     esqueleto, así que el player no parpadea una vez por minuto. */
+     siguientes —las del intervalo y la de la vuelta a la pestaña— reemplazan un estado ya
+     resuelto por otro, sin pasar por el esqueleto, así que el player no parpadea. */
   const [streamStatus, setStreamStatus] = useState<'online' | 'offline' | 'cargando'>('cargando')
   const twitchChannel = TWITCH_CANAL
 
@@ -255,8 +255,9 @@ export default function Home() {
         return
       }
 
-      /* Aborta la anterior antes de lanzar la nueva: si una respuesta se demora más que el
-         intervalo, no se apilan ni pueden resolverse fuera de orden y pisarse entre sí. */
+      /* Aborta la anterior antes de lanzar la nueva: si la pestaña vuelve a la vista con una
+         consulta todavía en vuelo, no se apilan ni pueden resolverse fuera de orden y pisarse
+         entre sí. */
       enVuelo?.abort()
       const propio = new AbortController()
       enVuelo = propio
@@ -277,8 +278,8 @@ export default function Home() {
       } catch {
         /* Todo lo que salga mal termina acá y siempre en el mismo lado: red caída, timeout,
            4xx/5xx, JSON inválido y el propio abort. Nunca deja el badge en 'online'.
-           Con una excepción, que no toca esa regla: la consulta que REEMPLAZÓ una nueva
-           (`enVuelo` ya es otra) no escribe nada. Su abort no es un fallo del canal, y si
+           Con una excepción, que no toca esa regla: la consulta a la que ya REEMPLAZÓ otra más
+           nueva (`enVuelo` ya no es ella) no escribe nada. Su abort no es un fallo del canal, y si
            escribiera 'offline' el reproductor se desmontaría un instante hasta que respondiera
            la nueva —un parpadeo que la vuelta a la pestaña hace más probable—. La nueva
            consulta decide, y si falla cae en 'offline' igual.
