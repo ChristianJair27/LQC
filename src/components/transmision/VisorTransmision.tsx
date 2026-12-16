@@ -1,7 +1,7 @@
 import { Twitch } from 'lucide-react'
 import { useHoraLocal } from '../../hooks/useHoraLocal'
-import { TWITCH_CANAL, TWITCH_TEXTO } from '../../lib/enlaces'
-import { NOMBRE_DIA, proximaTransmision } from '../../lib/horarioTransmisiones'
+import { TWITCH_TEXTO } from '../../lib/enlaces'
+import { HORARIO_TRANSMISIONES, NOMBRE_DIA, proximaTransmision } from '../../lib/horarioTransmisiones'
 
 /* El estado que decide Home con su sondeo a `twitch-status`. Este archivo solo lo LEE: la regla
    «ante la duda, offline» y el ciclo cargando → online/offline viven en Home.tsx. */
@@ -25,12 +25,15 @@ const CLASE_ESCANEO =
   'transmision-escaneo pointer-events-none absolute inset-x-0 top-0 h-1/4 ' +
   'bg-gradient-to-b from-transparent via-lqc-accent/[0.07] to-transparent'
 
-/* FUNDIDO ENTRE ESTADOS: cada rama monta con `animate-fade-in` (index.css, 0.8 s, el
+/* FUNDIDO ENTRE ESTADOS: las ramas «en vivo» y «fuera de línea» montan con `animate-fade-in`
+   (la de «cargando» no: es la primera que se ve y no viene de otro estado) (index.css, 0.8 s, el
    `opacity: 0` vive en el keyframe). Como cada estado es un árbol distinto, el cambio de
    offline a online desmonta una rama y monta la otra, que entra fundiéndose en vez de aparecer
    de golpe. El sondeo de cada minuto NO la vuelve a disparar: si la respuesta repite el
    estado, React no vuelve a montar nada. Con movimiento reducido la manta la corta y la rama
-   aparece directa, que es su reposo. */
+   aparece directa, que es su reposo. La pausa de <SeccionConPausa> NO lo congela (ver la regla
+   de `data-fuera-de-pantalla` en index.css): una rama que monta fuera de pantalla quedaría en
+   opacidad 0. */
 const FUNDIDO = 'animate-fade-in'
 
 /* Lo que ocupa el hueco del player cuando el canal NO está al aire.
@@ -43,7 +46,14 @@ const FUNDIDO = 'animate-fade-in'
    uno el otro queda distinto. Lo único que sí dice es CUÁNDO es la próxima, en una línea.
    Las capas de textura van con `aria-hidden`: son fondo, no contenido. El texto real es el
    título y su línea de apoyo. */
-function BloqueSinTransmision() {
+/* Los días del arreglo en una frase: «martes y jueves». Para cuando no hay reloj (Intl falló)
+   pero sí horario: la frase sale del arreglo y no se queda vieja si cambian los días. */
+function diasDelHorario() {
+  const dias = [...new Set(HORARIO_TRANSMISIONES.map((t) => NOMBRE_DIA[t.dia]))]
+  return dias.length < 2 ? dias.join('') : `${dias.slice(0, -1).join(', ')} y ${dias[dias.length - 1]}`
+}
+
+function BloqueSinTransmision({ canal }: { canal: string }) {
   /* Reloj de Querétaro, una vez por minuto y quieto con la pestaña oculta (useHoraLocal). Solo
      corre mientras este bloque está montado, o sea, solo en «Fuera de línea». */
   const ahora = useHoraLocal()
@@ -95,7 +105,7 @@ function BloqueSinTransmision() {
         className="absolute bottom-4 left-4 hidden items-center font-mono text-[11px] tracking-[0.18em] text-gray-400 sm:flex"
         aria-hidden="true"
       >
-        CANAL: <span className="ml-[0.6em] text-lqc-accent/80">{TWITCH_CANAL}</span>
+        CANAL: <span className="ml-[0.6em] text-lqc-accent/80">{canal}</span>
         <span className="mx-[0.8em] text-gray-600">·</span>
         SEÑAL: <span className="ml-[0.6em]">—</span>
         <span className="transmision-cursor ml-1.5 inline-block h-3 w-1.5 bg-lqc-accent/70" />
@@ -146,11 +156,16 @@ function BloqueSinTransmision() {
 
         {/* La próxima fecha SALE DEL ARREGLO (src/lib/horarioTransmisiones.ts), en hora de
             Querétaro, y se recalcula cada minuto. Con el horario marcando AHORA y el canal sin
-            señal no dice «próxima» —sería falso—, dice que está programada. Con el arreglo
-            vacío vuelve a la frase de antes, que no promete fecha. */}
+            señal no dice «próxima» —sería falso—, dice que está programada. Sin próxima hay
+            dos casos: arreglo vacío (horario no vigente) → solo «Nos vemos en la próxima
+            fecha», sin días; reloj ilegible con horario → los días del arreglo, sin hora. */}
         <p className="max-w-md text-xs text-gray-400 sm:text-sm">
           {proxima === null ? (
-            'Transmitimos martes y jueves. Nos vemos en la próxima fecha.'
+            HORARIO_TRANSMISIONES.length === 0 ? (
+              'Nos vemos en la próxima fecha.'
+            ) : (
+              `Transmitimos ${diasDelHorario()}. Nos vemos en la próxima fecha.`
+            )
           ) : proxima.enCurso ? (
             <>
               Programada hoy de{' '}
@@ -246,7 +261,7 @@ export default function VisorTransmision({ estado, canal }: { estado: EstadoStre
             </div>
           </div>
         ) : (
-          <BloqueSinTransmision />
+          <BloqueSinTransmision canal={canal} />
         )}
         <div className="p-5 bg-gradient-to-t from-black/80 to-transparent">
           <div className="flex items-center justify-between">
@@ -258,7 +273,7 @@ export default function VisorTransmision({ estado, canal }: { estado: EstadoStre
                 <div className="font-medium">LQROC</div>
                 {/* La dirección del canal sale de TWITCH_TEXTO (src/lib/enlaces.ts), como en
                     Contacto: si el canal cambia, cambia acá solo. Texto y no enlace: el botón
-                    «Ir al canal de Twitch» está a un lado y dos enlaces al mismo sitio en la
+                    al canal (BotonTwitch) está a un lado y dos enlaces al mismo sitio en la
                     misma pantalla son ruido. */}
                 <div className="text-sm text-gray-400">
                   Canal oficial LQC <span className="text-gray-600" aria-hidden="true">·</span>{' '}

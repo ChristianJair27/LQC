@@ -859,10 +859,11 @@ El 2026-12-15 el visor se mudó a `src/components/transmision/VisorTransmision.t
 pasa `streamStatus`; la lógica del estado sigue en Home) y sumó: `transmision-vivo-anillo`
 (anillo que late desde el badge rojo), `transmision-vivo-halo` (sombra ESTÁTICA roja ≤ 30 % y
 azul, que solo anima opacidad), `transmision-vivo-respira` (latido de las «L» en vivo) y
-`transmision-cursor` (cursor del HUD de «Fuera de línea»). Cada rama del visor entra con
-`animate-fade-in`, así que pasar de offline a online funde en vez de cortar. Y la sección entera
-es `<SeccionConPausa>`: con `data-fuera-de-pantalla` puesto, una regla sin capa de index.css
-pausa toda animación de adentro. **Animación infinita nueva en una sección: o va dentro de una
+`transmision-cursor` (cursor del HUD de «Fuera de línea»). Las ramas «en vivo» y «fuera de
+línea» entran con `animate-fade-in` (la de «cargando» no), así que pasar de offline a online
+funde en vez de cortar. Y la sección entera es `<SeccionConPausa>`: con `data-fuera-de-pantalla`
+puesto, una regla sin capa de index.css pausa toda animación de adentro menos ese fundido, que
+es de una vuelta y congelado dejaría invisible una rama montada fuera de pantalla. **Animación infinita nueva en una sección: o va dentro de una
 `<SeccionConPausa>`, o explica por qué no.**
 **El horario de transmisiones vive en `src/lib/horarioTransmisiones.ts`** (`HORARIO_TRANSMISIONES`,
 `dia` con la convención de `getDay()`, horas de Querétaro). Lo leen el panel
@@ -932,6 +933,12 @@ src/
     HeroPagina.tsx         hero de las páginas interiores: todas menos Home y la 404
     marcaHud.ts            MARCA_HUD / MARCA_HUD_ESPEJO: clases de las marcas «//» de los
                            hero (Home y HeroPagina)
+    transmision/           «Transmisión en Vivo» de Home (2026-12-15); el estado del canal
+                           (streamStatus) sigue en Home y baja por props
+      SeccionConPausa.tsx  <section> que pausa sus animaciones fuera de pantalla
+      VisorTransmision.tsx el visor en sus tres estados (en vivo, fuera de línea, cargando)
+      HorarioTransmisiones.tsx  panel de horario (semana, filas, próxima transmisión)
+      BotonTwitch.tsx      botón al canal: primario con la convocatoria cerrada
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
       Footer.tsx
@@ -940,10 +947,13 @@ src/
                            el componente (Torneos tiene dos consumidores del mismo dato)
     useBracketAtak.ts      sondeo del bracket, 30 s; gemelo del anterior
     useClimaQro.ts         sondeo de la temperatura (Open-Meteo), 15 min
-    useHoraLocal.ts        reloj de la tira: un tick por minuto, sin red
+    useHoraLocal.ts        reloj de la tira y del horario de transmisiones: un tick por minuto,
+                           sin red, quieto con la pestaña oculta
   lib/
     clima.ts               temperatura de Querétaro (Open-Meteo, sin API key) + sus coordenadas
     horaQro.ts             hora local de Querétaro con Intl; sin red, nunca lanza
+    horarioTransmisiones.ts HORARIO_TRANSMISIONES y su cálculo (duración, próxima, cuenta
+                           regresiva); si el horario no está vigente, vaciar el arreglo
     supabase.ts            cliente de Supabase (perezoso; devuelve null sin credenciales)
     atak.ts                API pública de ATAK.GG: valida un Riot ID y trae el torneo
                            con su clasificación; nunca lanza ni bloquea
@@ -960,9 +970,9 @@ src/
     inscripciones.ts       bandera INSCRIPCIONES_ABIERTAS: si se ve el formulario (no si la base acepta)
     enlaces.ts             Discord y Twitch en un solo lugar. DISCORD_URL / DISCORD_TEXTO: la
                            invitación (pie, Contacto, Registro, Acerca). TWITCH_CANAL, del que
-                           salen TWITCH_URL / TWITCH_TEXTO: el canal lo leen Home (reproductor,
-                           chat y botón) y Acerca (texto del enlace y su aria-label); la URL, el
-                           pie, Acerca y Contacto; el texto, Contacto (tarjeta y FAQ). Dos
+                           salen TWITCH_URL / TWITCH_TEXTO: el canal lo leen Home (el chat, y se lo
+                           pasa al visor y al botón de components/transmision/) y Acerca (texto del enlace y su aria-label); la URL, el
+                           pie, Acerca y Contacto; el texto, Contacto (tarjeta y FAQ) y el pie del visor de Home. Dos
                            excepciones: index.html repite ambos enlaces en el JSON-LD (`sameAs`):
                            HTML estático, ahí se cambian a mano. Y la Edge Function
                            `twitch-status` (Supabase, fuera del repo) consulta el canal por su

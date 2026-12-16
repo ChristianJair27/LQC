@@ -1134,10 +1134,13 @@
    Va FUERA de toda capa y DESPUÉS de `.animate-fade-in` a propósito: lo que está fuera de capas
    le gana a `@layer utilities` sin importar la especificidad, y entre reglas sin capa con la
    misma especificidad gana la última. Sin eso, el `animation` de la clase repondría
-   `animation-play-state: running`, porque el atajo lo reinicia. */
-[data-fuera-de-pantalla] *,
-[data-fuera-de-pantalla] *::before,
-[data-fuera-de-pantalla] *::after {
+   `animation-play-state: running`, porque el atajo lo reinicia.
+   MENOS `.animate-fade-in`: es de una sola vuelta (no gasta nada fuera de pantalla), y congelado
+   en su primer cuadro dejaría en opacidad 0 lo que monta mientras la sección no se ve —una rama
+   del visor que cambió de estado allá abajo, o la página impresa—. */
+[data-fuera-de-pantalla] *:not(.animate-fade-in),
+[data-fuera-de-pantalla] *:not(.animate-fade-in)::before,
+[data-fuera-de-pantalla] *:not(.animate-fade-in)::after {
   animation-play-state: paused;
 }
 

@@ -2,8 +2,8 @@
 
    ⚠ SI EL HORARIO DEJA DE ESTAR VIGENTE (fin de temporada, pausa, cambio de días), VACIAR EL
    ARREGLO: `HORARIO_TRANSMISIONES = []`. Con el arreglo vacío el panel de Home muestra un estado
-   neutro y el visor «Fuera de línea» vuelve a su frase genérica: ninguno promete una «próxima
-   transmisión» que no va a ocurrir. Un horario viejo publicado es peor que ninguno.
+   neutro y el visor «Fuera de línea» dice solo «Nos vemos en la próxima fecha», sin días:
+   ninguno promete una «próxima transmisión» que no va a ocurrir. Un horario viejo publicado es peor que ninguno.
 
    Datos y cálculo, sin React (por eso vive en `src/lib/`). La hora de Querétaro la da
    `leerHoraQro` (src/lib/horaQro.ts), con `Intl` y la zona America/Mexico_City: acá no hay
@@ -12,7 +12,10 @@
    página.
 
    Campos: `dia` con la convención de `Date.getDay()` (0 = domingo, 2 = martes, 4 = jueves);
-   `inicio` y `fin` en 'HH:MM', 24 h, hora de Querétaro; `tipo`, la etiqueta que se muestra. */
+   `inicio` y `fin` en 'HH:MM', 24 h, hora de Querétaro; `tipo`, la etiqueta que se muestra.
+   ⚠ `fin` va DESPUÉS de `inicio` y el mismo día: una franja NO puede cruzar la medianoche
+   (23:00–00:30 daría una duración negativa y nunca estaría «en curso»). Para terminar a la
+   medianoche, `fin: '24:00'`; si alguna vez cruza, partirla en dos filas. */
 export type Transmision = {
   dia: number
   inicio: string

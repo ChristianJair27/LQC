@@ -24,8 +24,9 @@ const SEMANA = [
    `useHoraLocal` —Intl con America/Mexico_City, una vez por minuto y quieto con la pestaña
    oculta—, así que «hoy», la fila resaltada y la cuenta regresiva se mueven solos.
 
-   ACCESIBILIDAD: el horario completo va en texto plano en el `aria-label` del grupo, y todo lo
-   visual —la tira de la semana, las filas con sus cajitas— va `aria-hidden`: leído elemento por
+   ACCESIBILIDAD: el horario completo va en texto plano en un párrafo `sr-only` dentro del
+   panel —no en el `aria-label` de un grupo: los lectores de móvil suelen saltarse el nombre de
+   un contenedor que no es interactivo—, y todo lo visual —la tira de la semana, las filas con sus cajitas— va `aria-hidden`: leído elemento por
    elemento sería «L, M, M, HOY…». Lo único que queda expuesto aparte es la línea de la próxima
    transmisión, que es información que cambia.
    Con el arreglo vacío no hay tira ni filas ni «próxima»: un estado neutro, sin promesas. */
@@ -37,14 +38,9 @@ export default function HorarioTransmisiones() {
   const diasConTransmision = new Set(horario.map((t) => t.dia))
 
   const textoPlano =
-    horario.length === 0
-      ? 'Sin transmisiones programadas por ahora.'
-      : horario
-          .map(
-            (t) =>
-              `${NOMBRE_DIA[t.dia]}${t.dia === hoy ? ' (hoy)' : ''} de ${t.inicio} a ${t.fin}, ${t.tipo}`
-          )
-          .join('; ') + '. Hora de Querétaro.'
+    horario
+      .map((t) => `${NOMBRE_DIA[t.dia]}${t.dia === hoy ? ' (hoy)' : ''} de ${t.inicio} a ${t.fin}, ${t.tipo}`)
+      .join('; ') + '. Hora de Querétaro.'
 
   return (
     <div className="space-y-6">
@@ -63,8 +59,6 @@ export default function HorarioTransmisiones() {
       {/* Panel: franjas y filo de póster, como el resto de la sección. La hora en Inter con
           `tabular-nums`: el 0 de Orbitron lleva barra y a este tamaño se lee «Ø». */}
       <div
-        role="group"
-        aria-label={`Horario de transmisiones: ${textoPlano}`}
         className="relative overflow-hidden rounded-2xl border border-lqc-accent/15 bg-black/30 p-6 backdrop-blur-sm"
       >
         <div aria-hidden="true">
@@ -76,6 +70,7 @@ export default function HorarioTransmisiones() {
           <p className="relative text-sm text-gray-300">Sin transmisiones programadas por ahora.</p>
         ) : (
           <div className="relative">
+            <p className="sr-only">Horario de transmisiones: {textoPlano}</p>
             {/* LA SEMANA: los días con transmisión encendidos en cian; hoy con un anillo y la
                 micro-etiqueta «HOY» debajo (reserva su alto en todos los días, para que la tira
                 no cambie de alto según el día). */}
