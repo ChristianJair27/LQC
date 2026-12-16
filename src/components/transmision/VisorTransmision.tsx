@@ -1,4 +1,4 @@
-import { Twitch } from 'lucide-react'
+import { BadgeCheck, Languages, Twitch } from 'lucide-react'
 import { useHoraLocal } from '../../hooks/useHoraLocal'
 import { TWITCH_TEXTO } from '../../lib/enlaces'
 import { HORARIO_TRANSMISIONES, NOMBRE_DIA, proximaTransmision } from '../../lib/horarioTransmisiones'
@@ -263,26 +263,54 @@ export default function VisorTransmision({ estado, canal }: { estado: EstadoStre
         ) : (
           <BloqueSinTransmision canal={canal} />
         )}
+        {/* PIE DEL CANAL: el mismo en los tres estados (está fuera del ternario de arriba), así
+            que su alto no puede saltar al pasar de «cargando» a «en vivo» o «fuera de línea».
+            Dos etiquetas HUD —borde fino cian, esquinas rectas, texto mono—:
+            · «OFICIAL» al lado del nombre del canal, con `BadgeCheck`.
+            · El IDIOMA a la derecha: una cajita con `Languages`, «ES» en mono y «Español» al
+              lado desde `sm`. En teléfono queda solo la cajita y «ES»: a 320 px el pie tiene
+              unos 243 px útiles y la palabra entera empujaba al nombre del canal a dos renglones.
+            ACCESIBILIDAD: lo visible de las dos etiquetas va `aria-hidden` y el lector recibe la
+            frase completa en un `sr-only` («Canal oficial», «Idioma: español»): «OFICIAL» suelto
+            o «ES» no dicen nada fuera de contexto, y así el lector oye lo mismo en todos los
+            anchos aunque en teléfono «Español» no se vea.
+            CONTRASTE: el texto de las etiquetas es cian (`lqc-accent`) o `gray-200` sobre fondos
+            casi negros; nada de `gray-500`, que a `text-xs` no llega a AA. */}
         <div className="p-5 bg-gradient-to-t from-black/80 to-transparent">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-lqc-900/40 to-blue-900/40 border border-lqc-accent/20 flex items-center justify-center">
-                <Twitch className="w-6 h-6 text-lqc-accent" aria-hidden="true" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-lqc-accent/20 bg-gradient-to-br from-lqc-900/40 to-blue-900/40 sm:h-12 sm:w-12">
+                <Twitch className="h-5 w-5 text-lqc-accent sm:h-6 sm:w-6" aria-hidden="true" />
               </div>
-              <div>
-                <div className="font-medium">LQROC</div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-medium">LQROC</span>
+                  <span className="inline-flex items-center gap-1 border border-lqc-accent/40 bg-lqc-accent/10 px-1.5 py-0.5 font-mono text-xs leading-none tracking-wider text-lqc-accent">
+                    <BadgeCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span aria-hidden="true">OFICIAL</span>
+                    <span className="sr-only">Canal oficial</span>
+                  </span>
+                </div>
                 {/* La dirección del canal sale de TWITCH_TEXTO (src/lib/enlaces.ts), como en
                     Contacto: si el canal cambia, cambia acá solo. Texto y no enlace: el botón
                     al canal (BotonTwitch) está a un lado y dos enlaces al mismo sitio en la
                     misma pantalla son ruido. */}
-                <div className="text-sm text-gray-400">
-                  Canal oficial LQC <span className="text-gray-600" aria-hidden="true">·</span>{' '}
-                  <span className="font-mono text-xs text-lqc-accent/80">{TWITCH_TEXTO}</span>
-                </div>
+                <div className="mt-0.5 font-mono text-xs text-lqc-accent">{TWITCH_TEXTO}</div>
               </div>
             </div>
-            {/* `gray-400` y no `gray-500`: a `text-sm` el 500 no llega a AA. */}
-            <div className="text-sm text-gray-400 hidden sm:block">Idioma: Español</div>
+            <div className="flex shrink-0 items-stretch border border-lqc-accent/40 bg-black/50">
+              <span
+                className="flex items-center justify-center border-r border-lqc-accent/30 bg-lqc-accent/10 px-1.5"
+                aria-hidden="true"
+              >
+                <Languages className="h-3.5 w-3.5 text-lqc-accent" />
+              </span>
+              <span className="flex items-center gap-1.5 px-2 py-1" aria-hidden="true">
+                <span className="font-mono text-xs font-semibold tracking-wider text-lqc-accent">ES</span>
+                <span className="hidden text-sm text-gray-200 sm:inline">Español</span>
+              </span>
+              <span className="sr-only">Idioma: español</span>
+            </div>
           </div>
         </div>
       </div>
