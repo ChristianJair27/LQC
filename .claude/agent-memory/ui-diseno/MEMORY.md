@@ -17,4 +17,6 @@
 - [Verificado y cifras vivas](project_verificado-y-cifras-vivas.md) — `verificado:false` + filter; cifras sin 0 de respaldo; grupos centrados con flex (no grid).
 - [Logos de equipo](project_logos-equipos.md) — autoalojados; acento derivado/curado contra #01416c; placa, emblema al 60 %, 2-dope a 256.
 - [Botón HUD con chaflán](project_boton-chaflan-hud.md) — BotonTwitch: borde evenodd 1px, foco en el <a> sin clip-path, hover con pointer fine.
+- [Detalles de TiraHud](project_tira-hud-detalles.md) — adornos laterales sin descentrar (grilla 1fr auto 1fr), «:» que parpadea, pausa con IO propio.
+- [Hover del campeón](project_hover-campeon.md) — transform dentro de background-clip:text desaparece; vaivén pausado, no quitado; kerning de Orbitron.
 - [Leer el JSON completo](feedback_leer-json-completo.md) — antes de afirmar qué trae una API, imprimir el objeto entero (error con teams[].logoUrl).
