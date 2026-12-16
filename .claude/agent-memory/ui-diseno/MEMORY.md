@@ -16,4 +16,5 @@
 - [Sin stash con autocrlf](feedback_no-stash-con-autocrlf.md) — stash/checkout reescriben en CRLF los archivos LF; comparar con `git show HEAD:ruta`.
 - [Verificado y cifras vivas](project_verificado-y-cifras-vivas.md) — `verificado:false` + filter; cifras sin 0 de respaldo; grupos centrados con flex (no grid).
 - [Logos de equipo](project_logos-equipos.md) — autoalojados; acento derivado/curado contra #01416c; placa, emblema al 60 %, 2-dope a 256.
+- [Botón HUD con chaflán](project_boton-chaflan-hud.md) — BotonTwitch: borde evenodd 1px, foco en el <a> sin clip-path, hover con pointer fine.
 - [Leer el JSON completo](feedback_leer-json-completo.md) — antes de afirmar qué trae una API, imprimir el objeto entero (error con teams[].logoUrl).
