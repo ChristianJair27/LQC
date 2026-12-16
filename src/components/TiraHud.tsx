@@ -141,8 +141,6 @@ export default function TiraHud() {
       ? ` ${hora.abreviatura} (${hora.offset})`
       : offsetSuelto
 
-  const sufijoCorto = offsetSuelto
-
   /* Texto para lector de pantalla, en español y con las abreviaturas desplegadas: «QRO»,
      «°N» y «CST» leídos en voz alta son ruido. Se prefiere esto a `<abbr title>`, que los
      lectores no anuncian de forma confiable.
@@ -237,7 +235,7 @@ export default function TiraHud() {
             <span className="sm:hidden">
               <Sep />
               <HoraConPulso hora={hora.hora} />
-              {sufijoCorto}
+              {offsetSuelto}
             </span>
           )}
         </p>

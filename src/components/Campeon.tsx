@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
 import { marcadorDelCampeon } from '../lib/bracket'
-import { acentoLegible, datosDeEquipo, fondoConVelo, iniciales } from '../lib/equipos'
+import { acentoLegible, datosDeEquipo, esAcentoPorDefecto, fondoConVelo, iniciales } from '../lib/equipos'
 import DecoradoPoster from './DecoradoPoster'
 
 /* El campeón del split, en dos formas. SOLO presentación: el campeonato lo deriva la
@@ -161,10 +161,6 @@ const CLASE_ENLACE_CUADRO =
 
 /* ── El hover del campeón (2026-12-16). Mecánica y capas en index.css, «HOVER DEL CAMPEÓN». ── */
 
-/* `lqc-accent`, el cian del sitio: es el `ACENTO_POR_DEFECTO` de lib/equipos.ts y el curado de
-   los equipos «en cian». Con este acento el hover NO cambia ningún color —no se montan las
-   capas de acento—, aunque el resto de los efectos sigue. */
-const CIAN_DEL_SITIO = '#00d4ff'
 
 /* La onda por letra: hasta 18 caracteres. Con más, la cola pasa del medio segundo y deja de
    leerse como un gesto; el nombre cambia de color igual, sin onda. Cada letra arranca 25 ms
@@ -212,9 +208,10 @@ function partirNombre(nombre: string): Trozo[] {
    para los tres tamaños del nombre sin volver a medir. Los pares que no están en el mismo
    renglón en las dos capas no se tocan, y un ajuste de más de 0,25 em se descarta: eso ya no
    es kerning, es otra cosa que no se corrige con un margen.
-   Se mide con `getBoundingClientRect`, que incluye los `transform`: si alguien está con el
-   mouse encima justo cuando terminan de cargar las fuentes, la medida sale torcida. Por eso
-   el tope de 0,25 em: lo peor que pasa es que una letra quede sin ajuste. */
+   Se mide UNA vez por nombre, no al cambiar el ancho: si al girar el teléfono cambia el corte
+   de renglones, los pares que antes estaban partidos quedan sin ajuste (a lo sumo el salto
+   de unos px que esto corrige, al empezar y al terminar la onda). Se aceptó así para no
+   sumar un observador de tamaño. */
 function medirKerning(base: HTMLElement, onda: HTMLElement, nombre: string): number[] | null {
   const texto = base.firstChild
   if (!(texto instanceof Text)) return null
@@ -317,7 +314,7 @@ function NombreCampeon({
           {nombre}
         </span>
         {conAcento && (
-          <span aria-hidden="true" className="campeon-capa-acento absolute inset-0 select-none">
+          <span aria-hidden="true" className="campeon-capa-acento pointer-events-none absolute inset-0 select-none">
             <span className="campeon-vaiven block">
               <span className="campeon-texto-acento">{nombre}</span>
             </span>
@@ -329,7 +326,7 @@ function NombreCampeon({
         <span
           ref={refOnda}
           aria-hidden="true"
-          className="campeon-onda absolute inset-0 select-none text-white"
+          className="campeon-onda pointer-events-none absolute inset-0 select-none text-white"
           style={{ filter: glow }}
         >
           {partirNombre(nombre).map((trozo, k) =>
@@ -394,7 +391,7 @@ function NombreCampeon({
    Desde el 2026-12-06 es una tarjeta de póster: emblema a la izquierda, nombre gigante con
    un barrido de luz (`texto-barrido`, index.css) y el marcador de la final como tablero.
    El logo del emblema y el acento salen de `datosDeEquipo` (lib/equipos.ts).
-   Desde el 2026-12-16 la tarjeta tiene HOVER (y lo mismo con el foco de teclado adentro): la
+   Desde el 2026-12-16 la tarjeta tiene HOVER (y lo mismo con el foco adentro): la
    paleta pasa del cian del sitio al acento del equipo, el nombre hace una onda, el emblema
    crece y suben rombos. Todo en CSS, sin un solo listener: el estado lo da `:hover` /
    `:focus-within` sobre `.campeon-tarjeta` (index.css, «HOVER DEL CAMPEÓN»). En REPOSO la
@@ -417,12 +414,17 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
      HOVER (desde el 2026-12-16) la paleta entera pasa al acento: franjas, halo del emblema,
      borde y degradado del nombre. Con el cian de respaldo no cambia ningún color. */
   const { acento, logo, fondoOpaco } = datosDeEquipo(campeonato.campeon)
-  const conAcento = acento.toLowerCase() !== CIAN_DEL_SITIO
+  /* Con el cian de respaldo (`esAcentoPorDefecto`, lib/equipos.ts; también el curado de los
+     equipos «en cian») el hover NO cambia ningún color —no se montan las capas de acento—,
+     aunque el resto de los efectos sigue. */
+  const conAcento = !esAcentoPorDefecto(acento)
+  const monograma = iniciales(campeonato.campeon)
   /* El acento hecho legible como texto grande: el del nombre en hover y el de los rombos. Se
      calcula ACÁ, en cada render, sobre el acento que llegó: ver `acentoLegible`. El fondo de
      referencia es el de la tarjeta CON las franjas del acento encima (`fondoConVelo`): en
-     hover pasan por detrás del nombre y lo aclaran, y contra `FONDO_ACENTO` a secas el acento
-     de 2 DOPE quedaba en 4,31:1 a 375 px. */
+     hover pasan por detrás del nombre y lo aclaran. Con `FONDO_ACENTO` a secas como
+     referencia, el acento crudo de 2 DOPE medía 4,31:1 contra el píxel real bajo el nombre a
+     375 px (contra #01416c da 4,51). */
   const acentoTexto = acentoLegible(acento, fondoConVelo(acento, ALFA_FRANJAS_ACENTO))
   const letras = Array.from(campeonato.campeon).filter((c) => /\S/.test(c)).length
   const conOnda = letras > 0 && Array.from(campeonato.campeon).length <= MAX_CARACTERES_ONDA
@@ -485,9 +487,9 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
               aria-hidden="true"
               className="campeon-monograma absolute -bottom-10 -right-4 select-none font-heading text-[11rem] font-black leading-none text-transparent [-webkit-text-stroke-width:2px] md:text-[16rem]"
             >
-              <span style={{ WebkitTextStrokeColor: conAlfa(acento, 0.12) }}>{iniciales(campeonato.campeon)}</span>
+              <span style={{ WebkitTextStrokeColor: conAlfa(acento, 0.12) }}>{monograma}</span>
               <span className="campeon-monograma-fuerte absolute inset-0" style={{ WebkitTextStrokeColor: conAlfa(acento, 0.15) }}>
-                {iniciales(campeonato.campeon)}
+                {monograma}
               </span>
             </span>
 

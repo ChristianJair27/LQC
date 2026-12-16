@@ -779,7 +779,7 @@
   }
 
   /* HOVER DEL CAMPEÓN (2026-12-16, `BloqueCampeon` en Campeon.tsx). Al pasar el mouse por la
-     tarjeta, o con el foco de teclado adentro, la paleta pasa del cian del sitio al acento del
+     tarjeta, o con el foco adentro, la paleta pasa del cian del sitio al acento del
      equipo, el nombre hace una onda y destella, el emblema crece y la medalla rebota, el
      monograma se corre y suben rombos. En REPOSO la tarjeta es la de siempre: cada capa nueva
      arranca invisible o en su lugar de siempre.
@@ -789,7 +789,11 @@
      lee esas variables. Sin el estado, `--campeon-on` cae en 0 y cada `animation-name` en
      `none`. Así el estado se escribe UNA vez por disparador —y hay dos, que no pueden ir en el
      mismo selector—, en vez de repetir cada regla:
-     · `:focus-within`, FUERA de toda media: el teclado existe también en táctiles;
+     · `:focus-within`, FUERA de toda media: el teclado existe también en táctiles. Es cualquier
+       foco, no solo el de teclado: tras un Ctrl+clic en «Ver el cuadro» el enlace conserva el
+       foco y la tarjeta sigue en hover (rombos y vaivén en bucle) hasta que el foco se va.
+       Se aceptó: es raro, y `:has(:focus-visible)` dejaría sin estado a los navegadores sin
+       `:has`;
      · `:hover`, SOLO con `(hover: hover) and (pointer: fine)`, un mouse de verdad. La variante
        `group-hover:` de Tailwind 4 trae solo `(hover: hover)`, y hay táctiles que lo dicen; en
        un teléfono el hover queda pegado después del toque.

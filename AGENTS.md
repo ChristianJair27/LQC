@@ -655,7 +655,7 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   una barra bajo el nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, solo borde y
   kicker. En reposo, el emblema, el tablero y el decorado siguen en azul.
   **Hover de `BloqueCampeon` (2026-12-16):** con el mouse encima (solo `(hover: hover) and
-  (pointer: fine)`) o con el foco de teclado adentro, la paleta pasa al acento —franjas, halo
+  (pointer: fine)`) o con el foco adentro (cualquier foco, `:focus-within`), la paleta pasa al acento —franjas, halo
   del emblema, borde y un degradado blanco → acento en el nombre, con capas que cruzan
   `opacity`— y hace un vaivén lento acento ↔ cian; el nombre destella y, con ≤ 18 caracteres,
   hace una onda por letra; el emblema crece y la medalla rebota; el monograma se corre y
@@ -866,6 +866,9 @@ El 2026-12-16 el hover del campeón sumó las `campeon-*` (vaivén, onda, destel
 rombos y el cambio de capa del nombre). Solo corren en hover o con foco, el vaivén se PAUSA al
 salir (no se quita: así la capa funde de vuelta sin salto), y las dos transiciones de
 `transform` (emblema y monograma) se apagan en el bloque de movimiento reducido.
+El mismo día la tira de datos sumó `tira-hud-senal`, `tira-hud-dos-puntos` y `tira-hud-barrido`:
+el reposo va declarado en la regla y la tira las pausa fuera de pantalla con su propio
+`data-fuera-de-pantalla` (ver «La tira de datos (`TiraHud`)»).
 El 2026-12-07 «Transmisión en Vivo» sumó cuatro más, con el mismo criterio: `transmision-chispa`
 (filo del reproductor, fotogramas de `pie-chispa`), `transmision-escaneo` (banda que baja por la
 pantalla en «Fuera de línea» y en el esqueleto), `transmision-radar` (barrido alrededor del ícono,
