@@ -972,7 +972,8 @@ src/
                            invitación (pie, Contacto, Registro, Acerca). TWITCH_CANAL, del que
                            salen TWITCH_URL / TWITCH_TEXTO: el canal lo leen Home (el chat, y se lo
                            pasa al visor y al botón de components/transmision/) y Acerca (texto del enlace y su aria-label); la URL, el
-                           pie, Acerca y Contacto; el texto, Contacto (tarjeta y FAQ) y el pie del visor de Home. Dos
+                           pie, Acerca y Contacto; el texto, Contacto (tarjeta y FAQ) y, en Home, el pie del visor y el subtítulo
+                           de BotonTwitch. Dos
                            excepciones: index.html repite ambos enlaces en el JSON-LD (`sameAs`):
                            HTML estático, ahí se cambian a mano. Y la Edge Function
                            `twitch-status` (Supabase, fuera del repo) consulta el canal por su

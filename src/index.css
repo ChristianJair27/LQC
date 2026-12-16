@@ -899,18 +899,28 @@
   }
 
   /* BARRIDO DE LUZ de un botón (2026-12-15; hoy solo el de Twitch, BotonTwitch.tsx). Una franja
-     que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado. Solo
-     `transform`, y solo en aparatos con hover: en un teléfono el «hover» queda pegado después
-     del toque y la franja se vería trabada a mitad de camino.
-     · `isolation: isolate` + `z-index: -1`: la franja queda ENCIMA del fondo del botón y
-       DEBAJO del texto y los íconos. Sin el contexto propio se iría detrás de la página.
-     · Reposo: fuera de la caja por la izquierda (`-120%`), invisible por el `overflow-hidden`.
-       La vuelta no tiene transición —salta de +120 % a −120 %, los dos fuera de la caja—, así
-       que no se ve volver. Con movimiento reducido la manta deja la transición en 0.01ms: la
-       franja salta al otro lado sin verse, que es su reposo. */
+     que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado.
+     Solo `transform`. Dos piezas:
+     · `.boton-barrido` va en el elemento que recibe el hover y el foco (el <a>). Ya NO recorta:
+       desde que el botón de Twitch tiene chaflán, quien recorta la franja es la capa del
+       relleno, con su `clip-path`, y un `overflow: hidden` en el <a> le cortaba la sombra.
+       Quien use el barrido en otro botón tiene que darle a la franja un contenedor que la
+       recorte (`overflow-hidden` o `clip-path`).
+     · `.boton-barrido-luz`, la franja, con `z-index: -1`: queda ENCIMA del fondo de su
+       contenedor y DEBAJO del texto y los íconos. Hace falta que el contenedor sea un contexto
+       de apilamiento: el `clip-path` ya lo crea, y el `isolation` del <a> cubre el caso de un
+       contenedor que solo tenga `overflow-hidden`. Sin eso se iría detrás de la página.
+     · Reposo: fuera de la caja por la izquierda (`-120%`), invisible por el recorte. La vuelta
+       no tiene transición —salta de +120 % a −120 %, los dos fuera de la caja—, así que no se
+       ve volver. Con movimiento reducido la manta deja la transición en 0.01ms: la franja
+       salta al otro lado sin verse, que es su reposo.
+     El HOVER va solo con `(hover: hover) and (pointer: fine)`, un mouse de verdad: en un
+     teléfono el «hover» queda pegado después del toque y la franja se vería trabada, y hay
+     táctiles que dicen `hover: hover` (algunos Android con lápiz o modo escritorio). El FOCO
+     va fuera de esa media a propósito: el teclado existe también en tabletas y teléfonos, y
+     tocar un enlace no dispara `:focus-visible`, así que no hay nada que se quede pegado. */
   .boton-barrido {
     position: relative;
-    overflow: hidden;
     isolation: isolate;
   }
 
@@ -923,12 +933,135 @@
     transform: translateX(-120%);
   }
 
-  @media (hover: hover) {
-    .boton-barrido:hover .boton-barrido-luz,
-    .boton-barrido:focus-visible .boton-barrido-luz {
+  .boton-barrido:focus-visible .boton-barrido-luz {
+    transform: translateX(120%);
+    transition: transform 0.7s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .boton-barrido:hover .boton-barrido-luz {
       transform: translateX(120%);
       transition: transform 0.7s ease;
     }
+  }
+
+  /* BOTÓN DE TWITCH (2026-12-15, BotonTwitch.tsx; las capas y el porqué de cada una, allá).
+     Dos esquinas opuestas —arriba a la izquierda y abajo a la derecha— cortadas en chaflán.
+     · `--chaflan`: el cateto del corte de afuera. Fijo en px, no en rem: con la raíz de 14 px
+       del teléfono el corte quedaría más chico y el borde, igual.
+     · `--chaflan-borde`: el vértice del contorno INTERIOR del borde. Para que la diagonal del
+       borde mida 1 px PERPENDICULAR a ella (como los lados rectos) la recta de adentro va a
+       √2 px de la de afuera en «x + y», y cortada por la recta a 1 px de cada lado eso da
+       `chaflan + √2 − 1` ≈ `chaflan + 0,414px`. Con el mismo chaflán adentro y afuera la
+       diagonal salía de 1,41 px, más gruesa que el resto.
+     · `--chaflan-relleno`: el chaflán del relleno en SU caja, que arranca a 1 px: el mismo
+       vértice menos ese px, `chaflan − 0,586px`. Así el relleno toca el borde sin hueco ni
+       solapamiento.
+     · El borde es un anillo de verdad: `polygon(evenodd, …)` con el contorno de afuera y, de
+       corrido, el de adentro. El tramo que los une se recorre ida y vuelta y no suma área.
+       Gracias a eso el relleno del secundario puede ser translúcido sin que el degradado del
+       borde se le vea por detrás.
+     · `.boton-twitch-borde-luz`: el borde en cian liso, encima del degradado, que aparece con
+       `opacity` en hover y foco. El anillo lo recorta igual que al degradado.
+     · `.boton-twitch-anillo`: el hexágono que late detrás del icono cuando el canal está en
+       vivo. `transform` y `opacity`; reposo INVISIBLE declarado en la clase, que es lo que
+       deja la manta de `prefers-reduced-motion` (corta en 0.01ms y vuelve al estilo sin
+       animar, no al último fotograma).
+     · `:active` con `scale(0.98)` FUERA de la media de hover: es la respuesta al toque en un
+       teléfono, y con mouse también se siente. Las transiciones nombran sus propiedades: la
+       base `a { transition: all 0.3s }` animaría también el anillo de foco y el color. */
+  .boton-twitch {
+    --chaflan: 14px;
+    --chaflan-borde: calc(var(--chaflan) + 0.4142px);
+    --chaflan-relleno: calc(var(--chaflan) - 0.5858px);
+    transition: transform 0.15s ease;
+  }
+
+  .boton-twitch:active {
+    transform: scale(0.98);
+  }
+
+  .boton-twitch-borde {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: polygon(
+      evenodd,
+      var(--chaflan) 0,
+      100% 0,
+      100% calc(100% - var(--chaflan)),
+      calc(100% - var(--chaflan)) 100%,
+      0 100%,
+      0 var(--chaflan),
+      var(--chaflan) 0,
+      var(--chaflan-borde) 1px,
+      1px var(--chaflan-borde),
+      1px calc(100% - 1px),
+      calc(100% - var(--chaflan-borde)) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - var(--chaflan-borde)),
+      calc(100% - 1px) 1px,
+      var(--chaflan-borde) 1px
+    );
+  }
+
+  .boton-twitch-borde-luz {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .boton-twitch-relleno {
+    position: absolute;
+    inset: 1px;
+    pointer-events: none;
+    clip-path: polygon(
+      var(--chaflan-relleno) 0,
+      100% 0,
+      100% calc(100% - var(--chaflan-relleno)),
+      calc(100% - var(--chaflan-relleno)) 100%,
+      0 100%,
+      0 var(--chaflan-relleno)
+    );
+  }
+
+  .boton-twitch-flecha {
+    transition: transform 0.25s ease;
+  }
+
+  .boton-twitch-anillo {
+    opacity: 0;
+    animation: boton-twitch-anillo 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Foco de teclado: fuera de la media de hover, por lo mismo que el barrido. */
+  .boton-twitch:focus-visible .boton-twitch-borde-luz {
+    opacity: 1;
+  }
+
+  .boton-twitch:focus-visible .boton-twitch-flecha {
+    transform: translateX(4px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .boton-twitch:hover .boton-twitch-borde-luz {
+      opacity: 1;
+    }
+
+    .boton-twitch:hover .boton-twitch-flecha {
+      transform: translateX(4px);
+    }
+  }
+}
+
+@keyframes boton-twitch-anillo {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  80%, 100% {
+    transform: scale(1.4);
+    opacity: 0;
   }
 }
 
