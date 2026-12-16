@@ -1307,7 +1307,8 @@ del clima se montan una vez. En cada página, cada clic del nav dispararía un f
   apilamiento más arriba.
 - **Al scrollear no hace nada, y eso es el efecto.** El header es `sticky` **y opaco**, así
   que la tira se mete debajo y se funde con su negro sin ser una segunda barra. Sin listener
-  de scroll, sin animación, sin segunda fuente de verdad de la altura del header.
+  de scroll, sin animación ligada al scroll, sin segunda fuente de verdad de la altura del
+  header.
   ⚠ **No lo «mejores» con `animation-timeline: scroll()`**: la manta de
   `prefers-reduced-motion` pone `animation-duration: 0.01ms !important` y a una animación de
   scroll no la acelera, la deja **plantada en su fotograma final** — quien reduce movimiento
@@ -1324,6 +1325,17 @@ del clima se montan una vez. En cada página, cada clic del nav dispararía un f
 - **Accesibilidad:** la línea visible va `aria-hidden` y al lado hay un `sr-only` con la
   forma larga en español. **Sin `aria-live`**: la hora cambia sola cada minuto y anunciarla
   sería interrumpir.
+- **Detalles (2026-12-16), todos `aria-hidden` y sin datos nuevos:** una línea de 1 px a
+  cada lado que se apaga hacia afuera (la gramática del kicker de `HeroPagina`), un punto
+  cian que late antes de «QRO», los dos puntos de la hora parpadeando y un filo inferior
+  tenue con un barrido cada 8 s. Las tres animaciones (`tira-hud-*`, index.css) son solo
+  `opacity`/`transform`, con el reposo en la regla (punto y dos puntos visibles, barrido
+  invisible). **Las líneas no pueden mover el texto:** grilla
+  `minmax(0,1fr) auto minmax(0,1fr)`, el texto en la columna del medio; si no sobra sitio las
+  laterales miden 0. El punto va `absolute right-full`, fuera del flujo. **Pausa fuera de
+  pantalla:** la tira pone `data-fuera-de-pantalla` en su `<div>` con su propio
+  IntersectionObserver (no `<SeccionConPausa>`, que renderiza un `<section>`), sin
+  `rootMargin`: el header ya hace de margen.
 
 **Open-Meteo, sin API key, y es requisito duro** — esta SPA es estática y toda `VITE_*` viaja
 en el bundle. `access-control-allow-origin: *`, verificado. Refresco de **15 min**, que es el

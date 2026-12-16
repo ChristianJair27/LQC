@@ -898,6 +898,33 @@
     animation: transmision-cursor 1.1s steps(1, end) infinite;
   }
 
+  /* TIRA DE DATOS (2026-12-16, TiraHud.tsx). Tres movimientos, solo `opacity` y `transform`, y
+     el REPOSO de cada uno es su estilo sin animar, que es lo que deja la manta de
+     `prefers-reduced-motion` (corta en 0.01ms y vuelve al estilo sin animar, no al último
+     fotograma):
+     · `tira-hud-senal`: el punto cian antes de «QRO» late de 1 a 0,3 y vuelve. Reposo: la
+       opacidad por defecto, 1 — visible y fijo.
+     · `tira-hud-dos-puntos`: los dos puntos de la hora. Parpadeo en dos pasos (`steps(1)`), medio
+       segundo encendidos y medio a 0,25: no se apagan del todo para que «21 47» no se lea como
+       otro número. Reposo: visibles.
+     · `tira-hud-barrido`: la franja cian que recorre el filo inferior cada 8 s. Nace FUERA del
+       filo por la izquierda (`right-full`) y `opacity: 0` declarada acá: invisible por partida
+       doble en reposo.
+     Los tres van dentro de esta capa a propósito: la regla sin capa `[data-fuera-de-pantalla]`
+     de más abajo tiene que poder ganarles para pausarlos cuando la tira queda tapada. */
+  .tira-hud-senal {
+    animation: tira-hud-senal 2.4s ease-in-out infinite;
+  }
+
+  .tira-hud-dos-puntos {
+    animation: tira-hud-dos-puntos 1s steps(1, end) infinite;
+  }
+
+  .tira-hud-barrido {
+    opacity: 0;
+    animation: tira-hud-barrido 8s ease-in-out infinite;
+  }
+
   /* BARRIDO DE LUZ de un botón (2026-12-15; hoy solo el de Twitch, BotonTwitch.tsx). Una franja
      que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado.
      Solo `transform`. Dos piezas:
@@ -1125,6 +1152,41 @@
   }
 }
 
+@keyframes tira-hud-senal {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes tira-hud-dos-puntos {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Quieta y apagada hasta el 55 % (4,4 s de pausa), cruza en los 3,6 s restantes y se enciende
+   y se apaga en el camino. El `translateX(500%)` es relativo a la franja, que mide un cuarto
+   del filo: arranca pegada al borde izquierdo por fuera y termina pegada al derecho por fuera. */
+@keyframes tira-hud-barrido {
+  0%, 55% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  65%, 90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(500%);
+    opacity: 0;
+  }
+}
+
 @keyframes pie-chispa {
   0%, 40% {
     transform: translateX(0);
@@ -1275,6 +1337,8 @@
    `data-fuera-de-pantalla` mientras no se ve, y esto congela TODO lo que anima adentro —clases
    propias y utilidades de Tailwind (`animate-pulse`, `animate-spin`) por igual— hasta que
    vuelve. Pausar y no quitar la animación: al volver sigue desde el mismo cuadro, sin saltos.
+   Desde el 2026-12-16 la usa también la tira de datos (TiraHud.tsx), con su propio observador:
+   la marca va en el <div> de la tira, que no es una sección.
    Va FUERA de toda capa y DESPUÉS de `.animate-fade-in` a propósito: lo que está fuera de capas
    le gana a `@layer utilities` sin importar la especificidad, y entre reglas sin capa con la
    misma especificidad gana la última. Sin eso, el `animation` de la clase repondría
