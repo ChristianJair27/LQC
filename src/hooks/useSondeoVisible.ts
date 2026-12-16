@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 
 /* Sondeo que se queda QUIETO con la pestaña oculta (2026-12-16).
 
@@ -21,9 +21,12 @@ import { useEffect } from 'react'
    «se desmontó el componente»: en los dos casos no es un fallo del dato, y escribir un error
    ahí haría parpadear la pantalla hasta que responda la nueva. Tampoco puede lanzar: los
    transportes del sitio (`lib/atak.ts`, `lib/clima.ts`) ya colapsan todo fallo en `null`.
-   Tiene que ser ESTABLE (`useCallback` con dependencias vacías): si cambia, el efecto se
-   rearma y eso es una consulta nueva. */
+   NO hace falta que sea estable: va envuelta en `useEffectEvent`, así que el efecto no
+   depende de ella. Si dependiera, una función nueva en cada render rearmaría el efecto
+   —abort, consulta, setState, render— y el sondeo entraría en bucle. */
 export function useSondeoVisible(consultar: (senal: AbortSignal) => Promise<void>, intervaloMs: number): void {
+  const alConsultar = useEffectEvent(consultar)
+
   useEffect(() => {
     let enVuelo: AbortController | null = null
 
@@ -31,7 +34,7 @@ export function useSondeoVisible(consultar: (senal: AbortSignal) => Promise<void
       enVuelo?.abort()
       const propio = new AbortController()
       enVuelo = propio
-      void consultar(propio.signal)
+      void alConsultar(propio.signal)
     }
 
     let intervalo: ReturnType<typeof setInterval> | null = null
@@ -61,5 +64,5 @@ export function useSondeoVisible(consultar: (senal: AbortSignal) => Promise<void
       detener()
       document.removeEventListener('visibilitychange', alCambiarVisibilidad)
     }
-  }, [consultar, intervaloMs])
+  }, [intervaloMs])
 }

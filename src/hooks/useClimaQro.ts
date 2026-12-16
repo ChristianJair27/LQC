@@ -17,7 +17,10 @@ import { useSondeoVisible } from './useSondeoVisible'
 
 /* 15 minutos, y el número no es arbitrario: la propia respuesta de Open-Meteo trae
    `interval: 900`, o sea que el dato del lado del servidor se recalcula cada 900 s.
-   Sondear más seguido no traería nada nuevo, solo más peticiones. */
+   Sondear más seguido no traería nada nuevo, solo más peticiones. Con una excepción
+   aceptada: cada vuelta a la pestaña consulta en el acto (`useSondeoVisible`), aunque la
+   última consulta tenga un minuto. Es lo que pidió el dueño y lo que hace el sondeo de
+   Home; quien cambia de pestaña cada minuto pide la temperatura cada minuto. */
 const REFRESCO_MS = 15 * 60 * 1000
 
 export function useClimaQro(): { temperatura: number | null; cargando: boolean } {

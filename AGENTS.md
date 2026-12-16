@@ -903,8 +903,8 @@ La regla de fondo no cambió: solo `online === true` es 'online'. Una excepción
 no hay que «arreglar»: la consulta reemplazada por otra más nueva no escribe nada —decide la
 última—; si escribiera, su abort pondría 'offline' y el reproductor parpadearía.
 **Los sondeos de ATAK y del clima** (`useTorneoAtak`, `useBracketAtak`, `useClimaQro`) usan la
-misma mecánica desde el 2026-12-16, sacada a `src/hooks/useSondeoVisible.ts`: quietos con la pestaña oculta, una
-consulta al volver, y la consulta abortada (reemplazada o por unmount) no escribe estado.
+misma mecánica desde el 2026-12-16, sacada a `src/hooks/useSondeoVisible.ts`: quietos con la
+pestaña oculta, una consulta al volver, y la consulta abortada (reemplazada o por unmount) no escribe estado.
 Home.tsx NO usa el hook a propósito: la regla de 'offline' vive pegada a su fetch.
 **El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
 38 px de cada botón de «Conectar» (medido a 1024 px: 38 px por botón, una sola fila), la columna
@@ -1366,7 +1366,8 @@ del clima se montan una vez. En cada página, cada clic del nav dispararía un f
 
 **Open-Meteo, sin API key, y es requisito duro** — esta SPA es estática y toda `VITE_*` viaja
 en el bundle. `access-control-allow-origin: *`, verificado. Refresco de **15 min**, que es el
-`interval: 900` del propio dato. `clima.ts` tiene el mismo contrato que `atak.ts`: nunca
+`interval: 900` del propio dato, quieto con la pestaña oculta y con una consulta al volver
+(`useSondeoVisible`). `clima.ts` tiene el mismo contrato que `atak.ts`: nunca
 lanza, nunca escribe en consola, todo fallo colapsa en `null`.
 
 > **Las coordenadas son constantes NUESTRAS, no de la API.** La respuesta trae un
