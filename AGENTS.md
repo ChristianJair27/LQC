@@ -578,6 +578,22 @@ la lógica de arriba no se tocó):
   leyenda en palabras y el enlace a la tabla completa como secundario. **Sin números de
   puesto en la portada**, a propósito: pondrían un «1» junto a otro equipo justo debajo del
   bloque del campeón.
+  **Desde el 2026-12-16 en lenguaje HUD** (solo presentación; la lógica no se tocó):
+  - **«En la punta»:** es una caja con chaflán, fondo tintado cian y tic de acento, con el N
+    grande y «EQUIPOS EN LA PUNTA» en mono. Con N ≤ 8 lleva un rombo por equipo; con `resumir`,
+    ni rombos ni nombres. Con un solo equipo dice «LÍDER» **sin el «1»**, que se leería como
+    puesto. En el teléfono va al lado del número y desde md, debajo.
+  - **Escalones:** son mini-tarjetas con los puntos, «N equipos» y una barra proporcional al
+    puntaje más alto (`aria-hidden`; mide 0 si ese puntaje es 0). Van **cuatro por fila desde
+    360 px y tres por debajo**: a 320, «12 equipos» no entra en cuatro columnas.
+  - **Leyenda:** son dos etiquetas, `V-D` y `PTS`.
+  - **Botón:** «Ver clasificación completa» es un botón HUD (`.boton-hud`), secundario, de
+    44 px de alto.
+  - **Lectura:** es la misma de antes, también en el árbol de Chromium, que expone el
+    `text-transform`: cada caja lleva su frase en `sr-only` y lo visual va `aria-hidden`.
+  - **Altura:** el rediseño se midió contra el bloque de texto. Con seis casos (1 líder, 4 en
+    la punta, 10, sin escalones, punta en 0 pts, escalón de 0 pts) a 375/768/1440 va de −8 % a
+    +6 %. **Tope acordado: +15 % en todos los casos**, no solo en el real.
 - **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
   símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en insignia, «=» en insignia punteada
   (`gray-300`, antes `gray-600`, que no llegaba a AA), barra de puntos bajo cada nombre contra
@@ -892,6 +908,10 @@ es de una vuelta y congelado dejaría invisible una rama montada fuera de pantal
 vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
 El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
 primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
+**El chaflán es compartido desde el 2026-12-16:** cada regla `.boton-twitch*` del bloque «BOTÓN
+DE TWITCH» (index.css) lleva en la misma lista de selectores su alias genérico (`.hud-chaflan*`,
+`.boton-hud*`), que usan las cajas y el botón del bloque compacto de clasificación. Corregir una
+corrige las dos: después de tocarla, mirá también el botón de Twitch.
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
@@ -1705,6 +1725,9 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   propio (chaflán, hexágono, subtítulo; index.css, bloque «BOTÓN DE TWITCH»). Su relleno
   primario va `lqc-700 → lqc-600` y no a `lqc-500` porque el subtítulo `lqc-50` sobre
   `lqc-500` da 4,2:1. No «arreglarlo» de vuelta a `CLASE_CTA_PRIMARIO`.
+  **Segunda excepción (2026-12-16): «Ver clasificación completa»** del bloque compacto de la
+  portada (`Clasificacion.tsx`), que es `.boton-hud`, con el mismo chaflán. Es secundario y no
+  usa `CLASE_CTA_SECUNDARIO`.
 - **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
   2026-12-11). Lo usan las siete páginas interiores: Torneos y Acerca (con `logos`), Galería,
   Contacto, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;
