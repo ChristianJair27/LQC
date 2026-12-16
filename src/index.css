@@ -861,6 +861,42 @@
     opacity: 0;
     animation: transmision-onda 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
+
+  /* Los tres estados del visor (2026-12-15, VisorTransmision.tsx). Mismas reglas que las de
+     arriba: solo `opacity` y `transform`, y el REPOSO declarado en la clase, que es lo que deja
+     la manta de `prefers-reduced-motion` (corta en 0.01ms y vuelve al estilo sin animar).
+     · `transmision-vivo-anillo`: el anillo que late hacia afuera desde el badge «EN VIVO».
+       Escala más en alto que en ancho porque el badge es una píldora: con la misma escala en
+       los dos ejes el anillo se iba lejos a los lados y casi no salía por arriba. Reposo:
+       invisible.
+     · `transmision-vivo-halo`: el halo del marco con el canal al aire. La sombra es ESTÁTICA
+       —rojo al 28 % (el tope pedido es 30 %) y el azul de marca al 25 %— y lo único que se
+       anima es la opacidad de la capa: una sombra animada se repintaría en cada cuadro.
+     · `transmision-vivo-respira`: el latido de opacidad que comparten el halo y las cuatro
+       «L» en vivo. Ciclo cerrado: 0 % y 100 % son el reposo declarado en cada clase.
+     · `transmision-cursor`: el cursor del HUD de «Fuera de línea». Parpadeo en dos pasos
+       (`steps(1)`), visible en reposo. */
+  .transmision-vivo-anillo {
+    opacity: 0;
+    animation: transmision-vivo-anillo 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .transmision-vivo-halo {
+    box-shadow:
+      0 0 28px 2px rgba(220, 38, 38, 0.28),
+      0 0 70px 10px rgba(0, 102, 255, 0.25);
+    opacity: 0.7;
+    animation: transmision-vivo-respira 3.2s ease-in-out infinite;
+  }
+
+  .transmision-vivo-respira {
+    opacity: 0.7;
+    animation: transmision-vivo-respira 3.2s ease-in-out infinite;
+  }
+
+  .transmision-cursor {
+    animation: transmision-cursor 1.1s steps(1, end) infinite;
+  }
 }
 
 @keyframes transmision-escaneo {
@@ -869,6 +905,35 @@
   }
   100% {
     transform: translateY(400%);
+  }
+}
+
+@keyframes transmision-vivo-anillo {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%, 100% {
+    transform: scale(1.12, 1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes transmision-vivo-respira {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes transmision-cursor {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
   }
 }
 
@@ -1027,6 +1092,20 @@
 
 .animate-fade-in {
   animation: fade-in 0.8s ease-out;
+}
+
+/* ANIMACIONES EN PAUSA FUERA DE PANTALLA (2026-12-15). <SeccionConPausa> marca su <section> con
+   `data-fuera-de-pantalla` mientras no se ve, y esto congela TODO lo que anima adentro —clases
+   propias y utilidades de Tailwind (`animate-pulse`, `animate-spin`) por igual— hasta que
+   vuelve. Pausar y no quitar la animación: al volver sigue desde el mismo cuadro, sin saltos.
+   Va FUERA de toda capa y DESPUÉS de `.animate-fade-in` a propósito: lo que está fuera de capas
+   le gana a `@layer utilities` sin importar la especificidad, y entre reglas sin capa con la
+   misma especificidad gana la última. Sin eso, el `animation` de la clase repondría
+   `animation-play-state: running`, porque el atajo lo reinicia. */
+[data-fuera-de-pantalla] *,
+[data-fuera-de-pantalla] *::before,
+[data-fuera-de-pantalla] *::after {
+  animation-play-state: paused;
 }
 
 /* TÍTULO DE SECCIÓN — el tratamiento de los <h2> de sección del sitio público (desde el

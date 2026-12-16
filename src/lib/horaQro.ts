@@ -21,6 +21,11 @@ const ZONA = 'America/Mexico_City'
 export type HoraQro = {
   /* 'HH:MM' en 24 h. */
   hora: string
+  /* Día de la semana EN QUERÉTARO, con la convención de `Date.getDay()`: 0 = domingo …
+     6 = sábado. Lo usa el horario de transmisiones de Home (src/lib/horarioTransmisiones.ts);
+     `null` si el runtime no lo da. No sale de `new Date().getDay()` porque ese es el día del
+     APARATO: a las 23:30 de un martes en Querétaro, alguien en Madrid ya está en miércoles. */
+  dia: number | null
   /* 'CST', o `null` si el runtime no la sabe dar (ver abajo). */
   abreviatura: string | null
   /* 'UTC-6', o `null`. */
@@ -53,7 +58,8 @@ function obtenerFormateadores(): Formateadores {
         hour: '2-digit',
         minute: '2-digit',
         hourCycle: 'h23',
-        timeZoneName: 'short'
+        timeZoneName: 'short',
+        weekday: 'short'
       }),
       offset: new Intl.DateTimeFormat('en-US', {
         timeZone: ZONA,
@@ -66,6 +72,9 @@ function obtenerFormateadores(): Formateadores {
 
   return formateadores
 }
+
+/* Los nombres cortos que da `en-US` con `weekday: 'short'`, en el orden de `getDay()`. */
+const DIAS_EN_US = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function parte(partes: Intl.DateTimeFormatPart[], tipo: Intl.DateTimeFormatPartTypes) {
   return partes.find((p) => p.type === tipo)?.value ?? null
@@ -103,7 +112,10 @@ export function leerHoraQro(ahora: Date): HoraQro | null {
         ? `UTC${offsetCrudo.slice(3) || '+0'}`
         : null
 
-    return { hora: `${h}:${m}`, abreviatura, offset }
+    const indiceDia = DIAS_EN_US.indexOf(parte(partesHora, 'weekday') ?? '')
+    const dia = indiceDia === -1 ? null : indiceDia
+
+    return { hora: `${h}:${m}`, dia, abreviatura, offset }
   } catch {
     return null
   }

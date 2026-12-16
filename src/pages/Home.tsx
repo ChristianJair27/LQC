@@ -10,21 +10,13 @@ import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
+import { HORARIO_TRANSMISIONES, NOMBRE_DIA } from '../lib/horarioTransmisiones'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import LogoBrillo from '../components/LogoBrillo'
+import SeccionConPausa from '../components/transmision/SeccionConPausa'
+import VisorTransmision from '../components/transmision/VisorTransmision'
 /* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
-
-/* Piezas del reproductor de «Transmisión en Vivo» (desde el 2026-12-07).
-   ESQUINA_VISOR: las cuatro «L» del marco de visor, FUERA de la tarjeta (en `-2`), como el
-   recuadro de una cámara. Van afuera y no adentro como en `DecoradoPoster` porque adentro
-   pisarían el badge «EN VIVO» del reproductor, que está a 16 px de la esquina.
-   ESCANEO: la banda de luz que baja por la pantalla en «Fuera de línea» y en el esqueleto de
-   carga (`transmision-escaneo`, index.css: arranca y termina fuera de la caja). */
-const ESQUINA_VISOR = 'pointer-events-none absolute h-6 w-6 border-lqc-accent/60'
-const CLASE_ESCANEO =
-  'transmision-escaneo pointer-events-none absolute inset-x-0 top-0 h-1/4 ' +
-  'bg-gradient-to-b from-transparent via-lqc-accent/[0.07] to-transparent'
 
 /* Dominio que la IANA reserva para ejemplos y documentación (RFC 2606). Acá es el relleno
    de los patrocinadores cuyo sitio todavía no se consiguió. Hoy lo lleva 1 de los 9
@@ -216,120 +208,6 @@ const URL_ESTADO_STREAM = URL_SUPABASE
    petición colgada hasta que el navegador se aburra, encimándose con la del minuto siguiente. */
 const CORTE_MS = 8000
 
-/* Lo que ocupa el hueco del player cuando el canal NO está al aire.
-   Reemplaza al iframe de Twitch, que en offline pinta su propio cartel gris —ajeno a la marca,
-   en inglés y con la carátula del último VOD— justo debajo de un encabezado que dice
-   «Transmisión en Vivo».
-   Deliberadamente NO repite los horarios ni el botón «Ir al canal»: los dos ya están en la
-   columna de la derecha, a la altura de este bloque en escritorio y a un scroll corto en
-   móvil. Duplicarlos daría dos botones idénticos en la misma pantalla, y el día que se toque
-   uno el otro queda distinto. Si algún día el sidebar se va, esto hay que revisarlo.
-   Va como componente y no en línea porque la rama entera son ~35 líneas de decorado: dentro
-   del ternario del player tapaba las otras dos ramas, que son las que hay que poder leer de un
-   vistazo. Sin props: no depende de `twitchChannel` justamente porque no lleva el botón.
-   Las cuatro capas de textura van con `aria-hidden`: son fondo, no contenido. El único texto
-   real es el título y su línea de apoyo. */
-function BloqueSinTransmision() {
-  return (
-    <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-lqc-900/60 via-black to-black">
-      {/* Trama de puntos: era el motivo del fondo de todas las páginas públicas, y queda acá
-          para que el bloque se lea como parte del sitio y no como un cuadro pegado. Del fondo
-          se retiró el 2026-09-16, junto con la copa continua, por el lienzo azul —blanco al 3 %
-          sobre azul sube la luminancia de toda la pantalla—; acá vive sobre el negro propio del
-          bloque y no tiene ese problema. */}
-      <div
-        className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:22px_22px]"
-        aria-hidden="true"
-      />
-      {/* Franjas diagonales, el recurso de cualquier gráfica de esports. Al 8 % de un azul de
-          la paleta: tiene que leerse como textura al pasar, no competir con el título. */}
-      <div
-        className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_28px,rgba(0,102,255,0.08)_28px,rgba(0,102,255,0.08)_30px)]"
-        aria-hidden="true"
-      />
-      {/* Halo azul detrás del texto: es lo que despega el título del fondo y da el volumen que
-          un rectángulo plano no tiene. Sobredimensionado y centrado para que el degradado
-          muera antes de llegar a los bordes y no se vea el corte. */}
-      <div
-        className="absolute left-1/2 top-1/2 h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,102,255,0.25),transparent_65%)]"
-        aria-hidden="true"
-      />
-      {/* Filo superior en degradado, el mismo gesto que la barra vertical del encabezado. */}
-      <div
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/40 to-transparent"
-        aria-hidden="true"
-      />
-      {/* Desde el 2026-12-07: la banda de escaneo que baja por la pantalla y, arriba a la
-          izquierda, la lectura de HUD «Sin señal» con su punto apagado. La etiqueta repite lo
-          que dice el título, así que va `aria-hidden`, y solo desde `sm`: en 375 px la caja
-          mide 184 px de alto y chocaba con el ícono. */}
-      <div className={CLASE_ESCANEO} aria-hidden="true" />
-      <div
-        className="absolute left-4 top-4 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400 sm:flex"
-        aria-hidden="true"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
-        Sin señal
-      </div>
-
-      <div className="relative flex h-full flex-col items-center justify-center gap-3 px-6 text-center sm:gap-4">
-        {/* El radar (2026-12-07): un barrido cónico que gira alrededor del ícono, sobre un aro
-            fijo, y una onda que sale del ícono y se apaga. «Buscando señal», sin decirlo.
-            `transmision-radar` y `transmision-onda` están en index.css y son seguras con
-            movimiento reducido (ver el comentario de allá). Todo `aria-hidden`. */}
-        <span className="relative flex items-center justify-center">
-          <span className="absolute -inset-2.5 rounded-full border border-lqc-accent/10 sm:-inset-5" aria-hidden="true" />
-          <span
-            className="transmision-radar absolute -inset-2.5 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,transparent_270deg,rgba(0,212,255,0.28)_360deg)] sm:-inset-5"
-            aria-hidden="true"
-          />
-          <span className="transmision-onda absolute inset-0 rounded-full border border-lqc-accent/50" aria-hidden="true" />
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-lqc-accent/30 bg-lqc-900/60 shadow-lg shadow-lqc-500/20 sm:h-14 sm:w-14">
-            {/* Anillo que respira. `animate-pulse-slow` es la utilidad del propio proyecto
-                (index.css) y no el `animate-pulse` de Tailwind: 3 s en vez de 2 y sin bajar de
-                0.7 de opacidad — acá es una señal de vida discreta, no un elemento cargando.
-                La regla global de `prefers-reduced-motion` de index.css ya la desactiva sola. */}
-            <span
-              className="absolute inset-0 rounded-full border border-lqc-accent/20 animate-pulse-slow"
-              aria-hidden="true"
-            />
-            <Twitch className="h-5 w-5 text-lqc-accent sm:h-7 sm:w-7" aria-hidden="true" />
-          </span>
-        </span>
-
-        {/* El <h3> toma Orbitron y el peso 700 de la regla base de index.css (h1–h6), que es la
-            tipografía de títulos de la marca. Se queda en 700 a propósito: desde el 2026-12-06
-            index.html carga Orbitron también en 800 y 900 (para `.titulo-seccion`), pero esta
-            sección no se tocó en ese cambio. El volumen sale del tamaño, las mayúsculas y el
-            `tracking`.
-            El texto va en minúsculas en el JSX y lo pone en caja alta el `uppercase`: así un
-            lector de pantalla lee «Fuera de línea» y no deletrea las mayúsculas.
-            `tracking` explícito porque la regla base de h1–h6 trae `-0.025em`, que en un título
-            corto en caja alta apelmaza las letras — acá tiene que abrirse, no cerrarse.
-            Escala verificada contra el caso más angosto: en 375 px la caja 16:9 mide 184 px de
-            alto y ~279 px útiles de ancho, y con `text-2xl` el título entra en UNA línea. */}
-        <h3 className="relative text-2xl uppercase tracking-[0.08em] bg-gradient-to-b from-white via-blue-100 to-lqc-accent bg-clip-text text-transparent sm:text-4xl sm:tracking-[0.14em] md:text-5xl">
-          Fuera de línea
-        </h3>
-
-        <span
-          className="h-px w-24 bg-gradient-to-r from-transparent via-lqc-accent/70 to-transparent sm:w-32"
-          aria-hidden="true"
-        />
-
-        {/* Los días SÍ salen de `streamSchedule` (Martes y Jueves) — están escritos acá y no
-            leídos del array porque esto es una frase, no una tabla: el sidebar ya muestra el
-            dato completo con horarios. Si algún día cambian los días de transmisión, esta línea
-            hay que tocarla a mano; es la razón de este comentario.
-            No promete fecha, rival ni hora: nada de eso está confirmado en el repo. */}
-        <p className="max-w-md text-xs text-gray-400 sm:text-sm">
-          Transmitimos martes y jueves. Nos vemos en la próxima fecha.
-        </p>
-      </div>
-    </div>
-  )
-}
-
 export default function Home() {
   /* Tres estados, no dos. 'cargando' es el INICIAL y significa «todavía no sé».
      Existe desde que la sección renderiza cosas DISTINTAS según el estado: antes el player se
@@ -356,12 +234,6 @@ export default function Home() {
   const { partidas } = useBracketAtak()
   const campeonato = partidas === null ? null : campeonDe(partidas)
   
-  const streamSchedule = [
-    { day: 'Martes', time: '20:30 - 22:00', type: 'Grupos' },
-    { day: 'Jueves', time: '21:00 - 22:00', type: 'Grupos' },
-    
-  ]
-
   useEffect(() => {
     /* `montado` antes de cada setState —el mismo patrón de Login.tsx y RutaProtegida.tsx—:
        la respuesta puede llegar después de que alguien se fue de la portada. */
@@ -566,8 +438,10 @@ export default function Home() {
         </section>
 
         {/* Transmisión en vivo - sin bordes duros */}
+        {/* <SeccionConPausa> es un <section> que detiene todas sus animaciones infinitas mientras
+            está fuera de pantalla (src/components/transmision/SeccionConPausa.tsx). */}
         <Reveal>
-          <section className="py-20">
+          <SeccionConPausa className="py-20">
             <div className="container mx-auto px-6 max-w-6xl">
               {/* Desde el 2026-12-07 el <h2> usa el título de sección del resto de la portada
                   (el dueño pidió «más vida» acá). `flex-1 min-w-0` hace que la línea del
@@ -611,93 +485,10 @@ export default function Home() {
 
               <div className="grid lg:grid-cols-3 gap-10">
                 <div className="lg:col-span-2 space-y-10">
-                  {/* Marco de visor (2026-12-07): las cuatro «L» afuera de la tarjeta y, en su filo
-                      de arriba, una chispa que lo recorre (`transmision-chispa`). Es el mismo en
-                      los tres estados: no lee `streamStatus`. El filo va con `z-10` y
-                      `pointer-events-none` para pasar por encima del iframe sin robarle clics. */}
-                  <div className="relative">
-                    <div aria-hidden="true">
-                      <span className={`${ESQUINA_VISOR} -left-2 -top-2 rounded-tl-lg border-l-2 border-t-2`} />
-                      <span className={`${ESQUINA_VISOR} -right-2 -top-2 rounded-tr-lg border-r-2 border-t-2`} />
-                      <span className={`${ESQUINA_VISOR} -bottom-2 -left-2 rounded-bl-lg border-b-2 border-l-2`} />
-                      <span className={`${ESQUINA_VISOR} -bottom-2 -right-2 rounded-br-lg border-b-2 border-r-2`} />
-                    </div>
-                  <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/60 backdrop-blur-md border border-lqc-accent/15">
-                    <div
-                      className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px overflow-hidden bg-gradient-to-r from-transparent via-lqc-500/50 to-transparent"
-                      aria-hidden="true"
-                    >
-                      <div className="transmision-chispa absolute inset-y-0 -left-1/4 w-1/4 bg-gradient-to-r from-transparent via-lqc-accent to-transparent" />
-                    </div>
-                    {/* Tres ramas para el MISMO hueco 16:9, y por eso las tres llevan
-                        `aspect-video`: así la columna mide igual en los tres estados y resolver
-                        el estado no empuja el resto de la página.
-                        El pie de la tarjeta (LQROC / Canal oficial / Idioma) queda AFUERA del
-                        condicional a propósito: identifica al canal, y el canal existe transmita
-                        o no. */}
-                    {streamStatus === 'online' ? (
-                      <div className="relative aspect-video">
-                        <iframe
-                          src={`https://player.twitch.tv/?channel=${twitchChannel}&parent=${window.location.hostname}&autoplay=true`}
-                          height="100%"
-                          width="100%"
-                          allowFullScreen
-                          className="border-0"
-                          title="Twitch Stream"
-                        />
-                        {/* Este badge perdió su ternario, no su apariencia: la rama entera solo se
-                            pinta con el canal al aire, así que la variante gris «⚪ OFFLINE» era
-                            código muerto —nunca podría verse—. Lo que se ve en pantalla es
-                            idéntico a lo que se veía antes en estado 'online'. */}
-                        <div className="absolute top-4 left-4">
-                          <div className="px-4 py-1.5 rounded-full text-sm font-medium shadow-lg bg-red-600 text-white">
-                            🔴 EN VIVO
-                          </div>
-                        </div>
-                      </div>
-                    ) : streamStatus === 'cargando' ? (
-                      /* Esqueleto NEUTRO. No dice «EN VIVO» ni «FUERA DE LÍNEA» porque en este
-                         punto todavía no se sabe: cualquiera de las dos sería una afirmación que
-                         la respuesta puede desmentir medio segundo después.
-                         Sin texto visible —un cartel de "cargando" que dura 300 ms es ruido—;
-                         lo que hay para un lector de pantalla va en el `sr-only`, y el resto es
-                         decoración con `aria-hidden`. */
-                      <div className="relative aspect-video bg-black/70">
-                        <div
-                          className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/5 via-white/2 to-transparent"
-                          aria-hidden="true"
-                        />
-                        <div className={CLASE_ESCANEO} aria-hidden="true" />
-                        <div className="relative flex h-full items-center justify-center">
-                          <span
-                            className="h-9 w-9 animate-spin rounded-full border-2 border-white/15 border-t-lqc-accent/70 sm:h-11 sm:w-11"
-                            aria-hidden="true"
-                          />
-                          <span className="sr-only">Consultando el estado de la transmisión</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <BloqueSinTransmision />
-                    )}
-                    <div className="p-5 bg-gradient-to-t from-black/80 to-transparent">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-lqc-900/40 to-blue-900/40 border border-lqc-accent/20 flex items-center justify-center">
-                            <Twitch className="w-6 h-6 text-lqc-accent" />
-                          </div>
-                          <div>
-                            <div className="font-medium">LQROC</div>
-                            <div className="text-sm text-gray-400">Canal oficial LQC</div>
-                          </div>
-                        </div>
-                        {/* `gray-400` y no `gray-500`: a `text-sm` el 500 no llega a AA. */}
-                        <div className="text-sm text-gray-400 hidden sm:block">
-                          Idioma: Español
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  </div>
+                  {/* El visor —marco, reproductor, esqueleto, «Fuera de línea» y pie del canal—
+                      vive en src/components/transmision/VisorTransmision.tsx desde el 2026-12-15.
+                      Solo lee `streamStatus`: la lógica del estado se queda acá arriba. */}
+                  <VisorTransmision estado={streamStatus} canal={twitchChannel} />
 
                   {/* El chat desaparece ENTERO en offline —marco y encabezado incluidos—, no solo
                       el iframe: un cuadro rotulado «Chat de Twitch» con un panel vacío adentro es
@@ -750,16 +541,18 @@ export default function Home() {
                         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent" />
                       </div>
                       <div className="relative space-y-4">
-                        {streamSchedule.map((schedule, i) => (
+                        {/* Los datos salen de HORARIO_TRANSMISIONES (src/lib/horarioTransmisiones.ts),
+                            la misma fuente que usa el visor «Fuera de línea». */}
+                        {HORARIO_TRANSMISIONES.map((schedule, i) => (
                           <div key={i} className="flex justify-between items-center gap-4 py-2 border-b border-white/5 last:border-0">
                             <div className="flex items-center gap-3">
                               <span className="h-2 w-2 shrink-0 rotate-45 bg-lqc-accent shadow-[0_0_10px_rgba(0,212,255,0.6)]" aria-hidden="true" />
                               <div>
-                                <div className="font-heading text-sm font-bold uppercase tracking-[0.12em] text-white">{schedule.day}</div>
-                                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">{schedule.type}</div>
+                                <div className="font-heading text-sm font-bold uppercase tracking-[0.12em] text-white">{NOMBRE_DIA[schedule.dia]}</div>
+                                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">{schedule.tipo}</div>
                               </div>
                             </div>
-                            <div className="shrink-0 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-sm font-medium tabular-nums text-gray-200">{schedule.time}</div>
+                            <div className="shrink-0 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-sm font-medium tabular-nums text-gray-200">{schedule.inicio} - {schedule.fin}</div>
                           </div>
                         ))}
                       </div>
@@ -787,7 +580,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </section>
+          </SeccionConPausa>
         </Reveal>
 
         {/* CAMPEÓN DEL SPLIT (desde el 2026-12-06). Antes de la clasificación porque es el

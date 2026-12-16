@@ -854,7 +854,16 @@ El 2026-12-07 «Transmisión en Vivo» sumó cuatro más, con el mismo criterio:
 pantalla en «Fuera de línea» y en el esqueleto), `transmision-radar` (barrido alrededor del ícono,
 fotogramas de `emblema-giro`) y `transmision-onda` (anillo que se expande y se apaga). Más un
 marco de visor con cuatro «L» **fuera** de la tarjeta —adentro pisarían el badge «EN VIVO» del
-reproductor— que es igual en los tres estados y no lee `streamStatus`.
+reproductor—.
+El 2026-12-15 el visor se mudó a `src/components/transmision/VisorTransmision.tsx` (Home solo le
+pasa `streamStatus`; la lógica del estado sigue en Home) y sumó: `transmision-vivo-anillo`
+(anillo que late desde el badge rojo), `transmision-vivo-halo` (sombra ESTÁTICA roja ≤ 30 % y
+azul, que solo anima opacidad), `transmision-vivo-respira` (latido de las «L» en vivo) y
+`transmision-cursor` (cursor del HUD de «Fuera de línea»). Cada rama del visor entra con
+`animate-fade-in`, así que pasar de offline a online funde en vez de cortar. Y la sección entera
+es `<SeccionConPausa>`: con `data-fuera-de-pantalla` puesto, una regla sin capa de index.css
+pausa toda animación de adentro. **Animación infinita nueva en una sección: o va dentro de una
+`<SeccionConPausa>`, o explica por qué no.**
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
@@ -1171,8 +1180,9 @@ exactamente el mismo fondo.
   Chromium; Safari y Firefox, no.
 - **La retícula de puntos blancos del fondo se retiró en este mismo cambio y no vuelve**, a
   propósito: blanco al 3 % sobre azul sube la luminancia de toda la pantalla, y las letras de fondo
-  ya hacen de textura. La trama que sigue en `BloqueSinTransmision` de `Home.tsx` es otra cosa:
-  vive dentro del bloque, sobre su propio negro.
+  ya hacen de textura. La trama que sigue en `BloqueSinTransmision`
+  (`src/components/transmision/VisorTransmision.tsx`) es otra cosa: vive dentro del bloque, sobre
+  su propio negro.
 
 ### Las letras de fondo (el `::after` de `.lqc-lienzo`)
 

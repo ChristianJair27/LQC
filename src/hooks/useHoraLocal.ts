@@ -21,7 +21,13 @@ import type { HoraQro } from '../lib/horaQro'
 
    Los 250 ms de más son un margen: `setTimeout` puede disparar un pelo ANTES del borde, y
    sin ese colchón se formatearía todavía el minuto viejo y el dígito se quedaría atrasado
-   un minuto entero hasta el tick siguiente. */
+   un minuto entero hasta el tick siguiente.
+
+   CON LA PESTAÑA OCULTA NO HAY TICK (desde el 2026-12-15, cuando el horario de transmisiones
+   de Home empezó a usar este mismo reloj): nadie ve el dígito, así que no hay nada que
+   repintar. Al volver a `visible` se lee la hora en el acto —sin esperar al próximo borde— y
+   se reprograma. Lo usan la tira de datos (TiraHud) y el horario de Home; si un día hace falta
+   segundero, este hook no es el lugar. */
 const MARGEN_MS = 250
 
 export function useHoraLocal(): HoraQro | null {
@@ -31,9 +37,15 @@ export function useHoraLocal(): HoraQro | null {
 
   useEffect(() => {
     let montado = true
-    let id: ReturnType<typeof setTimeout>
+    let id: ReturnType<typeof setTimeout> | undefined
+
+    const detener = () => {
+      if (id !== undefined) clearTimeout(id)
+      id = undefined
+    }
 
     const programar = () => {
+      detener()
       const faltan = 60_000 - (Date.now() % 60_000)
       id = setTimeout(() => {
         if (!montado) return
@@ -48,11 +60,25 @@ export function useHoraLocal(): HoraQro | null {
        segundo render para un valor que, entre el render y el efecto, no cambió. El único
        escenario en que diferirían es que se cruzara un borde de minuto en esos microsegundos,
        y ese caso se corrige solo en el primer tick. */
-    programar()
+    if (document.visibilityState === 'visible') programar()
+
+    /* Acá el `setHora` sí va: es un manejador de evento, no el cuerpo del efecto, y al volver
+       de otra pestaña la hora guardada puede tener horas de atraso. */
+    const alCambiarVisibilidad = () => {
+      if (!montado) return
+      if (document.visibilityState === 'visible') {
+        setHora(leerHoraQro(new Date()))
+        programar()
+      } else {
+        detener()
+      }
+    }
+    document.addEventListener('visibilitychange', alCambiarVisibilidad)
 
     return () => {
       montado = false
-      clearTimeout(id)
+      detener()
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad)
     }
   }, [])
 
