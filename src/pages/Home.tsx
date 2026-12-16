@@ -208,6 +208,8 @@ const URL_ESTADO_STREAM = URL_SUPABASE
 /* Corte propio: `fetch` no trae timeout, y sin esto una función que no responde deja la
    petición colgada hasta que el navegador se aburra, encimándose con la del minuto siguiente. */
 const CORTE_MS = 8000
+/* Cada cuánto se vuelve a preguntar, mientras la pestaña está a la vista. */
+const INTERVALO_MS = 60000
 
 export default function Home() {
   /* Tres estados, no dos. 'cargando' es el INICIAL y significa «todavía no sé».
@@ -275,19 +277,52 @@ export default function Home() {
       } catch {
         /* Todo lo que salga mal termina acá y siempre en el mismo lado: red caída, timeout,
            4xx/5xx, JSON inválido y el propio abort. Nunca deja el badge en 'online'.
+           Con una excepción, que no toca esa regla: la consulta que REEMPLAZÓ una nueva
+           (`enVuelo` ya es otra) no escribe nada. Su abort no es un fallo del canal, y si
+           escribiera 'offline' el reproductor se desmontaría un instante hasta que respondiera
+           la nueva —un parpadeo que la vuelta a la pestaña hace más probable—. La nueva
+           consulta decide, y si falla cae en 'offline' igual.
            Sin logs: el invariante de cero salida por consola vale para todo `src/`. */
-        if (montado) setStreamStatus('offline')
+        if (montado && enVuelo === propio) setStreamStatus('offline')
       } finally {
         clearTimeout(corte)
       }
     }
 
+    /* SONDEO QUIETO CON LA PESTAÑA OCULTA (2026-12-15). Nadie ve el badge ni el reproductor
+       en una pestaña de fondo, así que no se consulta: el intervalo se detiene al ocultarse y,
+       al volver a la vista, se pregunta EN EL ACTO —lo que había puede tener minutos— y se
+       reprograma. La consulta en vuelo NO se aborta al ocultar: su abort caería en 'offline' y
+       desmontaría el reproductor de quien solo cambió de pestaña; que llegue y escriba.
+       La primera consulta va siempre, aun con la pestaña cargada en segundo plano: sin ella el
+       estado se quedaría en 'cargando' hasta que alguien la mire. */
+    let intervalo: ReturnType<typeof setInterval> | null = null
+    const programar = () => {
+      if (intervalo === null) intervalo = setInterval(consultarEstado, INTERVALO_MS)
+    }
+    const detener = () => {
+      if (intervalo !== null) {
+        clearInterval(intervalo)
+        intervalo = null
+      }
+    }
+    const alCambiarVisibilidad = () => {
+      if (document.visibilityState === 'visible') {
+        consultarEstado()
+        programar()
+      } else {
+        detener()
+      }
+    }
+
     consultarEstado()
-    const interval = setInterval(consultarEstado, 60000)
+    if (document.visibilityState === 'visible') programar()
+    document.addEventListener('visibilitychange', alCambiarVisibilidad)
     return () => {
       montado = false
       enVuelo?.abort()
-      clearInterval(interval)
+      detener()
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad)
     }
   }, [])
 

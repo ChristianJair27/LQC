@@ -872,6 +872,9 @@ es de una vuelta y congelado dejaría invisible una rama montada fuera de pantal
 vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
 El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
 primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
+El sondeo de `twitch-status` (Home.tsx, cada 60 s) se detiene con la pestaña oculta y al volver
+consulta en el acto; la consulta en vuelo no se aborta al ocultar (caería en 'offline'). La regla
+de fondo no cambió: solo `online === true` es 'online'.
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
