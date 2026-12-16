@@ -504,7 +504,7 @@ tipo no los recoge).
 | Archivo | Qué hace |
 | --- | --- |
 | `src/lib/atak.ts` | Transporte: `obtenerTorneo(slug, señal)` y `obtenerBracket(slug, señal)`, las dos sobre un `pedirJson()` privado que concentra el corte y la composición de la señal. Mismo CONTRATO que `validarRiotId` — **nunca lanza, nunca escribe en consola**, todo fallo colapsa en `null`. También exporta `SLUG_TORNEO`. |
-| `src/hooks/useTorneoAtak.ts` | Sondeo cada **30 s** (con 15 s de caché del lado del servidor, más seguido no traería nada nuevo). |
+| `src/hooks/useTorneoAtak.ts` | Sondeo cada **30 s** (con 15 s de caché del lado del servidor, más seguido no traería nada nuevo), quieto con la pestaña oculta (`useSondeoVisible`). |
 | `src/components/Clasificacion.tsx` | **Solo presentación.** Variantes `completa` (tabla de los 19) y `compacta` (bloque de portada). |
 | `src/hooks/useBracketAtak.ts` | Sondeo del **bracket**, 30 s, gemelo del anterior. |
 | `src/components/Emparejamientos.tsx` | **Solo presentación.** La ronda en curso, en `/torneos`. Se oculta cuando hay playoffs. |
@@ -902,6 +902,10 @@ volver consulta en el acto; la consulta en vuelo no se aborta al ocultar (caerí
 La regla de fondo no cambió: solo `online === true` es 'online'. Una excepción a propósito, que
 no hay que «arreglar»: la consulta reemplazada por otra más nueva no escribe nada —decide la
 última—; si escribiera, su abort pondría 'offline' y el reproductor parpadearía.
+**Los sondeos de ATAK** (`useTorneoAtak`, `useBracketAtak`) usan la misma mecánica desde el
+2026-12-16, sacada a `src/hooks/useSondeoVisible.ts`: quietos con la pestaña oculta, una
+consulta al volver, y la consulta abortada (reemplazada o por unmount) no escribe estado.
+Home.tsx NO usa el hook a propósito: la regla de 'offline' vive pegada a su fetch.
 **El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
 38 px de cada botón de «Conectar» (medido a 1024 px: 38 px por botón, una sola fila), la columna
 del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos subieron de
@@ -971,6 +975,8 @@ src/
     useTorneoAtak.ts       sondeo del torneo en ATAK cada 30 s; lo llama la PÁGINA, no
                            el componente (Torneos tiene dos consumidores del mismo dato)
     useBracketAtak.ts      sondeo del bracket, 30 s; gemelo del anterior
+    useSondeoVisible.ts    el reloj de los sondeos: quieto con la pestaña oculta, consulta
+                           al volver, abort de la consulta reemplazada (como twitch-status)
     useClimaQro.ts         sondeo de la temperatura (Open-Meteo), 15 min
     useHoraLocal.ts        reloj de la tira y del horario de transmisiones: un tick por minuto,
                            sin red, quieto con la pestaña oculta
