@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { obtenerTemperatura } from '../lib/clima'
+import { useSondeoVisible } from './useSondeoVisible'
 
 /* Sondeo de la temperatura de Querétaro contra Open-Meteo.
 
-   Mismo molde que `useTorneoAtak` —bandera `montado`, AbortController que pisa al anterior,
-   cleanup completo, y un sondeo fallido que NO borra lo que ya está en pantalla—. El porqué
-   de cada una está explicado allá y no se repite acá.
+   Mismo molde que `useTorneoAtak` —el reloj de `useSondeoVisible` (quieto con la pestaña
+   oculta, consulta al volver, abort de la consulta reemplazada, cleanup completo), y un
+   sondeo fallido que NO borra lo que ya está en pantalla—. El porqué de cada una está
+   explicado allá y no se repite acá. Con la pestaña oculta no se consulta: al volver se
+   pregunta en el acto, así que tras un rato en otra pestaña el dato no espera hasta 15 min.
 
    `cargando` existe solo para la PRIMERA carga: es lo que deja a la tira reservar el hueco
    de la temperatura mientras llega, en vez de re-centrar la línea cuando aparece. Después
@@ -21,38 +24,23 @@ export function useClimaQro(): { temperatura: number | null; cargando: boolean }
   const [temperatura, setTemperatura] = useState<number | null>(null)
   const [cargando, setCargando] = useState(true)
 
-  useEffect(() => {
-    let montado = true
-    let enVuelo: AbortController | null = null
+  const consultar = useCallback(async (senal: AbortSignal) => {
+    /* `obtenerTemperatura` nunca lanza: devuelve null ante cualquier fallo. */
+    const grados = await obtenerTemperatura(senal)
+    /* Abortada = reemplazada por otra más nueva o desmontada: no escribe nada. */
+    if (senal.aborted) return
 
-    const consultar = async () => {
-      enVuelo?.abort()
-      const propio = new AbortController()
-      enVuelo = propio
+    /* Un sondeo fallido no borra el valor que ya está a la vista. Con un refresco de 15
+       minutos esto importa más que en los sondeos de ATAK: un fallo pasajero dejaría el
+       segmento vacío por un cuarto de hora. */
+    if (grados !== null) setTemperatura(grados)
 
-      /* `obtenerTemperatura` nunca lanza: devuelve null ante cualquier fallo. */
-      const grados = await obtenerTemperatura(propio.signal)
-      if (!montado || propio.signal.aborted) return
-
-      /* Un sondeo fallido no borra el valor que ya está a la vista. Con un refresco de 15
-         minutos esto importa más que en los sondeos de ATAK: un fallo pasajero dejaría el
-         segmento vacío por un cuarto de hora. */
-      if (grados !== null) setTemperatura(grados)
-
-      /* Fuera del `if`: un primer intento fallido también termina la carga, o el hueco
-         quedaría reservado para siempre en vez de cerrarse. */
-      setCargando(false)
-    }
-
-    void consultar()
-    const reloj = setInterval(() => void consultar(), REFRESCO_MS)
-
-    return () => {
-      montado = false
-      enVuelo?.abort()
-      clearInterval(reloj)
-    }
+    /* Fuera del `if`: un primer intento fallido también termina la carga, o el hueco
+       quedaría reservado para siempre en vez de cerrarse. */
+    setCargando(false)
   }, [])
+
+  useSondeoVisible(consultar, REFRESCO_MS)
 
   return { temperatura, cargando }
 }

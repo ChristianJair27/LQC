@@ -902,8 +902,8 @@ volver consulta en el acto; la consulta en vuelo no se aborta al ocultar (caerí
 La regla de fondo no cambió: solo `online === true` es 'online'. Una excepción a propósito, que
 no hay que «arreglar»: la consulta reemplazada por otra más nueva no escribe nada —decide la
 última—; si escribiera, su abort pondría 'offline' y el reproductor parpadearía.
-**Los sondeos de ATAK** (`useTorneoAtak`, `useBracketAtak`) usan la misma mecánica desde el
-2026-12-16, sacada a `src/hooks/useSondeoVisible.ts`: quietos con la pestaña oculta, una
+**Los sondeos de ATAK y del clima** (`useTorneoAtak`, `useBracketAtak`, `useClimaQro`) usan la
+misma mecánica desde el 2026-12-16, sacada a `src/hooks/useSondeoVisible.ts`: quietos con la pestaña oculta, una
 consulta al volver, y la consulta abortada (reemplazada o por unmount) no escribe estado.
 Home.tsx NO usa el hook a propósito: la regla de 'offline' vive pegada a su fetch.
 **El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
@@ -977,7 +977,8 @@ src/
     useBracketAtak.ts      sondeo del bracket, 30 s; gemelo del anterior
     useSondeoVisible.ts    el reloj de los sondeos: quieto con la pestaña oculta, consulta
                            al volver, abort de la consulta reemplazada (como twitch-status)
-    useClimaQro.ts         sondeo de la temperatura (Open-Meteo), 15 min
+    useClimaQro.ts         sondeo de la temperatura (Open-Meteo), 15 min; quieto con la
+                           pestaña oculta (useSondeoVisible)
     useHoraLocal.ts        reloj de la tira y del horario de transmisiones: un tick por minuto,
                            sin red, quieto con la pestaña oculta
   lib/
