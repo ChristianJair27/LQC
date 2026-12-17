@@ -51,6 +51,12 @@ const URL_TORNEOS = `${BASE_ATAK}/tournaments`
    El día que arranque el split siguiente se cambia UNA vez, acá. */
 export const SLUG_TORNEO = 'lqc-2026'
 
+/* La fila del contador de felicitaciones al campeón (`public.aplausos_campeon`, ver
+   `src/lib/aplausos.ts`). Vive al lado de `SLUG_TORNEO` porque cambia con él: al arrancar el
+   split siguiente hay que (1) insertar la fila nueva en la base —la RPC no crea filas— y
+   (2) cambiar esta constante. Sin la fila, el botón sigue andando con el contador local. */
+export const CLAVE_APLAUSOS = 'otono-2026'
+
 /* 5 s, deliberadamente más corto que los 15 s del insert de Supabase. Esto corre
    mientras alguien llena el formulario y ya movió el cursor al campo siguiente:
    un indicador colgado ahí estorba. El insert, en cambio, es la acción final y
