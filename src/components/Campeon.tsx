@@ -52,10 +52,14 @@ const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%
 /* Medidas por tamaño, en clases ENTERAS: Tailwind solo genera las que encuentra escritas.
    «grande» es el del bloque de la portada; «chico», el de /torneos (línea del campeón,
    podio e historial de temporadas). */
+/* El halo va partido en caja y desenfoque porque el halo de ACENTO del hover
+   (`EmblemaConHover`) usa la misma caja y el mismo desenfoque, pero repartidos en dos
+   elementos: la caja en la capa que funde y el desenfoque en la que late. */
 const TAMANOS_EMBLEMA = {
   grande: {
     caja: 'h-36 w-36 md:h-44 md:w-44',
-    halo: 'inset-2 blur-2xl',
+    cajaHalo: 'inset-2',
+    blurHalo: 'blur-2xl',
     marco: 'inset-[5px]',
     monograma: 'text-5xl md:text-6xl',
     trofeoSolo: 'h-14 w-14',
@@ -64,7 +68,8 @@ const TAMANOS_EMBLEMA = {
   },
   chico: {
     caja: 'h-20 w-20',
-    halo: 'inset-1 blur-xl',
+    cajaHalo: 'inset-1',
+    blurHalo: 'blur-xl',
     marco: 'inset-[3px]',
     monograma: 'text-2xl',
     trofeoSolo: 'h-8 w-8',
@@ -101,9 +106,10 @@ export function EmblemaEquipo({
     <div className={`relative mx-auto shrink-0 ${t.caja}`} aria-hidden="true">
       {/* Halo detrás del hexágono: lo despega del fondo de la tarjeta.
           `emblema-halo` y `emblema-medalla` (más abajo) son solo GANCHOS: no tienen estilo
-          propio. Los usa el hover de `BloqueCampeon` (index.css, «HOVER DEL CAMPEÓN») y nada
-          más; en /torneos y en /acerca el emblema se ve igual que antes. */}
-      <div className={`emblema-halo absolute rounded-full bg-lqc-500/30 ${t.halo}`} />
+          propio. Los usa el hover del campeón (index.css, «HOVER DEL CAMPEÓN»: `BloqueCampeon`
+          y `LineaCampeon`) y nada más; fuera de `.campeon-tarjeta` (el podio y el historial de
+          /torneos, /acerca) el emblema se ve igual que antes. */}
+      <div className={`emblema-halo absolute rounded-full bg-lqc-500/30 ${t.cajaHalo} ${t.blurHalo}`} />
       <div className={`relative h-full w-full overflow-hidden ${HEXAGONO}`}>
         {/* El borde: un cuadrado con un degradado cónico, más grande que el hexágono para que
             al girar nunca se le vean las esquinas, recortado por el `clip-path` del padre. */}
@@ -174,6 +180,106 @@ const MAX_CARACTERES_ONDA = 18
 const ALFA_FRANJAS_ACENTO = 0.1
 const RETRASO_LETRA_MS = 25
 const DURACION_LETRA_MS = 500
+
+/* LO QUE EL HOVER NECESITA EN EL ENVOLTORIO `.campeon-tarjeta`, igual para la portada
+   (`BloqueCampeon`) y /torneos (`LineaCampeon`): las dos clases de variante y las dos
+   variables que leen las capas. Se calcula en cada render sobre el acento que llegó, así que
+   si el campeón cambia de equipo el color lo sigue.
+   · Con el cian de respaldo (`esAcentoPorDefecto`, lib/equipos.ts; también el curado de los
+     equipos «en cian») NO se montan las capas de acento —ningún color cambia—, aunque el resto
+     de los efectos sigue.
+   · `--campeon-acento-texto`: el acento hecho legible como texto grande, el del nombre en
+     hover y el de los rombos (ver `acentoLegible`). El fondo de referencia es el de la tarjeta
+     de la portada CON las franjas del acento encima (`fondoConVelo`): en hover pasan por
+     detrás del nombre y lo aclaran. Con `FONDO_ACENTO` a secas, el acento crudo de 2 DOPE
+     medía 4,31:1 contra el píxel real bajo el nombre a 375 px (contra #01416c da 4,51). El
+     panel de /torneos es más oscuro que esa tarjeta (medido, ver `LineaCampeon`), así que la
+     misma referencia le deja más margen.
+   · `--campeon-onda-total`: lo que dura la onda entera, 0 sin onda. */
+function hoverDelCampeon(nombre: string, acento: string) {
+  const conAcento = !esAcentoPorDefecto(acento)
+  const acentoTexto = acentoLegible(acento, fondoConVelo(acento, ALFA_FRANJAS_ACENTO))
+  const letras = Array.from(nombre).filter((c) => /\S/.test(c)).length
+  const conOnda = letras > 0 && Array.from(nombre).length <= MAX_CARACTERES_ONDA
+  const duracionOnda = conOnda ? (letras - 1) * RETRASO_LETRA_MS + DURACION_LETRA_MS : 0
+  return {
+    conAcento,
+    conOnda,
+    clase: `campeon-tarjeta relative${conAcento ? ' campeon-con-acento' : ''}${conOnda ? ' campeon-con-onda' : ''}`,
+    estilo: {
+      '--campeon-acento-texto': acentoTexto,
+      '--campeon-onda-total': `${duracionOnda}ms`
+    } as CSSProperties
+  }
+}
+
+/* Una capa de acento del hover: el padre FUNDE (`campeon-capa-acento`, 0 → 1) y el hijo
+   LATE (`campeon-vaiven`). Van en dos elementos por la trampa que explica index.css («POR QUÉ
+   EN OTRO ELEMENTO Y PAUSADO»). `clase` es la caja del padre; `claseVaiven` y `estiloVaiven`,
+   lo que se ve. */
+function CapaAcento({
+  clase,
+  claseVaiven,
+  estiloVaiven
+}: {
+  clase: string
+  claseVaiven: string
+  estiloVaiven: CSSProperties
+}) {
+  return (
+    <div aria-hidden="true" className={`campeon-capa-acento ${clase}`}>
+      <div className={`campeon-vaiven ${claseVaiven}`} style={estiloVaiven} />
+    </div>
+  )
+}
+
+/* Las franjas diagonales del fondo de una tarjeta, en el acento: 115°, una raya de 2 px
+   después de `hueco` px, a `ALFA_FRANJAS_ACENTO` (el alfa que toma en cuenta el contraste del
+   nombre). `hueco` es el de las franjas azules de esa tarjeta: 28 en la portada
+   (`DecoradoPoster`), 22 en el panel de /torneos. */
+function franjasAcento(acento: string, hueco: number): CSSProperties {
+  const c = conAlfa(acento, ALFA_FRANJAS_ACENTO)
+  return {
+    backgroundImage: `repeating-linear-gradient(115deg, transparent 0px, transparent ${hueco}px, ${c} ${hueco}px, ${c} ${hueco + 2}px)`
+  }
+}
+
+/* El emblema con su parte del hover: `campeon-emblema` lo escala, y adentro, debajo del
+   emblema, va el halo de acento que REEMPLAZA al halo azul propio del emblema (`emblema-halo`,
+   que se apaga): misma caja y mismo desenfoque que el del tamaño (`TAMANOS_EMBLEMA`).
+   Reemplaza y no se suma: un acento cálido (el rosa de 2 DOPE, un rojo) mezclado con ese azul
+   tira a morado. `clase` es la ubicación del envoltorio en quien lo usa. */
+function EmblemaConHover({
+  clase,
+  conAcento,
+  acento,
+  nombre,
+  logoUrl,
+  fondoOpaco,
+  tamano
+}: {
+  clase: string
+  conAcento: boolean
+  acento: string
+  nombre: string
+  logoUrl?: string
+  fondoOpaco?: boolean
+  tamano: 'grande' | 'chico'
+}) {
+  const t = TAMANOS_EMBLEMA[tamano]
+  return (
+    <div className={`campeon-emblema relative ${clase}`}>
+      {conAcento && (
+        <CapaAcento
+          clase={`absolute ${t.cajaHalo}`}
+          claseVaiven={`h-full w-full rounded-full ${t.blurHalo}`}
+          estiloVaiven={{ backgroundColor: conAlfa(acento, 0.3) }}
+        />
+      )}
+      <EmblemaEquipo nombre={nombre} logoUrl={logoUrl} fondoOpaco={fondoOpaco} tamano={tamano} />
+    </div>
+  )
+}
 
 /* Un rombo, el motivo de la marca: dónde nace (en % del ancho del nombre) y cuándo. Retardos
    desparejos a propósito, para que no suban en fila. */
@@ -273,17 +379,28 @@ function medirKerning(base: HTMLElement, onda: HTMLElement, nombre: string): num
    la capa entera cambia lugar con el texto corrido solo durante la onda. El degradado va en un
    <span> EN LÍNEA tanto en la letra como en la copia corrida (con `box-decoration-break:
    clone`, uno por renglón): los dos miden el degradado sobre la misma caja de contenido de la
-   línea, así que el color coincide al cambiar de capa. */
+   línea, así que el color coincide al cambiar de capa.
+   TAMAÑO: «grande» es el póster de la portada; «chico», el panel de /torneos. Lo único que
+   cambia es la tipografía del <p> (todo lo de las capas va en `em` o en `inset-0`), y el
+   `glow`, que lo pasa quien lo usa: el de la portada es el del equipo y el de /torneos sigue
+   siendo el cian de siempre. */
+const TAMANOS_NOMBRE = {
+  grande: 'mt-3 text-4xl leading-[0.95] sm:text-5xl md:text-6xl',
+  chico: 'mt-1 text-2xl leading-tight md:text-3xl'
+} as const
+
 function NombreCampeon({
   nombre,
   conAcento,
   conOnda,
-  glow
+  glow,
+  tamano
 }: {
   nombre: string
   conAcento: boolean
   conOnda: boolean
   glow: string
+  tamano: 'grande' | 'chico'
 }) {
   const refBase = useRef<HTMLSpanElement>(null)
   const refOnda = useRef<HTMLSpanElement>(null)
@@ -308,7 +425,7 @@ function NombreCampeon({
   const ajustes = kerning !== null && kerning.nombre === nombre ? kerning.em : null
 
   return (
-    <p className="relative mt-3 break-words font-heading text-4xl font-black uppercase leading-[0.95] tracking-[0.04em] sm:text-5xl md:text-6xl">
+    <p className={`relative break-words font-heading font-black uppercase tracking-[0.04em] ${TAMANOS_NOMBRE[tamano]}`}>
       <span className="campeon-plano block">
         <span ref={refBase} className="texto-barrido block" style={{ filter: glow }}>
           {nombre}
@@ -414,21 +531,10 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
      HOVER (desde el 2026-12-16) la paleta entera pasa al acento: franjas, halo del emblema,
      borde y degradado del nombre. Con el cian de respaldo no cambia ningún color. */
   const { acento, logo, fondoOpaco } = datosDeEquipo(campeonato.campeon)
-  /* Con el cian de respaldo (`esAcentoPorDefecto`, lib/equipos.ts; también el curado de los
-     equipos «en cian») el hover NO cambia ningún color —no se montan las capas de acento—,
-     aunque el resto de los efectos sigue. */
-  const conAcento = !esAcentoPorDefecto(acento)
+  /* Clases, variables y variantes del hover: ver `hoverDelCampeon`. */
+  const hover = hoverDelCampeon(campeonato.campeon, acento)
+  const { conAcento, conOnda } = hover
   const monograma = iniciales(campeonato.campeon)
-  /* El acento hecho legible como texto grande: el del nombre en hover y el de los rombos. Se
-     calcula ACÁ, en cada render, sobre el acento que llegó: ver `acentoLegible`. El fondo de
-     referencia es el de la tarjeta CON las franjas del acento encima (`fondoConVelo`): en
-     hover pasan por detrás del nombre y lo aclaran. Con `FONDO_ACENTO` a secas como
-     referencia, el acento crudo de 2 DOPE medía 4,31:1 contra el píxel real bajo el nombre a
-     375 px (contra #01416c da 4,51). */
-  const acentoTexto = acentoLegible(acento, fondoConVelo(acento, ALFA_FRANJAS_ACENTO))
-  const letras = Array.from(campeonato.campeon).filter((c) => /\S/.test(c)).length
-  const conOnda = letras > 0 && Array.from(campeonato.campeon).length <= MAX_CARACTERES_ONDA
-  const duracionOnda = conOnda ? (letras - 1) * RETRASO_LETRA_MS + DURACION_LETRA_MS : 0
   const glow = `drop-shadow(0 0 22px ${conAlfa(acento, 0.45)})`
 
   return (
@@ -441,15 +547,7 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
         {/* `campeon-tarjeta` es el que recibe el hover y el foco. Envuelve a la tarjeta para
             que el borde de acento del hover pueda ir ENCIMA del borde real: dentro de la
             tarjeta, el `overflow-hidden` lo recortaría (recorta por dentro del borde). */}
-        <div
-          className={`campeon-tarjeta relative${conAcento ? ' campeon-con-acento' : ''}${conOnda ? ' campeon-con-onda' : ''}`}
-          style={
-            {
-              '--campeon-acento-texto': acentoTexto,
-              '--campeon-onda-total': `${duracionOnda}ms`
-            } as CSSProperties
-          }
-        >
+        <div className={hover.clase} style={hover.estilo}>
           <div
             className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md"
             style={{ borderColor: conAlfa(acento, 0.25) }}
@@ -460,14 +558,7 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                 `DecoradoPoster` (115°, una raya de 2 px cada 30), encima de ellas: el componente
                 compartido no se toca. */}
             {conAcento && (
-              <div aria-hidden="true" className="campeon-capa-acento absolute inset-0">
-                <div
-                  className="campeon-vaiven absolute inset-0"
-                  style={{
-                    backgroundImage: `repeating-linear-gradient(115deg, transparent 0px, transparent 28px, ${conAlfa(acento, ALFA_FRANJAS_ACENTO)} 28px, ${conAlfa(acento, ALFA_FRANJAS_ACENTO)} 30px)`
-                  }}
-                />
-              </div>
+              <CapaAcento clase="absolute inset-0" claseVaiven="absolute inset-0" estiloVaiven={franjasAcento(acento, 28)} />
             )}
             {/* Filo del equipo: una franja vertical en su color, del lado del emblema, que se
                 apaga hacia las puntas. */}
@@ -502,22 +593,16 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                   className="absolute left-1/2 top-1/2 aspect-square h-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
                   style={{ backgroundImage: `radial-gradient(circle, ${conAlfa(acento, 0.5)}, transparent 65%)` }}
                 />
-                {/* `campeon-emblema` escala el emblema en hover. Adentro, debajo del emblema, el
-                    halo de acento que REEMPLAZA al halo azul propio del emblema (`emblema-halo`,
-                    que se apaga): misma caja (`inset-2`) y mismo desenfoque que el de tamaño
-                    «grande». Reemplaza y no se suma: un acento cálido (el rosa de 2 DOPE, un
-                    rojo) mezclado con ese azul tira a morado. */}
-                <div className="campeon-emblema relative mx-auto w-fit">
-                  {conAcento && (
-                    <div aria-hidden="true" className="campeon-capa-acento absolute inset-2">
-                      <div
-                        className="campeon-vaiven h-full w-full rounded-full blur-2xl"
-                        style={{ backgroundColor: conAlfa(acento, 0.3) }}
-                      />
-                    </div>
-                  )}
-                  <EmblemaEquipo nombre={campeonato.campeon} logoUrl={logo} fondoOpaco={fondoOpaco} />
-                </div>
+                {/* El emblema escala en hover y su halo pasa al acento: ver `EmblemaConHover`. */}
+                <EmblemaConHover
+                  clase="mx-auto w-fit"
+                  conAcento={conAcento}
+                  acento={acento}
+                  nombre={campeonato.campeon}
+                  logoUrl={logo}
+                  fondoOpaco={fondoOpaco}
+                  tamano="grande"
+                />
               </div>
 
               <div className="min-w-0">
@@ -525,7 +610,7 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                   Campeón del split
                 </p>
                 {/* `break-words`: el nombre viene de una API ajena y no tiene tope de largo. */}
-                <NombreCampeon nombre={campeonato.campeon} conAcento={conAcento} conOnda={conOnda} glow={glow} />
+                <NombreCampeon nombre={campeonato.campeon} conAcento={conAcento} conOnda={conOnda} glow={glow} tamano="grande" />
                 {/* La barra del equipo bajo el nombre: el acento en su forma más directa. */}
                 <div
                   aria-hidden="true"
@@ -580,12 +665,11 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
               mismo radio que la tarjeta; fuera de ella para que su `overflow-hidden` no lo
               recorte. */}
           {conAcento && (
-            <div aria-hidden="true" className="campeon-capa-acento pointer-events-none absolute inset-0">
-              <div
-                className="campeon-vaiven h-full w-full rounded-3xl border"
-                style={{ borderColor: conAlfa(acento, 0.6) }}
-              />
-            </div>
+            <CapaAcento
+              clase="pointer-events-none absolute inset-0"
+              claseVaiven="h-full w-full rounded-3xl border"
+              estiloVaiven={{ borderColor: conAlfa(acento, 0.6) }}
+            />
           )}
         </div>
       </div>
@@ -598,42 +682,82 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
    inscripciones de esa misma tarjeta.
    Desde el 2026-12-06 es un panel con el emblema en chico y el nombre con el mismo barrido
    de luz que el bloque de la portada, para que las dos pantallas se lean como el mismo
-   campeón. Los textos son los de antes: «Campeón», el nombre, y «Subcampeón: … · Final …». */
+   campeón. Los textos son los de antes: «Campeón», el nombre, y «Subcampeón: … · Final …».
+   Desde el 2026-12-16 lleva el MISMO hover que la portada, con las mismas piezas
+   (`hoverDelCampeon`, `CapaAcento`, `franjasAcento`, `EmblemaConHover`, `NombreCampeon` en
+   «chico») y el mismo CSS: franjas, borde y nombre pasan al acento con vaivén, el nombre hace
+   la onda y destella, el emblema crece, la medalla rebota y suben rombos. No hay monograma de
+   fondo ni barra bajo el nombre: el panel nunca los tuvo, y el hover no agrega piezas que el
+   reposo no tenga. En reposo se ve igual que antes (medido: diferencia ≤ 2 por canal, el
+   antialias).
+   FOCO: el panel no tiene nada enfocable, así que acá el estado llega solo por `:hover` (con
+   mouse); en táctil, el toque hace latir el emblema (`:active`, index.css). No se le agrega
+   `tabindex`: es decorado, y el lector ya tiene el texto.
+   CONTRASTE: medido en Chrome el 2026-12-16 a 320, 375, 768 y 1440 px, en hover con el vaivén
+   en su pico y los halos del lienzo al máximo, el píxel más claro junto a las letras (glow cian
+   incluido) fue más oscuro que el fondo de referencia de la portada: con 2 DOPE, (25,52,84)
+   contra (26,71,118), y la punta de acento (#ff8dd3) da 6,0:1 en el peor ancho. Simulando
+   otros campeones (Nephyx, Hive, Requiem, The Town Boys) el peor fue 5,8:1. Así que el
+   `--campeon-acento-texto` de `hoverDelCampeon`, calculado contra el fondo de la portada, pasa
+   también acá. Si cambia el fondo de este panel, se vuelve a medir. */
 export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
   const marcador = marcadorDelCampeon(campeonato)
-  /* El mismo acento que la portada, solo en el borde y el kicker: dos colores, cero cambios
-     de layout. Y el mismo logo en el emblema. */
+  /* El mismo acento que la portada: en reposo, solo en el borde y el kicker —dos colores,
+     cero cambios de layout—. Y el mismo logo en el emblema. */
   const { acento, logo, fondoOpaco } = datosDeEquipo(campeonato.campeon)
+  const hover = hoverDelCampeon(campeonato.campeon, acento)
+  const { conAcento, conOnda } = hover
 
   return (
-    <div
-      className="relative mt-8 overflow-hidden rounded-2xl border bg-black/40 p-5 md:p-6"
-      style={{ borderColor: conAlfa(acento, 0.3) }}
-    >
+    /* El `mt-8` va en el envoltorio `.campeon-tarjeta`, que recibe el hover; el borde de
+       acento va ENCIMA del borde real, fuera del `overflow-hidden` (como en la portada). */
+    <div className={`${hover.clase} mt-8`} style={hover.estilo}>
       <div
-        className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,212,255,0.05)_22px,rgba(0,212,255,0.05)_24px)]"
-        aria-hidden="true"
-      />
-      <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:text-left">
-        <EmblemaEquipo
-          nombre={campeonato.campeon}
-          logoUrl={logo}
-          fondoOpaco={fondoOpaco}
-          tamano="chico"
+        className="relative overflow-hidden rounded-2xl border bg-black/40 p-5 md:p-6"
+        style={{ borderColor: conAlfa(acento, 0.3) }}
+      >
+        <div
+          className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,212,255,0.05)_22px,rgba(0,212,255,0.05)_24px)]"
+          aria-hidden="true"
         />
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: acento }}>
-            Campeón
-          </p>
-          <p className="texto-barrido mt-1 break-words font-heading text-2xl font-black uppercase leading-tight tracking-[0.04em] [filter:drop-shadow(0_0_16px_rgba(0,212,255,0.4))] md:text-3xl">
-            {campeonato.campeon}
-          </p>
-          <p className="mt-2 text-sm text-gray-300">
-            Subcampeón: {campeonato.subcampeon}
-            {marcador && ` · Final ${marcador}`}
-          </p>
+        {conAcento && (
+          <CapaAcento clase="absolute inset-0" claseVaiven="absolute inset-0" estiloVaiven={franjasAcento(acento, 22)} />
+        )}
+        <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:text-left">
+          <EmblemaConHover
+            clase="shrink-0"
+            conAcento={conAcento}
+            acento={acento}
+            nombre={campeonato.campeon}
+            logoUrl={logo}
+            fondoOpaco={fondoOpaco}
+            tamano="chico"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: acento }}>
+              Campeón
+            </p>
+            <NombreCampeon
+              nombre={campeonato.campeon}
+              conAcento={conAcento}
+              conOnda={conOnda}
+              glow="drop-shadow(0 0 16px rgba(0,212,255,0.4))"
+              tamano="chico"
+            />
+            <p className="mt-2 text-sm text-gray-300">
+              Subcampeón: {campeonato.subcampeon}
+              {marcador && ` · Final ${marcador}`}
+            </p>
+          </div>
         </div>
       </div>
+      {conAcento && (
+        <CapaAcento
+          clase="pointer-events-none absolute inset-0"
+          claseVaiven="h-full w-full rounded-2xl border"
+          estiloVaiven={{ borderColor: conAlfa(acento, 0.6) }}
+        />
+      )}
     </div>
   )
 }

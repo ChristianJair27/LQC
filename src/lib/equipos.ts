@@ -181,7 +181,9 @@ function acentoDesdeLogo(hex: string): string {
    a 375 px con 2 DOPE, el píxel más claro bajo el nombre fue (27,66,114), más claro que
    #01416c, y contra él el acento crudo daba 4,31:1. Con este fondo como referencia,
    `acentoLegible` deja margen (#01416c + 10 % de #ff7acc da (26,71,118), algo más claro que lo
-   medido). Un hex mal formado devuelve el fondo sin velo. */
+   medido). El panel de /torneos (`LineaCampeon`, `bg-black/40`) es más oscuro que esa tarjeta
+   —(25,52,84) medido junto a las letras con 2 DOPE—, así que la misma referencia lo deja del
+   lado seguro. Un hex mal formado devuelve el fondo sin velo. */
 export function fondoConVelo(acento: string, alfa: number): string {
   if (!/^#[0-9a-f]{6}$/i.test(acento)) return FONDO_ACENTO
   const f = hexARgb(FONDO_ACENTO)
@@ -190,7 +192,7 @@ export function fondoConVelo(acento: string, alfa: number): string {
 }
 
 /* EL ACENTO HECHO LEGIBLE COMO TEXTO GRANDE, mezclándolo hacia blanco (2026-12-16). Lo usa el
-   hover del campeón (`BloqueCampeon`, Campeon.tsx), que pinta el nombre en un degradado
+   hover del campeón (`BloqueCampeon` y `LineaCampeon`, vía `hoverDelCampeon` en Campeon.tsx), que pinta el nombre en un degradado
    blanco → acento y necesita que la punta de acento siga a ≥ 4,5:1 sobre la tarjeta.
    Corre EN RUNTIME sobre el `acento` que devuelve `datosDeEquipo`, no sobre una tabla
    precalculada: un acento curado no pasa por `acentoDesdeLogo`, y si alguien cambia un hex de

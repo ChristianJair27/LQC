@@ -778,11 +778,15 @@
     animation: emblema-giro 10s linear infinite;
   }
 
-  /* HOVER DEL CAMPEÓN (2026-12-16, `BloqueCampeon` en Campeon.tsx). Al pasar el mouse por la
-     tarjeta, o con el foco adentro, la paleta pasa del cian del sitio al acento del
-     equipo, el nombre hace una onda y destella, el emblema crece y la medalla rebota, el
-     monograma se corre y suben rombos. En REPOSO la tarjeta es la de siempre: cada capa nueva
-     arranca invisible o en su lugar de siempre.
+  /* HOVER DEL CAMPEÓN (2026-12-16, `BloqueCampeon` en Campeon.tsx; el mismo día, sin una
+     regla más, también `LineaCampeon` de /torneos, con las mismas piezas de JSX). Al pasar
+     el mouse por la tarjeta, o con el foco adentro, la paleta pasa del cian del sitio al
+     acento del equipo, el nombre hace una onda y destella, el emblema crece y la medalla
+     rebota, el monograma se corre y suben rombos. En REPOSO la tarjeta es la de siempre: cada
+     capa nueva arranca invisible o en su lugar de siempre. La onda, el destello y la subida
+     de los rombos van en `em` y las capas en `inset-0`; el rebote de la medalla (-7 px) y el
+     rombo (6 px) son fijos. El panel de /torneos no tiene monograma ni nada enfocable: ahí
+     solo hay `:hover`, y en táctil el pulso del emblema en `:active` (regla de abajo).
 
      EL ESTADO ES UNA VARIABLE. `.campeon-tarjeta` en hover o con foco adentro define
      `--campeon-on: 1` y los NOMBRES de las animaciones que solo corren en ese estado; cada capa
