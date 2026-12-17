@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Twitch, Facebook, Mail, MapPin, ArrowUpRight } from 'lucide-react'
+import { Twitch, Facebook, Mail, MapPin, ArrowUpRight, Lock, Info } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 import { DISCORD_URL, TWITCH_URL } from '../../lib/enlaces'
 import IconoDiscord from '../IconoDiscord'
@@ -357,9 +357,9 @@ export default function Footer() {
               como un apéndice de las redes sociales y no como lo que es: un quinto destino.
               Con encabezado propio, en el mismo `<h4>` uppercase que los otros tres, ya es un
               par de ellos y no algo pegado abajo.
-              La otra ubicación posible —la franja legal del final— sigue descartada: es un
-              `grid ... items-center` de texto `text-xs`, y un bloque de 108px le triplicaba el
-              alto a la fila y descolocaba el aviso de Riot.
+              La otra ubicación posible —la franja legal del final— sigue descartada: es una
+              fila de tres cajas chicas de 26 a 68 px de alto, y un bloque de 108px le duplicaba
+              el alto a la fila y descolocaba el aviso de Riot.
               Cómo se acomoda en cada tamaño:
               · `lg`: pista fija de 112px (ver el comentario de la grilla). El cuadro mide 108,
                 así que el contenido pasa a vertical —`lg:flex-col`— y el texto cae DEBAJO del
@@ -543,18 +543,36 @@ export default function Footer() {
         <div className="my-8 h-px bg-gradient-to-r from-transparent via-blue-900/70 to-transparent"></div>
 
         {/* Información legal y copyright.
-            Antes eran tres celdas con tres alineaciones distintas —izquierda, centro, derecha—
-            y en móvil el `grid-cols-1` las apilaba conservando cada una la suya, así que
-            quedaban tres bloques desalineados entre sí. De ahí el aspecto de texto suelto.
-            Ahora el `text-center` vive en el CONTENEDOR, así que en móvil las tres comparten
-            eje, y recién en `md` cada celda recupera su alineación con `md:text-left` y
-            `md:text-right`. El centro no necesita nada: hereda el centrado en los dos tamaños.
-            Contraste: el copyright y el aviso de Riot pasan de gray-600 a gray-400. Sobre negro
-            gray-600 da ~2.8:1, muy por debajo del 4.5:1 de AA, y son texto legal — justo lo que
-            alguien puede necesitar leer de verdad. gray-400 da ~7.6:1. */}
-        <div className="grid grid-cols-1 gap-4 text-center md:grid-cols-3 md:gap-6 md:items-center">
-          <div className="text-xs text-gray-400 md:text-left">
-            © {new Date().getFullYear()} League Querétaro Championship
+            HISTORIA (hasta el 2026-12-16): eran tres celdas de texto con tres alineaciones
+            distintas que en móvil quedaban desalineadas; se resolvió centrando en el contenedor
+            y alineando cada celda desde `md`. El texto legal subió de gray-600 (~2.8:1) a
+            gray-400 (~7.6:1): es justo lo que alguien puede necesitar leer de verdad. Hoy el
+            alineado y los colores son los de abajo.
+
+            PIEZAS HUD (2026-12-16, pedido del dueño: «hoy son texto plano»). Los tres textos son
+            los mismos, palabra por palabra; cambia el envase, con la caja de chaflán de la tira y
+            del chip de ubicación (`.hud-chaflan`, index.css). El alineado ya no lo da
+            `text-center` sino el `justify-*` de cada celda: centrado en móvil (apiladas, un solo
+            eje) y en `md` izquierda / centro / derecha como antes. Adentro de cada caja el texto
+            va a la izquierda: centrado, un renglón partido quedaba en escalera junto al ícono.
+            Texto en 12 px ABSOLUTOS: el `text-xs` de antes medía 10,5 px con la raíz de 14 px
+            de abajo de `lg`. Jerarquía de color: copyright y aviso en gray-300 (texto legal,
+            para leer), el acceso al panel en gray-400 (ver ACCESO AL PANEL). */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6 md:items-center">
+          {/* COPYRIGHT: placa con el año en mono cian y un filete vertical de acento que lo
+              separa del nombre, como etiqueta y dato de la tira. Cada pieza es un ítem del flex,
+              así que si el nombre no entra (a 768 la celda mide ~200 px) envuelve en su propia
+              columna y no debajo del año. Altura mínima, nunca fija: crece si envuelve. */}
+          <div className="flex justify-center md:justify-start">
+            <div className="hud-chaflan hud-chaflan-chico relative flex min-h-[30px] w-fit max-w-full items-center gap-2.5 px-[10px] py-[6px] text-left text-[12px] leading-[18px] text-gray-300">
+              <span aria-hidden="true" className="hud-chaflan-borde bg-lqc-accent/30" />
+              <span aria-hidden="true" className="hud-chaflan-relleno bg-gradient-to-b from-lqc-500/[0.16] to-lqc-500/[0.06]" />
+              <span className="relative shrink-0 font-mono tracking-[0.08em] text-lqc-accent">
+                © {new Date().getFullYear()}
+              </span>
+              <span aria-hidden="true" className="relative h-3.5 w-px shrink-0 bg-lqc-accent/50" />
+              <span className="relative">League Querétaro Championship</span>
+            </div>
           </div>
 
           {/* ACCESO AL PANEL. Va en esta franja y no en «Recursos» —ni en el header, que es
@@ -568,26 +586,40 @@ export default function Footer() {
               Sobre el color: este enlace ya estaba en gray-400 cuando el resto de la franja iba
               en gray-600, porque ahí daba ~2.8:1 y no llegaba al mínimo AA. Ahora los otros dos
               subieron al mismo gray-400 por esa misma razón, así que el enlace dejó de
-              distinguirse por color y se distingue por ser enlace: el cursor, el hover a blanco
-              y la barra de `a::after`. Si alguna vez hace falta que resalte en reposo, el
-              camino es subirlo a gray-300 —no bajar a los otros dos, que son texto legal—.
-              Sigue en text-xs para no pesar más que ellos.
+              distinguirse por color y se distingue por ser enlace (ver PASTILLA DISCRETA abajo).
+              Desde el 2026-12-16 los otros dos van en gray-300 y este sigue en gray-400: es lo
+              más tenue de la franja. No bajarlo de ahí: a 12 px el gray-500 no llega a AA.
               Apunta a /admin y NO a /admin/login: RutaProtegida ya decide —panel si hay sesión,
               login si no (ver App.tsx)—, y saltar directo al login mandaría a rehacer el
               trámite a quien ya está dentro.
               Dice «administradores» y no «Iniciar sesión»: el sitio no tiene cuentas de
               jugador, así que un «Iniciar sesión» a secas le prometería una al capitán y lo
               haría buscar la suya.
-              Conserva a propósito la barra de hover que index.css le pone a todo <a> —nada de
-              `after:hidden` como en CLASE_ICONO—: en un enlace tan tenue es la señal de que es
-              pulsable. El anillo de foco es el mismo patrón del resto del sitio (Home.tsx,
-              Registro.tsx) porque index.css solo le da outline propio a los <button>. */}
-          <div>
+              El anillo de foco es el mismo patrón del resto del sitio (Home.tsx, Registro.tsx)
+              porque index.css solo le da outline propio a los <button>.
+              PASTILLA DISCRETA (2026-12-16). Desde que es una caja con chaflán ya NO lleva la
+              barra de `a::after` (`after:hidden`): con borde quedaba colgando debajo, como en
+              CLASE_ICONO. Lo que dice «pulsable» ahora es la propia forma de botón, el cursor y,
+              con mouse, el texto a blanco y el borde que se enciende en cian (`.boton-hud`,
+              index.css, que también lo enciende con el foco de teclado y le da el `:active`).
+              Discreta a propósito, para no competirle a los enlaces públicos: TODO gris en
+              reposo —borde blanco al 15 %, relleno casi nulo, candado gray-500, texto gray-400
+              y peso normal (la base `a` pone 500)—, el texto más tenue de la franja y más chico
+              que el `text-sm` de las listas. Ningún cian hasta que alguien la busca. 26 px de
+              alto: por encima de los 24 del mínimo de WCAG 2.5.8 para tocarla.
+              El anillo va en el <a>, que no lleva `clip-path` (recortaría el anillo): la caja
+              la dibujan las capas de adentro, como en BotonTwitch.tsx. */}
+          <div className="flex justify-center">
             <Link
               to="/admin"
-              className="inline-block rounded-sm text-xs text-gray-400 hover:text-white transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="hud-chaflan hud-chaflan-chico boton-hud group relative flex h-[26px] [-webkit-tap-highlight-color:transparent] items-center gap-1.5 px-[9px] text-[12px] font-normal leading-none text-gray-400 after:hidden pointer-fine:hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
-              Acceso administradores
+              <span aria-hidden="true" className="hud-chaflan-borde bg-white/15">
+                <span className="hud-chaflan-luz bg-lqc-accent/60" />
+              </span>
+              <span aria-hidden="true" className="hud-chaflan-relleno bg-white/[0.03]" />
+              <Lock aria-hidden="true" className="relative size-3 shrink-0 text-gray-500 pointer-fine:group-hover:text-gray-300" />
+              <span className="relative">Acceso administradores</span>
             </Link>
           </div>
           
@@ -597,9 +629,26 @@ export default function Footer() {
               necesita encontrarlos.
               El aviso de privacidad SÍ está escrito: vive dentro de /registro. Cuando se
               extraiga a su propia página, este enlace vuelve apuntando a esa ruta. Los otros
-              dos documentos todavía no existen ni redactados. */}
-          <div className="text-xs text-gray-400 md:text-right">
-            Este evento no está afiliado con Riot Games ni League of Legends.
+              dos documentos todavía no existen ni redactados.
+              AVISO DE RIOT (2026-12-16): caja de aviso con el chaflán medio (10 px, la caja es
+              más alta que las otras dos), borde cian a media luz y el ícono `Info` —no
+              `ShieldAlert`: es una aclaración, no una alerta—. Texto íntegro en un solo nodo,
+              en gray-300.
+              Tope de 200 px al texto + `text-balance`, medido: la frase mide 378 px de corrido y
+              la caja necesita 46 más, así que en ninguna celda de `md` en adelante (200, 315 y
+              400 px) entra en un renglón. Sin tope, al partirse la caja seguía midiendo la celda
+              entera y a 1440 quedaba un hueco de ~140 px a la derecha del texto. Con el tope la
+              caja abraza dos renglones parejos (tres a 768, donde la celda es más angosta), y en
+              móvil queda centrada, abrazando su texto como las otras dos. */}
+          <div className="flex justify-center md:justify-end">
+            <div className="hud-chaflan hud-chaflan-medio relative flex w-fit max-w-full items-start gap-2 px-3 py-2 text-left text-[12px] leading-[18px] text-gray-300">
+              <span aria-hidden="true" className="hud-chaflan-borde bg-lqc-accent/30" />
+              <span aria-hidden="true" className="hud-chaflan-relleno bg-gradient-to-b from-lqc-500/[0.14] to-lqc-500/[0.05]" />
+              <Info aria-hidden="true" className="relative mt-[2px] size-[14px] shrink-0 text-lqc-accent" />
+              <span className="relative max-w-[200px] text-balance">
+                Este evento no está afiliado con Riot Games ni League of Legends.
+              </span>
+            </div>
           </div>
         </div>
       </div>
