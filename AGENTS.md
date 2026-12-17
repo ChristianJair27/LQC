@@ -814,7 +814,7 @@ envíos se reintentan en vano cada 30 s.
 que el chunk solo baja cuando hay campeón (medido: sin campeón, la portada carga lo mismo que
 antes). **No importes `lib/aplausos.ts` estático** desde nada que esté en esas dos páginas.
 Peso medido el 2026-12-17 (gzip): el chunk compartido de las dos páginas (`useBracketAtak`,
-donde vive Campeon.tsx) pasó de 7,26 a 9,44 kB; el CSS de 25,39 a 25,91 kB; `aplausos` es un
+donde vive Campeon.tsx) pasó de 7,26 a 9,51 kB (con los arreglos de la revisión); el CSS de 25,39 a 25,91 kB; `aplausos` es un
 chunk diferido de 0,57 kB, más el de Supabase ya existente.
 
 **Detalles que no se ven en el código a primera vista:**
