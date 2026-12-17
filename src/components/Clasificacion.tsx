@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
 import LogoEquipo from './LogoEquipo'
@@ -427,7 +427,8 @@ function CajaChaflan({
    así que comparte panel y cian, y no flota aparte. Baja a propósito (2026-12-16): el bloque
    no debe crecer más del 15 % contra el de texto suelto. Fondo tintado de cian, borde que se
    apaga hacia abajo y un tic de acento arriba a la izquierda, pegado al chaflán.
-   · 2 o más: el número grande y «EQUIPOS EN LA PUNTA». Con 8 o menos, un rombo por equipo
+   · 2 o más: el número grande y «EN LA PUNTA» en el teléfono o «EQUIPOS EN LA PUNTA» desde
+     md. Con 8 o menos, un rombo por equipo
      (`aria-hidden`: el número ya lo dice). Con más de 8 —el modo `resumir`— sin rombos: doce
      rombos serían otra vez la lista que ese modo existe para no mostrar.
    · 1: «LÍDER» solo, SIN el «1». El número no suma nada que la palabra no diga —un líder es
@@ -461,8 +462,12 @@ function CajaPunta({ cantidad, resumir }: { cantidad: number; resumir: boolean }
             {cantidad}
           </span>{' '}
           <span className="flex min-w-0 flex-col gap-1">
+            {/* Hasta md la caja va al lado del número y mide 10rem: «equipos en la punta»
+                se partía en dos renglones. Ahí basta «en la punta» —el «equipos» lo dice el
+                número grande—; desde md, columna propia, va la frase entera. Es solo lo
+                visual: la lectura es el `sr-only` de arriba. */}
             <span className="font-mono text-[11px] uppercase leading-tight tracking-[0.12em] text-lqc-accent">
-              equipos en la punta
+              <span className="hidden md:inline">equipos </span>en la punta
             </span>
             {!resumir && (
               <span className="flex flex-wrap gap-1.5">
@@ -491,6 +496,28 @@ function Etiqueta({ sigla, children }: { sigla: string; children: ReactNode }) {
   )
 }
 
+const ESCALONES_POR_FILA_TEL = 3
+const ESCALONES_POR_FILA_SM = 5
+
+/* Reparte `n` cajas en filas de a lo sumo `max`, lo más parejo posible y con las filas más
+   llenas primero: 5 en 3 → filas de 3 + 2; 7 → 3 + 2 + 2; 8 → 3 + 3 + 2; 4 → 2 + 2. Con
+   `max` ≥ 3 nunca deja una fila de una sola caja, salvo que `n` sea 1 (con `max` 2 y `n`
+   impar sería inevitable). Devuelve un valor POR CAJA: cuántas comparten su fila (5 en 3 →
+   [3, 3, 3, 2, 2]). Si todo entra en una fila devuelve `max` para todas, así una fila única
+   conserva el ancho de columna en vez de estirar dos cajas a media pantalla. */
+function cajasPorFila(n: number, max: number): number[] {
+  const filas = Math.ceil(n / max)
+  if (filas <= 1) return Array.from({ length: n }, () => max)
+  const base = Math.floor(n / filas)
+  const conUnaMas = n % filas
+  const porCaja: number[] = []
+  for (let f = 0; f < filas; f++) {
+    const k = f < conUnaMas ? base + 1 : base
+    for (let i = 0; i < k; i++) porCaja.push(k)
+  }
+  return porCaja
+}
+
 function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
   const marcadas = marcarFilas(standings)
   /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas». Hoy son
@@ -513,6 +540,12 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
     if (ultimo !== undefined && ultimo.puntos === m.fila.points) ultimo.equipos++
     else escalones.push({ puntos: m.fila.points, equipos: 1 })
   }
+  /* Cuántas cajas comparte la fila de cada escalón: tres por fila como máximo en el
+     teléfono, cinco desde sm (ver la lista, más abajo). */
+  const porFilaTel = cajasPorFila(escalones.length, ESCALONES_POR_FILA_TEL)
+  const porFilaSm = cajasPorFila(escalones.length, ESCALONES_POR_FILA_SM)
+  const variasFilasTel = escalones.length > ESCALONES_POR_FILA_TEL
+  const variasFilasSm = escalones.length > ESCALONES_POR_FILA_SM
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/20 bg-gradient-to-br from-lqc-800/40 via-lqc-900/60 to-black/70 shadow-lqc-lg backdrop-blur-md">
@@ -600,30 +633,53 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
                   La barra no divide por cero: con el puntaje más alto en 0 —todos en 0-1, que
                   puede pasar— mide 0, igual que un escalón de 0 pts; y se acota a [0, 1] por
                   si algún día llegan puntos negativos (una sanción).
-                  Cuatro por fila en el teléfono desde 360 px y, desde sm, columnas automáticas
-                  de 5,25rem (cinco en una fila a 768 y a 1440): con tres por fila, cuatro
-                  escalones abrían una segunda fila casi vacía y el bloque crecía más del 15 %
-                  (2026-12-16). Por debajo de 360 px, TRES por fila: a 320 cada caja tiene ~44 px
-                  por dentro y «12 equipos» (53 px) se salía del borde.
-                  Por eso también «N equipos» va en Inter minúscula y sin cortar: en JetBrains
-                  Mono caja alta «10 EQUIPOS» mide 70 px y la caja tiene 57 por dentro a 375.
+                  FILAS PAREJAS, nunca una caja huérfana (2026-12-16): a lo sumo TRES por fila
+                  en el teléfono y CINCO desde sm, y `cajasPorFila` reparte las cajas en filas
+                  lo más parejas posible, las más llenas primero (5 → 3 + 2, 7 → 3 + 2 + 2;
+                  desde sm 6 → 3 + 3, 8 → 4 + 4). Con la grilla de antes —cuatro por fila en el
+                  teléfono, columnas automáticas desde sm— cinco escalones dejaban el último
+                  solo en una segunda fila, y a 360 px las cajas de a cuatro dejaban «12
+                  equipos» a 6 px del borde. Ni `auto-fit` ni `flex-grow` solos lo evitan
+                  (4 en tres columnas sigue dando 3 + 1), por eso el reparto se calcula acá.
+                  Cada <li> recibe por variable cuántas cajas comparten su fila (`--k-tel`,
+                  `--k-sm`) y toma de base esa fracción del ancho menos los huecos; medio píxel
+                  de margen para que el redondeo no la empuje a la fila siguiente, que `grow`
+                  devuelve. Si todo entra en una fila, cada caja mide una columna (1/3 o 1/5)
+                  y no se estira: un escalón solo no ocupa media pantalla.
+                  La BARRA no se mide contra su caja sino contra el ancho de UNA columna:
+                  `--max` (las mismas constantes del reparto) y el ancho de la lista en `cqw`,
+                  por eso la lista es `@container`. Las cajas de una fila corta crecen, y una
+                  barra al 55 % de una caja ancha medía más píxeles que una al 66 % de una
+                  angosta: un escalón más bajo dibujaba la barra más larga. Así todas usan la
+                  misma escala, y en una caja estirada el riel no llega al borde derecho. El
+                  riel resta 2 px porque arranca dentro del relleno (`inset: 1px`), que mide
+                  la columna menos 2: así una caja de una columna lo muestra entero.
+                  «N equipos» va en Inter minúscula y sin cortar: en JetBrains Mono caja alta
+                  «10 EQUIPOS» mide 70 px y no entraba en las cajas angostas.
                   Los puntos van en Inter y no en Orbitron: el 0 de Orbitron lleva barra y a este
                   tamaño se lee «Ø» (un escalón de 0 pts existe). Orbitron queda para las cifras
                   grandes del marcador. */}
-              <ul className="mt-2 grid grid-cols-3 gap-1.5 min-[360px]:grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] sm:gap-2">
-                {escalones.map((e) => {
+              <ul
+                className="@container mt-2 flex flex-wrap gap-(--hueco) [--hueco:calc(var(--spacing)*1.5)] [--max:var(--max-tel)] sm:[--hueco:calc(var(--spacing)*2)] sm:[--max:var(--max-sm)]"
+                style={{ '--max-tel': ESCALONES_POR_FILA_TEL, '--max-sm': ESCALONES_POR_FILA_SM } as CSSProperties}
+              >
+                {escalones.map((e, i) => {
                   const fraccion =
                     puntos > 0 && Number.isFinite(e.puntos / puntos)
                       ? Math.min(1, Math.max(0, e.puntos / puntos))
                       : 0
                   return (
-                    <li key={e.puntos}>
+                    <li
+                      key={e.puntos}
+                      className={`basis-[calc((100%_-_(var(--k)_-_1)_*_var(--hueco))_/_var(--k)_-_0.5px)] [--k:var(--k-tel)] sm:[--k:var(--k-sm)] ${variasFilasTel ? 'grow' : 'grow-0'} ${variasFilasSm ? 'sm:grow' : 'sm:grow-0'}`}
+                      style={{ '--k-tel': porFilaTel[i], '--k-sm': porFilaSm[i] } as CSSProperties}
+                    >
                       <CajaChaflan
                         tamano="chico"
                         borde="bg-white/15"
                         relleno="bg-black/35"
                         decorado={
-                          <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+                          <span className="absolute bottom-0 left-0 h-0.5 w-[calc((100cqw_-_(var(--max)_-_1)_*_var(--hueco))_/_var(--max)_-_2px)] bg-white/10">
                             <span
                               className="block h-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
                               style={{ width: `${fraccion * 100}%` }}
