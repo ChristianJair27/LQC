@@ -1396,8 +1396,11 @@
        DENTRO de la capa de la tarjeta del campeón, y spameando con mouse la tarjeta entera se
        repintaba una vez por clic (medido: 124 repintados en 5 s a 25 clics/s). Con la capa
        propia, apretar es solo composición y lo que se repinta es el botón.
-     · `:hover` anula el salto de 2 px y la sombra que la base le da a todo `<button>`; va
-       ANTES de `:active` para que, con el mouse encima, apretar todavía achique el botón.
+     · `:hover` anula el salto de 2 px que la base le da a todo `<button>`; va ANTES de
+       `:active` para que, con el mouse encima, apretar todavía achique el botón. La SOMBRA de
+       hover de la base la anula la utilidad `shadow-none` del JSX, no esta regla: un
+       `box-shadow: none` acá, en la misma capa que `focus-visible:ring-2` y después de ella,
+       borraba el anillo de foco de teclado con el mouse encima (lo encontró el revisor).
      · PARTÍCULAS: invisibles en reposo (`opacity: 0`), ancladas al centro del hexágono. Cada
        una corre `aplauso-sube-a` o `-b` según la clase que le toque (la rueda la lleva el
        componente). Sin `fill-mode`: al terminar vuelven solas al reposo. Solo `transform` y
@@ -1414,7 +1417,6 @@
 
   .boton-aplausos:hover {
     transform: none;
-    box-shadow: none;
   }
 
   .boton-aplausos:active {
