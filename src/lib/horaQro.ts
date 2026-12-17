@@ -6,8 +6,7 @@
    POR QUÉ NO SALE DE LA API DEL CLIMA, aunque su respuesta traiga `utc_offset_seconds` y
    `timezone_abbreviation`: porque ataría la hora a la red. La regla de degradación de la
    tira es que ubicación, coordenadas y hora funcionan SIEMPRE —incluso sin conexión— y solo
-   la temperatura depende de un servicio. Además `timezone_abbreviation` devuelve `"GMT-6"`,
-   no `"CST"`, así que ni siquiera serviría para el formato que se quiere.
+   la temperatura depende de un servicio.
 
    CONTRATO: no lanza y no escribe en consola. `Intl.DateTimeFormat` puede lanzar con un ICU
    recortado que no conozca `America/Mexico_City`, y este módulo lo importa una página que no
@@ -40,11 +39,13 @@ type Formateadores = {
 let formateadores: Formateadores
 let intentado = false
 
-/* `en-US` y no `es-MX`, que es la única concesión al inglés de toda la tira y es
-   deliberada: comprobado en ICU 77, `es-MX` con `timeZoneName: 'short'` devuelve «GMT-6» y
-   solo `en-US` devuelve «CST». La tira es universal a propósito —coordenadas, celsius y
-   offset se leen igual en cualquier idioma— y «CST» es parte de ese vocabulario, no una
-   traducción. El texto en español para lector de pantalla lo arma el componente. */
+/* `en-US` y no `es-MX`, deliberado: los nombres del día de la semana se cruzan con
+   `DIAS_EN_US`, y con `timeZoneName: 'short'` solo `en-US` devuelve «CST» (comprobado en
+   ICU 77; `es-MX` da «GMT-6»). Nada de esto se muestra en inglés: el texto visible y el del
+   lector de pantalla los arma cada componente.
+   Desde el 2026-12-16 NADIE muestra la abreviatura: la tira dice «Hora de Querétaro (UTC-6)»,
+   igual que el panel de horarios, porque «CST» era críptico para el público. El campo
+   `abreviatura` queda por si vuelve a hacer falta; no cuesta nada calcularlo. */
 function obtenerFormateadores(): Formateadores {
   if (intentado) return formateadores
   intentado = true
@@ -83,9 +84,9 @@ function parte(partes: Intl.DateTimeFormatPart[], tipo: Intl.DateTimeFormatPartT
 /* Devuelve la hora de Querétaro en el instante dado, o `null` si el runtime no puede.
 
    `formatToParts` y no `format`: hace falta leer la abreviatura de zona por separado para
-   poder descartarla sola. Un ICU viejo devuelve «GMT-6» donde uno moderno devuelve «CST», y
-   «GMT-6 (UTC-6)» diría lo mismo dos veces; por eso la abreviatura solo se acepta si son
-   3 a 5 letras mayúsculas, y si no, se omite ese pedazo y queda «21:47 UTC-6».
+   poder validarla sola. Un ICU viejo devuelve «GMT-6» donde uno moderno devuelve «CST»; por
+   eso la abreviatura solo se acepta si son 3 a 5 letras mayúsculas, por si un consumidor la
+   vuelve a mostrar. Hoy nadie la muestra.
 
    México abolió el horario de verano en 2022, así que hoy el offset es constante: verificado
    que enero y julio de 2026 dan los dos CST / GMT-6. Igual se deriva de `Intl` y no se

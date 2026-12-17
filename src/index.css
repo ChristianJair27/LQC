@@ -1097,7 +1097,7 @@
      el REPOSO de cada uno es su estilo sin animar, que es lo que deja la manta de
      `prefers-reduced-motion` (corta en 0.01ms y vuelve al estilo sin animar, no al último
      fotograma):
-     · `tira-hud-senal`: el punto cian antes de «QRO» late de 1 a 0,3 y vuelve. Reposo: la
+     · `tira-hud-senal`: el punto cian antes de «QUERÉTARO» late de 1 a 0,3 y vuelve. Reposo: la
        opacidad por defecto, 1 — visible y fijo.
      · `tira-hud-dos-puntos`: los dos puntos de la hora. Parpadeo en dos pasos (`steps(1)`), medio
        segundo encendidos y medio a 0,25: no se apagan del todo para que «21 47» no se lea como
@@ -1198,8 +1198,10 @@
      EL MISMO CHAFLÁN, FUERA DEL BOTÓN DE TWITCH (2026-12-16). El bloque compacto de la
      clasificación de la portada (`BloqueCompacto`, Clasificacion.tsx) usa esta misma pieza en
      su caja «en la punta», en los escalones de «Le siguen» y en su botón «Ver clasificación
-     completa». Por eso cada regla de abajo lleva también un nombre genérico, en la misma lista
-     de selectores, y NO una copia: si el anillo se corrige, se corrige para todos.
+     completa», y desde el mismo día las tres cajas de la tira de datos (TiraHud.tsx, en
+     `.hud-chaflan-chico`, sin hover: no son botones). Por eso cada regla de abajo lleva también
+     un nombre genérico, en la misma lista de selectores, y NO una copia: si el anillo se
+     corrige, se corrige para todos.
      · `.hud-chaflan` (contenedor, define las variables) + `.hud-chaflan-borde` (anillo) +
        `.hud-chaflan-relleno` (fondo) + `.hud-chaflan-luz` (borde cian que se enciende).
      · `.hud-chaflan-chico` / `.hud-chaflan-medio`: el cateto en 6 y 10 px, para cajas chicas.
@@ -1314,17 +1316,22 @@
   /* COLORES FORZADOS (alto contraste de Windows): el modo borra los fondos en degradado, así
      que el borde y el relleno desaparecen y el botón quedaría como texto suelto. Un borde real
      en el color de sistema de los enlaces le devuelve la forma (rectangular: es lo que hay).
-     Las cajas `.hud-chaflan` que no son botón, lo mismo en el color del texto. */
+     Las cajas `.hud-chaflan` que no son botón, lo mismo en el color del texto.
+     `outline` con `outline-offset: -1px` y no `border`: el contorno no ocupa lugar. Con
+     `border`, cada caja de la tira de datos sumaba 2 px y a 360 px las tres ya no entraban
+     en una fila (la tira saltaba a 69 px de alto). */
   @media (forced-colors: active) {
     .hud-chaflan {
-      border: 1px solid CanvasText;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
     }
 
     /* `.boton-hud` también es `.hud-chaflan`: gana LinkText porque esta regla va DESPUÉS,
        con la misma especificidad. No invertir el orden. */
     .boton-twitch,
     .boton-hud {
-      border: 1px solid LinkText;
+      outline: 1px solid LinkText;
+      outline-offset: -1px;
     }
   }
 }

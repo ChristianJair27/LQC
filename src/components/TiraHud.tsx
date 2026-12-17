@@ -1,15 +1,42 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Thermometer } from 'lucide-react'
 import { LATITUD_QRO, LONGITUD_QRO } from '../lib/clima'
 import { useClimaQro } from '../hooks/useClimaQro'
 import { useHoraLocal } from '../hooks/useHoraLocal'
 
 /* Tira de datos del sitio público: dónde, qué temperatura y qué hora es en Querétaro.
 
-       QRO · MX · 20.59°N 100.39°W · 22°C · 21:47 CST (UTC-6)
+     [● QUERÉTARO, MÉXICO ◆ 20.59°N 100.39°W] ◆ [TEMPERATURA 22 °C] ◆ [HORA DE QUERÉTARO (UTC-6) 15:47]
 
-   Es la línea monoespaciada de los pósters de la liga llevada a la web. Universal a
-   propósito: coordenadas, grados Celsius y offset UTC se leen igual en cualquier idioma, y
-   por eso no se traduce ni se localiza el formato.
+   Tres cajas con el chaflán del sitio (`.hud-chaflan`, el de BotonTwitch y el bloque compacto
+   de la clasificación), separadas por rombos. Desde el 2026-12-16 cada dato lleva su ETIQUETA
+   en español: la versión anterior era la línea del póster pelada («QRO · MX · 20.59°N … · 22°C
+   · 21:47 CST (UTC-6)») y el dueño la encontró críptica —hay que saber qué es «QRO» o «CST»
+   para leerla— y apagada, gris sobre negro. Ahora:
+   · la HORA es el dato protagonista: blanca, más grande, en la caja de borde más encendido.
+     Su etiqueta dice «Hora de Querétaro (UTC-6)», la MISMA redacción que el panel de horarios
+     de transmisión (HorarioTransmisiones.tsx), y el mismo formato de hora (24 h, «15:47», de
+     `useHoraLocal`): dos rótulos distintos para la misma hora harían dudar de cuál es la buena.
+     «CST» ya no aparece: era la parte anglosajona e ilegible del rótulo.
+   · la temperatura va en segundo plano: mismo cuerpo que las etiquetas, gris claro;
+   · las coordenadas son el dato más secundario y solo se ven desde `lg`.
+
+   QUÉ SE VE EN CADA ANCHO:
+   · <640 px: «● QUERÉTARO» · «🌡 22 °C» · «HORA (UTC-6) 15:47». Sin rombos ni líneas
+     laterales: no hay sitio. Por debajo de 360 px el «(UTC-6)» se cae —es lo único que no
+     entra a 320 con las tres cajas— y lo sigue diciendo el texto para lector.
+   · ≥640: la etiqueta de la hora se completa («HORA DE QUERÉTARO (UTC-6)»), y aparecen los
+     rombos entre cajas y las líneas laterales.
+   · ≥768: «, MÉXICO».
+   · ≥1024: la etiqueta «TEMPERATURA» y las coordenadas.
+   Ojo al sumar algo: el `container` mide 560 px de 640 a 767, 672 a 768 justos y 768 de 769
+   a 1023 (sus topes van en rem y el root es de 14 px hasta 768 inclusive; los `gap` también
+   van en rem). Medido el 2026-12-16 con JetBrains Mono: a 640 las cajas suman 470 de 490 px
+   libres; a 768, 549 de 602; a 360, 327 de 332: sobra menos de un carácter, así que una
+   temperatura de tres («-12 °C») ya envuelve a dos filas a ese ancho.
+   Lo que se cae primero es lo que menos dice; la hora no se parte nunca (cada caja es
+   `whitespace-nowrap`) y si un día algo no entrara, las cajas envuelven a otra fila en vez de
+   desbordar (`flex-wrap`).
 
    DÓNDE VIVE Y POR QUÉ. La monta `LayoutPublico`, como primer hijo del <main>. Un solo
    punto de inserción que cubre las 8 páginas públicas más el 404 en línea de App.tsx, y que
@@ -35,10 +62,15 @@ import { useHoraLocal } from '../hooks/useHoraLocal'
    todo, y a una animación de scroll no la acelera, la deja PLANTADA en su fotograma final.
    Quien reduce movimiento vería la tira permanentemente en el estado colapsado.
 
+   SIN SALTOS DE ALTO. Las cajas tienen alto FIJO por ancho (26 / 28 / 30 px) y el párrafo un
+   `line-height` igual a ese alto, así que el alto de la tira no depende de la fuente, de si
+   llegó el clima ni de los íconos. Alto y cuerpo de letra en px absolutos y no en rem:
+   index.css baja el root a 14 px hasta 768 y `text-xs` daría 10,5 px.
+
    LOS DETALLES (2026-12-16). Cuatro adornos, todos `aria-hidden`, sin un dato nuevo:
-   · una línea de 1 px a cada lado del texto que se apaga hacia afuera, la misma gramática
-     que las del kicker de <HeroPagina>;
-   · un punto de señal cian que late antes de «QRO»;
+   · una línea de 1 px a cada lado de las cajas que se apaga hacia afuera, la misma gramática
+     que las del kicker de <HeroPagina> (desde 640 px; abajo no hay sitio);
+   · un punto de señal cian que late antes de «QUERÉTARO»;
    · los dos puntos de la hora, que parpadean una vez por segundo;
    · un filo inferior de 1 px, muy tenue, con un barrido de luz cada 8 s (el mismo gesto que
      la chispa del filo del pie).
@@ -60,8 +92,8 @@ import { useHoraLocal } from '../hooks/useHoraLocal'
    sería una segunda fuente de verdad, que es justo lo que la tira evita. */
 
 /* Las coordenadas salen de las MISMAS constantes que alimentan la consulta del clima, no de
-   dos cadenas escritas a mano: una sola fuente, y el formato se deriva. Dos decimales es lo
-   que pide la línea del póster y alcanza para ubicar la ciudad. */
+   dos cadenas escritas a mano: una sola fuente, y el formato se deriva. Dos decimales
+   alcanzan para ubicar la ciudad. */
 function coordenada(valor: number, positivo: string, negativo: string): string {
   return `${Math.abs(valor).toFixed(2)}°${valor >= 0 ? positivo : negativo}`
 }
@@ -71,27 +103,78 @@ const COORDENADAS = `${coordenada(LATITUD_QRO, 'N', 'S')} ${coordenada(LONGITUD_
 /* «UTC-6» en voz alta sale como «UTC guion seis», que no es lo que dice. Para el texto
    del lector de pantalla se deletrea el signo. El símbolo visible no se toca: ahí «UTC-6»
    es exactamente la forma que se reconoce de un vistazo. */
-function offsetHablado(offset: string | null): string {
-  if (offset === null) return ''
+function offsetHablado(offset: string): string {
   const signo = offset.slice(3, 4)
   const horas = offset.slice(4)
-  if (signo === '-') return `, UTC menos ${horas}`
-  if (signo === '+') return `, UTC más ${horas}`
-  return `, ${offset}`
+  if (signo === '-') return `UTC menos ${horas}`
+  if (signo === '+') return `UTC más ${horas}`
+  return offset
 }
 
-/* El separador viaja DENTRO del segmento que precede, y es lo que hace que ocultar un
-   segmento no deje un `·` colgando. Funciona porque «QRO» es siempre el primero y nunca se
-   oculta, así que ningún segmento visible empieza la línea con un separador. */
-function Sep() {
-  return <span className="text-lqc-accent/70"> · </span>
+/* Las etiquetas: mono, mayúsculas, en cian. El cian (#00d4ff) sobre el relleno da ~8:1 en
+   las cajas normales y más de 6,5:1 en la de la hora, la del relleno más cargado (medido por
+   píxel de glifo el 2026-12-16), así que no hace falta atenuarlo con alfa para que no compita: lo que
+   lo pone por debajo del dato es el tamaño y el peso. */
+const ETIQUETA = 'uppercase tracking-[0.04em] text-lqc-accent sm:tracking-[0.06em]'
+
+/* El rombo entre cajas: el de las filas del horario de transmisiones (un cuadrado girado),
+   desde 640 px. Viaja DENTRO del segmento que precede a su caja, así que ocultar el segmento
+   se lo lleva y nunca queda un rombo colgando. Funciona porque la ubicación es siempre la
+   primera caja y nunca se oculta. `rotate-45` es un giro fijo, no una animación. */
+function Rombo({ oculto = false }: { oculto?: boolean }) {
+  return (
+    <span
+      className={`hidden size-[5px] shrink-0 rotate-45 bg-lqc-accent/60 sm:block ${oculto ? 'invisible' : ''}`}
+    />
+  )
+}
+
+/* UNA CAJA con el chaflán del sitio (index.css, «BOTÓN DE TWITCH» → `.hud-chaflan`): el borde
+   es un anillo recortado en `evenodd` y el relleno va 1 px adentro con su propio chaflán, así
+   que el relleno puede ser translúcido sin que el borde se le vea por detrás. Sin `clip-path`
+   en la caja misma, por lo mismo que en el botón: no recorta nada de lo que lleve adentro.
+   El contenido va `relative` para pintarse encima de las dos capas absolutas.
+   `oculta` es el hueco de la primera carga del clima: `visibility: hidden` se hereda, así
+   que borde, relleno y texto desaparecen juntos y la caja sigue ocupando su sitio.
+   `destacada` es la de la hora: borde en degradado cian → azul, como el botón de Twitch, y un
+   relleno un poco más cargado. Las otras dos, borde cian liso a media luz. */
+function Caja({
+  children,
+  destacada = false,
+  oculta = false
+}: {
+  children: ReactNode
+  destacada?: boolean
+  oculta?: boolean
+}) {
+  return (
+    <span
+      className={`hud-chaflan hud-chaflan-chico relative inline-flex h-[26px] shrink-0 items-center whitespace-nowrap px-[7px] md:h-[28px] md:px-[9px] lg:h-[30px] lg:px-[10px] ${
+        oculta ? 'invisible' : ''
+      }`}
+    >
+      <span
+        className={`hud-chaflan-borde ${
+          destacada ? 'bg-gradient-to-br from-lqc-accent to-lqc-500' : 'bg-lqc-accent/40'
+        }`}
+      />
+      <span
+        className={`hud-chaflan-relleno ${
+          destacada
+            ? 'bg-gradient-to-b from-lqc-500/35 to-lqc-500/20'
+            : 'bg-gradient-to-b from-lqc-500/25 to-lqc-500/[0.12]'
+        }`}
+      />
+      <span className="relative inline-flex items-center gap-[5px] leading-none md:gap-1.5">{children}</span>
+    </span>
+  )
 }
 
 /* «21:47» partido en horas, dos puntos y minutos, para que parpadeen SOLO los dos puntos.
    El parpadeo es de `opacity`: el carácter sigue ocupando su lugar y la línea no se mueve.
    `inline-block` para que el navegador pueda componer esa opacidad en su propia capa; un
    bloque atómico abre puntos de corte a sus lados, y el `whitespace-nowrap` del envoltorio
-   los vuelve a cerrar —«21:47» nunca se partía y sigue sin partirse—.
+   los vuelve a cerrar —«21:47» nunca se parte—.
    Si algún día la cadena no trae «:», sale entera y sin parpadeo. */
 function HoraConPulso({ hora }: { hora: string }) {
   const i = hora.indexOf(':')
@@ -127,23 +210,15 @@ export default function TiraHud() {
     return () => observador.disconnect()
   }, [])
 
-  /* Dos formas de la hora, porque en móvil no entra la completa. En ≥640px va
-     «21:47 CST (UTC-6)»; abajo, «21:47 UTC-6». Lo que se cae es la ABREVIATURA y no el
-     offset: lo universal es el offset —un coreano sabe al instante qué hora es acá— y
-     «CST» es la parte anglosajona.
-     Si el runtime no supo dar la abreviatura, los paréntesis pierden su razón de ser
-     (existen para separarla del offset) y las dos formas colapsan en la misma.
-     Acá va solo lo que sigue a «21:47»: la hora en sí la pinta <HoraConPulso>. */
-  const offsetSuelto = hora !== null && hora.offset !== null ? ` ${hora.offset}` : ''
+  /* El offset sale de Intl (`leerHoraQro`), no está escrito: si México vuelve a cambiar de
+     horario, la etiqueta cambia sola. Si el runtime no lo da, se omite con sus paréntesis,
+     igual que en el panel de horarios. */
+  const offset = hora?.offset ?? null
 
-  const sufijoLargo =
-    hora !== null && hora.abreviatura !== null && hora.offset !== null
-      ? ` ${hora.abreviatura} (${hora.offset})`
-      : offsetSuelto
-
-  /* Texto para lector de pantalla, en español y con las abreviaturas desplegadas: «QRO»,
-     «°N» y «CST» leídos en voz alta son ruido. Se prefiere esto a `<abbr title>`, que los
-     lectores no anuncian de forma confiable.
+  /* Texto para lector de pantalla: dice todo lo que se ve —coordenadas incluidas, aunque en
+     móvil no estén a la vista—, con «°N», «°C» y «UTC-6» desplegados en palabras. Empieza por
+     «Querétaro»: es el dato que identifica la tira. Se prefiere esto a `<abbr title>`, que
+     los lectores no anuncian de forma confiable.
      NO va en una región viva: la hora cambia sola cada minuto y anunciarla sería
      interrumpir a alguien que está leyendo otra cosa. Sin `aria-live`, el cambio
      simplemente no se anuncia, que es lo que se quiere. */
@@ -151,7 +226,9 @@ export default function TiraHud() {
     'Querétaro, México.',
     `Coordenadas ${Math.abs(LATITUD_QRO).toFixed(2)} norte, ${Math.abs(LONGITUD_QRO).toFixed(2)} oeste.`,
     temperatura !== null ? `Temperatura ${temperatura} grados Celsius.` : null,
-    hora !== null ? `Hora local ${hora.hora}${offsetHablado(hora.offset)}.` : null
+    hora !== null
+      ? `Hora de Querétaro${offset !== null ? ` (${offsetHablado(offset)})` : ''}: ${hora.hora}.`
+      : null
   ]
     .filter(Boolean)
     .join(' ')
@@ -160,89 +237,75 @@ export default function TiraHud() {
     <div
       ref={ref}
       data-fuera-de-pantalla={fuera ? '' : undefined}
-      className="relative z-10 container mx-auto px-6 py-2.5"
+      className="relative z-10 container mx-auto px-4 py-[6px] sm:px-6 lg:py-[7px]"
     >
-      {/* LAS LÍNEAS DE LOS EXTREMOS NO PUEDEN MOVER EL TEXTO. Grilla de tres columnas
-          `1fr auto 1fr`: el texto va en la del medio, que toma su ancho natural, y las dos
-          laterales se reparten por IGUAL lo que sobra — o sea que el texto queda centrado
-          al píxel en la caja, igual que con el `text-center` de antes. Las laterales son
-          `minmax(0, 1fr)`: si no sobra nada, miden 0 y la línea desaparece en vez de empujar
-          o hacer envolver al texto. Cada línea se pega al texto (`justify-self`) con un tope
-          de ancho; a 320 px quedan en ~29 px. El único costo es el `gap` de los dos lados,
-          que el texto pierde aun con las líneas en 0: 28 px de los 278 que hay a 320, y la
-          forma corta mide 191. */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
+      {/* LAS LÍNEAS DE LOS EXTREMOS NO PUEDEN MOVER LAS CAJAS. Grilla de tres columnas
+          `1fr auto 1fr`: las cajas van en la del medio (`col-start-2`), que toma su ancho
+          natural, y las dos laterales se reparten por IGUAL lo que sobra — así quedan
+          centradas al píxel. Las laterales son `minmax(0, 1fr)`: si no sobra nada miden 0 en
+          vez de empujar. Por debajo de 640 px las líneas no se muestran y el `gap` es 0:
+          ahí cada píxel es de las cajas (a 320 px quedan 292). */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0 sm:gap-4">
         <span
           aria-hidden="true"
-          className="h-px w-full max-w-28 justify-self-end bg-gradient-to-r from-transparent to-lqc-accent/50 lg:max-w-40"
+          className="hidden h-px w-full max-w-28 justify-self-end bg-gradient-to-r from-transparent to-lqc-accent/50 sm:block lg:max-w-40"
         />
 
-        {/* `text-[11px]` en px absolutos y no `text-xs`: index.css baja el root a 14px por
-            debajo de 768px, así que `text-xs` daría 10.5px — ilegible para un dato que se
-            quiere leer. Sin `whitespace-nowrap` a propósito: si alguna mono resultara más
-            ancha de lo estimado, que envuelva en vez de desbordar.
-            `tabular-nums` aunque la fuente sea monoespaciada: es el seguro de que el minuto
-            no haga saltar la línea el día que la fuente no cargue y se caiga a otra. */}
+        {/* `leading-[…]` igual al alto de las cajas: el párrafo mide una «línea» por fila de
+            cajas, y si alguna vez envolviera se notaría en la medida. `tabular-nums` aunque la
+            fuente sea monoespaciada: es el seguro de que el minuto no haga saltar la línea el
+            día que la fuente no cargue y se caiga a otra. */}
         <p
           aria-hidden="true"
-          className="text-center font-mono text-[11px] tabular-nums text-gray-400 md:text-xs md:tracking-[0.1em] lg:text-[13px]"
+          className="col-start-2 flex flex-wrap items-center justify-center gap-[5px] font-mono text-[12px] leading-[26px] tabular-nums sm:gap-2.5 md:leading-[28px] lg:gap-3 lg:text-[13px] lg:leading-[30px]"
         >
-          {/* El punto de señal cuelga a la IZQUIERDA de «QRO», fuera del flujo (`absolute
-              right-full`): no suma ancho a la línea, así que no la descentra. Cae en el
-              `gap` de la grilla, entre la línea izquierda y el texto. */}
-          <span className="relative">
-            <span className="tira-hud-senal absolute top-1/2 right-full mr-1.5 size-[5px] -translate-y-1/2 rounded-full bg-lqc-accent" />
-            QRO
-          </span>
-
-          <span>
-            <Sep />
-            MX
-          </span>
-
-          {/* El segmento más ancho —19 de los 54 caracteres— y el más redundante: dice lo
-              mismo que «QRO» con más píxeles. Por eso es el primero que se cae. */}
-          <span className="hidden sm:inline">
-            <Sep />
-            {COORDENADAS}
-          </span>
-
-          {/* Tres estados. Con dato, el valor. En la PRIMERA carga, el mismo hueco pero
-              invisible, para que la línea centrada no se corra ~40px cuando llegue la
-              respuesta. Si falló, NADA: ni «--°C» ni «n/d», que son mensajes de error
-              disfrazados de dato. El separador se va con el segmento, así que no queda
-              ningún `·` suelto. */}
-          {temperatura !== null ? (
-            <span>
-              <Sep />
-              {temperatura}°C
+          <Caja>
+            {/* El punto de señal, en el flujo: ahora va dentro de la caja, delante del
+                nombre, y la caja ya reserva su sitio. */}
+            <span className="tira-hud-senal size-[5px] shrink-0 rounded-full bg-lqc-accent" />
+            <span className="font-medium uppercase tracking-[0.04em] text-gray-100 sm:tracking-[0.06em]">
+              Querétaro<span className="hidden md:inline">, México</span>
             </span>
-          ) : cargando ? (
-            <span className="invisible">
-              <Sep />
-              00°C
+            <span className="hidden items-center gap-1.5 lg:inline-flex">
+              <span className="size-[4px] shrink-0 rotate-45 bg-lqc-accent/60" />
+              <span className="text-gray-400">{COORDENADAS}</span>
             </span>
+          </Caja>
+
+          {/* Tres estados. Con dato, la caja. En la PRIMERA carga, la misma caja pero
+              invisible, para que las cajas centradas no se corran cuando llegue la respuesta.
+              Si falló, NADA: ni «--°C» ni «n/d», que son mensajes de error disfrazados de
+              dato. El rombo se va con la caja. */}
+          {temperatura !== null || cargando ? (
+            <>
+              <Rombo oculto={temperatura === null} />
+              <Caja oculta={temperatura === null}>
+                <Thermometer className="size-[13px] shrink-0 text-lqc-accent" strokeWidth={2.25} />
+                <span className={`hidden lg:inline ${ETIQUETA}`}>Temperatura</span>
+                <span className="text-gray-200">{temperatura ?? '00'}&nbsp;°C</span>
+              </Caja>
+            </>
           ) : null}
 
           {hora !== null && (
-            <span className="hidden sm:inline">
-              <Sep />
-              <HoraConPulso hora={hora.hora} />
-              {sufijoLargo}
-            </span>
-          )}
-          {hora !== null && (
-            <span className="sm:hidden">
-              <Sep />
-              <HoraConPulso hora={hora.hora} />
-              {offsetSuelto}
-            </span>
+            <>
+              <Rombo />
+              <Caja destacada>
+                <span className={ETIQUETA}>
+                  Hora<span className="hidden sm:inline"> de Querétaro</span>
+                  {offset !== null && <span className="hidden min-[360px]:inline"> ({offset})</span>}
+                </span>
+                <span className="text-[15px] font-medium text-white md:text-[16px] lg:text-[18px]">
+                  <HoraConPulso hora={hora.hora} />
+                </span>
+              </Caja>
+            </>
           )}
         </p>
 
         <span
           aria-hidden="true"
-          className="h-px w-full max-w-28 justify-self-start bg-gradient-to-l from-transparent to-lqc-accent/50 lg:max-w-40"
+          className="hidden h-px w-full max-w-28 justify-self-start bg-gradient-to-l from-transparent to-lqc-accent/50 sm:block lg:max-w-40"
         />
       </div>
 
