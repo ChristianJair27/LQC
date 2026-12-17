@@ -27,7 +27,12 @@ import { obtenerSupabase } from './supabase'
 
    TIPOS: el cliente es el `SupabaseClient` pelado (ver la DEUDA de Registro.tsx), así que
    `.rpc()` y `.from()` aceptan cualquier nombre y devuelven `any`. La única red es
-   `leerTotal`, que valida a mano lo que llegó. */
+   `leerTotal`, que valida a mano lo que llegó.
+
+   SIN LOS REINTENTOS DE LA LIBRERÍA (`.retry(false)`). postgrest-js reintenta solo los GET
+   ante una red caída o un 503/520, hasta tres veces (1, 2 y 4 s). Acá los reintentos son
+   del motor (`useAplausos`, con su espera de 5, 10 y 30 s) y de la lectura de cada minuto:
+   con los de la librería encima, una caída serían cuatro peticiones por consulta. */
 
 /* Lo más que puede tardar una consulta. Sin esto, una llamada colgada dejaría al botón con
    un envío «en vuelo» para siempre, y como va UNO a la vez, no saldría ninguno más. */
@@ -76,6 +81,7 @@ export async function obtenerTotalAplausos(clave: string, senal?: AbortSignal): 
       .select('total')
       .eq('clave', clave)
       .abortSignal(limite)
+      .retry(false)
       .maybeSingle()
     if (error || data === null || typeof data !== 'object') return null
     return leerTotal((data as { total?: unknown }).total)
@@ -95,7 +101,7 @@ export async function sumarAplausos(clave: string, n: number): Promise<number | 
   if (!supabase) return null
   const { senal, soltar } = senalConLimite()
   try {
-    const { data, error } = await supabase.rpc('sumar_aplausos', { p_clave: clave, p_n: n }).abortSignal(senal)
+    const { data, error } = await supabase.rpc('sumar_aplausos', { p_clave: clave, p_n: n }).abortSignal(senal).retry(false)
     if (error) return null
     return leerTotal(data)
   } catch {
