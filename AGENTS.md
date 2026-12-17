@@ -60,8 +60,10 @@ con el equipo como un **string repetido** en cada fila, a dos tablas.
   `fecha_nacimiento`, `celular`, `correo`, `municipio`, `escolaridad`, `genero`,
   `rol` (`'titular'|'suplente'`), `creado_en`. **`localidad` ya no existe.**
 
-Tres cosas tocan Supabase (la tercera, la galería, está documentada en su propia
-sección más abajo):
+Cuatro cosas tocan Supabase (la tercera, la galería, y la cuarta, el contador de
+felicitaciones al campeón, están documentadas en su propia sección más abajo; ver
+[Galería dinámica](#galería-dinámica-galeria--panel) y [Felicitaciones al
+campeón](#felicitaciones-al-campeón-desde-el-2026-12-17)):
 
 - El **formulario público de `/registro`** llama a **dos** RPC, y a nada más. El
   cliente anónimo **no lee las tablas**: no intentes un `.select()` sobre `equipos` ni
@@ -698,8 +700,10 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   **El mismo hover en `LineaCampeon` (/torneos, 2026-12-16)**, sin una regla de CSS más: las
   dos tarjetas comparten las piezas de Campeon.tsx (`hoverDelCampeon`, `CapaAcento`,
   `franjasAcento`, `EmblemaConHover`, `NombreCampeon` con `tamano` grande/chico). El panel no
-  tiene monograma ni barra (el hover no agrega piezas que el reposo no tenga) ni nada
-  enfocable: ahí el estado llega solo por `:hover`, y en táctil late el emblema en `:active`.
+  tiene monograma ni barra (el hover no agrega piezas que el reposo no tenga). Hasta el
+  2026-12-17 no tenía nada enfocable y el estado llegaba solo por `:hover` (en táctil late el
+  emblema en `:active`); desde ese día lleva el botón de felicitaciones, y con Tab se enciende
+  como la portada (ver la subsección siguiente).
   Su glow sigue cian para que el reposo no cambie. Contraste medido en hover: 6,0:1 con 2 DOPE
   y 5,8:1 en el peor campeón simulado (el panel es más oscuro que la tarjeta de la portada, así
   que la referencia de `acentoLegible` lo deja del lado seguro). Un cambio en el CSS del hover
@@ -767,8 +771,82 @@ de `Registro.tsx`, el aviso de cierre y la «Finalidad» del Aviso de Privacidad
 `Registro.tsx`, la respuesta de inscripción cerrada de las FAQ de `Contacto.tsx` y el
 `<caption>` de `Clasificacion.tsx` (sin contar comentarios; fuera de `src/`, las meta
 descripciones de `index.html`). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia
-también en todos esos lugares. Lo demás se resuelve solo: sin final con ganador no hay
+también en todos esos lugares, **y el contador de felicitaciones pide su fila nueva y su
+`CLAVE_APLAUSOS`** (subsección siguiente). Lo demás se resuelve solo: sin final con ganador no hay
 campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo.
+
+### Felicitaciones al campeón (desde el 2026-12-17)
+
+Un botón **«Felicitar a {equipo}»** con un contador global, en las dos caras del campeón:
+`BloqueCampeon` (portada, antes de «Ver el cuadro de playoffs») y `LineaCampeon` (`/torneos`,
+bajo el subcampeón). Es **un solo componente**, `BotonFelicitar` (`src/components/`), y
+aparece con la misma condición que ellos: solo con campeón confirmado.
+
+**La base (creada a mano en producción; no hay migración en el repo, no la toques desde acá):**
+- `public.aplausos_campeon (clave text pk, total bigint, actualizado_en)`, lectura pública por
+  RLS. Una fila por split.
+- `public.sumar_aplausos(p_clave text, p_n integer) returns bigint`: suma hasta 100 por
+  llamada, con un **tope global de 20 000 por minuto** entre todos los visitantes. Pasado el
+  tope **no suma, pero devuelve el total actual sin error**. Con una clave sin fila devuelve
+  `NULL`. **No crea filas.**
+- **No se manda nada del visitante**: ni id, ni IP, ni nada que permita contar quién apretó.
+  Un clic no es un dato personal.
+
+**⚠ AL CAMBIAR DE SPLIT, DOS PASOS:**
+1. **Insertar la fila nueva en la base** (desde el editor SQL de Supabase, con permisos de
+   administración; la RPC no la crea), por ejemplo
+   `insert into public.aplausos_campeon (clave, total) values ('<clave-nueva>', 0);`
+   (si `actualizado_en` no tuviera valor por defecto, se agrega a mano).
+2. **Cambiar `CLAVE_APLAUSOS`** en `src/lib/atak.ts`, junto a `SLUG_TORNEO`. Build y deploy.
+Sin el paso 1, el botón no se rompe: cae al contador local («tus felicitaciones: N») y los
+envíos se reintentan en vano cada 30 s.
+
+**Las tres piezas:**
+
+| Archivo | Rol |
+|---|---|
+| `src/lib/aplausos.ts` | Transporte: `obtenerTotalAplausos(clave, señal)` y `sumarAplausos(clave, n)`. **Nunca lanzan**; todo fallo (sin cliente, error, red, 8 s de tiempo agotado, clave sin fila, cuerpo raro) es `null`. Sin los reintentos automáticos de postgrest-js (`.retry(false)`). Valida a mano el `bigint` (número o cadena de dígitos, recortado a `Number.MAX_SAFE_INTEGER`): el cliente es el `SupabaseClient` pelado. |
+| `src/hooks/useAplausos.ts` | El motor. Los clics van a un ref y se pinta **a lo sumo una vez por frame** (`requestAnimationFrame`); tope de **15 clics/s** por visitante (ventana corrida) y **500 pendientes**; envío por **lotes de ≤ 100 cada 2 s**, uno en vuelo a la vez (si quedan más de 100, el siguiente sale al volver el anterior); ante un fallo, lo enviado vuelve a pendientes y se reintenta a los **5, 10 y luego cada 30 s**, sin cartel; al ocultarse la pestaña y al desmontar, un último intento. Lectura al montar y cada **60 s con la pestaña visible** (`useSondeoVisible`). **El número nunca baja**: cada clic suma 1 en el acto y cada total del servidor lo empuja a `max(mostrado, base + pendientes + en vuelo)`; si el servidor topó, el número se queda arriba hasta que el total real lo alcance. Modos: `cargando` → `global`, o `local` si la lectura falla o la clave no tiene fila (vuelve a `global` solo, con la primera lectura o respuesta buena). |
+| `src/components/BotonFelicitar.tsx` | La cara: `memo` aislado (los clics no re-renderizan la tarjeta), caja HUD (`.hud-chaflan` + `.boton-hud`) con el acento del equipo hecho legible (`acentoLegible` contra `fondoConVelo`, como el hover). Las reglas propias viven en `index.css`, «BOTÓN DE FELICITACIONES AL CAMPEÓN». |
+
+**Carga diferida.** El cliente de Supabase es un chunk propio (~56 kB gzip) que la portada y
+`/torneos` no cargaban. `useAplausos` pide `lib/aplausos.ts` con `import()` al montarse, así
+que el chunk solo baja cuando hay campeón (medido: sin campeón, la portada carga lo mismo que
+antes). **No importes `lib/aplausos.ts` estático** desde nada que esté en esas dos páginas.
+Peso medido el 2026-12-17 (gzip): el chunk compartido de las dos páginas (`useBracketAtak`,
+donde vive Campeon.tsx) pasó de 7,26 a 9,44 kB; el CSS de 25,39 a 25,91 kB; `aplausos` es un
+chunk diferido de 0,57 kB, más el de Supabase ya existente.
+
+**Detalles que no se ven en el código a primera vista:**
+- El `<button>` desarma la base de index.css (degradado, radio, borde, salto de 2 px con
+  sombra en hover, `outline`) con utilidades y `.boton-aplausos:hover`; el **padding va en
+  `style`** porque hasta 768 px una regla de index.css fuera de toda capa lo pisa.
+- `will-change: transform` en el botón: sin capa propia, el `scale` de `:active` se pintaba
+  dentro de la tarjeta y spameando con mouse la tarjeta entera se repintaba por clic.
+- Un clic o un toque dejan el foco en el botón, y `:focus-within` encendía el hover de la
+  tarjeta (rombos y vaivén en bucle). Una regla con `:where(:has(…))` lo apaga cuando el foco
+  es del botón y no es de teclado; con Tab, la tarjeta se enciende como siempre. Lo mismo para
+  el latido del emblema en `:active` en táctil.
+- Partículas: **un juego fijo de 8**, reutilizadas en rueda, que alternan dos `@keyframes`
+  idénticos de nombre distinto (`aplauso-sube-a` / `-b`) para reiniciarse sin crear nodos ni
+  forzar un reflow. A lo sumo un disparo cada 80 ms; el conteo cuenta todos los clics.
+- El número va solo en su renglón y el botón tiene ancho fijo (`w-full`, `sm:w-80`): crecer
+  no mueve nada (0 CLS). Crece por escalones (`text-lg` → `text-xl` desde 360 px →
+  `text-2xl` desde `sm`) para que «999,999,999» entre a 320 px en el panel de `/torneos`.
+  Desde mil millones, notación compacta (`es-MX`: «1234.6 M», «9007.2 B»); el nombre accesible
+  lleva el número completo. **Formato `es-MX`: el separador de miles es la coma.**
+- Accesibilidad: el nombre accesible empieza por el texto visible y sigue con el total en
+  `sr-only` («Felicitar a 2 DOPE , 12,345 felicitaciones»: el espacio antes de la coma lo pone
+  Chrome por el `sr-only`, que es un bloque). El contador **no** es región viva.
+
+**Verificado el 2026-12-17** con Playwright, interceptando Supabase (ninguna escritura en
+producción): 25 clics/s durante 10 s → 150 aceptados, 5 llamadas separadas ≥ 2,16 s con
+n ≤ 33, el número nunca bajó; 500, red caída y `NULL` → reintentos a +5, +10 y +30 s;
+servidor que devuelve menos → el número no baja y los clics siguientes suman; valor enorme →
+«9007.2 B» sin NaN; clave sin fila → contador local sin cartel; pestaña oculta → envío en el
+acto; Enter y Espacio mantenidas → sin doble conteo; táctil → sin zoom. Spameando 5 s: 0
+tareas largas, 0 CLS, nodos DOM constantes y solo el botón se repinta. Alto del bloque del
+campeón: +113 px en la portada y +109 en `/torneos` a 1440; +97 y +94 a 375.
 
 ### Logos y color de cada equipo (desde el 2026-12-11)
 
@@ -1051,6 +1129,8 @@ src/
                            solo presentación, y no se pinta si no hay datos
     Emparejamientos.tsx    la ronda en curso del bracket; se oculta cuando hay playoffs
     Campeon.tsx            campeón del split: BloqueCampeon (portada) y LineaCampeon (/torneos)
+    BotonFelicitar.tsx     botón «Felicitar a {equipo}» con contador global; lo usan los dos
+                           de arriba (ver «Felicitaciones al campeón»)
     BracketPlayoffs.tsx    cuadro de playoffs (/torneos)
     HistorialSeries.tsx    rondas del suizo serie por serie, plegadas (/torneos)
     TarjetaSerie.tsx       tarjeta de una serie, compartida por los dos de arriba
@@ -1080,14 +1160,19 @@ src/
                            pestaña oculta (useSondeoVisible)
     useHoraLocal.ts        reloj de la tira y del horario de transmisiones: un tick por minuto,
                            sin red, quieto con la pestaña oculta
+    useAplausos.ts         motor del botón de felicitaciones: lotes cada 2 s, reintentos,
+                           tope por segundo, un render por frame; el número nunca baja
   lib/
     clima.ts               temperatura de Querétaro (Open-Meteo, sin API key) + sus coordenadas
     horaQro.ts             hora local de Querétaro con Intl; sin red, nunca lanza
     horarioTransmisiones.ts HORARIO_TRANSMISIONES y su cálculo (duración, próxima, cuenta
                            regresiva); si el horario no está vigente, vaciar el arreglo
     supabase.ts            cliente de Supabase (perezoso; devuelve null sin credenciales)
+    aplausos.ts            lectura y suma del contador de felicitaciones (Supabase); se carga
+                           DIFERIDO con import(), nunca estático desde la portada o /torneos
     atak.ts                API pública de ATAK.GG: valida un Riot ID y trae el torneo
-                           con su clasificación; nunca lanza ni bloquea
+                           con su clasificación; nunca lanza ni bloquea. También SLUG_TORNEO
+                           y CLAVE_APLAUSOS, que cambian juntas con el split
     bracket.ts             lectura del bracket: rondas de playoffs, estado de cada serie, campeón,
                            resumen de series y partidas
     equipos.ts             datosDeEquipo(nombre): logo autoalojado, acento legible (4,5:1) y
