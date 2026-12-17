@@ -806,7 +806,7 @@ envíos se reintentan en vano cada 30 s.
 | Archivo | Rol |
 |---|---|
 | `src/lib/aplausos.ts` | Transporte: `obtenerTotalAplausos(clave, señal)` y `sumarAplausos(clave, n)`. **Nunca lanzan**; todo fallo (sin cliente, error, red, 8 s de tiempo agotado, clave sin fila, cuerpo raro) es `null`. Sin los reintentos automáticos de postgrest-js (`.retry(false)`). Valida a mano el `bigint` (número o cadena de dígitos, recortado a `Number.MAX_SAFE_INTEGER`): el cliente es el `SupabaseClient` pelado. |
-| `src/hooks/useAplausos.ts` | El motor. Los clics van a un ref y se pinta **a lo sumo una vez por frame** (`requestAnimationFrame`); tope de **15 clics/s** por visitante (ventana corrida) y **500 pendientes**; envío por **lotes de ≤ 100 cada 2 s**, uno en vuelo a la vez (si quedan más de 100, el siguiente sale al volver el anterior); ante un fallo, lo enviado vuelve a pendientes y se reintenta a los **5, 10 y luego cada 30 s**, sin cartel; al ocultarse la pestaña y al desmontar, un último intento. Lectura al montar y cada **60 s con la pestaña visible** (`useSondeoVisible`). **El número nunca baja**: cada clic suma 1 en el acto y cada total del servidor lo empuja a `max(mostrado, base + pendientes + en vuelo)`; si el servidor topó, el número se queda arriba hasta que el total real lo alcance. Modos: `cargando` → `global`, o `local` si la lectura falla o la clave no tiene fila (vuelve a `global` solo, con la primera lectura o respuesta buena). |
+| `src/hooks/useAplausos.ts` | El motor. Los clics van a un ref y se pinta **a lo sumo una vez por frame** (`requestAnimationFrame`); tope de **15 clics/s** por visitante (ventana corrida) y **500 pendientes**; envío por **lotes de ≤ 100 cada 2 s**, uno en vuelo a la vez (si quedan más de 100, el siguiente sale al volver el anterior); ante un fallo, lo enviado vuelve a pendientes y se reintenta a los **5, 10 y luego cada 30 s**, sin cartel y **solo con la pestaña visible**; al ocultarse la pestaña y al desmontar, un último intento (si al desmontar había un lote en vuelo y sale bien, lo que quedaba sale encadenado). Es entrega **«al menos una vez»**: un envío cortado a los 8 s que el servidor sí había sumado se reintenta y suma de nuevo; aceptado. Lectura al montar y cada **60 s con la pestaña visible** (`useSondeoVisible`). **El número nunca baja**: cada clic suma 1 en el acto y cada total del servidor lo empuja a `max(mostrado, base + pendientes + en vuelo)` —una LECTURA hecha con un lote en vuelo no cuenta ese lote, porque puede venir ya incluido—; si el servidor topó, el número se queda arriba hasta que el total real lo alcance. Modos: `cargando` → `global`, o `local` si la lectura falla o la clave no tiene fila (vuelve a `global` solo, con la primera lectura o respuesta buena). |
 | `src/components/BotonFelicitar.tsx` | La cara: `memo` aislado (los clics no re-renderizan la tarjeta), caja HUD (`.hud-chaflan` + `.boton-hud`) con el acento del equipo hecho legible (`acentoLegible` contra `fondoConVelo`, como el hover). Las reglas propias viven en `index.css`, «BOTÓN DE FELICITACIONES AL CAMPEÓN». |
 
 **Carga diferida.** El cliente de Supabase es un chunk propio (~56 kB gzip) que la portada y
@@ -820,7 +820,9 @@ chunk diferido de 0,57 kB, más el de Supabase ya existente.
 **Detalles que no se ven en el código a primera vista:**
 - El `<button>` desarma la base de index.css (degradado, radio, borde, salto de 2 px con
   sombra en hover, `outline`) con utilidades y `.boton-aplausos:hover`; el **padding va en
-  `style`** porque hasta 768 px una regla de index.css fuera de toda capa lo pisa.
+  `style`** porque hasta 768 px una regla de index.css fuera de toda capa lo pisa. La sombra
+  la anula `shadow-none` y **no** un `box-shadow: none` en la regla de hover: ese, en la misma
+  capa y después, borraba el anillo de foco de teclado con el mouse encima.
 - `will-change: transform` en el botón: sin capa propia, el `scale` de `:active` se pintaba
   dentro de la tarjeta y spameando con mouse la tarjeta entera se repintaba por clic.
 - Un clic o un toque dejan el foco en el botón, y `:focus-within` encendía el hover de la
@@ -835,6 +837,10 @@ chunk diferido de 0,57 kB, más el de Supabase ya existente.
   `text-2xl` desde `sm`) para que «999,999,999» entre a 320 px en el panel de `/torneos`.
   Desde mil millones, notación compacta (`es-MX`: «1234.6 M», «9007.2 B»); el nombre accesible
   lleva el número completo. **Formato `es-MX`: el separador de miles es la coma.**
+  **Orbitron no tiene cifras tabulares**: `tabular-nums` no hace nada («111,111» mide 62 px y
+  «888,888», 126). No mueve el layout (el número va solo y alineado a la izquierda), pero su
+  ancho cambia con las cifras. Se dejó así por coherencia con el tablero de la final; si
+  molesta, `font-mono` (JetBrains Mono) sí las tiene.
 - Accesibilidad: el nombre accesible empieza por el texto visible y sigue con el total en
   `sr-only` («Felicitar a 2 DOPE , 12,345 felicitaciones»: el espacio antes de la coma lo pone
   Chrome por el `sr-only`, que es un bloque). El contador **no** es región viva.
@@ -844,7 +850,9 @@ producción): 25 clics/s durante 10 s → 150 aceptados, 5 llamadas separadas �
 n ≤ 33, el número nunca bajó; 500, red caída y `NULL` → reintentos a +5, +10 y +30 s;
 servidor que devuelve menos → el número no baja y los clics siguientes suman; valor enorme →
 «9007.2 B» sin NaN; clave sin fila → contador local sin cartel; pestaña oculta → envío en el
-acto; Enter y Espacio mantenidas → sin doble conteo; táctil → sin zoom. Spameando 5 s: 0
+acto; Enter y Espacio mantenidas → sin doble conteo; táctil → sin zoom. Tras la revisión:
+lectura cruzada con un lote en vuelo → sin doble conteo; anillo de foco presente en hover;
+cambio de ruta con un lote en vuelo → no se pierde nada; oculta → sin reintentos. Spameando 5 s: 0
 tareas largas, 0 CLS, nodos DOM constantes y solo el botón se repinta. Alto del bloque del
 campeón: +113 px en la portada y +109 en `/torneos` a 1440; +97 y +94 a 375.
 
