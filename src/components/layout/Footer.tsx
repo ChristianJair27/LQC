@@ -4,15 +4,59 @@ import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 import { DISCORD_URL, TWITCH_URL } from '../../lib/enlaces'
 import IconoDiscord from '../IconoDiscord'
 
-/* Enlaces de la lista de Navegación. Quedan en constantes —aunque hoy cada una se use en un
-   solo lugar— para reponer una segunda lista con el mismo aspecto sin copiar la cadena.
+/* Enlaces de las listas de Navegación y Recursos. Quedan en constantes para que las dos
+   listas compartan el aspecto sin copiar la cadena.
    Desde el 2026-12-06 en `gray-400` y no `gray-500`: a `text-sm` sobre negro el 500 da
-   ~4.3:1, bajo el 4.5:1 de AA; el 400 da ~7.6:1. En hover el enlace se corre 4 px y el
-   rombo se enciende en cian. */
+   ~4.3:1, bajo el 4.5:1 de AA; el 400 da ~7.6:1. En hover el enlace se corre 4 px y se
+   enciende un rombo cian a su izquierda.
+   Hover SOLO con mouse (`pointer-fine:`, igual que el rombo): con el `hover:` a secas, un
+   táctil que declara `hover: hover` dejaba el texto blanco y corrido tras el toque, y el pie
+   no se desmonta al navegar. Transición solo del desplazamiento; el blanco entra sin
+   fundido. `relative` explícito porque el rombo `absolute` se ubica contra el enlace. El
+   anillo de foco es el del resto del sitio. */
 const CLASE_ENLACE =
-  'text-sm text-gray-400 hover:text-white hover:translate-x-1 transition-all duration-300 flex items-center gap-2.5 group'
-const CLASE_PUNTO =
-  'w-1.5 h-1.5 rotate-45 bg-gray-700 group-hover:bg-lqc-accent transition-all duration-300'
+  'relative text-sm text-gray-400 pointer-fine:hover:text-white pointer-fine:hover:translate-x-1 transition-transform duration-300 flex items-center gap-2.5 group rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+
+/* EL ROMBO, DESDE QUE ESTÁN LOS EMOJIS (2026-12-16). Antes era un rombo gris fijo delante de
+   cada enlace que se volvía cian en hover. Con el emoji delante, rombo + emoji eran dos
+   marcas seguidas por renglón, y la columna se leía recargada (comparado en capturas). El
+   rombo quedó SOLO para el hover y el foco de teclado: invisible en reposo, aparece en cian
+   a la izquierda del emoji. Va `absolute` contra el enlace (`relative` en CLASE_ENLACE),
+   así que no ocupa sitio ni corre el texto, y cae en el margen de la columna: a 320 px su
+   caja queda a ~1,75 px del borde de la pantalla y la punta girada a ~0,7 px, sin salirse.
+   Solo `opacity`. El hover va con `pointer-fine:` además del `@media (hover: hover)` que
+   ya pone `group-hover:`: un táctil que dice `hover: hover` lo dejaría pegado tras el
+   toque. El foco de teclado va aparte y sin esa condición. */
+const CLASE_PUNTO_HOVER =
+  'absolute -left-3.5 top-1/2 size-1.5 -translate-y-1/2 rotate-45 bg-lqc-accent opacity-0 transition-opacity duration-300 pointer-fine:group-hover:opacity-100 group-focus-visible:opacity-100'
+
+/* EMOJI DE CADA ENLACE (2026-12-16, pedido del dueño). Reglas:
+   · `aria-hidden`: el texto ya nombra el destino. Sin eso el lector diría «casa, Inicio»,
+     y el nombre accesible del enlace dejaría de ser el texto visible.
+   · ANCHO FIJO (`w-5`, centrado): cada emoji mide distinto, y sin la caja fija el texto de
+     cada renglón arrancaría en otra x. Medido: todos los textos alineados al píxel.
+   · Tamaño en `em` (0,9 del enlace): sigue al `text-sm`, que con el root de 14 px de móvil
+     mide 12,25 px.
+   · `font-family` con las fuentes de emoji de cada sistema y SIN cargar ninguna: Segoe UI
+     Emoji en Windows, Apple Color Emoji en macOS/iOS, Noto Color Emoji en Android/Linux.
+     ⚠ EL ASPECTO VARÍA según el sistema: el mismo código se dibuja distinto en cada uno
+     (revisado solo en Chrome/Windows). No es un defecto; si algún emoji se viera mal en
+     un sistema, cambiarlo por otro sencillo, nunca por una imagen.
+   · Solo emojis de un código (más el selector U+FE0F en el cuadro y el sobre, que pide la
+     versión a color): nada de banderas, tonos de piel ni secuencias ZWJ, que en sistemas viejos se
+     desarman en dos o tres dibujos.
+   Escritos con escapes `\u{…}` para que el archivo no dependa de que el editor guarde bien
+   un carácter fuera del plano básico. */
+const CLASE_EMOJI =
+  "w-5 shrink-0 text-center text-[0.9em] leading-none [font-family:'Segoe_UI_Emoji','Apple_Color_Emoji','Noto_Color_Emoji',sans-serif]"
+
+function Emoji({ simbolo }: { simbolo: string }) {
+  return (
+    <span aria-hidden="true" className={CLASE_EMOJI}>
+      {simbolo}
+    </span>
+  )
+}
 
 /* Encabezado de columna: el mismo «//» del título de sección (`.titulo-seccion`) pero en
    chico y hecho con un `before:`, porque acá el <h4> tiene que seguir siendo text-sm. */
@@ -45,11 +89,11 @@ const irAlTope = () => window.scrollTo({ top: 0 })
    Si se agrega o renombra una página hay que tocar los dos lugares (ver AGENTS.md, "Reglas
    de trabajo"). */
 const NAVEGACION = [
-  { label: 'Inicio', to: '/' },
-  { label: 'Torneos', to: '/torneos' },
-  { label: 'Galería', to: '/galeria' },
-  { label: 'Acerca', to: '/acerca' },
-  { label: 'Contacto', to: '/contacto' }
+  { label: 'Inicio', to: '/', emoji: '\u{1F3E0}' }, // casa
+  { label: 'Torneos', to: '/torneos', emoji: '\u{1F3C6}' }, // trofeo
+  { label: 'Galería', to: '/galeria', emoji: '\u{1F5BC}\u{FE0F}' }, // cuadro
+  { label: 'Acerca', to: '/acerca', emoji: '\u{1F4A1}' }, // foco
+  { label: 'Contacto', to: '/contacto', emoji: '\u{2709}\u{FE0F}' } // sobre
 ]
 
 /* BLOQUE "RECURSOS": vuelve, pero solo con destinos que EXISTEN.
@@ -152,7 +196,8 @@ export default function Footer() {
                       del documento —vuelve a bajar el bundle y pierde el estado— aunque el
                       destino sea correcto. Mismo criterio que Header.tsx. */}
                   <Link to={item.to} onClick={irAlTope} className={CLASE_ENLACE}>
-                    <div className={CLASE_PUNTO}></div>
+                    <span aria-hidden="true" className={CLASE_PUNTO_HOVER} />
+                    <Emoji simbolo={item.emoji} />
                     {item.label}
                   </Link>
                 </li>
@@ -172,13 +217,17 @@ export default function Footer() {
                     del destino—. Esas dos cosas ahora las dice la página, que es donde el
                     usuario decide si abrir o descargar. */}
                 <Link to="/reglamento" onClick={irAlTope} className={CLASE_ENLACE}>
-                  <div className={CLASE_PUNTO}></div>
+                  <span aria-hidden="true" className={CLASE_PUNTO_HOVER} />
+                  {/* pergamino */}
+                  <Emoji simbolo={'\u{1F4DC}'} />
                   Reglamento
                 </Link>
               </li>
               <li>
                 <Link to="/registro" onClick={irAlTope} className={CLASE_ENLACE}>
-                  <div className={CLASE_PUNTO}></div>
+                  <span aria-hidden="true" className={CLASE_PUNTO_HOVER} />
+                  {/* hoja con lápiz */}
+                  <Emoji simbolo={'\u{1F4DD}'} />
                   Registro
                 </Link>
               </li>
@@ -186,7 +235,9 @@ export default function Footer() {
                 {/* Va último de Recursos: es lo más liviano de los tres —un generador para
                     compartir en redes— y no un documento que alguien necesite para competir. */}
                 <Link to="/carta" onClick={irAlTope} className={CLASE_ENLACE}>
-                  <div className={CLASE_PUNTO}></div>
+                  <span aria-hidden="true" className={CLASE_PUNTO_HOVER} />
+                  {/* comodín */}
+                  <Emoji simbolo={'\u{1F0CF}'} />
                   Carta de jugador
                 </Link>
               </li>
