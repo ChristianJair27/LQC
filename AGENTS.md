@@ -921,8 +921,12 @@ El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `c
 primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
 **El chaflán es compartido desde el 2026-12-16:** cada regla `.boton-twitch*` del bloque «BOTÓN
 DE TWITCH» (index.css) lleva en la misma lista de selectores su alias genérico (`.hud-chaflan*`,
-`.boton-hud*`), que usan las cajas y el botón del bloque compacto de clasificación. Corregir una
-corrige las dos: después de tocarla, mirá también el botón de Twitch.
+`.boton-hud*`). Lo usan las cajas y el botón del bloque compacto de clasificación, las tres
+cajas de la tira de datos, la etiqueta de ubicación del pie y las tres piezas de su franja legal
+(la pastilla de admin es `.boton-hud`). Corregir una corrige todas:
+después de tocarla, mirá también el botón de Twitch. En colores forzados el contorno es
+`outline` con `outline-offset: -1px` y no `border`: no ocupa lugar (con `border`, la tira a
+360 px saltaba a dos filas).
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
@@ -950,6 +954,38 @@ sitio», esquinas de HUD y `credito-brillo` (franja que la cruza cada 9 s, fotog
 del contenido más un `sr-only` «(abre en pestaña nueva)», así coincide siempre con lo visible.
 Ojo con los decorados dentro de un flex: un envoltorio vacío estático se come un `gap`; el de
 esta caja va `absolute inset-0`.
+**El 2026-12-16 el pie ganó cinco detalles**, sin tocar la grilla ni los 188 px de la
+botonera de «Conectar»:
+- **Emojis en «Navegación» y «Recursos».** Cada enlace lleva un emoji (componente `Emoji` de
+  Footer.tsx): `aria-hidden`, caja fija `w-5`, `text-[0.9em]` y las fuentes de emoji del
+  sistema, sin cargar ninguna. **El dibujo varía por sistema** (revisado solo en
+  Chrome/Windows). Un destino nuevo lleva su emoji, de un solo código (con U+FE0F si no es
+  emoji por defecto): nada de banderas, tonos de piel ni ZWJ. En `NAVEGACION` el campo
+  `emoji` es obligatorio y TypeScript lo exige; en «Recursos» va a mano en el JSX.
+- **Rombo y hover de las listas.** El rombo gris fijo se fue. Queda uno cian `absolute` que
+  se ve solo en hover con mouse y en foco de teclado. El hover del texto también es solo con
+  mouse: `pointer-fine:hover:`. `hover:` a secas de Tailwind 4 solo trae `(hover: hover)`, y
+  en un táctil que lo declara quedaba pegado tras el toque; `pointer-fine:` compila a
+  `@media (pointer:fine) { @media (hover:hover) {…} }`. Los enlaces tienen el anillo de foco
+  del sitio.
+- **Bloque de la marca.** «League Querétaro Championship» es un subtítulo propio y «Querétaro,
+  México» una etiqueta con chaflán. Los dos van en mayúsculas con el patrón `sr-only` (forma
+  normal) más visual `aria-hidden select-none`, y el árbol accesible del pie queda igual.
+- **Párrafo de la descripción.** Va justificado con guionado (`hyphens-auto`) hasta `lg` y a
+  la izquierda desde `lg`. Lo decidió una medición: hueco mayor entre palabras dividido por un
+  espacio normal; 2 o más es un río. Desde 1024 justificado daba 3,97. «League of Legends» va
+  en `<span lang="en">` para que el guionado español no lo corte. ⚠ El Chrome de Playwright
+  arranca sin diccionario de guionado (`--disable-component-update`), así que el arnés mide el
+  peor caso: 3,64 a 375 px, contra 1,77 con diccionario.
+- **Franja legal.** Los mismos tres textos, ahora en cajas con chaflán.
+  - **Copyright:** placa con el año en mono cian.
+  - **Aviso de Riot:** caja con `Info` y `max-w-[200px] text-balance`.
+  - **Acceso al panel:** pastilla gris con `Lock`. Es lo más tenue de la franja (gray-400 en
+    reposo y nada de cian hasta el hover con mouse o el foco). No bajarla a gray-500, que a
+    12 px no llega a AA.
+  - **No es un CTA:** no se «normaliza» a `CLASE_CTA_SECUNDARIO` ni se sube a 44 px. Mide
+    26 px, por encima de los 24 de WCAG 2.5.8.
+  - **Texto a 12 px absolutos:** el `text-xs` medía 10,5 px con la raíz de 14.
 
 El 2026-09-16 se sumó una cuarta: la **copa de fondo**, una sola en `LayoutPublico`, con la
 trayectoria continua entre páginas y recargas — ver «La copa de fondo» en el sistema de diseño.
@@ -977,7 +1013,7 @@ src/
   vite-env.d.ts            tipos de las variables de entorno (VITE_*)
   components/
     ScrollToTop.tsx        vuelve al tope en cada cambio de ruta (con guard de hash)
-    TiraHud.tsx            tira de datos (QRO · MX · coords · °C · hora) del layout público
+    TiraHud.tsx            tira de datos (Querétaro · °C · hora de Querétaro) del layout público
     Reveal.tsx             animación de entrada al scroll (IntersectionObserver)
     Clasificacion.tsx      tabla de posiciones del split (variante completa / compacta);
                            solo presentación, y no se pinta si no hay datos
@@ -1348,11 +1384,19 @@ no se ve; no lo persigas como bug.
 
 ### La tira de datos (`TiraHud`)
 
-**Hecha el 2026-09-15.** La línea monoespaciada de los pósters, llevada a la web:
+**Hecha el 2026-09-15** como la línea monoespaciada de los pósters
+(`QRO · MX · 20.59°N 100.39°W · 22°C · 21:47 CST (UTC-6)`). **Rediseñada el 2026-12-16**: al
+dueño le resultaba críptica y apagada. Ahora son tres cajas `.hud-chaflan-chico` separadas por
+rombos:
 
 ```
-QRO · MX · 20.59°N 100.39°W · 22°C · 21:47 CST (UTC-6)
+[● QUERÉTARO, MÉXICO  20.59°N 100.39°W] ◆ [🌡 TEMPERATURA 22 °C] ◆ [HORA DE QUERÉTARO (UTC-6) 15:47]
 ```
+
+**La hora es el dato principal**: blanca, de 15 a 18 px, con el mismo rótulo y formato que el
+panel de horarios de transmisión (`HorarioTransmisiones.tsx`); si uno cambia, el otro también.
+Las etiquetas van en cian, a 12 px como mínimo (px absolutos), y las coordenadas en gris como
+dato secundario.
 
 La monta **`LayoutPublico.tsx`, como primer hijo del `<main>`**. Un solo punto de inserción
 cubre las **8** páginas públicas más el 404 en línea de `App.tsx`, y deja fuera a `/admin`
@@ -1371,26 +1415,34 @@ del clima se montan una vez. En cada página, cada clic del nav dispararía un f
   `prefers-reduced-motion` pone `animation-duration: 0.01ms !important` y a una animación de
   scroll no la acelera, la deja **plantada en su fotograma final** — quien reduce movimiento
   vería la tira colapsada para siempre.
-- **En móvil se caen dos segmentos**, en este orden: las **coordenadas** (19 de 54
-  caracteres, y dicen lo mismo que «QRO» con más píxeles) y la abreviatura **`CST`** — lo
-  universal es el offset, no la forma anglosajona. Queda `QRO · MX · 22°C · 21:47 UTC-6`,
-  que entra hasta 320 px. Cada `<span>` **incluye el separador que lo precede**, así al
-  ocultarse se lleva su `·` y no queda ninguno colgando.
+- **Qué se ve según el ancho:**
+  - **Debajo de 640 px:** `QUERÉTARO` · `22 °C` · `HORA (UTC-6) 15:47`, sin rombos ni líneas.
+  - **Debajo de 360 px:** se cae también `(UTC-6)`, que sigue en el `sr-only`.
+  - **Desde md:** aparece «, MÉXICO».
+  - **Desde lg:** aparecen «TEMPERATURA» y las coordenadas.
+
+  Cada rombo viaja con la caja que lo sigue, así que al ocultarse no queda colgando. Las cajas
+  son `whitespace-nowrap` dentro de un `flex-wrap`: si algo no entra, envuelven y nunca
+  desbordan. Tienen alto fijo por ancho (26, 28 o 30 px), así que ni la fuente ni el clima
+  cambian el alto. **A 360 px sobra menos de un carácter**: cualquier texto que se sume a la
+  caja de la hora la hace envolver.
 - **Degradación DISTINTA a la de ATAK: acá no desaparece la sección.** Ubicación,
   coordenadas y hora son locales —constantes + `Intl`— y funcionan sin conexión. Si falla el
   clima se cae **solo ese segmento**. Nada de `--°C` ni «n/d»: un placeholder permanente es
-  un mensaje de error disfrazado.
+  un mensaje de error disfrazado. En la primera carga, la caja de temperatura queda invisible
+  ocupando su lugar.
 - **Accesibilidad:** la línea visible va `aria-hidden` y al lado hay un `sr-only` con la
   forma larga en español. **Sin `aria-live`**: la hora cambia sola cada minuto y anunciarla
   sería interrumpir.
 - **Detalles (2026-12-16), todos `aria-hidden` y sin datos nuevos:** una línea de 1 px a
   cada lado que se apaga hacia afuera (la gramática del kicker de `HeroPagina`), un punto
-  cian que late antes de «QRO», los dos puntos de la hora parpadeando y un filo inferior
+  cian que late antes de «QUERÉTARO», los dos puntos de la hora parpadeando y un filo inferior
   tenue con un barrido cada 8 s. Las tres animaciones (`tira-hud-*`, index.css) son solo
   `opacity`/`transform`, con el reposo en la regla (punto y dos puntos visibles, barrido
   invisible). **Las líneas no pueden mover el texto:** grilla
-  `minmax(0,1fr) auto minmax(0,1fr)`, el texto en la columna del medio; si no sobra sitio las
-  laterales miden 0. El punto va `absolute right-full`, fuera del flujo. **Pausa fuera de
+  `minmax(0,1fr) auto minmax(0,1fr)`, con las cajas en la columna del medio (`col-start-2`);
+  las líneas solo se ven desde 640 px. El punto va dentro de la primera caja, en el flujo.
+  **Pausa fuera de
   pantalla:** la tira pone `data-fuera-de-pantalla` en su `<div>` con su propio
   IntersectionObserver (no `<SeccionConPausa>`, que renderiza un `<section>`), sin
   `rootMargin`: el header ya hace de margen.
@@ -1408,8 +1460,9 @@ lanza, nunca escribe en consola, todo fallo colapsa en `null`.
 
 La hora **no** sale del clima aunque su respuesta traiga `utc_offset_seconds`: eso ataría la
 hora a la red. Sale de `Intl` con `America/Mexico_City`. Detalle: `timezone_abbreviation` de
-Open-Meteo devuelve `"GMT-6"`, y **`CST` solo lo da el locale `en-US`** — es la única
-concesión al inglés de la tira, y es deliberada. México abolió el horario de verano en 2022,
+Open-Meteo devuelve `"GMT-6"`, y **`CST` solo lo da el locale `en-US`**. Desde el 2026-12-16
+la tira ya no muestra la abreviatura, solo el offset. `horaQro.ts` sigue formateando en `en-US`
+porque de ahí lee el día de la semana (`DIAS_EN_US`). México abolió el horario de verano en 2022,
 así que el offset es constante (verificado en enero y julio).
 
 **JetBrains Mono se carga desde el 2026-09-15.** `--font-mono` la declaraba desde el commit
@@ -1739,6 +1792,8 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   **Segunda excepción (2026-12-16): «Ver clasificación completa»** del bloque compacto de la
   portada (`Clasificacion.tsx`), que es `.boton-hud`, con el mismo chaflán. Es secundario y no
   usa `CLASE_CTA_SECUNDARIO`.
+  La pastilla «Acceso administradores» del pie (2026-12-16) también es `.boton-hud`, pero no
+  es un CTA: es discreta a propósito y no entra en este canon.
 - **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
   2026-12-11). Lo usan las siete páginas interiores: Torneos y Acerca (con `logos`), Galería,
   Contacto, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;
