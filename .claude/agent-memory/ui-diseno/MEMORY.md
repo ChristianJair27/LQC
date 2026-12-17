@@ -20,7 +20,8 @@
 - [TiraHud](project_tira-hud-detalles.md) — cajas chaflán con etiquetas, hora como en el panel de horarios, recortes por ancho; `container` en rem.
 - [Emojis en el pie](project_emojis-pie.md) — aria-hidden + w-5, rombo solo en hover/foco, `pointer-fine:` existe; contraste de emoji no aplica.
 - [Justificado del pie](project_justificado-pie.md) — métrica de ríos; Playwright no guiona (copiar hyphen-data); sr-only hereda uppercase.
-- [Hover del campeón](project_hover-campeon.md) — transform dentro de background-clip:text desaparece; vaivén pausado, no quitado; kerning de Orbitron.
+- [Hover del campeón](project_hover-campeon.md) — portada + LineaCampeon con piezas JSX compartidas; transform en background-clip:text desaparece; vaivén pausado.
 - [Leer el JSON completo](feedback_leer-json-completo.md) — antes de afirmar qué trae una API, imprimir el objeto entero (error con teams[].logoUrl).
 - [Bloque compacto HUD](project_bloque-compacto-hud.md) — `.hud-chaflan` genérico, Líder sin «1», tope +15 % de alto, escalones en filas parejas (cajasPorFila).
 - [Franja legal HUD](project_franja-legal-hud.md) — pastilla /admin gris con .boton-hud; una caja w-fit no se encoge al envolver: tope al texto.
+- [Final del bracket HUD](project_final-bracket-hud.md) — chaflán + cometa más claro que el anillo, `.hud-chaflan-recorte`, «L» de abajo desde md, acento solo en gráficos.

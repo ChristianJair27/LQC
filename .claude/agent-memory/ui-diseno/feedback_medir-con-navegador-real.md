@@ -61,3 +61,25 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
   con el disponible: da los px que faltan, que sirven para descartar retoques que no alcanzan.
 - **Antes/después:** medir el «antes» con el build de HEAD ANTES de editar, y guardarlo en JSON.
 - Un `vite preview` detenido con `taskkill` sale «failed exit 1»: es esperable, no es un error.
+
+**Árbol accesible y Ctrl+F (2026-12-16):**
+- `Accessibility.getFullAXTree` CRUDO no sirve para «idéntico»: los `generic` sin nombre entran
+  o salen según scroll y según si se activó el dominio DOM (el mismo build dio 0 y 2). Comparar
+  aplanando los `generic` sin nombre + `locator('body').ariaSnapshot()`; reportar el crudo aparte.
+  Un `transform` (aunque sea `scale(1)`) hace que Chrome incluya el `generic` de ese div.
+- `window.find` sobre copias `select-none` cuenta el match pero deja la selección en el siguiente
+  texto seleccionable: no confiar en `anchorNode` para saber qué copia encontró.
+- Congelar para diff: pausar solo las animaciones infinitas y `finish()` las finitas; si no, un
+  `Reveal` congelado en 0 deja la tarjeta invisible en una de las dos capturas.
+- Elemento pegado al borde del viewport = fila final distinta en el diff: centrar con
+  `scrollIntoView({block:'center'})` antes de capturar.
+
+**Costo de una animación (2026-12-16, final del bracket):**
+- Contar `Paint` en una traza CDP es puro ruido (±15 % entre corridas). Lo que decide es
+  **QUIÉN repinta**: agrupar los `Paint` por `args.data.nodeId` y resolverlos con
+  `DOM.getDocument` + `DOM.pushNodesByBackendIdsToFrontend` + `DOM.describeNode` (clase del nodo).
+  En /torneos todo el repintado es del `texto-barrido` preexistente; una pieza nueva que solo
+  anima `transform`/`opacity` no debe aparecer (o 1 vez, al rasterizar su capa).
+- NO filtrar `Paint` por rectángulo: `args.data.clip` está en coordenadas de la CAPA, no del
+  viewport, y «solapa con mi tarjeta» da cientos de falsos positivos.
+- Pausa fuera de pantalla: verificar con `el.getAnimations().map(a => a.playState)` → `paused`.
