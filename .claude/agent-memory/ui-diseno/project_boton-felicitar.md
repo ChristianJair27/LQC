@@ -15,6 +15,10 @@ tarjeta con hover:
    `outline` en foco. Y hasta 768 px una regla FUERA DE CAPA (`@media (max-width:768px) button
    { padding; font-size: 0.9em }`) que **le gana a cualquier utilidad**: el padding va en `style`
    y los tamaños de texto en `rem` dentro de spans (el `em` del botón no los toca).
+   **No anular la sombra de hover con `box-shadow: none` en una regla propia:** en la misma
+   capa que `focus-visible:ring-*` y después de ella, borra el anillo de foco con el mouse
+   encima (lo cazó el revisor). La utilidad `shadow-none` ya gana a la base y compone el ring.
+   Y Orbitron NO tiene cifras tabulares: `tabular-nums` no hace nada con `font-heading`.
 2. **`scale` de `:active` sin capa propia repinta al ancestro.** Medido: 124 repintados de la
    tarjeta del campeón en 5 s spameando con mouse. `will-change: transform` en el botón → cero.
    Con toque no pasaba (Chrome casi no pone `:active` en un tap).
