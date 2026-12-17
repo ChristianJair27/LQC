@@ -679,8 +679,8 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   de `/torneos` y la línea de tiempo de `/acerca` siguen con monograma.
   **Color de acento por equipo:** sale de `datosDeEquipo` (misma subsección). Tiñe el borde,
   un filo vertical, el halo detrás del emblema, el monograma de fondo, el glow del nombre,
-  una barra bajo el nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, solo borde y
-  kicker. En reposo, el emblema, el tablero y el decorado siguen en azul.
+  una barra bajo el nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, en reposo, solo
+  borde y kicker. En reposo, el emblema, el tablero y el decorado siguen en azul.
   **Hover de `BloqueCampeon` (2026-12-16):** con el mouse encima (solo `(hover: hover) and
   (pointer: fine)`) o con el foco adentro (cualquier foco, `:focus-within`), la paleta pasa al acento —franjas, halo
   del emblema, borde y un degradado blanco → acento en el nombre, con capas que cruzan
@@ -693,12 +693,34 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   detrás del nombre y aclaran el fondo. Todo el mecanismo —estado por variables, qué cruza con qué, por qué
   la onda va en una capa aparte— está comentado en `index.css`, «HOVER DEL CAMPEÓN», y en
   `NombreCampeon` (Campeon.tsx). `EmblemaEquipo` solo ganó dos clases gancho sin estilo
-  (`emblema-halo`, `emblema-medalla`): en `/torneos` y `/acerca` se ve igual.
+  (`emblema-halo`, `emblema-medalla`): fuera de `.campeon-tarjeta` (podio, historial,
+  `/acerca`) se ve igual.
+  **El mismo hover en `LineaCampeon` (/torneos, 2026-12-16)**, sin una regla de CSS más: las
+  dos tarjetas comparten las piezas de Campeon.tsx (`hoverDelCampeon`, `CapaAcento`,
+  `franjasAcento`, `EmblemaConHover`, `NombreCampeon` con `tamano` grande/chico). El panel no
+  tiene monograma ni barra (el hover no agrega piezas que el reposo no tenga) ni nada
+  enfocable: ahí el estado llega solo por `:hover`, y en táctil late el emblema en `:active`.
+  Su glow sigue cian para que el reposo no cambie. Contraste medido en hover: 6,0:1 con 2 DOPE
+  y 5,8:1 en el peor campeón simulado (el panel es más oscuro que la tarjeta de la portada, así
+  que la referencia de `acentoLegible` lo deja del lado seguro). Un cambio en el CSS del hover
+  se mira en las DOS pantallas. El podio de la temporada no lo lleva: hoy no se renderiza
+  (`temporadasVerificadas` vacía); el mecanismo encajaría sin CSS nuevo si se publica una.
+  ⚠ Ctrl+F: el panel suma una copia oculta del nombre (como la portada): buscar «2 DOPE» en
+  /torneos pasó de 15 a 16 coincidencias. Deuda conocida (junto con «el hover queda tras
+  Ctrl+clic», que acá no aplica: el panel no tiene enlaces), ahora en dos lugares. Salida
+  posible: que el destello y el portador de los rombos tomen el texto de `content:
+  attr(data-nombre)` en un pseudo, que la búsqueda de la página no encuentra.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».
   Presentación (2026-12-07): panel de póster (`DecoradoPoster`), cada ronda con su ficha
-  de HUD y la final resaltada (borde cian, halo y trofeo en vez del ✓ del ganador). Entre
+  de HUD y la final resaltada (borde cian, halo y trofeo en vez del ✓ del ganador). **Desde el
+  2026-12-16 la final es una pieza de HUD** (`MarcoFinal`, TarjetaSerie.tsx): chaflán con un
+  cometa que recorre el anillo (`final-giro`), dos «L» de esquina por fuera, halo que late por
+  opacidad (`final-latido`) y el campeón con filo y trofeo en el acento de su equipo más una
+  franja de luz de una sola vez (`final-barrido`; el IntersectionObserver solo se arma cuando ya
+  hay campeón, para que no corra sin nadie mirando cuando lo trae el sondeo). La sección es
+  `<SeccionConPausa>`. Alto, árbol accesible y costo de pintado medidos iguales a antes. Entre
   columnas, en `lg`, hay una línea con un chevron: **es decorado de columna, no una flecha
   entre dos series**. El orden de las partidas no garantiza qué serie alimenta a cuál, así
   que no se dibujan conectores tarjeta a tarjeta. En teléfono las rondas van apiladas.
@@ -912,6 +934,13 @@ funde en vez de cortar. Y la sección entera es `<SeccionConPausa>`: con `data-f
 puesto, una regla sin capa de index.css pausa toda animación de adentro menos ese fundido, que
 es de una vuelta y congelado dejaría invisible una rama montada fuera de pantalla. **Animación infinita nueva en una sección: o va dentro de una
 `<SeccionConPausa>`, o explica por qué no.**
+**La final del cuadro de playoffs (2026-12-16)** es la segunda `<SeccionConPausa>` y suma tres
+clases que reusan fotogramas ajenos: `final-giro` (los de `emblema-giro`), `final-latido` (los
+de `tira-hud-senal`) y `final-barrido` (los de `carta-brillo`, una vuelta). Tocar esos
+keyframes cambia también la final. Con movimiento reducido el cometa se apaga por regla propia
+(`opacity: 0`; sin ella quedaría quieto como una mancha), el halo queda en 1 y la franja fuera
+de la fila. El costo se midió con trazas intercaladas contra la base: mismas cuentas de Paint,
+0 long tasks y 0 CLS, también con la sección fuera de pantalla; sin `will-change`.
 **El horario de transmisiones vive en `src/lib/horarioTransmisiones.ts`** (`HORARIO_TRANSMISIONES`,
 `dia` con la convención de `getDay()`, horas de Querétaro). Lo leen el panel
 (`HorarioTransmisiones.tsx`) y la «Próxima transmisión» del visor; la hora sale de `useHoraLocal`
@@ -922,8 +951,11 @@ primario con la convocatoria cerrada y secundario con ella abierta; con la cerra
 **El chaflán es compartido desde el 2026-12-16:** cada regla `.boton-twitch*` del bloque «BOTÓN
 DE TWITCH» (index.css) lleva en la misma lista de selectores su alias genérico (`.hud-chaflan*`,
 `.boton-hud*`). Lo usan las cajas y el botón del bloque compacto de clasificación, las tres
-cajas de la tira de datos, la etiqueta de ubicación del pie y las tres piezas de su franja legal
-(la pastilla de admin es `.boton-hud`). Corregir una corrige todas:
+cajas de la tira de datos, la etiqueta de ubicación del pie, las tres piezas de su franja legal
+(la pastilla de admin es `.boton-hud`) y la tarjeta de la final del cuadro de playoffs. Esa
+última trajo `.hud-chaflan-recorte`, el único miembro genérico SIN gemelo `.boton-twitch-*`:
+comparte el `clip-path` del relleno pero no su `position: absolute`, para una caja EN FLUJO que
+recorta su propio fondo. Corregir una corrige todas:
 después de tocarla, mirá también el botón de Twitch. En colores forzados el contorno es
 `outline` con `outline-offset: -1px` y no `border`: no ocupa lugar (con `border`, la tira a
 360 px saltaba a dos filas).
