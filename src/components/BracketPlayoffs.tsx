@@ -8,6 +8,7 @@ import {
 import { ChevronRight, Trophy } from 'lucide-react'
 import TarjetaSerie, { LeyendaAdministrativo } from './TarjetaSerie'
 import DecoradoPoster from './DecoradoPoster'
+import SeccionConPausa from './transmision/SeccionConPausa'
 
 /* El cuadro de playoffs del split, en /torneos. SOLO presentación: las partidas las pide
    la página con `useBracketAtak()` y llegan por props.
@@ -27,7 +28,11 @@ import DecoradoPoster from './DecoradoPoster'
    Lo que SÍ hay desde el 2026-12-06 es un conector por COLUMNA (una línea vertical en el
    hueco con un chevron): decorado que dice «la ronda siguiente está a la derecha», sin unir
    dos tarjetas concretas. Si alguien lo convierte en flechas tarjeta a tarjeta, vuelve a
-   afirmar lo que la API no dice. */
+   afirmar lo que la API no dice.
+   Desde el 2026-12-16 la final se siente como el punto de llegada: el halo de atrás respira
+   (`final-latido`) y la tarjeta es una pieza de HUD con borde de energía (<MarcoFinal>, en
+   TarjetaSerie.tsx). Son animaciones infinitas, así que la sección es <SeccionConPausa>: fuera
+   de pantalla quedan en pausa. */
 
 /* Clases ENTERAS y no armadas con plantilla: Tailwind solo genera las que encuentra
    escritas en el código. 4 rondas (octavos → final) es el caso real; con 2 o 3 no hace
@@ -62,7 +67,7 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
   )
 
   return (
-    <section className="pb-20">
+    <SeccionConPausa className="pb-20">
       <div className="container mx-auto px-6 max-w-4xl">
         {/* Mismo encabezado que «Emparejamientos», cuyo lugar toma: el título de sección
             canónico (`.titulo-seccion`) con el resumen debajo, y `mb-8` por la misma razón
@@ -114,10 +119,13 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                       </>
                     )}
                   </h3>
-                  {/* Halo detrás de la final: el punto de llegada del cuadro. */}
+                  {/* Halo detrás de la final: el punto de llegada del cuadro. Respira despacio
+                      (`final-latido`, index.css: solo la opacidad de esta capa, de 1 a 0,3);
+                      con movimiento reducido queda fijo en 1. El pico (0,22) es algo más fuerte
+                      que el fijo de antes (0,18); el promedio del ciclo queda más tenue. */}
                   {esFinal && (
                     <div
-                      className="pointer-events-none absolute inset-x-0 top-1/2 h-48 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.18),transparent_65%)]"
+                      className="final-latido pointer-events-none absolute inset-x-0 top-1/2 h-48 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.22),transparent_65%)]"
                       aria-hidden="true"
                     />
                   )}
@@ -152,6 +160,6 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
           </div>
         )}
       </div>
-    </section>
+    </SeccionConPausa>
   )
 }

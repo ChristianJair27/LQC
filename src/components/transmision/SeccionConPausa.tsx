@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 /* <section> que DETIENE sus animaciones mientras no está en pantalla (desde el 2026-12-15).
    La usa «Transmisión en Vivo» en Home, que tiene una decena de animaciones infinitas —radar,
    onda, escaneo, chispa del filo, anillo del badge, halo, cursor, latidos— que no tienen por
-   qué correr mientras alguien lee la clasificación tres pantallas más abajo.
+   qué correr mientras alguien lee la clasificación tres pantallas más abajo. Desde el
+   2026-12-16 la usa también el cuadro de playoffs de /torneos (`BracketPlayoffs`): el borde de
+   energía y el halo de la final.
 
    No las desmonta ni les cambia la clase: solo marca la sección con `data-fuera-de-pantalla`,
    y una regla de index.css pone `animation-play-state: paused` a todo lo de adentro. Al volver

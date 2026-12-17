@@ -1124,6 +1124,40 @@
     animation: tira-hud-barrido 8s ease-in-out infinite;
   }
 
+  /* LA FINAL DEL CUADRO DE PLAYOFFS (2026-12-16, `destacada` de TarjetaSerie.tsx y la columna
+     de la final en BracketPlayoffs.tsx). Ningún fotograma nuevo: los tres reusan los de otras
+     piezas. Solo `transform` y `opacity`; la sección es <SeccionConPausa>, así que fuera de
+     pantalla quedan en pausa.
+     · `final-giro`: el cometa del borde de energía. Un cuadrado con un cónico casi todo
+       transparente que gira detrás del anillo `.hud-chaflan-borde` (que lo recorta), con los
+       fotogramas de `emblema-giro`, 0 → 360°: ciclo cerrado. Con movimiento reducido se APAGA
+       (bloque de `prefers-reduced-motion`, abajo): quieto, el cometa quedaría como una mancha
+       de luz fija en una esquina, y el reposo limpio es el anillo cian liso, como antes.
+     · `final-latido`: el halo detrás de la final respira de 1 a 0,3 y vuelve (fotogramas de
+       `tira-hud-senal`). Se anima la OPACIDAD de la capa, no el degradado. Reposo: opacidad 1,
+       el halo fijo de siempre.
+     · `final-barrido`: una franja de luz que cruza UNA vez la franja del campeón cuando la
+       tarjeta entra en pantalla. La enciende `data-final-visto`, que pone un
+       IntersectionObserver de una sola vuelta. Fotogramas de `carta-brillo` (quieta el 60 %
+       primero: la luz pasa cuando el ojo ya llegó). Nace FUERA de la franja (`-left-1/2`, con
+       el `skewX` declarado acá porque la animación pisa `transform`), así que su estilo sin
+       animar —lo que deja la manta de movimiento reducido— es «apagada». */
+  .final-giro {
+    animation: emblema-giro 8s linear infinite;
+  }
+
+  .final-latido {
+    animation: tira-hud-senal 7s ease-in-out infinite;
+  }
+
+  .final-barrido {
+    transform: skewX(-12deg);
+  }
+
+  [data-final-visto] .final-barrido {
+    animation: carta-brillo 2.4s ease-in-out 1;
+  }
+
   /* BARRIDO DE LUZ de un botón (2026-12-15; hoy solo el de Twitch, BotonTwitch.tsx). Una franja
      que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado.
      Solo `transform`. Dos piezas:
@@ -1274,6 +1308,16 @@
     position: absolute;
     inset: 1px;
     pointer-events: none;
+  }
+
+  /* El recorte del relleno, aparte de su posición para poder darlo también a una caja EN FLUJO:
+     `.hud-chaflan-recorte` + `m-px` ocupa el mismo lugar que el relleno (1 px adentro del
+     anillo) pero le da el alto a la caja y RECORTA lo que lleva adentro. Lo usa la final del
+     cuadro de playoffs (TarjetaSerie.tsx), cuyas franjas de equipo llevan fondo y filo propios
+     que, sin recorte, asomarían por fuera del chaflán. */
+  .boton-twitch-relleno,
+  .hud-chaflan-relleno,
+  .hud-chaflan-recorte {
     clip-path: polygon(
       var(--chaflan-relleno) 0,
       100% 0,
@@ -1657,7 +1701,8 @@
    propias y utilidades de Tailwind (`animate-pulse`, `animate-spin`) por igual— hasta que
    vuelve. Pausar y no quitar la animación: al volver sigue desde el mismo cuadro, sin saltos.
    Desde el 2026-12-16 la usa también la tira de datos (TiraHud.tsx), con su propio observador:
-   la marca va en el <div> de la tira, que no es una sección.
+   la marca va en el <div> de la tira, que no es una sección. Y el mismo día, como
+   <SeccionConPausa>, el cuadro de playoffs de /torneos (las animaciones `final-*`).
    Va FUERA de toda capa y DESPUÉS de `.animate-fade-in` a propósito: lo que está fuera de capas
    le gana a `@layer utilities` sin importar la especificidad, y entre reglas sin capa con la
    misma especificidad gana la última. Sin eso, el `animation` de la clase repondría
@@ -1850,6 +1895,12 @@ iframe:hover {
   .boton-hud:active,
   .boton-hud-flecha {
     transform: none;
+  }
+
+  /* La final del cuadro: el cometa del borde se apaga y queda el anillo cian liso. Ver «LA
+     FINAL DEL CUADRO DE PLAYOFFS». */
+  .final-giro {
+    opacity: 0;
   }
 }
 
