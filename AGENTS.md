@@ -580,12 +580,21 @@ la lógica de arriba no se tocó):
   bloque del campeón.
   **Desde el 2026-12-16 en lenguaje HUD** (solo presentación; la lógica no se tocó):
   - **«En la punta»:** es una caja con chaflán, fondo tintado cian y tic de acento, con el N
-    grande y «EQUIPOS EN LA PUNTA» en mono. Con N ≤ 8 lleva un rombo por equipo; con `resumir`,
+    grande y la etiqueta en mono: «EN LA PUNTA» en el teléfono (al lado del número la caja
+    mide 10rem y la frase entera se partía en dos renglones) y «EQUIPOS EN LA PUNTA» desde md.
+    Solo cambia lo visual: el `sr-only` sigue diciendo «N equipos en la punta». Con N ≤ 8 lleva un rombo por equipo; con `resumir`,
     ni rombos ni nombres. Con un solo equipo dice «LÍDER» **sin el «1»**, que se leería como
     puesto. En el teléfono va al lado del número y desde md, debajo.
   - **Escalones:** son mini-tarjetas con los puntos, «N equipos» y una barra proporcional al
-    puntaje más alto (`aria-hidden`; mide 0 si ese puntaje es 0). Van **cuatro por fila desde
-    360 px y tres por debajo**: a 320, «12 equipos» no entra en cuatro columnas.
+    puntaje más alto (`aria-hidden`; mide 0 si ese puntaje es 0). Van en **filas parejas,
+    nunca una caja sola**: a lo sumo tres por fila en el teléfono y cinco desde sm.
+    `cajasPorFila` reparte con las filas más llenas primero (5 → 3+2, 7 → 3+2+2; desde sm,
+    6 → 3+3, 7 → 4+3) y las cajas de cada fila crecen hasta llenar el ancho (`flex-wrap` +
+    `grow`). Si todo entra en una fila, cada caja mide una columna y no se estira. **La barra
+    se mide contra el ancho de UNA columna, no contra su caja** (el `<ul>` es `@container`):
+    si no, en una caja estirada un escalón más bajo dibujaba una barra más larga. La grilla de
+    antes (cuatro por fila en el teléfono) dejaba con cinco escalones uno solo en la segunda
+    fila y el texto a 6 px del borde (2026-12-16). Medido de 1 a 8 escalones, de 320 a 1440.
   - **Leyenda:** son dos etiquetas, `V-D` y `PTS`.
   - **Botón:** «Ver clasificación completa» es un botón HUD (`.boton-hud`), secundario, de
     44 px de alto.
@@ -593,7 +602,9 @@ la lógica de arriba no se tocó):
     `text-transform`: cada caja lleva su frase en `sr-only` y lo visual va `aria-hidden`.
   - **Altura:** el rediseño se midió contra el bloque de texto. Con seis casos (1 líder, 4 en
     la punta, 10, sin escalones, punta en 0 pts, escalón de 0 pts) a 375/768/1440 va de −8 % a
-    +6 %. **Tope acordado: +15 % en todos los casos**, no solo en el real.
+    +6 %. **Tope acordado: +15 % en todos los casos**, no solo en el real. Con 6 a 8
+    escalones el máximo es +8,8 % (a 1440); en el teléfono, con 7 u 8, tres filas de
+    escalones quedan en +1,4 %.
 - **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
   símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en insignia, «=» en insignia punteada
   (`gray-300`, antes `gray-600`, que no llegaba a AA), barra de puntos bajo cada nombre contra
