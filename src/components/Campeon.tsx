@@ -5,6 +5,7 @@ import { Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
 import { marcadorDelCampeon } from '../lib/bracket'
 import { acentoLegible, datosDeEquipo, esAcentoPorDefecto, fondoConVelo, iniciales } from '../lib/equipos'
+import BotonFelicitar from './BotonFelicitar'
 import DecoradoPoster from './DecoradoPoster'
 
 /* El campeón del split, en dos formas. SOLO presentación: el campeonato lo deriva la
@@ -647,7 +648,11 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                   </p>
                 )}
 
-                <div className="mt-8">
+                {/* El botón de felicitaciones (BotonFelicitar.tsx) va antes del enlace: es la
+                    acción de la tarjeta, y el enlace sigue siendo la salida. Centrados en
+                    móvil como el resto de la columna; a la izquierda desde md. */}
+                <div className="mt-8 flex flex-col items-center gap-5 md:items-start">
+                  <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
                   <Link to="/torneos" className={CLASE_ENLACE_CUADRO}>
                     Ver el cuadro de playoffs
                     <span

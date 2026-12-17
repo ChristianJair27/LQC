@@ -857,6 +857,25 @@
     --campeon-anim-rombo: campeon-rombo;
   }
 
+  /* EL BOTÓN DE FELICITAR NO ENCIENDE LA TARJETA (2026-12-17, BotonFelicitar.tsx). Un clic o un
+     toque le dejan el foco al botón, y con eso `:focus-within` dejaba la tarjeta en hover
+     —rombos y vaivén en bucle— mientras se spamea, y en un teléfono hasta que el foco se fuera.
+     Esta regla la apaga cuando el foco es del botón y NO es de teclado: con Tab la tarjeta se
+     enciende como siempre. Va entre `:focus-within` y `:hover` con la misma especificidad
+     (`:where` no suma): le gana a la de arriba por orden, y la de abajo le gana a ella, así que
+     con el mouse encima la tarjeta sigue en hover. Sin `:has`, el `:where` queda vacío y la
+     regla no aplica a nada: se vuelve a lo de antes, sin romper la de arriba. */
+  .campeon-tarjeta:focus-within:where(:has(.boton-aplausos:focus:not(:focus-visible))) {
+    --campeon-on: 0;
+    --campeon-vaiven-estado: paused;
+    --campeon-anim-ocultar: none;
+    --campeon-anim-mostrar: none;
+    --campeon-anim-onda: none;
+    --campeon-anim-destello: none;
+    --campeon-anim-rebote: none;
+    --campeon-anim-rombo: none;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .campeon-tarjeta:hover {
       --campeon-on: 1;
@@ -974,6 +993,13 @@
     .campeon-tarjeta:active .campeon-emblema {
       transform: scale(1.06);
       transition-duration: 0.06s;
+    }
+
+    /* Los toques al botón de felicitar no hacen latir el emblema: spameado, sería un pulso
+       fuera del botón por cada toque. Misma especificidad, después: gana por orden. */
+    .campeon-tarjeta:active:where(:has(.boton-aplausos:active)) .campeon-emblema {
+      transform: scale(calc(1 + 0.06 * var(--campeon-on, 0)));
+      transition-duration: 0.4s;
     }
   }
 
@@ -1361,6 +1387,90 @@
     }
   }
 
+  /* BOTÓN DE FELICITACIONES AL CAMPEÓN (2026-12-17, BotonFelicitar.tsx; el porqué de cada
+     pieza, allá). Usa la caja de `.hud-chaflan` y el hover de `.boton-hud`; esto agrega lo suyo.
+     · TOQUE: sin zoom por doble toque (`manipulation`), sin seleccionar texto ni el menú de
+       la pulsación larga en iOS. El botón se spamea: todo eso estorbaría.
+     · CAPA PROPIA (`will-change: transform`): sin ella, el `scale` de `:active` se pintaba
+       DENTRO de la capa de la tarjeta del campeón, y spameando con mouse la tarjeta entera se
+       repintaba una vez por clic (medido: 124 repintados en 5 s a 25 clics/s). Con la capa
+       propia, apretar es solo composición y lo que se repinta es el botón.
+     · `:hover` anula el salto de 2 px y la sombra que la base le da a todo `<button>`; va
+       ANTES de `:active` para que, con el mouse encima, apretar todavía achique el botón.
+     · PARTÍCULAS: invisibles en reposo (`opacity: 0`), ancladas al centro del hexágono. Cada
+       una corre `aplauso-sube-a` o `-b` según la clase que le toque (la rueda la lleva el
+       componente). Sin `fill-mode`: al terminar vuelven solas al reposo. Solo `transform` y
+       `opacity`; nada de `filter`, sombras ni desenfoques animados.
+     · El NÚMERO late con `aplauso-late-a` / `-b` (escala y opacidad), desde la izquierda.
+     Con movimiento reducido, el bloque del final de este archivo apaga partículas y latido. */
+  .boton-aplausos {
+    will-change: transform;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .boton-aplausos:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .boton-aplausos:active {
+    transform: scale(0.97);
+  }
+
+  .aplauso-particula {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    background-color: var(--aplauso-acento, #00d4ff);
+  }
+
+  .aplauso-rombo {
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+  }
+
+  .aplauso-estrella {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+
+  .aplauso-destello {
+    width: 13px;
+    height: 13px;
+    margin: -6.5px 0 0 -6.5px;
+    background-color: #ffffff;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  }
+
+  .aplauso-particula.aplauso-a {
+    animation: aplauso-sube-a 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 1;
+  }
+
+  .aplauso-particula.aplauso-b {
+    animation: aplauso-sube-b 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 1;
+  }
+
+  .aplauso-numero {
+    display: inline-block;
+    align-self: flex-start;
+    transform-origin: left center;
+  }
+
+  .aplauso-numero.aplauso-pulso-a {
+    animation: aplauso-late-a 0.22s ease-out 1;
+  }
+
+  .aplauso-numero.aplauso-pulso-b {
+    animation: aplauso-late-b 0.22s ease-out 1;
+  }
+
   /* COLORES FORZADOS (alto contraste de Windows): el modo borra los fondos en degradado, así
      que el borde y el relleno desaparecen y el botón quedaría como texto suelto. Un borde real
      en el color de sistema de los enlaces le devuelve la forma (rectangular: es lo que hay).
@@ -1598,6 +1708,60 @@
   100% {
     opacity: 0;
     transform: translateY(-1.6em) rotate(45deg) scale(1);
+  }
+}
+
+/* Botón de felicitaciones: ver «BOTÓN DE FELICITACIONES AL CAMPEÓN». Dos copias idénticas de
+   cada una, con nombre distinto: cambiar de una a otra reinicia la animación. */
+@keyframes aplauso-sube-a {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  15%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--aplauso-x, 0), var(--aplauso-y, -40px)) rotate(var(--aplauso-giro, 90deg)) scale(1);
+  }
+}
+
+@keyframes aplauso-sube-b {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  15%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--aplauso-x, 0), var(--aplauso-y, -40px)) rotate(var(--aplauso-giro, 90deg)) scale(1);
+  }
+}
+
+@keyframes aplauso-late-a {
+  0% {
+    transform: scale(1.12);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes aplauso-late-b {
+  0% {
+    transform: scale(1.12);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
@@ -1901,6 +2065,21 @@ iframe:hover {
      FINAL DEL CUADRO DE PLAYOFFS». */
   .final-giro {
     opacity: 0;
+  }
+
+  /* Botón de felicitaciones: sin partículas ni latido —el número solo cambia— y sin achicarse
+     al apretar; el reposo, declarado. Ver «BOTÓN DE FELICITACIONES AL CAMPEÓN». */
+  .aplauso-particula {
+    display: none;
+  }
+
+  .aplauso-numero.aplauso-pulso-a,
+  .aplauso-numero.aplauso-pulso-b {
+    animation: none;
+  }
+
+  .boton-aplausos:active {
+    transform: none;
   }
 }
 
