@@ -15,8 +15,10 @@ import { useSondeoVisible } from './useSondeoVisible'
      lote, el siguiente sale apenas vuelve el anterior: nunca dos en paralelo. `pendientes`
      tiene tope (`MAX_PENDIENTES`); pasado el tope, el clic se ignora como el del exceso.
    · FALLOS (error, red caída, tiempo agotado, `null`): lo enviado vuelve a `pendientes` y se
-     reintenta a los 5, 10 y después cada 30 s. Sin cartel de error: el número sigue subiendo
-     con cada clic igual.
+     reintenta a los 5, 10 y después cada 30 s, solo con la pestaña visible. Sin cartel de
+     error: el número sigue subiendo con cada clic igual. Es entrega «al menos una vez»: si un
+     envío se cortó a los 8 s pero el servidor ya había sumado, el reintento suma de nuevo.
+     Aceptado: son felicitaciones, no dinero.
    · Al OCULTARSE la pestaña, un último intento en el acto (lo pendiente; lo que haya en vuelo
      ya salió). Al desmontar, lo mismo. Al cerrar la pestaña se pierden a lo sumo los clics de
      los últimos `CADA_MS`: aceptado en el pedido.
@@ -117,24 +119,35 @@ export function useAplausos(clave: string): { estado: EstadoAplausos; aplaudir: 
     })
   }, [])
 
-  /* Llegó un total del servidor: sube la base, pasa a global y empuja `mostrado`. */
+  /* Llegó un total del servidor: sube la base, pasa a global y empuja `mostrado`.
+     `contarEnVuelo` es `false` cuando el total viene de una LECTURA hecha con un lote en vuelo:
+     la lectura puede llegar a la base después de que la RPC hizo commit y volver antes que su
+     respuesta, y entonces ese total YA incluye el lote. Sumarlo otra vez inflaba el número
+     hasta en `n`, y como no baja, la respuesta de la RPC ya no lo corregía (lo encontró el
+     revisor y se reprodujo en Chrome). Sin contarlo, si la lectura es la vieja, el número se
+     queda donde estaba hasta que vuelve la RPC: no baja y no se nota. */
   const recibirTotal = useCallback(
-    (total: number) => {
+    (total: number, contarEnVuelo = true) => {
       const m = motor.current
       m.base = Math.max(m.base ?? 0, total)
       m.modo = 'global'
-      m.mostrado = Math.min(Number.MAX_SAFE_INTEGER, Math.max(m.mostrado, m.base + m.pendientes + m.enVuelo))
+      const enVuelo = contarEnVuelo ? m.enVuelo : 0
+      m.mostrado = Math.min(Number.MAX_SAFE_INTEGER, Math.max(m.mostrado, m.base + m.pendientes + enVuelo))
       pintar()
     },
     [pintar]
   )
 
   /* El envío y su reloj se llaman entre sí; van en un ref para no armar dependencias circulares
-     entre callbacks. `clave` se lee al enviar. */
+     entre callbacks. `clave` se lee al enviar.
+     Con la pestaña OCULTA no se programa nada: el último intento ya salió al ocultarse, y una
+     espera de 30 s corriendo en segundo plano sería un reintento por visitante cada medio
+     minuto mientras la pestaña viva (con una clave sin fila, para siempre). Al volver a la
+     vista se reprograma (ver el efecto de visibilidad). */
   const enviarRef = useRef<() => Promise<void>>(async () => {})
   const programar = useCallback((ms: number) => {
     const m = motor.current
-    if (m.reloj !== null || m.enVuelo > 0 || !m.vivo) return
+    if (m.reloj !== null || m.enVuelo > 0 || !m.vivo || document.visibilityState === 'hidden') return
     m.reloj = setTimeout(() => {
       m.reloj = null
       void enviarRef.current()
@@ -155,9 +168,14 @@ export function useAplausos(clave: string): { estado: EstadoAplausos; aplaudir: 
         total = null
       }
       m.enVuelo = 0
-      /* Desmontado: lo que haya pasado ya no se pinta. Si falló, se pierde (era el último
-         intento del desmontaje). */
-      if (!m.vivo) return
+      /* Desmontado (se cambió de ruta con un lote en vuelo): ya no se pinta nada, pero si este
+         lote salió bien y quedan pendientes, se mandan encadenados —el último intento del
+         desmontaje no pudo, porque había uno en vuelo—. Acotado: son a lo sumo
+         `MAX_PENDIENTES / MAX_POR_LOTE` llamadas. Si falló, se pierde. */
+      if (!m.vivo) {
+        if (total !== null && m.pendientes > 0) void enviarRef.current()
+        return
+      }
       if (total === null) {
         m.pendientes = Math.min(MAX_PENDIENTES, m.pendientes + n)
         m.fallos += 1
@@ -185,6 +203,7 @@ export function useAplausos(clave: string): { estado: EstadoAplausos; aplaudir: 
     }
     const alCambiarVisibilidad = () => {
       if (document.visibilityState === 'hidden') ultimoIntento()
+      else if (m.pendientes > 0) programar(m.fallos > 0 ? ESPERAS_MS[Math.min(m.fallos, ESPERAS_MS.length) - 1] : CADA_MS)
     }
     document.addEventListener('visibilitychange', alCambiarVisibilidad)
     return () => {
@@ -196,7 +215,7 @@ export function useAplausos(clave: string): { estado: EstadoAplausos; aplaudir: 
         m.cuadro = null
       }
     }
-  }, [])
+  }, [programar])
 
   /* Lectura al montar y cada minuto con la pestaña visible. Un fallo no baja de 'global' a
      'local': si ya hubo un total, se conserva. */
@@ -209,7 +228,7 @@ export function useAplausos(clave: string): { estado: EstadoAplausos; aplaudir: 
     }
     if (senal.aborted) return
     const m = motor.current
-    if (total !== null) recibirTotal(total)
+    if (total !== null) recibirTotal(total, m.enVuelo === 0)
     else if (m.modo === 'cargando') {
       m.modo = 'local'
       pintar()
