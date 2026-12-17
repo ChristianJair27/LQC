@@ -26,9 +26,11 @@ import { acentoLegible, fondoConVelo } from '../lib/equipos'
    index.css lo pisa con una regla fuera de toda capa, que gana a cualquier utilidad.
 
    EL NÚMERO va en su propio renglón, solo: al crecer no empuja nada, así que no mueve el
-   layout (0 CLS). El ancho del botón es fijo (`w-full`, `sm:w-80`) por lo mismo. Va en
-   `text-xl` hasta `sm`: a 320 px la columna del texto mide 139 px y «999,999,999» (lo más
-   largo antes del compacto) en `text-2xl` la desbordaba por 27 px (medido). Formato
+   layout (0 CLS). El ancho del botón es fijo (`w-full`, `sm:w-80`) por lo mismo. Crece por
+   escalones (`text-lg` → `text-xl` desde 360 px → `text-2xl` desde `sm`): a 320 px, en el
+   panel de /torneos, la columna del texto mide 127 px, y «999,999,999» (lo más largo antes
+   del compacto) en `text-2xl` la desbordaba y en `text-xl` la llenaba sin un píxel de margen
+   (medido). Formato
    `es-MX` con separador de miles; desde `UMBRAL_COMPACTO` pasa a notación compacta
    («1234.6 M») y el nombre accesible lleva el número completo.
 
@@ -168,7 +170,7 @@ function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) 
         <span className="break-words text-sm font-semibold leading-snug">Felicitar a {equipo}</span>
         <span
           ref={numero}
-          className="aplauso-numero mt-1 font-heading text-xl font-black leading-none tabular-nums sm:text-2xl"
+          className="aplauso-numero mt-1 font-heading text-lg font-black leading-none tabular-nums min-[360px]:text-xl sm:text-2xl"
           style={{ color: acentoTexto }}
           aria-hidden="true"
         >

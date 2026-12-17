@@ -785,8 +785,9 @@
      rebota, el monograma se corre y suben rombos. En REPOSO la tarjeta es la de siempre: cada
      capa nueva arranca invisible o en su lugar de siempre. La onda, el destello y la subida
      de los rombos van en `em` y las capas en `inset-0`; el rebote de la medalla (-7 px) y el
-     rombo (6 px) son fijos. El panel de /torneos no tiene monograma ni nada enfocable: ahí
-     solo hay `:hover`, y en táctil el pulso del emblema en `:active` (regla de abajo).
+     rombo (6 px) son fijos. El panel de /torneos no tiene monograma; su único enfocable es el
+     botón de felicitaciones (desde el 2026-12-17), así que ahí el estado llega por `:hover`,
+     por Tab al botón y, en táctil, por el pulso del emblema en `:active` (regla de abajo).
 
      EL ESTADO ES UNA VARIABLE. `.campeon-tarjeta` en hover o con foco adentro define
      `--campeon-on: 1` y los NOMBRES de las animaciones que solo corren en ese estado; cada capa

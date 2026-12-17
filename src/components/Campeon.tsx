@@ -695,9 +695,12 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
    fondo ni barra bajo el nombre: el panel nunca los tuvo, y el hover no agrega piezas que el
    reposo no tenga. En reposo se ve igual que antes (medido: diferencia ≤ 2 por canal, el
    antialias).
-   FOCO: el panel no tiene nada enfocable, así que acá el estado llega solo por `:hover` (con
-   mouse); en táctil, el toque hace latir el emblema (`:active`, index.css). No se le agrega
-   `tabindex`: es decorado, y el lector ya tiene el texto.
+   FOCO: hasta el 2026-12-17 el panel no tenía nada enfocable y el estado llegaba solo por
+   `:hover` (con mouse); en táctil, el toque hace latir el emblema (`:active`, index.css). Desde
+   ese día lleva el botón de felicitaciones (BotonFelicitar.tsx), y con él `:focus-within`: con
+   Tab el panel se enciende como la tarjeta de la portada. Un clic o un toque en el botón NO lo
+   encienden ni hacen latir el emblema (index.css, «EL BOTÓN DE FELICITAR NO ENCIENDE LA
+   TARJETA»). Al panel no se le agrega `tabindex`: es decorado, y el lector ya tiene el texto.
    CONTRASTE: medido en Chrome el 2026-12-16 a 320, 375, 768 y 1440 px, en hover con el vaivén
    en su pico y los halos del lienzo al máximo, el píxel más claro junto a las letras (glow cian
    incluido) fue más oscuro que el fondo de referencia de la portada: con 2 DOPE, (25,52,84)
@@ -753,6 +756,11 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
               Subcampeón: {campeonato.subcampeon}
               {marcador && ` · Final ${marcador}`}
             </p>
+            {/* El mismo botón de la portada, con el mismo contador (`CLAVE_APLAUSOS`): una
+                felicitación cuenta igual desde las dos pantallas. */}
+            <div className="mt-4">
+              <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
+            </div>
           </div>
         </div>
       </div>
