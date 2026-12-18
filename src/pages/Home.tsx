@@ -725,18 +725,19 @@ export default function Home() {
                         de la sección que abre el `<h2>`, no una subsección. Va en Orbitron, la voz de
                         póster, y crece por escalones (`lg`, `xl`) para caber en un renglón donde la
                         columna da: a 768 px mide ~370 px, el alto de la tarjeta lo fija el mazo y un
-                        segundo renglón la estiraba un 15 %. El acento va SOLO en «tu main» y «presumirla»;
-                        «Tu nick» va en blanco porque también es el paso 02, y en cian se leían como el
-                        mismo dato repetido. El brillo es `text-shadow`: los tokens `--shadow-lqc*` son
-                        sombras de caja y no aplican a texto. */}
+                        segundo renglón la estiraba un 15 %. El apoyo habla del RESULTADO (arte, nombre,
+                        logo) sin repetir las palabras de los pasos: la primera versión decía «Tu nick y el
+                        arte de tu campeón» y el revisor la marcó por calcar los pasos 01 y 02. El acento
+                        va en «tu main» y «presumir»; «tu nombre en grande» va en blanco. El brillo es
+                        `text-shadow`: los tokens `--shadow-lqc*` son sombras de caja y no aplican a texto. */}
                     <p className="mt-4 text-balance font-heading text-xl font-black leading-snug text-white lg:text-2xl xl:text-3xl">
                       Que todos sepan quién es{' '}
                       <span className="text-lqc-accent [text-shadow:0_0_18px_rgba(0,212,255,0.45)]">tu main</span>.
                     </p>
                     <p className="mt-3 text-pretty text-base text-gray-300 leading-relaxed md:max-w-xl">
-                      <span className="font-semibold text-white">Tu nick</span> y el arte de tu campeón, con
-                      el logo y los colores del LQC: una carta hecha para{' '}
-                      <span className="font-semibold text-lqc-accent">presumirla</span> en tus redes.
+                      El arte de tu favorito, <span className="font-semibold text-white">tu nombre en grande</span>{' '}
+                      y el logo del LQC, listos para{' '}
+                      <span className="font-semibold text-lqc-accent">presumir</span> en tus redes.
                     </p>
 
                     {/* Los tres pasos, en SUSTANTIVOS: son el CÓMO. El texto de arriba dice para qué
