@@ -26,4 +26,5 @@
 - [Franja legal HUD](project_franja-legal-hud.md) — pastilla /admin gris con .boton-hud; una caja w-fit no se encoge al envolver: tope al texto.
 - [Final del bracket HUD](project_final-bracket-hud.md) — chaflán + cometa más claro que el anillo, `.hud-chaflan-recorte`, «L» de abajo desde md, acento solo en gráficos.
 - [Botón de felicitar](project_boton-felicitar.md) — base del `<button>`, `will-change`, foco sin hover; relleno con `rellenoDeAcento`, cifra con `cqi`, tres zonas.
-- [Gancho de la carta](project_gancho-carta.md) — kicker + gancho Orbitron mixto + apoyo gris; acento en ≤2 palabras; a 768 el mazo fija el alto.
+- [Tarjeta de la carta](project_gancho-carta.md) — chip HUD, caja de apoyo, pasos en hexágono; topes de alto; contraste medido sobre la tinta.
+- [Barra alineada al visor](project_barra-alineada-visor.md) — grilla con ubicación explícita desde xl, `grow`, holgura de 15 px; en lg, horario y botón en dos columnas.
