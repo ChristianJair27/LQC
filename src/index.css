@@ -1499,6 +1499,27 @@
     font-size: min(11px, calc((100cqi - var(--cifra-resta, 4.5rem)) / (var(--leyenda-car, 14) * 0.76)));
   }
 
+  /* RESPALDO SIN UNIDADES DE CONTENEDOR (navegadores de antes de 2023): el `min()` con `cqi`
+     es inválido, la declaración se descarta y la cifra heredaría el tope entero, que con
+     «999,999,999» desborda. Tamaños fijos que entran en la columna más angosta (~120 px de
+     texto, /torneos a 320): la cifra a la mitad del tope (14–18 px), la invitación más chica
+     y la leyenda a 9 px con menos `tracking` (con el de siempre, «TUS FELICITACIONES» se pasaba
+     1 px). Se ve más modesto, pero nada se sale (medido inyectando estas reglas en Chrome). */
+  @supports not (width: 1cqi) {
+    .aplauso-numero {
+      font-size: 0.5em;
+    }
+
+    .aplauso-invitacion {
+      font-size: 0.42em;
+    }
+
+    .aplauso-leyenda {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+  }
+
   /* El destello del icono gira y crece en hover (solo mouse) y en foco de teclado. */
   .aplauso-icono {
     transition: transform 0.3s ease;

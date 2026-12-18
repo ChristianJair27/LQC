@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 import { Sparkles } from 'lucide-react'
 import { useAplausos } from '../hooks/useAplausos'
 import { CLAVE_APLAUSOS } from '../lib/atak'
+import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { acentoLegible, fondoConVelo, rellenoDeAcento } from '../lib/equipos'
 
 /* BOTÓN DE FELICITACIONES AL CAMPEÓN (2026-12-17). Uno solo para la portada (`BloqueCampeon`)
@@ -30,7 +31,13 @@ import { acentoLegible, fondoConVelo, rellenoDeAcento } from '../lib/equipos'
    JERARQUÍA: es la acción de su tarjeta, no la de la portada. Mide como el botón de Twitch
    (en la portada va en una zona de 17,5 rem), no lleva sombra de marca ni halo, y nada se
    anima solo: el CTA principal del sitio sigue siendo el de Twitch o el de registro (ver
-   BotonTwitch.tsx, «JERARQUÍA»).
+   BotonTwitch.tsx, «JERARQUÍA»). Por eso lee la MISMA bandera que el botón de Twitch
+   (`INSCRIPCIONES_ABIERTAS`, lib/inscripciones.ts):
+   · CERRADA (hoy): PRIMARIO, el relleno opaco del equipo. Twitch también es primario.
+   · ABIERTA: SECUNDARIO, como Twitch en ese estado: relleno oscuro translúcido con un velo
+     del color del equipo, y el color solo en el borde, el hexágono, el icono y la cifra (en
+     el acento legible, que pasa 4,5:1 sobre la tarjeta). Con «Registrarme» como acción
+     principal, el relleno del equipo quedaba más llamativo que el propio botón de Twitch.
 
    EL `<button>` CONTRA LA BASE DE index.css, que a todo botón le da degradado azul, radio,
    borde, `letter-spacing`, un salto de 2 px con sombra en hover y un `outline` en foco:
@@ -60,9 +67,13 @@ import { acentoLegible, fondoConVelo, rellenoDeAcento } from '../lib/equipos'
    · local con clics → el número y «tus felicitaciones».
 
    ACCESIBILIDAD: el nombre accesible EMPIEZA por el texto visible («Felicitar a …», WCAG
-   2.5.3) y sigue con el total en `sr-only` («, 12,345 felicitaciones»; en 0, «, sé el primero
-   en felicitarlos»). La cifra y su leyenda van `aria-hidden`, para no leerse dos veces. El
-   contador NO es región viva: un anuncio por clic sería ruido. Partículas, `aria-hidden`.
+   2.5.3) y sigue con el total («Felicitar a 2 DOPE, 12,345 felicitaciones»; en 0, «…, sé el
+   primero en felicitarlos»). Va en `aria-label`, armado con el MISMO texto del título: con
+   el total en un `sr-only`, Chrome metía un espacio antes de la coma («2 DOPE , 12,345»),
+   aunque el `sr-only` fuera dentro del span del título (es `position: absolute`, y el
+   nombre calculado separa las cajas de bloque). La cifra y su leyenda van además
+   `aria-hidden`. El contador NO es región viva: un anuncio por clic sería ruido. Partículas,
+   `aria-hidden`.
 
    CLICS: `onClick` cuenta cada clic y cada toque. El teclado activa el botón solo (Enter al
    bajar, Espacio al soltar); lo que agrega `onKeyDown` son las REPETICIONES de una tecla
@@ -135,6 +146,13 @@ function reiniciar(el: HTMLElement | null, a: string, b: string) {
   else if (el.classList.contains(b)) el.classList.replace(b, a)
   else el.classList.add(a)
 }
+
+/* Las dos jerarquías (ver «JERARQUÍA» arriba). Clases ENTERAS: Tailwind solo genera las que
+   encuentra escritas. Los colores que dependen del equipo van en `style`, más abajo. */
+const PRIMARIO = !INSCRIPCIONES_ABIERTAS
+const VARIANTE = PRIMARIO
+  ? { anillo: 'bg-white', interior: '', leyenda: '' }
+  : { anillo: '', interior: 'bg-gradient-to-br from-lqc-800 via-lqc-900 to-black', leyenda: 'text-gray-300' }
 
 function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) {
   const { estado, aplaudir } = useAplausos(CLAVE_APLAUSOS)
@@ -214,6 +232,7 @@ function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) 
       onClick={contar}
       onKeyDown={alTeclear}
       onContextMenu={(e) => e.preventDefault()}
+      aria-label={`Felicitar a ${equipo}${nombreTotal}`}
       className="boton-aplausos boton-hud boton-barrido hud-chaflan @container relative flex min-h-12 w-full items-center gap-3 rounded-none border-0 bg-transparent bg-none text-left font-sans font-normal tracking-normal text-white shadow-none outline-hidden [--cifra-resta:3.75rem] [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:gap-4 sm:[--cifra-resta:4.5rem]"
       style={{ padding: '0.875rem 1.25rem 0.875rem 1rem', '--aplauso-acento': colores.linea } as CSSProperties}
     >
@@ -226,12 +245,17 @@ function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) 
       >
         <span className="hud-chaflan-luz bg-white" />
       </span>
-      {/* Relleno opaco: franjas negras (las del decorado de póster, a 115°) sobre el degradado
-          del equipo, de la punta oscura a la clara. Adentro, la franja del barrido. */}
+      {/* Relleno: franjas negras (las del decorado de póster, a 115°) sobre el degradado del
+          equipo, de la punta oscura a la clara (primario, opaco), o sobre un velo de la punta
+          oscura que se funde a negro (secundario, translúcido). Adentro, la franja del barrido. */}
       <span
         className="hud-chaflan-relleno"
         style={{
-          backgroundImage: `repeating-linear-gradient(115deg, transparent 0px, transparent 12px, rgba(0, 0, 0, 0.16) 12px, rgba(0, 0, 0, 0.16) 14px), linear-gradient(120deg, ${colores.oscuro}, ${colores.claro})`
+          backgroundImage: `repeating-linear-gradient(115deg, transparent 0px, transparent 12px, rgba(0, 0, 0, 0.16) 12px, rgba(0, 0, 0, 0.16) 14px), ${
+            PRIMARIO
+              ? `linear-gradient(120deg, ${colores.oscuro}, ${colores.claro})`
+              : `linear-gradient(120deg, ${colores.oscuro}59, rgba(0, 0, 0, 0.5))`
+          }`
         }}
         aria-hidden="true"
       >
@@ -239,14 +263,18 @@ function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) 
       </span>
 
       {/* Hexágono del icono, como el de BotonTwitch.tsx: anillo blanco y adentro la punta
-          oscura del relleno. Las partículas salen de su centro. */}
+          oscura del relleno (primario), o anillo e icono en el acento sobre el azul oscuro del
+          emblema (secundario). Las partículas salen de su centro. */}
       <span className="relative h-12 w-12 shrink-0 sm:h-14 sm:w-14" aria-hidden="true">
-        <span className={`absolute inset-0 bg-white ${HEXAGONO}`} />
         <span
-          className={`absolute inset-[2px] flex items-center justify-center ${HEXAGONO}`}
-          style={{ backgroundColor: colores.oscuro }}
+          className={`absolute inset-0 ${VARIANTE.anillo} ${HEXAGONO}`}
+          style={PRIMARIO ? undefined : { backgroundColor: colores.linea }}
+        />
+        <span
+          className={`absolute inset-[2px] flex items-center justify-center ${VARIANTE.interior} ${HEXAGONO}`}
+          style={PRIMARIO ? { backgroundColor: colores.oscuro } : undefined}
         >
-          <Sparkles className="aplauso-icono h-6 w-6 text-white sm:h-7 sm:w-7" />
+          <Sparkles className="aplauso-icono h-6 w-6 sm:h-7 sm:w-7" style={{ color: PRIMARIO ? '#ffffff' : colores.linea }} />
         </span>
         <span className="pointer-events-none absolute left-1/2 top-1/2">
           {PARTICULAS.map((p, i) => (
@@ -265,6 +293,7 @@ function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) 
       <span className="relative flex min-w-0 flex-1 flex-col">
         <span className="break-words text-base font-semibold leading-snug">Felicitar a {equipo}</span>
         <span
+          style={PRIMARIO ? undefined : { color: colores.linea }}
           className="aplauso-cifra mt-1.5 block h-[1em] whitespace-nowrap font-heading text-[2rem] font-black leading-none [text-shadow:0_2px_0_rgba(0,0,0,0.25)] sm:text-[2.25rem]"
           aria-hidden="true"
         >
@@ -282,13 +311,12 @@ function BotonFelicitar({ equipo, acento }: { equipo: string; acento: string }) 
           )}
         </span>
         <span
-          className="aplauso-leyenda mt-1.5 font-mono font-medium uppercase"
+          className={`aplauso-leyenda mt-1.5 font-mono font-medium uppercase ${VARIANTE.leyenda}`}
           style={{ '--leyenda-car': leyenda.length } as CSSProperties}
           aria-hidden="true"
         >
           {leyenda}
         </span>
-        {nombreTotal && <span className="sr-only">{nombreTotal}</span>}
       </span>
     </button>
   )

@@ -159,7 +159,9 @@ export function EmblemaEquipo({
 /* Clase del enlace al cuadro: secundario, no CTA. Desde el 2026-12-17 es un botón HUD
    secundario (`boton-hud` + `hud-chaflan`, index.css; las capas van en el JSX), el mismo de
    «Ver clasificación completa» (Clasificacion.tsx), a lo ancho de la zona de acciones y debajo
-   del botón de felicitar, que tiene el mismo chaflán. Es un <a>, así que lleva
+   del botón de felicitar. Su chaflán es el mediano (10 px) y el del botón de felicitar, el
+   normal (14 px): cada uno a la escala de su alto (44 y ~114 px); apilados se leen como la
+   misma familia. Es un <a>, así que lleva
    `text-gray-100` para pisar el `a { color: #66a3ff }` de la base, `after:hidden` para la barra
    de `a::after` y el anillo de foco, que la base solo da a <button>. `min-h-[44px]` en px: con
    la raíz de 14 px del teléfono, `min-h-11` daría 38,5. */
@@ -759,7 +761,12 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
             fondoOpaco={fondoOpaco}
             tamano="chico"
           />
-          <div className="min-w-0 flex-1">
+          {/* `w-full` + `text-center` en el teléfono: con `items-center` en el padre, sin ancho
+              propio esta columna tomaba el ancho de su texto más largo, y el botón —que es
+              contenedor de su cifra (`container-type`) y por eso no aporta ancho— se quedaba
+              en lo que midiera «Subcampeón: …» (160 px con un subcampeón corto, y la cifra a
+              8 px). Desde `sm` vuelve a ser la columna de al lado del emblema. */}
+          <div className="w-full min-w-0 flex-1 text-center sm:w-auto sm:text-left">
             <p className="font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: acento }}>
               Campeón
             </p>
@@ -776,9 +783,9 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
             </p>
             {/* El mismo botón de la portada, con el mismo contador (`CLAVE_APLAUSOS`): una
                 felicitación cuenta igual desde las dos pantallas. El botón llena el ancho que
-                le dan (es contenedor de su cifra); desde `sm` se le pone el tope de 20 rem
-                que tenía antes del rediseño, para que en escritorio no cruce todo el panel. */}
-            <div className="mt-4 sm:max-w-80">
+                le dan (es contenedor de su cifra), con el tope de 20 rem que tenía antes del
+                rediseño: centrado en el teléfono, a la izquierda desde `sm`. */}
+            <div className="mx-auto mt-4 w-full max-w-80 sm:mx-0">
               <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
             </div>
           </div>
