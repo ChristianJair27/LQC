@@ -50,6 +50,14 @@ tarjeta con hover:
    grilla (`md:row-span-2` del emblema + `md:col-start-2 lg:col-start-3 lg:row-start-1` de las
    acciones) reparten el ancho sin duplicar nodos. Eval en scratchpad, no en el repo.
 9. Al apretar desde el cero el número aún no existe: latido pendiente que da el ref al montar.
+10. **Lo que cazó el revisor (2026-12-18):** (a) en /torneos <640 la columna era shrink-to-fit
+   (`items-center`) y el botón `container-type` aporta 0 de ancho: medía lo que «Subcampeón: …»
+   (160 px con «XO», cifra a 8 px). Todo ancestro de un contenedor necesita ancho definido
+   (`w-full`); probar con textos CORTOS, no solo largos. (b) Un `sr-only` (absoluto) mete un espacio
+   en el nombre calculado aunque vaya dentro del span del título («2 DOPE , 12,345»): el nombre va
+   en `aria-label` con el mismo texto del título. (c) El botón lee `INSCRIPCIONES_ABIERTAS`:
+   abierta → secundario translúcido como Twitch (peor contraste medido 7,4:1). (d) `@supports not
+   (width: 1cqi)` con tamaños fijos de respaldo, probado inyectando las reglas.
 
 **How to apply:** ante un botón nuevo dentro de `.campeon-tarjeta` (o cualquier tarjeta con
 `:focus-within`), revisar 1–3 antes de medir nada. Para spam/rendimiento: agrupar `Paint` por
