@@ -23,6 +23,9 @@ export type Transmision = {
   tipo: string
 }
 
+/* ⚠ HASTA DOS FILAS. Con una tercera, desde 1280 px el botón de Twitch de la portada deja de
+   quedar en línea con el visor (baja ~60 px; no se rompe nada): ver «EL MARGEN» en el
+   comentario de la grilla de «Transmisión en Vivo», en src/pages/Home.tsx. */
 export const HORARIO_TRANSMISIONES: readonly Transmision[] = [
   { dia: 2, inicio: '20:30', fin: '22:00', tipo: 'Grupos' },
   { dia: 4, inicio: '21:00', fin: '22:00', tipo: 'Grupos' },

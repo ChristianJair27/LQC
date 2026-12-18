@@ -478,7 +478,11 @@ export default function Home() {
         {/* <SeccionConPausa> es un <section> que detiene todas sus animaciones infinitas mientras
             está fuera de pantalla (src/components/transmision/SeccionConPausa.tsx). */}
         <Reveal>
-          <SeccionConPausa className="py-20">
+          {/* `pb-12` y no `py-20` (2026-12-18): abajo viene el campeón con su propio `pt-20`, y
+              la suma dejaba 160 px vacíos que se leían como un hueco. En escritorio quedan 40 px
+              bajo los marcos de esquina del visor (sobresalen 8) en offline, y 48 bajo la caja
+              del chat en vivo y cargando; en teléfono, con la raíz en 14 px, 42 bajo el botón. */}
+          <SeccionConPausa className="pt-20 pb-12">
             <div className="container mx-auto px-6 max-w-6xl">
               {/* Desde el 2026-12-07 el <h2> usa el título de sección del resto de la portada
                   (el dueño pidió «más vida» acá). `flex-1 min-w-0` hace que la línea del
@@ -520,49 +524,75 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="grid lg:grid-cols-3 gap-10">
-                <div className="lg:col-span-2 space-y-10">
-                  {/* El visor —marco, reproductor, esqueleto, «Fuera de línea» y pie del canal—
-                      vive en src/components/transmision/VisorTransmision.tsx desde el 2026-12-15.
-                      Solo lee `streamStatus`: la lógica del estado se queda acá arriba. */}
+              {/* GRILLA (2026-12-18). Visor, chat y barra lateral son hijos DIRECTOS de la grilla
+                  y desde `xl` se ubican a mano: visor en la fila 1 (columnas 1-2), chat en la
+                  fila 2 (columnas 1-2) y la barra en la columna 3 de la fila 1. Así la fila 1 la
+                  fija el visor y no visor + chat: la barra se estira solo hasta el borde inferior
+                  de la tarjeta, el panel de horario absorbe la diferencia (`grow`) y el botón
+                  queda anclado abajo, en línea con la tarjeta, en los tres estados del canal.
+                  En offline el chat no existe y la fila 2 tampoco: no queda un `gap` colgando.
+                  Abajo de `xl` todo se apila en el orden del DOM (visor → chat → horario →
+                  botón).
+                  POR QUÉ `xl` Y NO `lg`: a 1024 la columna lateral mide ~299 px, el título del
+                  horario parte en dos renglones y la barra queda ~100 px más alta que el visor;
+                  ningún ajuste de márgenes lo absorbe. Entre 1024 y 1279 el visor va a todo el
+                  ancho y, debajo, horario y botón en dos columnas (ver la barra lateral). Desde 1280 el contenedor ya está en su tope (`max-w-6xl`): el visor
+                  mide lo mismo a 1280 que a 1440 y el margen de la barra no cambia.
+                  ⚠ EL MARGEN: la barra (título + panel + botón) tiene que caber en el alto del
+                  visor, 495 px. Con dos filas de horario y la línea «Próxima transmisión» en dos
+                  renglones (el caso más largo) ocupa 480: sobran 15. Una TERCERA fila no entra:
+                  la fila crece y el botón queda 60 px abajo de la tarjeta (no se rompe nada, solo
+                  se pierde la alineación). Medido con Playwright el 2026-12-18. */}
+              <div className="grid gap-10 xl:grid-cols-3">
+                {/* El visor —marco, reproductor, esqueleto, «Fuera de línea» y pie del canal—
+                    vive en src/components/transmision/VisorTransmision.tsx desde el 2026-12-15.
+                    Solo lee `streamStatus`: la lógica del estado se queda acá arriba. */}
+                <div className="xl:col-span-2 xl:col-start-1 xl:row-start-1">
                   <VisorTransmision estado={streamStatus} canal={twitchChannel} />
-
-                  {/* El chat desaparece ENTERO en offline —marco y encabezado incluidos—, no solo
-                      el iframe: un cuadro rotulado «Chat de Twitch» con un panel vacío adentro es
-                      peor que no tener la caja, el mismo criterio con el que se fueron los embeds
-                      de Battlefy (ver el comentario más abajo).
-                      En 'cargando' sí se conserva el marco, con un esqueleto en lugar del iframe.
-                      Es a propósito: la mayoría de las visitas terminan en un estado u otro, y
-                      dejando la caja puesta la transición a 'online' cambia el contenido sin mover
-                      nada de lugar. Si termina en offline, la caja se va una sola vez. */}
-                  {streamStatus !== 'offline' && (
-                    <div className="rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-lqc-accent/15">
-                      <div className="flex items-center gap-2.5 bg-gradient-to-r from-gray-900/60 to-gray-800/40 px-5 py-4">
-                        <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" aria-hidden="true" />
-                        <div className="font-medium">Chat de Twitch</div>
-                      </div>
-                      <div className="h-64 sm:h-80">
-                        {streamStatus === 'online' ? (
-                          <iframe
-                            src={`https://www.twitch.tv/embed/${twitchChannel}/chat?parent=${window.location.hostname}&darkpopout`}
-                            height="100%"
-                            width="100%"
-                            className="border-0"
-                            title="Twitch Chat"
-                          />
-                        ) : (
-                          <div
-                            className="h-full animate-pulse bg-gradient-to-b from-white/4 to-transparent"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  )}
                 </div>
 
-                {/* Sidebar sigue similar pero más limpio */}
-                <div className="space-y-10">
+                {/* El chat desaparece ENTERO en offline —marco y encabezado incluidos—, no solo
+                    el iframe: un cuadro rotulado «Chat de Twitch» con un panel vacío adentro es
+                    peor que no tener la caja, el mismo criterio con el que se fueron los embeds
+                    de Battlefy (ver el comentario más abajo).
+                    En 'cargando' sí se conserva el marco, con un esqueleto en lugar del iframe.
+                    Es a propósito: la mayoría de las visitas terminan en un estado u otro, y
+                    dejando la caja puesta la transición a 'online' cambia el contenido sin mover
+                    nada de lugar. Si termina en offline, la caja se va una sola vez. */}
+                {streamStatus !== 'offline' && (
+                  <div className="rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-lqc-accent/15 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+                    <div className="flex items-center gap-2.5 bg-gradient-to-r from-gray-900/60 to-gray-800/40 px-5 py-4">
+                      <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" aria-hidden="true" />
+                      <div className="font-medium">Chat de Twitch</div>
+                    </div>
+                    <div className="h-64 sm:h-80">
+                      {streamStatus === 'online' ? (
+                        <iframe
+                          src={`https://www.twitch.tv/embed/${twitchChannel}/chat?parent=${window.location.hostname}&darkpopout`}
+                          height="100%"
+                          width="100%"
+                          className="border-0"
+                          title="Twitch Chat"
+                        />
+                      ) : (
+                        <div
+                          className="h-full animate-pulse bg-gradient-to-b from-white/4 to-transparent"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Barra lateral. `flex-col` + el `grow` de adentro de HorarioTransmisiones: el
+                    panel crece hasta llenar y el botón queda abajo con su alto natural. El botón
+                    NO lleva `grow`: si lo llevara, se repartiría el sobrante y se estiraría.
+                    `gap-6` y no los 40 px de antes: es parte del margen de arriba.
+                    ENTRE 1024 Y 1279 (`lg:max-xl:`) es una grilla de dos columnas debajo del
+                    visor: el horario a la izquierda y el botón a la derecha, de hasta 22rem y
+                    anclado abajo (`items-end`), en línea con el pie del panel. Apilado ahí, el
+                    botón medía 976 px de ancho y la sección 92 px más. */}
+                <div className="flex flex-col gap-6 lg:max-xl:grid lg:max-xl:grid-cols-[1fr_minmax(0,22rem)] lg:max-xl:items-end lg:max-xl:gap-10 xl:col-start-3 xl:row-start-1">
                   {/* Panel de horario y botón al canal, cada uno en su archivo desde el
                       2026-12-15 (src/components/transmision/). El horario sale de
                       src/lib/horarioTransmisiones.ts; el botón lee `streamStatus` para su texto

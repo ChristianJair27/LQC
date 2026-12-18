@@ -1,4 +1,4 @@
-import { Calendar } from 'lucide-react'
+import { Calendar, CalendarOff } from 'lucide-react'
 import { useHoraLocal } from '../../hooks/useHoraLocal'
 import {
   HORARIO_TRANSMISIONES,
@@ -29,7 +29,15 @@ const SEMANA = [
    un contenedor que no es interactivo—, y todo lo visual —la tira de la semana, las filas con sus cajitas— va `aria-hidden`: leído elemento por
    elemento sería «L, M, M, HOY…». Lo único que queda expuesto aparte es la línea de la próxima
    transmisión, que es información que cambia.
-   Con el arreglo vacío no hay tira ni filas ni «próxima»: un estado neutro, sin promesas. */
+   Con el arreglo vacío no hay tira ni filas ni «próxima»: un estado neutro, sin promesas.
+
+   ALTO (2026-12-18): desde `xl` Home lo pone en una barra lateral estirada al alto del visor.
+   La raíz y el panel llevan `grow` —solo `flex-grow`, con la base en `auto`; no `flex-1`, que
+   también cambia la base y no hace falta— y lo que sobra se reparte ADENTRO del panel: la
+   línea de la próxima transmisión se ancla abajo (`mt-auto`) y el estado vacío se centra.
+   Debajo de `xl` (laptop chica, tableta y teléfono) no hay alto extra y todo mide lo natural.
+   Los espacios verticales (`gap-5`, `p-5`, `mt-4`) son más chicos que antes porque la barra
+   tiene que caber en el alto del visor: ver el comentario de la grilla en Home.tsx. */
 export default function HorarioTransmisiones() {
   const ahora = useHoraLocal()
   const hoy = ahora?.dia ?? null
@@ -43,7 +51,7 @@ export default function HorarioTransmisiones() {
       .join('; ') + '. Hora de Querétaro.'
 
   return (
-    <div className="space-y-6">
+    <div className="flex grow flex-col gap-5">
       <div className="flex items-start gap-4">
         <Calendar className="mt-0.5 h-6 w-6 shrink-0 text-lqc-accent" aria-hidden="true" />
         <div>
@@ -59,17 +67,22 @@ export default function HorarioTransmisiones() {
       {/* Panel: franjas y filo de póster, como el resto de la sección. La hora en Inter con
           `tabular-nums`: el 0 de Orbitron lleva barra y a este tamaño se lee «Ø». */}
       <div
-        className="relative overflow-hidden rounded-2xl border border-lqc-accent/15 bg-black/30 p-6 backdrop-blur-sm"
+        className="relative flex grow flex-col overflow-hidden rounded-2xl border border-lqc-accent/15 bg-black/30 p-5 backdrop-blur-sm"
       >
         <div aria-hidden="true">
           <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,102,255,0.07)_22px,rgba(0,102,255,0.07)_24px)]" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent" />
         </div>
 
+        {/* Vacío: centrado en las dos direcciones, para que en la barra estirada no quede
+            una frase pegada arriba de un cajón vacío. El ícono es decorativo. */}
         {horario.length === 0 ? (
-          <p className="relative text-sm text-gray-300">Sin transmisiones programadas por ahora.</p>
+          <div className="relative flex grow flex-col items-center justify-center gap-3 py-2 text-center">
+            <CalendarOff className="h-6 w-6 text-lqc-accent/60" aria-hidden="true" />
+            <p className="text-sm text-gray-300">Sin transmisiones programadas por ahora.</p>
+          </div>
         ) : (
-          <div className="relative">
+          <div className="relative flex grow flex-col">
             <p className="sr-only">Horario de transmisiones: {textoPlano}</p>
             {/* LA SEMANA: los días con transmisión encendidos en cian; hoy con un anillo y la
                 micro-etiqueta «HOY» debajo (reserva su alto en todos los días, para que la tira
@@ -103,7 +116,7 @@ export default function HorarioTransmisiones() {
 
             {/* LAS FILAS: día y tipo a la izquierda; rango y duración a la derecha. La de hoy,
                 resaltada y con un puntito que late (`animate-pulse-slow`: solo opacidad). */}
-            <ul className="mt-5 space-y-2.5" aria-hidden="true">
+            <ul className="mt-4 space-y-2.5" aria-hidden="true">
               {horario.map((t) => {
                 const esHoy = t.dia === hoy
                 return (
@@ -140,27 +153,31 @@ export default function HorarioTransmisiones() {
               })}
             </ul>
 
-            {/* La próxima, en una línea y con la cuenta regresiva. Se recalcula cada minuto. */}
+            {/* La próxima, en una línea y con la cuenta regresiva. Se recalcula cada minuto.
+                `mt-auto` la ancla al pie del panel cuando la barra lo estira; el `pt-4` del
+                envoltorio es el mínimo entre las filas y la línea cuando no sobra nada. */}
             {proxima && (
-              <p className="mt-5 border-t border-white/10 pt-4 text-sm text-gray-300">
-                {proxima.enCurso ? (
-                  <>
-                    En horario ahora:{' '}
-                    <span className="font-medium tabular-nums text-white">
-                      {NOMBRE_DIA[proxima.transmision.dia]} hasta las {proxima.transmision.fin}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    Próxima transmisión:{' '}
-                    <span className="font-medium tabular-nums text-white">
-                      {NOMBRE_DIA[proxima.transmision.dia]} {proxima.transmision.inicio}
-                    </span>{' '}
-                    <span className="text-gray-500" aria-hidden="true">·</span>{' '}
-                    <span className="whitespace-nowrap tabular-nums text-lqc-accent">{textoFalta(proxima.faltan)}</span>
-                  </>
-                )}
-              </p>
+              <div className="mt-auto pt-4">
+                <p className="border-t border-white/10 pt-4 text-sm text-gray-300">
+                  {proxima.enCurso ? (
+                    <>
+                      En horario ahora:{' '}
+                      <span className="font-medium tabular-nums text-white">
+                        {NOMBRE_DIA[proxima.transmision.dia]} hasta las {proxima.transmision.fin}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Próxima transmisión:{' '}
+                      <span className="font-medium tabular-nums text-white">
+                        {NOMBRE_DIA[proxima.transmision.dia]} {proxima.transmision.inicio}
+                      </span>{' '}
+                      <span className="text-gray-500" aria-hidden="true">·</span>{' '}
+                      <span className="whitespace-nowrap tabular-nums text-lqc-accent">{textoFalta(proxima.faltan)}</span>
+                    </>
+                  )}
+                </p>
+              </div>
             )}
           </div>
         )}
