@@ -89,8 +89,11 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
   imprimirlo): responder las rutas esperadas y ABORTAR y contar el resto. Ojo: la portada ya
   hace `GET /functions/v1/twitch-status` por su cuenta; no confundirlo con algo nuevo.
 - El contador de felicitaciones ya NO usa el cliente (2026-12-18): `lib/aplausos.ts` hace
-  `fetch` directo con `Accept: application/vnd.pgrst.object+json`. Mockear la lectura como
-  OBJETO (`{"total":N}`) y «sin fila» como **406**; la RPC devuelve un escalar JSON (`N` o `null`).
+  `fetch` directo con `Accept: application/json`. Mockear la lectura como ARREGLO
+  (`[{"total":N}]`) y «sin fila» como **200 `[]`** (un objeto suelto o un 406 ahora dan `null`
+  y miden mal); la RPC devuelve un escalar JSON (`N` o `null`). Para contar errores de consola
+  en la portada, responder `twitch-status` en vez de abortarlo: abortado deja un ERR_FAILED
+  que no es del contador. (Playwright prueba primero la ruta registrada al último.)
 - Donde sí se use el cliente: `.maybeSingle()` de postgrest-js pide un ARREGLO (`[]` = sin
   fila, `[{...}]` = una), y postgrest-js 2.110 reintenta solo los GET (red caída, 503, 520)
   hasta 3 veces salvo `.retry(false)`.
