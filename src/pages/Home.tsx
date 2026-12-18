@@ -720,14 +720,30 @@ export default function Home() {
                     <p className="font-mono text-xs uppercase tracking-[0.3em] text-lqc-accent">
                       Carta de jugador
                     </p>
-                    <p className="mt-4 text-lg text-gray-200 leading-relaxed md:max-w-xl">
-                      Elige tu campeón, pon tu nick y descarga una carta con los colores del LQC
-                      para compartir en tus redes.
+                    {/* EL TEXTO (2026-12-17): un gancho y una línea de apoyo, que son el POR QUÉ; los
+                        pasos de abajo son el CÓMO. El gancho es un `<p>` y no un encabezado: es una frase
+                        de la sección que abre el `<h2>`, no una subsección. Va en Orbitron, la voz de
+                        póster, y crece por escalones (`lg`, `xl`) para caber en un renglón donde la
+                        columna da: a 768 px mide ~370 px, el alto de la tarjeta lo fija el mazo y un
+                        segundo renglón la estiraba un 15 %. El acento va SOLO en «tu main» y «presumirla»;
+                        «Tu nick» va en blanco porque también es el paso 02, y en cian se leían como el
+                        mismo dato repetido. El brillo es `text-shadow`: los tokens `--shadow-lqc*` son
+                        sombras de caja y no aplican a texto. */}
+                    <p className="mt-4 text-balance font-heading text-xl font-black leading-snug text-white lg:text-2xl xl:text-3xl">
+                      Que todos sepan quién es{' '}
+                      <span className="text-lqc-accent [text-shadow:0_0_18px_rgba(0,212,255,0.45)]">tu main</span>.
+                    </p>
+                    <p className="mt-3 text-pretty text-base text-gray-300 leading-relaxed md:max-w-xl">
+                      <span className="font-semibold text-white">Tu nick</span> y el arte de tu campeón, con
+                      el logo y los colores del LQC: una carta hecha para{' '}
+                      <span className="font-semibold text-lqc-accent">presumirla</span> en tus redes.
                     </p>
 
-                    {/* Los tres pasos, en SUSTANTIVOS: el texto de arriba ya dice qué hacer, y
-                        así esta lista no repite los verbos del párrafo. */}
-                    <ol className="mt-8 grid gap-3 sm:grid-cols-3">
+                    {/* Los tres pasos, en SUSTANTIVOS: son el CÓMO. El texto de arriba dice para qué
+                        sirve la carta, no cómo se hace; si se toca uno de los dos, que no vuelvan a decir
+                        lo mismo. Los márgenes se achican por debajo de `lg` para que el gancho no estire
+                        la tarjeta. */}
+                    <ol className="mt-6 grid gap-3 sm:grid-cols-3 lg:mt-8">
                       {['Tu campeón', 'Tu nick', 'Tu carta en PNG'].map((paso, i) => (
                         <li
                           key={paso}
@@ -746,7 +762,7 @@ export default function Home() {
 
                     <Link
                       to="/carta"
-                      className={`${INSCRIPCIONES_ABIERTAS ? CLASE_CTA_SECUNDARIO : CLASE_CTA_PRIMARIO} mt-8 w-full sm:w-auto`}
+                      className={`${INSCRIPCIONES_ABIERTAS ? CLASE_CTA_SECUNDARIO : CLASE_CTA_PRIMARIO} mt-6 w-full sm:w-auto lg:mt-8`}
                     >
                       <IdCard className="w-5 h-5 shrink-0" aria-hidden="true" />
                       Crear mi carta
