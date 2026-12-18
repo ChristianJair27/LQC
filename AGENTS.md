@@ -1026,7 +1026,15 @@ agente `contenido`): «Que todos sepan quién es tu main.» en Orbitron blanco c
 el acento, y debajo «El arte de tu favorito, tu nombre en grande y el logo del LQC, listos para
 presumir en tus redes.». El texto es el «por qué»; los pasos, el «cómo», y **no se repiten
 palabras** (la primera versión, «Tu nick y el arte de tu campeón…», calcaba los pasos 01 y 02). Sin
-chip: «en segundos» no se puede sostener. ⚠ Lo que hace la herramienta, para no prometer de
+chip: «en segundos» no se puede sostener. **Desde el 2026-12-18, más punch:** el kicker «Carta de
+jugador» es un chip HUD de 13 px (`.hud-chaflan-chico`, con rombo); la línea de apoyo va en una
+caja HUD (`.hud-chaflan-medio`, tinte cian, barra de acento) en Inter semibold blanca 16/17 px
+—en Orbitron se iba a tres renglones— con «tu nombre en grande» y «presumir» en cian; y los
+pasos son una secuencia en `<ol role="list">`: número en hexágono, ícono, título y una frase de
+qué se hace («Escríbelo; si quieres, suma equipo o frase.» / «Búscalo por nombre y elígelo de
+la lista.» / «Elige vertical u horizontal y descárgala.»), **en el orden del formulario de
+`/carta`: nick, campeón, PNG**. Alto de la tarjeta: 418 → 473 a 1440 (tope del dueño +15 %,
+~481); a 768 sube 366 → 494 porque los pasos van en lista vertical. ⚠ Lo que hace la herramienta, para no prometer de
 más en ningún texto: elige campeón y nick (opcional), un campo opcional «Equipo o frase»,
 formato vertical u horizontal, **solo descarga un PNG** (no comparte directo) y no pide cuenta.
 Trampas de canvas: ver
@@ -1094,6 +1102,17 @@ de la fila. El costo se midió con trazas intercaladas contra la base: mismas cu
 vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
 El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
 primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
+**Alineación con el visor (2026-12-18).** Desde `xl` (1280) visor, chat y barra lateral son
+hijos DIRECTOS de la grilla y van ubicados a mano: visor fila 1 (columnas 1-2), chat fila 2,
+barra fila 1 columna 3. La fila la fija el visor y no visor + chat, la barra es `flex-col`, el
+panel de horario crece (`grow`) y el botón queda anclado abajo con su alto natural: su borde
+inferior coincide con el de la tarjeta del visor (0 px medido en offline, cargando, en vivo y
+con el horario vacío, que centra su texto). **Margen: 15 px.** La barra natural mide 480 contra
+495 del visor; un renglón o padding nuevo en el panel o el botón, o una TERCERA fila en
+`HORARIO_TRANSMISIONES` (aviso junto al arreglo), deja el botón ~60 px abajo. Entre 1024 y 1279
+(`lg:max-xl:`) el visor va a todo el ancho y horario y botón en dos columnas debajo; debajo de
+`lg`, apilado en el orden del DOM. La sección es `pt-20 pb-12` (con el `pt-20` del campeón,
+`py-20` dejaba 160 px).
 **El chaflán es compartido desde el 2026-12-16:** cada regla `.boton-twitch*` del bloque «BOTÓN
 DE TWITCH» (index.css) lleva en la misma lista de selectores su alias genérico (`.hud-chaflan*`,
 `.boton-hud*`). Lo usan las cajas y el botón del bloque compacto de clasificación, las tres
