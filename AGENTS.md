@@ -246,7 +246,7 @@ export const INSCRIPCIONES_ABIERTAS: boolean = false
    build también pasa con 0 errores y 0 warnings, y el chunk de `/registro` vuelve de 16 kB
    a 43 kB.
 
-### Los cinco consumidores
+### Los seis consumidores
 
 Todo lo que el flag gobierna, y qué hace cada uno cuando está en `false`:
 
@@ -257,6 +257,7 @@ Todo lo que el flag gobierna, y qué hace cada uno cuando está en `false`:
 | `src/pages/Torneos.tsx` | El CTA «Registrarme» del split. El badge NO desaparece: pasa de verde con `animate-ping` a gris neutro con el texto «Inscripciones cerradas». |
 | `src/pages/Contacto.tsx` | La respuesta del FAQ «¿Cómo nos inscribimos?» — la primera, la que el acordeón abre por defecto — cambia por la de cierre. Las dos redacciones viven en `RESPUESTA_INSCRIPCION_ABIERTA` y `RESPUESTA_INSCRIPCION_CERRADA`, a nivel de módulo. |
 | `src/components/layout/Footer.tsx` | La columna del QR «Regístrate». El enlace «Registro» del bloque Recursos **se queda**. |
+| `src/components/BotonFelicitar.tsx` | Al revés que los demás: con `false` el botón de felicitar al campeón es PRIMARIO (relleno del equipo); con `true` pasa a secundario para no competirle al CTA de registro (ver [Felicitaciones al campeón](#felicitaciones-al-campeón-desde-el-2026-12-17)). |
 
 Lo que **no** se tocó y no hay que "arreglar": la ruta `/registro` en `App.tsx`, los 6
 ítems de `navItems` en `Header.tsx`, y los tres enlaces a
@@ -779,7 +780,8 @@ campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo.
 
 Un botón **«Felicitar a {equipo}»** con un contador global, en las dos caras del campeón:
 `BloqueCampeon` (portada, encima de «Ver el cuadro de playoffs») y `LineaCampeon` (`/torneos`,
-bajo el subcampeón).
+bajo el subcampeón). Es **un solo componente**, `BotonFelicitar` (`src/components/`), y
+aparece con la misma condición que ellos: solo con campeón confirmado.
 
 **Composición de la portada (2026-12-17, segunda pasada):** desde `lg`, TRES ZONAS —emblema |
 nombre y marcador | acciones—, con el botón de felicitar arriba y «Ver el cuadro de playoffs»
@@ -795,26 +797,27 @@ En `/torneos` solo se acotó el botón a `sm:max-w-80`: 247 → 268,2 px a 1440,
 **El botón es PRIMARIO:** relleno con degradado del color del campeón, chaflán HUD, hexágono
 blanco, barrido de luz y giro del ícono en hover (solo mouse) y en foco de teclado. El relleno
 sale de `rellenoDeAcento` (`lib/equipos.ts`): BAJA la luminosidad HSL del acento, conservando
-matiz y saturación, hasta que el blanco dé 4,5:1. Hace falta porque todos los acentos de la
+matiz y saturación, hasta que el blanco dé el mínimo pedido: 5,5:1 en la punta clara del
+degradado y 9:1 en la oscura (`CONTRASTE_RELLENO_CLARO/OSCURO`, BotonFelicitar.tsx). Hace falta porque todos los acentos de la
 tabla son claros a propósito (se leen sobre la tarjeta oscura) y sobre ellos el blanco no pasa
 de 2,4:1. Es general, no por equipo: 2 DOPE sale magenta; los cian, petróleo; los azules
-curados, el azul de Twitch; los poco saturados (Axolotl), acero. Contraste mínimo medido con
-10 equipos en las dos páginas: 5,75:1. Jerarquía: sin sombra de marca ni halo y nada se anima
-solo; mide como el de Twitch. ⚠ Si se reabren las inscripciones con campeón en pantalla, Twitch
-pasa a secundario y este botón relleno queda más llamativo que él (no compite con «Registrarme»
-del hero, igual que «Crear mi carta»).
+curados, el azul de Twitch; los poco saturados (Axolotl), acero. Contraste: ≥ 5,5:1 por
+construcción (peor de la tabla: Requiem, 5,50); el mínimo medido en píxeles con 10 equipos fue
+5,75:1. Jerarquía: sin sombra de marca ni halo y nada se anima solo; mide como el de Twitch.
+**Con `INSCRIPCIONES_ABIERTAS` en `true` pasa a SECUNDARIO**, como Twitch en ese estado: velo
+oscuro del equipo fundido a negro, cifra e ícono en `acentoLegible`, leyenda gris (contraste
+mínimo medido 7,38:1). Se verificó con una build temporal con el flag en `true`.
 
 **Estados de la cifra (mismo alto en todos; medido):**
 
 | Estado | Cifra | Leyenda | Nombre accesible |
 |---|---|---|---|
-| Total global en 0 | «SÉ EL PRIMERO» | «EN FELICITARLOS» | «Felicitar a {equipo} , sé el primero en felicitarlos» |
+| Total global en 0 | «SÉ EL PRIMERO» | «EN FELICITARLOS» | «Felicitar a {equipo}, sé el primero en felicitarlos» |
 | Cargando sin clics | «—» | «felicitaciones» | «Felicitar a {equipo}» |
 | Local sin clics | «—» | «tus felicitaciones» | «…, tus felicitaciones: 0» |
 | Con número | el número | «felicitación(es)» / «tus felicitaciones» | «…, N felicitaciones» |
 
-En modo local no se invita a «ser el primero»: no se sabe si alguien más felicitó. Es **un solo componente**, `BotonFelicitar` (`src/components/`), y
-aparece con la misma condición que ellos: solo con campeón confirmado.
+En modo local no se invita a «ser el primero»: no se sabe si alguien más felicitó.
 
 **La base (creada a mano en producción; no hay migración en el repo, no la toques desde acá):**
 - `public.aplausos_campeon (clave text pk, total bigint, actualizado_en)`, lectura pública por
@@ -848,8 +851,8 @@ envíos se reintentan en vano cada 30 s.
 que el chunk solo baja cuando hay campeón (medido: sin campeón, la portada carga lo mismo que
 antes). **No importes `lib/aplausos.ts` estático** desde nada que esté en esas dos páginas.
 Peso medido el 2026-12-17 (gzip): el chunk compartido de las dos páginas (`useBracketAtak`,
-donde vive Campeon.tsx) pasó de 7,26 a 9,51 kB (con los arreglos de la revisión) y a 10,08 kB con el
-rediseño del mismo día; el CSS de 25,39 a 25,91 kB y luego a 26,20; `aplausos` es un
+donde vive Campeon.tsx) pasó de 7,26 a 9,51 kB (con los arreglos de la revisión) y a 10,16 kB con el
+rediseño del mismo día; el CSS de 25,39 a 25,91 kB y luego a 26,30; `aplausos` es un
 chunk diferido de 0,57 kB, más el de Supabase ya existente.
 
 **Detalles que no se ven en el código a primera vista:**
@@ -870,18 +873,24 @@ chunk diferido de 0,57 kB, más el de Supabase ya existente.
 - La cifra va en una caja de alto fijo (`.aplauso-cifra`, `1em`), así que crecer no mueve
   nada (0 CLS). Su tamaño SE AJUSTA AL ANCHO: el botón es contenedor (`@container`) y la cifra
   toma `min(tope, (100cqi − hexágono) / ancho del texto en em)`, con anchos de Orbitron medidos;
-  solo se achica si no entra al tope (36 px). Con «999,999,999» sobran 2–4 px a cualquier ancho.
-  La leyenda va en un solo renglón con el mismo cálculo (en lo más angosto, «TUS
-  FELICITACIONES» baja a ~9 px en `/torneos` a 320: deuda).
+  solo se achica si no entra al tope (36 px desde 768; con la raíz de 14 px, 28 px por debajo
+  de 640 y 31,5 entre 640 y 767). Con «999,999,999» sobran 2–4 px a cualquier ancho. La
+  leyenda va en un solo renglón con el mismo cálculo (10,5–11 px en `/torneos` a 320).
+  ⚠ `container-type` le da al botón ancho intrínseco 0: necesita un ancho definido por el
+  padre. En `/torneos` la columna de texto se estira (`w-full … sm:w-auto`) y el botón va a
+  `w-full max-w-80`; antes medía lo que la línea del subcampeón (con «XO», 160 px y la
+  invitación a 8 px). Sin soporte de `cqi` hay un respaldo `@supports not (width: 1cqi)` con
+  tamaños fijos (en la práctica, Tailwind 4 ya exige navegadores que lo tienen).
   Desde mil millones, notación compacta (`es-MX`: «1234.6 M», «9007.2 B»); el nombre accesible
   lleva el número completo. **Formato `es-MX`: el separador de miles es la coma.**
   **Orbitron no tiene cifras tabulares**: `tabular-nums` no hace nada («111,111» mide 62 px y
   «888,888», 126). No mueve el layout (el número va solo y alineado a la izquierda), pero su
   ancho cambia con las cifras. Se dejó así por coherencia con el tablero de la final; si
   molesta, `font-mono` (JetBrains Mono) sí las tiene.
-- Accesibilidad: el nombre accesible empieza por el texto visible y sigue con el total en
-  `sr-only` («Felicitar a 2 DOPE , 12,345 felicitaciones»: el espacio antes de la coma lo pone
-  Chrome por el `sr-only`, que es un bloque). El contador **no** es región viva.
+- Accesibilidad: el nombre accesible va en `aria-label`, armado con el mismo texto del título
+  visible y el total («Felicitar a 2 DOPE, 12,345 felicitaciones»). Con un `sr-only`, aun dentro
+  del span del título, Chrome metía un espacio antes de la coma (lo trata como bloque). El
+  contador **no** es región viva.
 
 **Verificado el 2026-12-17** con Playwright, interceptando Supabase (ninguna escritura en
 producción): 25 clics/s durante 10 s → 150 aceptados, 5 llamadas separadas ≥ 2,16 s con
@@ -1011,8 +1020,9 @@ en `/carta`), los tres pasos en sustantivos y un botón cuya **jerarquía depend
 «Registrarme»), primario del canon con la convocatoria cerrada, cuando es la única acción de la
 portada. Desde el 2026-12-17 el texto es **gancho + apoyo** (texto elegido entre dos variantes del
 agente `contenido`): «Que todos sepan quién es tu main.» en Orbitron blanco con «tu main» en
-el acento, y debajo «Tu nick y el arte de tu campeón, con el logo y los colores del LQC: una
-carta hecha para presumirla en tus redes.». El texto es el «por qué»; los pasos, el «cómo». Sin
+el acento, y debajo «El arte de tu favorito, tu nombre en grande y el logo del LQC, listos para
+presumir en tus redes.». El texto es el «por qué»; los pasos, el «cómo», y **no se repiten
+palabras** (la primera versión, «Tu nick y el arte de tu campeón…», calcaba los pasos 01 y 02). Sin
 chip: «en segundos» no se puede sostener. ⚠ Lo que hace la herramienta, para no prometer de
 más en ningún texto: elige campeón y nick (opcional), un campo opcional «Equipo o frase»,
 formato vertical u horizontal, **solo descarga un PNG** (no comparte directo) y no pide cuenta.
