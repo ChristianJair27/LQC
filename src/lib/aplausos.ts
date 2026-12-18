@@ -24,10 +24,10 @@
    así se queda.
 
    CONTRATO de las dos funciones: NUNCA lanzan. Devuelven el total, o `null` ante cualquier
-   cosa que no sea un total válido: build sin credenciales o con una URL inválida, respuesta
-   que no sea 2xx (406 de la lectura cuando la clave no tiene fila, 4xx/5xx de PostgREST), red
-   caída, tiempo agotado, abortada, o un cuerpo raro. Quien llama no distingue los casos:
-   para el botón todos son «no sé el total».
+   cosa que no sea un total válido: build sin credenciales o con una URL inválida, clave sin
+   fila (la lectura recibe `[]`, la suma `null`), respuesta que no sea 2xx (4xx/5xx de
+   PostgREST), red caída, tiempo agotado, abortada, o un cuerpo raro. Quien llama no
+   distingue los casos: para el botón todos son «no sé el total».
 
    SIN REINTENTOS AUTOMÁTICOS: `fetch` no reintenta. Los reintentos son del motor
    (`useAplausos`, con su espera de 5, 10 y 30 s) y de la lectura de cada minuto. (Con el
@@ -92,22 +92,26 @@ function leerTotal(valor: unknown): number | null {
 
 /* El total de la fila `clave`. `senal` es la del sondeo (`useSondeoVisible`): si se aborta
    la consulta, sale `null` y el sondeo no escribe nada.
-   `Accept: application/vnd.pgrst.object+json` pide UNA fila como objeto: con la clave sin
-   fila PostgREST responde 406 (y con más de una, también), que cae en `null` como cualquier
-   respuesta que no sea 2xx. */
+   Pide un arreglo (`Accept: application/json`) y vale solo si trae EXACTAMENTE una fila
+   `[{ total }]`. La clave sin fila llega como `200 []` y da `null`: así no queda un 406 en
+   la consola del navegador una vez por minuto por visitante, que es lo que pasaba pidiendo
+   UNA fila como objeto (`application/vnd.pgrst.object+json`). Un objeto suelto, más de una
+   fila o cualquier otra forma también dan `null`. */
 export async function obtenerTotalAplausos(clave: string, senal?: AbortSignal): Promise<number | null> {
   if (!REST) return null
   const { senal: limite, soltar } = senalConLimite(senal)
   try {
     const res = await fetch(`${REST.base}/aplausos_campeon?select=total&clave=eq.${encodeURIComponent(clave)}`, {
       method: 'GET',
-      headers: cabeceras(REST.llave, { Accept: 'application/vnd.pgrst.object+json' }),
+      headers: cabeceras(REST.llave, { Accept: 'application/json' }),
       signal: limite
     })
     if (!res.ok || res.status === 204) return null
     const data: unknown = await res.json()
-    if (data === null || typeof data !== 'object' || Array.isArray(data)) return null
-    return leerTotal((data as { total?: unknown }).total)
+    if (!Array.isArray(data) || data.length !== 1) return null
+    const fila: unknown = data[0]
+    if (fila === null || typeof fila !== 'object' || Array.isArray(fila)) return null
+    return leerTotal((fila as { total?: unknown }).total)
   } catch {
     /* Sin console.*: el invariante de cero salida por consola vale para todo src/. */
     return null
