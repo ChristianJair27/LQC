@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ChevronRight, UserPlus, IdCard } from 'lucide-react'
+import { ChevronRight, UserPlus, IdCard, Swords, PencilLine, ImageDown } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import Reveal from '../components/Reveal'
 import Clasificacion from '../components/Clasificacion'
@@ -18,6 +18,11 @@ import HorarioTransmisiones from '../components/transmision/HorarioTransmisiones
 import BotonTwitch from '../components/transmision/BotonTwitch'
 /* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
+
+/* La silueta del hexágono de los números de los pasos de la carta: la de `HEXAGONO` de
+   Campeon.tsx, BotonTwitch.tsx y BotonFelicitar.tsx. Si una cambia, que cambien todas: es la
+   misma pieza del lenguaje del sitio. */
+const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%,6.7%_25%)]'
 
 /* Dominio que la IANA reserva para ejemplos y documentación (RFC 2606). Acá es el relleno
    de los patrocinadores cuyo sitio todavía no se consiguió. Hoy lo lleva 1 de los 9
@@ -747,53 +752,137 @@ export default function Home() {
 
                 <div className="relative grid items-center gap-10 p-8 md:grid-cols-[1fr_auto] md:gap-12 md:p-12">
                   <div className="min-w-0">
-                    <p className="font-mono text-xs uppercase tracking-[0.3em] text-lqc-accent">
-                      Carta de jugador
-                    </p>
-                    {/* EL TEXTO (2026-12-17): un gancho y una línea de apoyo, que son el POR QUÉ; los
-                        pasos de abajo son el CÓMO. El gancho es un `<p>` y no un encabezado: es una frase
-                        de la sección que abre el `<h2>`, no una subsección. Va en Orbitron, la voz de
+                    {/* EL RÓTULO (2026-12-18): una etiqueta HUD y no texto suelto —el dueño lo veía
+                        «diminuto»—. Chaflán chico de `.hud-chaflan` (index.css), anillo y relleno
+                        cian, rombo de acento y un filete que se apaga hacia la derecha. Medidas en
+                        PX: bajo 768 la raíz baja a 14 px y un `text-xs` mediría 10,5. El texto
+                        sigue siendo texto y sigue en mayúsculas por CSS, como antes: el lector
+                        recibe lo mismo que recibía. */}
+                    <div className="flex items-center gap-3">
+                      <p className="hud-chaflan hud-chaflan-chico relative inline-flex shrink-0 items-center gap-2 px-[12px] py-[7px] font-mono text-[13px] font-semibold uppercase leading-none tracking-[0.2em] text-lqc-accent">
+                        <span className="hud-chaflan-borde bg-lqc-accent/60" aria-hidden="true" />
+                        <span className="hud-chaflan-relleno bg-lqc-accent/10" aria-hidden="true" />
+                        <span className="relative size-[6px] shrink-0 rotate-45 bg-lqc-accent" aria-hidden="true" />
+                        <span className="relative">Carta de jugador</span>
+                      </p>
+                      <span
+                        className="h-px max-w-40 flex-1 bg-gradient-to-r from-lqc-accent/50 to-transparent"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    {/* EL TEXTO: un gancho y una línea de apoyo, que son el POR QUÉ; los pasos de
+                        abajo son el CÓMO. El gancho es un `<p>` y no un encabezado: es una frase de
+                        la sección que abre el `<h2>`, no una subsección. Va en Orbitron, la voz de
                         póster, y crece por escalones (`lg`, `xl`) para caber en un renglón donde la
-                        columna da: a 768 px mide ~370 px, el alto de la tarjeta lo fija el mazo y un
-                        segundo renglón la estiraba un 15 %. El apoyo habla del RESULTADO (arte, nombre,
-                        logo) sin repetir las palabras de los pasos: la primera versión decía «Tu nick y el
-                        arte de tu campeón» y el revisor la marcó por calcar los pasos 01 y 02. El acento
-                        va en «tu main» y «presumir»; «tu nombre en grande» va en blanco. El brillo es
-                        `text-shadow`: los tokens `--shadow-lqc*` son sombras de caja y no aplican a texto. */}
+                        columna da. El acento va solo en «tu main». El brillo es `text-shadow`: los
+                        tokens `--shadow-lqc*` son sombras de caja y no aplican a texto.
+                        LA LÍNEA DE APOYO VA EN UNA CAJA HUD (2026-12-18): el dueño la leía como
+                        «párrafo gris». Chaflán medio con anillo en degradado cian → azul, relleno
+                        tintado de cian que se apaga hacia la derecha y una barra de acento a la
+                        izquierda. Adentro, Inter semibold BLANCA a 16/17 px y no Orbitron: en
+                        Orbitron la frase se iba a tres renglones y estiraba la tarjeta; en Inter
+                        entra en dos desde `lg`. El acento va en «tu nombre en grande» y
+                        «presumir», las dos ideas de la frase (que se vea, que se comparta); el
+                        resto, en blanco. «Tu nombre en grande» no se parte (`whitespace-nowrap`):
+                        a 768 quedaba «tu nombre en / grande», con el acento cortado en dos. La
+                        frase habla del RESULTADO (arte, nombre, logo) y no repite los pasos: la
+                        primera versión decía «Tu nick y el arte de tu campeón» y el revisor la
+                        marcó por calcar los pasos 01 y 02. */}
                     <p className="mt-4 text-balance font-heading text-xl font-black leading-snug text-white lg:text-2xl xl:text-3xl">
                       Que todos sepan quién es{' '}
                       <span className="text-lqc-accent [text-shadow:0_0_18px_rgba(0,212,255,0.45)]">tu main</span>.
                     </p>
-                    <p className="mt-3 text-pretty text-base text-gray-300 leading-relaxed md:max-w-xl">
-                      El arte de tu favorito, <span className="font-semibold text-white">tu nombre en grande</span>{' '}
-                      y el logo del LQC, listos para{' '}
-                      <span className="font-semibold text-lqc-accent">presumir</span> en tus redes.
-                    </p>
+                    <div className="hud-chaflan hud-chaflan-medio relative mt-3 md:max-w-xl">
+                      <span
+                        className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/70 via-lqc-accent/25 to-lqc-500/50"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="hud-chaflan-relleno bg-gradient-to-r from-lqc-accent/[0.14] via-lqc-500/[0.07] to-black/20"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="absolute inset-y-[12px] left-0 w-[3px] bg-gradient-to-b from-lqc-accent to-lqc-500"
+                        aria-hidden="true"
+                      />
+                      <p className="relative py-[11px] pl-[20px] pr-[16px] text-pretty text-[16px] font-semibold leading-snug text-white md:text-[17px]">
+                        El arte de tu favorito, <span className="whitespace-nowrap text-lqc-accent">tu nombre en grande</span> y el
+                        logo del LQC, listos para <span className="text-lqc-accent">presumir</span> en tus redes.
+                      </p>
+                    </div>
 
-                    {/* Los tres pasos, en SUSTANTIVOS: son el CÓMO. El texto de arriba dice para qué
-                        sirve la carta, no cómo se hace; si se toca uno de los dos, que no vuelvan a decir
-                        lo mismo. Los márgenes se achican por debajo de `lg` para que el gancho no estire
-                        la tarjeta. */}
-                    <ol className="mt-6 grid gap-3 sm:grid-cols-3 lg:mt-8">
-                      {['Tu campeón', 'Tu nick', 'Tu carta en PNG'].map((paso, i) => (
-                        <li
-                          key={paso}
-                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3"
-                        >
-                          <span
-                            className="font-heading text-lg font-black text-lqc-accent [filter:drop-shadow(0_0_8px_rgba(0,212,255,0.5))]"
-                            aria-hidden="true"
-                          >
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                          <span className="text-sm font-medium text-gray-100">{paso}</span>
+                    {/* LOS PASOS (2026-12-18): una SECUENCIA y no tres etiquetas. Cada uno lleva su
+                        número en un hexágono con el acento (la silueta de `HEXAGONO`, la del emblema
+                        del campeón y el botón de Twitch), un icono, el título y una frase de qué se
+                        hace ahí, verificada contra /carta (Carta.tsx). Iconos: `Swords` y no
+                        `Search` para el campeón —la lupa se leería como un buscador en la portada, y
+                        la frase ya dice «búscalo»—; `PencilLine` para el nick, que se escribe;
+                        `ImageDown` para el PNG, que es una imagen que te bajas (`Download` solo no
+                        dice «imagen»).
+                        DISPOSICIÓN: hasta `lg`, lista vertical con un filete que baja de un hexágono
+                        al siguiente; la columna de texto mide 220 px a 320 y 374 a 768, y en tres
+                        columnas de ~115 px ni el título «Tu carta en PNG» entraba en un renglón.
+                        Desde `lg` (columna de 574 a 702 px, pasos de 183 a 226), tres columnas con
+                        el filete y un chevrón en la fila del hexágono, que llevan el ojo al paso
+                        siguiente. A 768 la lista vertical estira la tarjeta (el alto ya no lo fija el
+                        mazo sino la columna, 408 px contra 280; el mazo queda centrado): es el precio
+                        de que cada paso diga qué se hace. Agrandar el mazo ahí no sirve: a lo ancho
+                        le quita columna al texto, que crece más; a lo alto, las cartas quedan flacas.
+                        EL ORDEN es el del formulario de /carta (nick, después campeón, después
+                        formato y descarga): con flechas entre pasos se lee como una secuencia, y
+                        tiene que ser la de la herramienta.
+                        Todo lo decorativo —números, iconos, filetes— va `aria-hidden`: la secuencia
+                        la da el orden del DOM (`role="list"` porque el `list-style: none` del reset
+                        le quita la semántica de lista en WebKit), y el título y su frase se leen
+                        juntos en su `<li>`.
+                        ⚠ ALTO: a 1440 la tarjeta mide ~473 px contra un tope de 481 (+15 % sobre
+                        418, el pedido del dueño). Un renglón o un margen más lo pasa.
+                        El texto de arriba dice para qué sirve la carta y esto cómo se hace: si se
+                        toca uno de los dos, que no vuelvan a decir lo mismo. */}
+                    <ol role="list" className="mt-5 grid gap-y-[14px] lg:mt-5 lg:grid-cols-3 lg:gap-x-3">
+                      {[
+                        { titulo: 'Tu nick', detalle: 'Escríbelo; si quieres, suma equipo o frase.', Icono: PencilLine },
+                        { titulo: 'Tu campeón', detalle: 'Búscalo por nombre y elígelo de la lista.', Icono: Swords },
+                        { titulo: 'Tu carta en PNG', detalle: 'Elige vertical u horizontal y descárgala.', Icono: ImageDown }
+                      ].map(({ titulo, detalle, Icono }, i, pasos) => (
+                        <li key={titulo} className="relative flex items-start gap-4 lg:flex-col lg:gap-2.5">
+                          <div className="flex shrink-0 items-center lg:w-full" aria-hidden="true">
+                            <span className="relative flex size-[36px] shrink-0 items-center justify-center [filter:drop-shadow(0_0_8px_rgba(0,212,255,0.35))]">
+                              <span className={`absolute inset-0 bg-gradient-to-b from-lqc-accent to-lqc-500 ${HEXAGONO}`} />
+                              <span className={`absolute inset-[1.5px] bg-gradient-to-b from-lqc-800 to-lqc-900 ${HEXAGONO}`} />
+                              <span className="relative font-heading text-[15px] font-black leading-none text-lqc-accent">
+                                {String(i + 1).padStart(2, '0')}
+                              </span>
+                            </span>
+                            {i < pasos.length - 1 && (
+                              <>
+                                <span className="ml-3 hidden h-px flex-1 bg-gradient-to-r from-lqc-accent/60 to-lqc-accent/15 lg:block" />
+                                <ChevronRight className="-ml-1 hidden size-4 shrink-0 text-lqc-accent/60 lg:block" />
+                              </>
+                            )}
+                          </div>
+                          {/* El filete vertical (hasta `lg`): del pie de este hexágono a 4 px del
+                              siguiente, a través del hueco de 14 px entre pasos. */}
+                          {i < pasos.length - 1 && (
+                            <span
+                              className="absolute left-[18px] top-[40px] -translate-x-1/2 -bottom-[10px] w-px bg-gradient-to-b from-lqc-accent/60 to-lqc-accent/10 lg:hidden"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <div className="min-w-0 pt-[1px] lg:pt-0">
+                            <p className="flex items-center gap-2 text-[15px] font-bold leading-tight text-white">
+                              <Icono className="size-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                              {titulo}
+                            </p>
+                            <p className="mt-1 text-balance text-[13px] leading-snug text-gray-300">{detalle}</p>
+                          </div>
                         </li>
                       ))}
                     </ol>
 
                     <Link
                       to="/carta"
-                      className={`${INSCRIPCIONES_ABIERTAS ? CLASE_CTA_SECUNDARIO : CLASE_CTA_PRIMARIO} mt-6 w-full sm:w-auto lg:mt-8`}
+                      className={`${INSCRIPCIONES_ABIERTAS ? CLASE_CTA_SECUNDARIO : CLASE_CTA_PRIMARIO} mt-6 w-full sm:w-auto lg:mt-7`}
                     >
                       <IdCard className="w-5 h-5 shrink-0" aria-hidden="true" />
                       Crear mi carta
