@@ -778,8 +778,42 @@ campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo.
 ### Felicitaciones al campeón (desde el 2026-12-17)
 
 Un botón **«Felicitar a {equipo}»** con un contador global, en las dos caras del campeón:
-`BloqueCampeon` (portada, antes de «Ver el cuadro de playoffs») y `LineaCampeon` (`/torneos`,
-bajo el subcampeón). Es **un solo componente**, `BotonFelicitar` (`src/components/`), y
+`BloqueCampeon` (portada, encima de «Ver el cuadro de playoffs») y `LineaCampeon` (`/torneos`,
+bajo el subcampeón).
+
+**Composición de la portada (2026-12-17, segunda pasada):** desde `lg`, TRES ZONAS —emblema |
+nombre y marcador | acciones—, con el botón de felicitar arriba y «Ver el cuadro de playoffs»
+(botón HUD secundario, `.boton-hud`, 44 px) abajo, del mismo ancho. A `md` las acciones bajan
+bajo el marcador y el emblema ocupa dos filas; en teléfono, todo apilado y centrado. Una sola
+grilla, sin nodos duplicados (`md:row-span-2` en el emblema; `md:col-start-2 lg:col-start-3
+lg:row-start-1` en las acciones). Se eligió con capturas contra (a) botón ancho con el enlace
+al lado —seguía cargado a la izquierda— y (b) panel vertical a la derecha —el bloque de color
+más grande de la portada, por encima de Twitch, y partía el marcador a 1024—. Alto del bloque:
+463,8 → 277 px a 1024 y 1440; 408,8 → 425,1 a 768; 511,4 → 527,7 a 375; 520,1 → 538,2 a 320.
+En `/torneos` solo se acotó el botón a `sm:max-w-80`: 247 → 268,2 px a 1440, 307,1 → 325,2 a 320.
+
+**El botón es PRIMARIO:** relleno con degradado del color del campeón, chaflán HUD, hexágono
+blanco, barrido de luz y giro del ícono en hover (solo mouse) y en foco de teclado. El relleno
+sale de `rellenoDeAcento` (`lib/equipos.ts`): BAJA la luminosidad HSL del acento, conservando
+matiz y saturación, hasta que el blanco dé 4,5:1. Hace falta porque todos los acentos de la
+tabla son claros a propósito (se leen sobre la tarjeta oscura) y sobre ellos el blanco no pasa
+de 2,4:1. Es general, no por equipo: 2 DOPE sale magenta; los cian, petróleo; los azules
+curados, el azul de Twitch; los poco saturados (Axolotl), acero. Contraste mínimo medido con
+10 equipos en las dos páginas: 5,75:1. Jerarquía: sin sombra de marca ni halo y nada se anima
+solo; mide como el de Twitch. ⚠ Si se reabren las inscripciones con campeón en pantalla, Twitch
+pasa a secundario y este botón relleno queda más llamativo que él (no compite con «Registrarme»
+del hero, igual que «Crear mi carta»).
+
+**Estados de la cifra (mismo alto en todos; medido):**
+
+| Estado | Cifra | Leyenda | Nombre accesible |
+|---|---|---|---|
+| Total global en 0 | «SÉ EL PRIMERO» | «EN FELICITARLOS» | «Felicitar a {equipo} , sé el primero en felicitarlos» |
+| Cargando sin clics | «—» | «felicitaciones» | «Felicitar a {equipo}» |
+| Local sin clics | «—» | «tus felicitaciones» | «…, tus felicitaciones: 0» |
+| Con número | el número | «felicitación(es)» / «tus felicitaciones» | «…, N felicitaciones» |
+
+En modo local no se invita a «ser el primero»: no se sabe si alguien más felicitó. Es **un solo componente**, `BotonFelicitar` (`src/components/`), y
 aparece con la misma condición que ellos: solo con campeón confirmado.
 
 **La base (creada a mano en producción; no hay migración en el repo, no la toques desde acá):**
@@ -807,14 +841,15 @@ envíos se reintentan en vano cada 30 s.
 |---|---|
 | `src/lib/aplausos.ts` | Transporte: `obtenerTotalAplausos(clave, señal)` y `sumarAplausos(clave, n)`. **Nunca lanzan**; todo fallo (sin cliente, error, red, 8 s de tiempo agotado, clave sin fila, cuerpo raro) es `null`. Sin los reintentos automáticos de postgrest-js (`.retry(false)`). Valida a mano el `bigint` (número o cadena de dígitos, recortado a `Number.MAX_SAFE_INTEGER`): el cliente es el `SupabaseClient` pelado. |
 | `src/hooks/useAplausos.ts` | El motor. Los clics van a un ref y se pinta **a lo sumo una vez por frame** (`requestAnimationFrame`); tope de **15 clics/s** por visitante (ventana corrida) y **500 pendientes**; envío por **lotes de ≤ 100 cada 2 s**, uno en vuelo a la vez (si quedan más de 100, el siguiente sale al volver el anterior); ante un fallo, lo enviado vuelve a pendientes y se reintenta a los **5, 10 y luego cada 30 s**, sin cartel y **solo con la pestaña visible**; al ocultarse la pestaña y al desmontar, un último intento (si al desmontar había un lote en vuelo y sale bien, lo que quedaba sale encadenado). Es entrega **«al menos una vez»**: un envío cortado a los 8 s que el servidor sí había sumado se reintenta y suma de nuevo; aceptado. Lectura al montar y cada **60 s con la pestaña visible** (`useSondeoVisible`). **El número nunca baja**: cada clic suma 1 en el acto y cada total del servidor lo empuja a `max(mostrado, base + pendientes + en vuelo)` —una LECTURA hecha con un lote en vuelo no cuenta ese lote, porque puede venir ya incluido—; si el servidor topó, el número se queda arriba hasta que el total real lo alcance. Modos: `cargando` → `global`, o `local` si la lectura falla o la clave no tiene fila (vuelve a `global` solo, con la primera lectura o respuesta buena). |
-| `src/components/BotonFelicitar.tsx` | La cara: `memo` aislado (los clics no re-renderizan la tarjeta), caja HUD (`.hud-chaflan` + `.boton-hud`) con el acento del equipo hecho legible (`acentoLegible` contra `fondoConVelo`, como el hover). Las reglas propias viven en `index.css`, «BOTÓN DE FELICITACIONES AL CAMPEÓN». |
+| `src/components/BotonFelicitar.tsx` | La cara: `memo` aislado (los clics no re-renderizan la tarjeta), caja HUD (`.hud-chaflan` + `.boton-hud`) con relleno de `rellenoDeAcento` y texto blanco (ver arriba). Las reglas propias viven en `index.css`, «BOTÓN DE FELICITACIONES AL CAMPEÓN». |
 
 **Carga diferida.** El cliente de Supabase es un chunk propio (~56 kB gzip) que la portada y
 `/torneos` no cargaban. `useAplausos` pide `lib/aplausos.ts` con `import()` al montarse, así
 que el chunk solo baja cuando hay campeón (medido: sin campeón, la portada carga lo mismo que
 antes). **No importes `lib/aplausos.ts` estático** desde nada que esté en esas dos páginas.
 Peso medido el 2026-12-17 (gzip): el chunk compartido de las dos páginas (`useBracketAtak`,
-donde vive Campeon.tsx) pasó de 7,26 a 9,51 kB (con los arreglos de la revisión); el CSS de 25,39 a 25,91 kB; `aplausos` es un
+donde vive Campeon.tsx) pasó de 7,26 a 9,51 kB (con los arreglos de la revisión) y a 10,08 kB con el
+rediseño del mismo día; el CSS de 25,39 a 25,91 kB y luego a 26,20; `aplausos` es un
 chunk diferido de 0,57 kB, más el de Supabase ya existente.
 
 **Detalles que no se ven en el código a primera vista:**
@@ -832,9 +867,12 @@ chunk diferido de 0,57 kB, más el de Supabase ya existente.
 - Partículas: **un juego fijo de 8**, reutilizadas en rueda, que alternan dos `@keyframes`
   idénticos de nombre distinto (`aplauso-sube-a` / `-b`) para reiniciarse sin crear nodos ni
   forzar un reflow. A lo sumo un disparo cada 80 ms; el conteo cuenta todos los clics.
-- El número va solo en su renglón y el botón tiene ancho fijo (`w-full`, `sm:w-80`): crecer
-  no mueve nada (0 CLS). Crece por escalones (`text-lg` → `text-xl` desde 360 px →
-  `text-2xl` desde `sm`) para que «999,999,999» entre a 320 px en el panel de `/torneos`.
+- La cifra va en una caja de alto fijo (`.aplauso-cifra`, `1em`), así que crecer no mueve
+  nada (0 CLS). Su tamaño SE AJUSTA AL ANCHO: el botón es contenedor (`@container`) y la cifra
+  toma `min(tope, (100cqi − hexágono) / ancho del texto en em)`, con anchos de Orbitron medidos;
+  solo se achica si no entra al tope (36 px). Con «999,999,999» sobran 2–4 px a cualquier ancho.
+  La leyenda va en un solo renglón con el mismo cálculo (en lo más angosto, «TUS
+  FELICITACIONES» baja a ~9 px en `/torneos` a 320: deuda).
   Desde mil millones, notación compacta (`es-MX`: «1234.6 M», «9007.2 B»); el nombre accesible
   lleva el número completo. **Formato `es-MX`: el separador de miles es la coma.**
   **Orbitron no tiene cifras tabulares**: `tabular-nums` no hace nada («111,111» mide 62 px y
@@ -853,8 +891,10 @@ servidor que devuelve menos → el número no baja y los clics siguientes suman;
 acto; Enter y Espacio mantenidas → sin doble conteo; táctil → sin zoom. Tras la revisión:
 lectura cruzada con un lote en vuelo → sin doble conteo; anillo de foco presente en hover;
 cambio de ruta con un lote en vuelo → no se pierde nada; oculta → sin reintentos. Spameando 5 s: 0
-tareas largas, 0 CLS, nodos DOM constantes y solo el botón se repinta. Alto del bloque del
-campeón: +113 px en la portada y +109 en `/torneos` a 1440; +97 y +94 a 375.
+tareas largas, 0 CLS, nodos DOM constantes y solo el botón se repinta. Tras el rediseño
+(misma fecha) se repitió el spam con el mismo resultado: 150 aceptados en 5 lotes ≥ 2,12 s, el
+número nunca bajó, 0 CLS, nodos constantes; Tab llega al botón y al enlace con anillo visible;
+el paso de 0 a 1 no cambia el alto del botón.
 
 ### Logos y color de cada equipo (desde el 2026-12-11)
 
@@ -969,7 +1009,14 @@ póster con un **mazo de cartas de muestra hecho en CSS** (sin arte de Riot: el 
 en `/carta`), los tres pasos en sustantivos y un botón cuya **jerarquía depende de
 `INSCRIPCIONES_ABIERTAS`**: secundario con la convocatoria abierta (la primaria es
 «Registrarme»), primario del canon con la convocatoria cerrada, cuando es la única acción de la
-portada. Trampas de canvas: ver
+portada. Desde el 2026-12-17 el texto es **gancho + apoyo** (texto elegido entre dos variantes del
+agente `contenido`): «Que todos sepan quién es tu main.» en Orbitron blanco con «tu main» en
+el acento, y debajo «Tu nick y el arte de tu campeón, con el logo y los colores del LQC: una
+carta hecha para presumirla en tus redes.». El texto es el «por qué»; los pasos, el «cómo». Sin
+chip: «en segundos» no se puede sostener. ⚠ Lo que hace la herramienta, para no prometer de
+más en ningún texto: elige campeón y nick (opcional), un campo opcional «Equipo o frase»,
+formato vertical u horizontal, **solo descarga un PNG** (no comparte directo) y no pide cuenta.
+Trampas de canvas: ver
 [Animación y movimiento](#animación-y-movimiento).
 
 ## Scroll y animaciones
