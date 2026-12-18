@@ -95,3 +95,12 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
   `dispatchEvent(new Event('visibilitychange'))`.
 - Tecla mantenida: `keyboard.down('Enter')` repetido llega con `repeat: true`.
 - Git Bash reescribe un argumento `/` a `C:/Program Files/Git/`: pasar nombres, no rutas.
+
+**Preview compartido (2026-12-17, carta de la portada):**
+- Si otro agente tiene un `vite preview` sirviendo `dist/`, `npm run build` le cambia lo que
+  sirve. Para el mío: `npx tsc -b` + `npx vite build --outDir <scratchpad>/dist --emptyOutDir`
+  y `npx vite preview --port <otro> --strictPort --outDir <scratchpad>/dist`. Mismo chequeo que
+  `npm run build`, sin pisar el `dist/` ajeno.
+- No hay `pngjs` en el repo: para leer píxeles de una captura, pasar el buffer en base64 a
+  `page.evaluate`, `Image` + canvas + `getImageData` (data URL, sin CORS). Un color computado
+  puede venir en `oklch(...)` (gris de Tailwind 4): pintarlo en un canvas de 1 px y leer el sRGB.

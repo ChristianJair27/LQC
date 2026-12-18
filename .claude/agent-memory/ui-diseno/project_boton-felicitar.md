@@ -1,6 +1,6 @@
 ---
 name: boton-felicitar
-description: Botón de felicitaciones al campeón (2026-12-17) — trampas del <button> base, capa propia para no repintar la tarjeta, foco que no enciende el hover, partículas por alternancia de @keyframes
+description: Botón de felicitaciones al campeón (2026-12-17) — trampas del <button> base, capa propia, foco que no enciende el hover, partículas por @keyframes alternos; rediseño con relleno del equipo (acentos claros → oscurecer en HSL), cifra que se ajusta con cqi sin CLS y bloque en tres zonas
 metadata:
   type: project
 ---
@@ -29,9 +29,27 @@ tarjeta con hover:
    vez de invalidarse. Con Tab (focus-visible) la tarjeta sí se enciende.
 4. **Reiniciar una animación por clic sin reflow:** dos `@keyframes` idénticos con nombre
    distinto (`-a` / `-b`) y alternar la clase. Nada de `void el.offsetWidth`.
-5. **«999,999,999» a 320 px** no entra en `text-2xl` (desborda 27 px) ni holgado en `text-xl`
-   dentro del panel de /torneos (columna de 127 px): escalones `text-lg` → `min-[360px]:text-xl`
-   → `sm:text-2xl`. Medir el número MÁS LARGO posible antes del formato compacto, no el de hoy.
+5. **«999,999,999» a 320 px** no entra en `text-2xl` dentro del panel de /torneos. Los escalones
+   de tamaño de entonces los reemplazó el ajuste por `cqi` del punto 7. Sigue valiendo: medir el
+   número MÁS LARGO posible antes del formato compacto, no el de hoy.
+
+**Rediseño del mismo día (relleno del equipo + bloque en tres zonas).** Lo no obvio:
+6. **Todos los acentos de la tabla son CLAROS** (L ≥ 0,39, hechos para leerse sobre la tarjeta):
+   el blanco encima no pasa de 2,4:1. Para un RELLENO con texto blanco, `rellenoDeAcento`
+   (lib/equipos.ts) BAJA la luminosidad HSL conservando la saturación: el rosa pastel de 2 DOPE
+   vuelve a magenta vivo y el metal a petróleo. Mezclar con negro los dejaba grises. Puntas a
+   9:1 y 5,5:1; medido en píxeles, peor 5,75:1 (CT&S, leyenda, /torneos 320).
+7. **Cifra que se ajusta al ancho sin CLS:** botón `@container` + `font-size: min(tope,
+   (100cqi − resta) / anchoEnEm)` con anchos de Orbitron 900 medidos (dígito 0,83 em, coma 0,25),
+   `vertical-align: top` (la esquina de inicio no se mueve) y caja de alto fijo `h-[1em]`. Lo que
+   cambia de forma (invitación del cero ↔ número) va en elementos con `key` distinta: aparecer/irse
+   no es layout shift; moverse sí. Texto que se achica → `line-height` fijo, o el botón baja 3 px.
+   `container-type` da tamaño intrínseco 0: el botón necesita un ancho definido (w-full).
+8. **Composición:** el panel vertical de felicitaciones (opción b) era el bloque de color más
+   grande de la portada, por encima del CTA de Twitch → descartado por jerarquía. Tres zonas con
+   grilla (`md:row-span-2` del emblema + `md:col-start-2 lg:col-start-3 lg:row-start-1` de las
+   acciones) reparten el ancho sin duplicar nodos. Eval en scratchpad, no en el repo.
+9. Al apretar desde el cero el número aún no existe: latido pendiente que da el ref al montar.
 
 **How to apply:** ante un botón nuevo dentro de `.campeon-tarjeta` (o cualquier tarjeta con
 `:focus-within`), revisar 1–3 antes de medir nada. Para spam/rendimiento: agrupar `Paint` por

@@ -25,4 +25,5 @@
 - [Bloque compacto HUD](project_bloque-compacto-hud.md) — `.hud-chaflan` genérico, Líder sin «1», tope +15 % de alto, escalones en filas parejas (cajasPorFila).
 - [Franja legal HUD](project_franja-legal-hud.md) — pastilla /admin gris con .boton-hud; una caja w-fit no se encoge al envolver: tope al texto.
 - [Final del bracket HUD](project_final-bracket-hud.md) — chaflán + cometa más claro que el anillo, `.hud-chaflan-recorte`, «L» de abajo desde md, acento solo en gráficos.
-- [Botón de felicitar](project_boton-felicitar.md) — `<button>` contra la base (padding fuera de capa ≤768), `will-change` para no repintar la tarjeta, foco sin hover con `:where(:has())`.
+- [Botón de felicitar](project_boton-felicitar.md) — base del `<button>`, `will-change`, foco sin hover; relleno con `rellenoDeAcento`, cifra con `cqi`, tres zonas.
+- [Gancho de la carta](project_gancho-carta.md) — kicker + gancho Orbitron mixto + apoyo gris; acento en ≤2 palabras; a 768 el mazo fija el alto.
