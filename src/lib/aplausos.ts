@@ -1,13 +1,16 @@
-import { obtenerSupabase } from './supabase'
-
 /* CONTADOR DE FELICITACIONES AL CAMPEÓN: el transporte (2026-12-17). Sin React: el estado,
    los lotes y los reintentos viven en `useAplausos` (src/hooks/useAplausos.ts).
 
-   SE CARGA DIFERIDO. Este módulo importa el cliente de Supabase, que es un chunk propio
-   (~56 kB gzip) que la portada no carga: hasta hoy solo lo usaban /registro, /galeria y
-   /admin. `useAplausos` lo pide con `import()` cuando el botón se monta —o sea, solo cuando
-   hay campeón—, así la carga inicial de la portada no crece. No importarlo estático desde
-   nada que esté en la portada o en /torneos.
+   SIN EL CLIENTE DE SUPABASE (desde el 2026-12-18). Son dos `fetch` directos al REST de la
+   base (PostgREST), con la MISMA URL y la MISMA llave pública que lee `obtenerSupabase`
+   (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, ver lib/supabase.ts). Antes este módulo
+   importaba el cliente, un chunk de ~56 kB gzip, y como siempre hay campeón lo bajaba cada
+   visitante de la portada y de /torneos solo para leer un número. NO volver a importar
+   `./supabase` acá: el chunk vuelve a la portada. `useAplausos` sigue pidiendo este módulo
+   con `import()` al montar el botón; ahora pesa menos de 1 kB.
+   La llave es la pública (anon), la misma que ya va en el bundle: RLS es quien la contiene.
+   Va SIEMPRE la anon, nunca la sesión de /admin aunque haya una abierta en el navegador: un
+   clic no lleva identidad.
 
    LA BASE (creada a mano en producción, sin migración en el repo; ver AGENTS.md):
    · `public.aplausos_campeon (clave text pk, total bigint, actualizado_en)`, lectura pública
@@ -21,18 +24,36 @@ import { obtenerSupabase } from './supabase'
    así se queda.
 
    CONTRATO de las dos funciones: NUNCA lanzan. Devuelven el total, o `null` ante cualquier
-   cosa que no sea un total válido: sin cliente (build sin credenciales), error de PostgREST,
-   red caída, tiempo agotado, clave sin fila o un cuerpo raro. Quien llama no distingue los
-   casos: para el botón todos son «no sé el total».
+   cosa que no sea un total válido: build sin credenciales o con una URL inválida, respuesta
+   que no sea 2xx (406 de la lectura cuando la clave no tiene fila, 4xx/5xx de PostgREST), red
+   caída, tiempo agotado, abortada, o un cuerpo raro. Quien llama no distingue los casos:
+   para el botón todos son «no sé el total».
 
-   TIPOS: el cliente es el `SupabaseClient` pelado (ver la DEUDA de Registro.tsx), así que
-   `.rpc()` y `.from()` aceptan cualquier nombre y devuelven `any`. La única red es
-   `leerTotal`, que valida a mano lo que llegó.
+   SIN REINTENTOS AUTOMÁTICOS: `fetch` no reintenta. Los reintentos son del motor
+   (`useAplausos`, con su espera de 5, 10 y 30 s) y de la lectura de cada minuto. (Con el
+   cliente había que apagar los de postgrest-js con `.retry(false)`.) */
 
-   SIN LOS REINTENTOS DE LA LIBRERÍA (`.retry(false)`). postgrest-js reintenta solo los GET
-   ante una red caída o un 503/520, hasta tres veces (1, 2 y 4 s). Acá los reintentos son
-   del motor (`useAplausos`, con su espera de 5, 10 y 30 s) y de la lectura de cada minuto:
-   con los de la librería encima, una caída serían cuatro peticiones por consulta. */
+/* El REST de la base, o `null` si el build salió sin credenciales o con una URL que no es
+   http(s) válida: lo mismo que hace que `obtenerSupabase` devuelva `null` (un host pegado sin
+   `https://`, una URL con espacios, una cadena en blanco). Se calcula una vez. */
+const REST: { base: string; llave: string } | null = (() => {
+  const url = import.meta.env.VITE_SUPABASE_URL
+  const llave = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (!url || !llave || !llave.trim()) return null
+  try {
+    const u = new URL(url.trim())
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
+    return { base: u.origin + u.pathname.replace(/\/+$/, '') + '/rest/v1', llave: llave.trim() }
+  } catch {
+    return null
+  }
+})()
+
+/* Las cabeceras que PostgREST pide detrás del gateway de Supabase: `apikey` y el Bearer con
+   la misma llave pública. */
+function cabeceras(llave: string, extra: Record<string, string>): Record<string, string> {
+  return { apikey: llave, Authorization: `Bearer ${llave}`, ...extra }
+}
 
 /* Lo más que puede tardar una consulta. Sin esto, una llamada colgada dejaría al botón con
    un envío «en vuelo» para siempre, y como va UNO a la vez, no saldría ninguno más. */
@@ -70,20 +91,22 @@ function leerTotal(valor: unknown): number | null {
 }
 
 /* El total de la fila `clave`. `senal` es la del sondeo (`useSondeoVisible`): si se aborta
-   la consulta, sale `null` y el sondeo no escribe nada. */
+   la consulta, sale `null` y el sondeo no escribe nada.
+   `Accept: application/vnd.pgrst.object+json` pide UNA fila como objeto: con la clave sin
+   fila PostgREST responde 406 (y con más de una, también), que cae en `null` como cualquier
+   respuesta que no sea 2xx. */
 export async function obtenerTotalAplausos(clave: string, senal?: AbortSignal): Promise<number | null> {
-  const supabase = obtenerSupabase()
-  if (!supabase) return null
+  if (!REST) return null
   const { senal: limite, soltar } = senalConLimite(senal)
   try {
-    const { data, error } = await supabase
-      .from('aplausos_campeon')
-      .select('total')
-      .eq('clave', clave)
-      .abortSignal(limite)
-      .retry(false)
-      .maybeSingle()
-    if (error || data === null || typeof data !== 'object') return null
+    const res = await fetch(`${REST.base}/aplausos_campeon?select=total&clave=eq.${encodeURIComponent(clave)}`, {
+      method: 'GET',
+      headers: cabeceras(REST.llave, { Accept: 'application/vnd.pgrst.object+json' }),
+      signal: limite
+    })
+    if (!res.ok || res.status === 204) return null
+    const data: unknown = await res.json()
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) return null
     return leerTotal((data as { total?: unknown }).total)
   } catch {
     /* Sin console.*: el invariante de cero salida por consola vale para todo src/. */
@@ -95,15 +118,20 @@ export async function obtenerTotalAplausos(clave: string, senal?: AbortSignal): 
 
 /* Suma `n` felicitaciones (1–100) a la fila `clave` y devuelve el total que quedó. Que el
    servidor haya topado no se nota acá: devuelve el total de todos modos, más chico de lo
-   esperado, y `useAplausos` se encarga de que el número en pantalla no baje. */
+   esperado, y `useAplausos` se encarga de que el número en pantalla no baje. Con la clave sin
+   fila la función devuelve `null` en JSON, que `leerTotal` rechaza. */
 export async function sumarAplausos(clave: string, n: number): Promise<number | null> {
-  const supabase = obtenerSupabase()
-  if (!supabase) return null
+  if (!REST) return null
   const { senal, soltar } = senalConLimite()
   try {
-    const { data, error } = await supabase.rpc('sumar_aplausos', { p_clave: clave, p_n: n }).abortSignal(senal).retry(false)
-    if (error) return null
-    return leerTotal(data)
+    const res = await fetch(`${REST.base}/rpc/sumar_aplausos`, {
+      method: 'POST',
+      headers: cabeceras(REST.llave, { 'Content-Type': 'application/json', Accept: 'application/json' }),
+      body: JSON.stringify({ p_clave: clave, p_n: n }),
+      signal: senal
+    })
+    if (!res.ok || res.status === 204) return null
+    return leerTotal(await res.json())
   } catch {
     return null
   } finally {
