@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { Trophy } from 'lucide-react'
+import { ChevronRight, Trophy } from 'lucide-react'
 import type { Campeonato } from '../lib/bracket'
 import { marcadorDelCampeon } from '../lib/bracket'
 import { acentoLegible, datosDeEquipo, esAcentoPorDefecto, fondoConVelo, iniciales } from '../lib/equipos'
@@ -156,13 +156,16 @@ export function EmblemaEquipo({
   )
 }
 
-/* Clase del enlace al cuadro: secundario, no CTA. Es un <a>, así que lleva `text-gray-200`
-   para pisar el `a { color: #66a3ff }` de la base, `after:hidden` para la barra de `a::after`
-   (en una pastilla queda colgando) y el anillo de foco, que la base solo da a <button>. */
+/* Clase del enlace al cuadro: secundario, no CTA. Desde el 2026-12-17 es un botón HUD
+   secundario (`boton-hud` + `hud-chaflan`, index.css; las capas van en el JSX), el mismo de
+   «Ver clasificación completa» (Clasificacion.tsx), a lo ancho de la zona de acciones y debajo
+   del botón de felicitar, que tiene el mismo chaflán. Es un <a>, así que lleva
+   `text-gray-100` para pisar el `a { color: #66a3ff }` de la base, `after:hidden` para la barra
+   de `a::after` y el anillo de foco, que la base solo da a <button>. `min-h-[44px]` en px: con
+   la raíz de 14 px del teléfono, `min-h-11` daría 38,5. */
 const CLASE_ENLACE_CUADRO =
-  'after:hidden group/enlace inline-flex items-center gap-2 rounded-xl border border-lqc-accent/30 ' +
-  'bg-black/40 px-5 py-2.5 text-sm font-medium text-gray-200 transition-colors duration-300 ' +
-  'hover:border-lqc-accent/60 hover:bg-lqc-900/60 hover:text-white ' +
+  'boton-hud hud-chaflan hud-chaflan-medio relative flex min-h-[44px] w-full items-center justify-center gap-2 ' +
+  'px-5 py-2.5 text-sm font-medium text-gray-100 [-webkit-tap-highlight-color:transparent] after:hidden ' +
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
@@ -585,10 +588,22 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
               </span>
             </span>
 
-            <div className="relative grid items-center gap-8 p-8 text-center md:grid-cols-[auto_1fr] md:gap-12 md:p-12 md:text-left">
+            {/* TRES ZONAS (2026-12-17): emblema | nombre y marcador | acciones. Hasta ese día
+                eran dos columnas y todo el texto, con el botón y el enlace, iba en la segunda:
+                a 1440 la mitad derecha de la tarjeta quedaba vacía. Se probó con capturas
+                (a) el botón ancho con el enlace al lado en una fila, (b) un panel vertical de
+                felicitaciones a la derecha y (c) esto. (a) seguía cargada a la izquierda y el
+                enlace, estirado al alto del botón, parecía una caja vacía; (b) llenaba el lado
+                pero el panel era el bloque de color más grande de la portada, por encima del
+                botón de Twitch, y apretaba el marcador a 1024. (c) reparte el ancho y deja al
+                botón del tamaño del de Twitch.
+                Con la grilla, sin duplicar nodos: en `md` el emblema ocupa dos filas y las
+                acciones bajan a la segunda fila de la columna del texto; desde `lg` suben a una
+                tercera columna de ancho fijo. En el teléfono, una columna centrada. */}
+            <div className="relative grid items-center gap-8 p-8 text-center md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-12 md:gap-y-8 md:p-12 md:text-left lg:grid-cols-[auto_minmax(0,1fr)_17.5rem] lg:gap-x-10">
               {/* Halo del equipo detrás del emblema. El emblema no se toca: el color va en un
                   envoltorio, como luz que le llega de atrás. */}
-              <div className="relative">
+              <div className="relative md:row-span-2 lg:row-span-1">
                 <div
                   aria-hidden="true"
                   className="absolute left-1/2 top-1/2 aspect-square h-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
@@ -647,22 +662,25 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                     {fraseFinal(campeonato)}
                   </p>
                 )}
+              </div>
 
-                {/* El botón de felicitaciones (BotonFelicitar.tsx) va antes del enlace: es la
-                    acción de la tarjeta, y el enlace sigue siendo la salida. Centrados en
-                    móvil como el resto de la columna; a la izquierda desde md. */}
-                <div className="mt-8 flex flex-col items-center gap-5 md:items-start">
-                  <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
-                  <Link to="/torneos" className={CLASE_ENLACE_CUADRO}>
-                    Ver el cuadro de playoffs
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform duration-300 group-hover/enlace:translate-x-1"
-                    >
-                      →
-                    </span>
-                  </Link>
-                </div>
+              {/* LAS ACCIONES, en su zona: el botón de felicitaciones (BotonFelicitar.tsx) es la
+                  acción de la tarjeta y va arriba; el enlace al cuadro es la salida y va abajo,
+                  como botón HUD SECUNDARIO del mismo ancho (relleno oscuro y solo el borde en
+                  color, el de «Ver clasificación completa» de Clasificacion.tsx). */}
+              <div className="flex min-w-0 flex-col gap-3 md:col-start-2 lg:col-start-3 lg:row-start-1">
+                <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
+                <Link to="/torneos" className={CLASE_ENLACE_CUADRO}>
+                  <span className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 to-lqc-500/50" aria-hidden="true">
+                    <span className="hud-chaflan-luz bg-lqc-accent" />
+                  </span>
+                  <span
+                    className="hud-chaflan-relleno bg-gradient-to-r from-lqc-800/60 via-lqc-900/60 to-black/40"
+                    aria-hidden="true"
+                  />
+                  <span className="relative">Ver el cuadro de playoffs</span>
+                  <ChevronRight className="boton-hud-flecha relative h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </div>
@@ -757,8 +775,10 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
               {marcador && ` · Final ${marcador}`}
             </p>
             {/* El mismo botón de la portada, con el mismo contador (`CLAVE_APLAUSOS`): una
-                felicitación cuenta igual desde las dos pantallas. */}
-            <div className="mt-4">
+                felicitación cuenta igual desde las dos pantallas. El botón llena el ancho que
+                le dan (es contenedor de su cifra); desde `sm` se le pone el tope de 20 rem
+                que tenía antes del rediseño, para que en escritorio no cruce todo el panel. */}
+            <div className="mt-4 sm:max-w-80">
               <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
             </div>
           </div>

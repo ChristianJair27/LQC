@@ -1185,7 +1185,8 @@
     animation: carta-brillo 2.4s ease-in-out 1;
   }
 
-  /* BARRIDO DE LUZ de un botón (2026-12-15; hoy solo el de Twitch, BotonTwitch.tsx). Una franja
+  /* BARRIDO DE LUZ de un botón (2026-12-15; el de Twitch, BotonTwitch.tsx, y desde el 2026-12-17
+     el de felicitar al campeón, BotonFelicitar.tsx). Una franja
      que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado.
      Solo `transform`. Dos piezas:
      · `.boton-barrido` va en el elemento que recibe el hover y el foco (el <a>). Ya NO recorta:
@@ -1389,7 +1390,9 @@
   }
 
   /* BOTÓN DE FELICITACIONES AL CAMPEÓN (2026-12-17, BotonFelicitar.tsx; el porqué de cada
-     pieza, allá). Usa la caja de `.hud-chaflan` y el hover de `.boton-hud`; esto agrega lo suyo.
+     pieza, allá). Usa la caja de `.hud-chaflan`, el hover de `.boton-hud` y, desde el rediseño
+     del mismo día (relleno del color del campeón), el barrido de `.boton-barrido`; esto agrega
+     lo suyo.
      · TOQUE: sin zoom por doble toque (`manipulation`), sin seleccionar texto ni el menú de
        la pulsación larga en iOS. El botón se spamea: todo eso estorbaría.
      · CAPA PROPIA (`will-change: transform`): sin ella, el `scale` de `:active` se pintaba
@@ -1460,10 +1463,55 @@
     animation: aplauso-sube-b 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 1;
   }
 
+  /* LA CIFRA SE AJUSTA AL ANCHO (rediseño del 2026-12-17). `1em` es el tamaño tope, el de su
+     caja `.aplauso-cifra` (alto fijo de `1em`). `100cqi` es el ancho de contenido del botón,
+     que es contenedor (`@container`); `--cifra-resta`, lo que ocupan el hexágono y el hueco;
+     `--cifra-em`, el ancho del texto en em (lo calcula el componente). Gana el menor: el número
+     de hoy va al tope y uno que no entra se achica, contra la esquina de arriba
+     (`vertical-align: top`), así su caja no cambia de lugar. `--cifra-tope` baja el tope de la
+     invitación del cero («Sé el primero»). */
   .aplauso-numero {
     display: inline-block;
-    align-self: flex-start;
+    vertical-align: top;
+    font-size: min(
+      calc(var(--cifra-tope, 1) * 1em),
+      calc((100cqi - var(--cifra-resta, 4.5rem)) / var(--cifra-em, 8.1))
+    );
     transform-origin: left center;
+  }
+
+  /* La invitación del cero va al medio de la caja de la cifra, no arriba: es más baja que el
+     número. Es otro elemento (ver el componente), así que no se corre nada al cambiar. */
+  .aplauso-invitacion {
+    vertical-align: middle;
+  }
+
+  /* La leyenda, en UN renglón siempre: si partiera en dos, el botón crecería al pasar de
+     «felicitaciones» a «tus felicitaciones» (medido: +17,6 px a 320). Se achica con el mismo
+     cálculo que la cifra: JetBrains Mono avanza 0,6 em por letra, más 0,15 em de `tracking`,
+     y `--leyenda-car` es el largo del texto. A 11 px salvo en lo más angosto. El alto de
+     renglón va FIJO (`1rem`, no relativo a la letra): achicada, la leyenda bajaba el alto del
+     botón hasta 3,5 px. */
+  .aplauso-leyenda {
+    white-space: nowrap;
+    letter-spacing: 0.15em;
+    line-height: 1rem;
+    font-size: min(11px, calc((100cqi - var(--cifra-resta, 4.5rem)) / (var(--leyenda-car, 14) * 0.76)));
+  }
+
+  /* El destello del icono gira y crece en hover (solo mouse) y en foco de teclado. */
+  .aplauso-icono {
+    transition: transform 0.3s ease;
+  }
+
+  .boton-aplausos:focus-visible .aplauso-icono {
+    transform: rotate(15deg) scale(1.12);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .boton-aplausos:hover .aplauso-icono {
+      transform: rotate(15deg) scale(1.12);
+    }
   }
 
   .aplauso-numero.aplauso-pulso-a {
@@ -2070,8 +2118,9 @@ iframe:hover {
     opacity: 0;
   }
 
-  /* Botón de felicitaciones: sin partículas ni latido —el número solo cambia— y sin achicarse
-     al apretar; el reposo, declarado. Ver «BOTÓN DE FELICITACIONES AL CAMPEÓN». */
+  /* Botón de felicitaciones: sin partículas ni latido —el número solo cambia—, sin giro del
+     icono y sin achicarse al apretar; el reposo, declarado. El barrido de luz ya queda afuera
+     (ver «BARRIDO DE LUZ»). Ver «BOTÓN DE FELICITACIONES AL CAMPEÓN». */
   .aplauso-particula {
     display: none;
   }
@@ -2081,7 +2130,8 @@ iframe:hover {
     animation: none;
   }
 
-  .boton-aplausos:active {
+  .boton-aplausos:active,
+  .aplauso-icono {
     transform: none;
   }
 }

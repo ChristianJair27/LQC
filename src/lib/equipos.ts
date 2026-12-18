@@ -218,6 +218,28 @@ export function acentoLegible(hex: string, fondo: string = FONDO_ACENTO, minimo:
   return '#ffffff'
 }
 
+/* EL ACENTO COMO RELLENO DE UN BOTÓN CON TEXTO BLANCO (2026-12-17, el de felicitar al campeón,
+   BotonFelicitar.tsx). Lo inverso de `acentoDesdeLogo`: BAJA la luminosidad HSL en pasos de
+   medio punto, conservando matiz y saturación, hasta que el blanco dé `minimo` sobre el color
+   ya redondeado a hex. Si ya lo da, sale igual.
+   Por qué no sirve el acento tal cual: todos los de la tabla son CLAROS a propósito (≥ 4,5:1
+   contra el fondo oscuro de la tarjeta, o sea luminancia ≥ 0,39), y sobre ellos el blanco no
+   pasa de 2,4:1. Y por qué bajando la luminosidad HSL y no mezclando con negro: un acento
+   aclarado hacia el pastel (el rosa de 2 DOPE, el metal) recupera su color vivo al bajar con la
+   saturación entera; mezclado con negro quedaba gris sucio. Un acento sin saturación (un gris)
+   sale gris: es su color. Un hex mal formado sale `lqc-700`, el azul del relleno de Twitch. */
+export function rellenoDeAcento(hex: string, minimo: number): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#003d99'
+  const blanco: Rgb = [255, 255, 255]
+  const rgb = hexARgb(hex)
+  const [h, s, l] = rgbAHsl(rgb)
+  for (let paso = 0; l - paso * 0.005 >= 0; paso++) {
+    const candidato = paso === 0 ? rgb : hslARgb(h, s, l - paso * 0.005)
+    if (contraste(candidato, blanco) >= minimo) return rgbAHex(candidato)
+  }
+  return '#000000'
+}
+
 export type DatosEquipo = {
   /* Ruta pública del logo (`/equipos/<slug>.webp`). Ausente si el equipo no tiene. */
   logo?: string
