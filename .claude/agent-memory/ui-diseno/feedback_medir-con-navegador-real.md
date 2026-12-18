@@ -88,9 +88,12 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
 - `ctx.route('**/*')` y filtrar por el host de `VITE_SUPABASE_URL` (leído del `.env` sin
   imprimirlo): responder las rutas esperadas y ABORTAR y contar el resto. Ojo: la portada ya
   hace `GET /functions/v1/twitch-status` por su cuenta; no confundirlo con algo nuevo.
-- `.maybeSingle()` de postgrest-js pide un ARREGLO (`[]` = sin fila, `[{...}]` = una): mockear así.
-- postgrest-js 2.110 reintenta solo los GET (red caída, 503, 520) hasta 3 veces: un mock de
-  «red caída» en una lectura ve 4 peticiones salvo `.retry(false)`.
+- El contador de felicitaciones ya NO usa el cliente (2026-12-18): `lib/aplausos.ts` hace
+  `fetch` directo con `Accept: application/vnd.pgrst.object+json`. Mockear la lectura como
+  OBJETO (`{"total":N}`) y «sin fila» como **406**; la RPC devuelve un escalar JSON (`N` o `null`).
+- Donde sí se use el cliente: `.maybeSingle()` de postgrest-js pide un ARREGLO (`[]` = sin
+  fila, `[{...}]` = una), y postgrest-js 2.110 reintenta solo los GET (red caída, 503, 520)
+  hasta 3 veces salvo `.retry(false)`.
 - Pestaña oculta: `Object.defineProperty(document,'visibilityState',{get:()=>'hidden'})` +
   `dispatchEvent(new Event('visibilitychange'))`.
 - Tecla mantenida: `keyboard.down('Enter')` repetido llega con `repeat: true`.
