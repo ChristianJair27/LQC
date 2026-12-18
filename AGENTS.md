@@ -842,18 +842,21 @@ envíos se reintentan en vano cada 30 s.
 
 | Archivo | Rol |
 |---|---|
-| `src/lib/aplausos.ts` | Transporte: `obtenerTotalAplausos(clave, señal)` y `sumarAplausos(clave, n)`. **Nunca lanzan**; todo fallo (sin cliente, error, red, 8 s de tiempo agotado, clave sin fila, cuerpo raro) es `null`. Sin los reintentos automáticos de postgrest-js (`.retry(false)`). Valida a mano el `bigint` (número o cadena de dígitos, recortado a `Number.MAX_SAFE_INTEGER`): el cliente es el `SupabaseClient` pelado. |
+| `src/lib/aplausos.ts` | Transporte: `obtenerTotalAplausos(clave, señal)` y `sumarAplausos(clave, n)`. **Desde el 2026-12-18, dos `fetch` directos al REST** (PostgREST), **sin el cliente de Supabase**, con la misma URL y la misma llave pública del build (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`): `GET /rest/v1/aplausos_campeon?select=total&clave=eq.{clave}` con `Accept: application/vnd.pgrst.object+json` (sin fila → 406 → `null`) y `POST /rest/v1/rpc/sumar_aplausos` con `{p_clave, p_n}`; cabeceras `apikey` y `Authorization: Bearer` con la llave anon, siempre la anon (nunca la sesión de `/admin`). **Nunca lanzan**; todo fallo (sin credenciales o URL inválida, respuesta no 2xx, red, 8 s de tiempo agotado, clave sin fila, cuerpo raro) es `null`. `fetch` no reintenta solo. Valida a mano el `bigint` (número o cadena de dígitos, recortado a `Number.MAX_SAFE_INTEGER`). |
 | `src/hooks/useAplausos.ts` | El motor. Los clics van a un ref y se pinta **a lo sumo una vez por frame** (`requestAnimationFrame`); tope de **15 clics/s** por visitante (ventana corrida) y **500 pendientes**; envío por **lotes de ≤ 100 cada 2 s**, uno en vuelo a la vez (si quedan más de 100, el siguiente sale al volver el anterior); ante un fallo, lo enviado vuelve a pendientes y se reintenta a los **5, 10 y luego cada 30 s**, sin cartel y **solo con la pestaña visible**; al ocultarse la pestaña y al desmontar, un último intento (si al desmontar había un lote en vuelo y sale bien, lo que quedaba sale encadenado). Es entrega **«al menos una vez»**: un envío cortado a los 8 s que el servidor sí había sumado se reintenta y suma de nuevo; aceptado. Lectura al montar y cada **60 s con la pestaña visible** (`useSondeoVisible`). **El número nunca baja**: cada clic suma 1 en el acto y cada total del servidor lo empuja a `max(mostrado, base + pendientes + en vuelo)` —una LECTURA hecha con un lote en vuelo no cuenta ese lote, porque puede venir ya incluido—; si el servidor topó, el número se queda arriba hasta que el total real lo alcance. Modos: `cargando` → `global`, o `local` si la lectura falla o la clave no tiene fila (vuelve a `global` solo, con la primera lectura o respuesta buena). |
 | `src/components/BotonFelicitar.tsx` | La cara: `memo` aislado (los clics no re-renderizan la tarjeta), caja HUD (`.hud-chaflan` + `.boton-hud`) con relleno de `rellenoDeAcento` y texto blanco (ver arriba). Las reglas propias viven en `index.css`, «BOTÓN DE FELICITACIONES AL CAMPEÓN». |
 
-**Carga diferida.** El cliente de Supabase es un chunk propio (~56 kB gzip) que la portada y
-`/torneos` no cargaban. `useAplausos` pide `lib/aplausos.ts` con `import()` al montarse, así
-que el chunk solo baja cuando hay campeón (medido: sin campeón, la portada carga lo mismo que
-antes). **No importes `lib/aplausos.ts` estático** desde nada que esté en esas dos páginas.
+**Sin el chunk de Supabase.** El cliente de Supabase es un chunk propio (55,86 kB gzip) que la
+portada y `/torneos` no cargan. Hasta el 2026-12-18 `aplausos.ts` lo importaba y, como siempre
+hay campeón, lo bajaba cada visitante solo para leer un número; desde entonces habla con el
+REST directo y **ninguna de las dos páginas lo descarga** (verificado con la lista de requests
+de Playwright). **No importes `./supabase` desde `lib/aplausos.ts`**: el chunk vuelve a las dos
+páginas. `useAplausos` sigue pidiendo `lib/aplausos.ts` con `import()` al montarse (0,98 kB
+gzip), así que sin campeón no baja nada.
 Peso medido el 2026-12-17 (gzip): el chunk compartido de las dos páginas (`useBracketAtak`,
 donde vive Campeon.tsx) pasó de 7,26 a 9,51 kB (con los arreglos de la revisión) y a 10,16 kB con el
-rediseño del mismo día; el CSS de 25,39 a 25,91 kB y luego a 26,30; `aplausos` es un
-chunk diferido de 0,57 kB, más el de Supabase ya existente.
+rediseño del mismo día, y a 10,09 kB al sacar el cliente de Supabase (2026-12-18); el CSS de
+25,39 a 25,91 kB y luego a 26,30; `aplausos` es un chunk diferido de 0,98 kB, sin nada más.
 
 **Detalles que no se ven en el código a primera vista:**
 - El `<button>` desarma la base de index.css (degradado, radio, borde, salto de 2 px con
@@ -1233,8 +1236,8 @@ src/
     horarioTransmisiones.ts HORARIO_TRANSMISIONES y su cálculo (duración, próxima, cuenta
                            regresiva); si el horario no está vigente, vaciar el arreglo
     supabase.ts            cliente de Supabase (perezoso; devuelve null sin credenciales)
-    aplausos.ts            lectura y suma del contador de felicitaciones (Supabase); se carga
-                           DIFERIDO con import(), nunca estático desde la portada o /torneos
+    aplausos.ts            lectura y suma del contador de felicitaciones: fetch directo al REST
+                           de Supabase, SIN el cliente; se carga DIFERIDO con import()
     atak.ts                API pública de ATAK.GG: valida un Riot ID y trae el torneo
                            con su clasificación; nunca lanza ni bloquea. También SLUG_TORNEO
                            y CLAVE_APLAUSOS, que cambian juntas con el split
