@@ -254,7 +254,7 @@ Todo lo que el flag gobierna, y qué hace cada uno cuando está en `false`:
 | --- | --- |
 | `src/pages/Registro.tsx` | Los campos del formulario, la casilla obligatoria de privacidad y el bloque de errores + botón «Registrarme». Aparece en su lugar un aviso de cierre bajo el título del hero. |
 | `src/pages/Home.tsx` | El CTA «Registrarme» del hero con su línea «Inscripciones abiertas», y la sección «¿Vas a competir?» entera, con su QR. |
-| `src/pages/Torneos.tsx` | El CTA «Registrarme» del split. El badge NO desaparece: pasa de verde con `animate-ping` a gris neutro con el texto «Inscripciones cerradas». |
+| `src/pages/Torneos.tsx` | El CTA «Registrarme» del split, y el botón «Ver en ATAK.GG» pasa de variante oscura a protagonista carmesí. La insignia NO desaparece: desde el 2026-12-18 es una pieza HUD que pasa de esmeralda con un punto que late (solo `opacity`) a acero (`slate`) con candado y el texto «Inscripciones cerradas». |
 | `src/pages/Contacto.tsx` | La respuesta del FAQ «¿Cómo nos inscribimos?» — la primera, la que el acordeón abre por defecto — cambia por la de cierre. Las dos redacciones viven en `RESPUESTA_INSCRIPCION_ABIERTA` y `RESPUESTA_INSCRIPCION_CERRADA`, a nivel de módulo. |
 | `src/components/layout/Footer.tsx` | La columna del QR «Regístrate». El enlace «Registro» del bloque Recursos **se queda**. |
 | `src/components/BotonFelicitar.tsx` | Al revés que los demás: con `false` el botón de felicitar al campeón es PRIMARIO (relleno del equipo); con `true` pasa a secundario para no competirle al CTA de registro (ver [Felicitaciones al campeón](#felicitaciones-al-campeón-desde-el-2026-12-17)). |
@@ -496,7 +496,7 @@ GET https://atakback.revolution505.com/api/public/v1/tournaments/<slug>
 
 Pública, sin credenciales. Slug del split actual: `lqc-2026` (`SLUG_TORNEO`, exportada
 desde `lib/atak.ts` junto a `BASE_ATAK` — es un dato de la API, no de React, y lo comparten
-los dos sondeos y el botón «Ver en ATAK» de `/torneos`). Según el backend
+los dos sondeos y el botón «Ver en ATAK.GG» de `/torneos`). Según el backend
 de ATAK hay **caché de 15 s del lado del servidor** — no es observable desde afuera: la
 respuesta trae `ETag` pero ni `Cache-Control` ni `Age`. Responde `{ ok:true, data:{ standings:[{position, team, wins, losses,
 points}], teamsRegistered, … } }` (`teamsMax` y el resto de los campos llegan, pero el
@@ -1339,6 +1339,28 @@ autocontenido con su markup y sus clases de Tailwind inline.
   cada texto, con el texto ocultado): el mínimo es «Registrarme», blanco sobre `green-700`,
   con **4,95:1**; los textos de color van de 8,1:1 a 13,7:1. El color nunca va solo: cada
   paso lleva número, icono y etiqueta.
+- **EXCEPCIÓN de paleta, solo en la tarjeta del split de `/torneos` (2026-12-18/19).**
+  - **Botón «Ver en ATAK.GG»: el carmesí de ATAK.GG, marca de un tercero.** La paleta se
+    midió en su sitio (`--td-red #e8323c`, `--td-red-hover #ff4b57`, `--td-red-deep
+    #8d1a22`, fondos `#121216` / `#0e0e11`, texto `#f5f5f6` / `#b6b6c0`); sus capturas de
+    referencia quedaron fuera del repo. Vive **solo en ese botón** (constantes `ATAK` y
+    `CORTE_ATAK` de `Torneos.tsx`): no lo copies a otra parte. El `#e8323c` puro **nunca va
+    bajo texto** —el blanco encima da 4,24:1; el propio ATAK no llega a AA—: va de filo,
+    borde y flecha, y el relleno bajo el texto es `#8d1a22 → #a51f28` (título 7,69:1 en
+    reposo y 4,98:1 en el pico del barrido de luz). **No es el rosa de errores** de
+    Registro: el tono es vecino (356° contra 346°–352° de `rose-*`), pero el relleno es
+    mucho más oscuro (luminosidad HSL 0,33–0,38 contra 0,56–0,82) y es una superficie grande
+    con filo plateado y la daga, no texto claro sobre negro. Con inscripciones abiertas usa
+    la variante oscura de ATAK (`#121216`, borde plateado → rojo) para no competirle a
+    «Registrarme»; con cerradas es el protagonista de la tarjeta. La daga es
+    `public/assets/logo-atak-recorte.webp` (recorte de 128 px, 5,2 KB); el original
+    `logo-atakkgg.png` (274 KB) no se toca.
+    **Deuda:** ese PNG de 274 KB lo sigue descargando `Header.tsx` en todas las páginas
+    (dos `<img>`, escritorio y menú móvil) y el muro de patrocinadores de Home (`lazy`);
+    pasarlos al recorte queda para otro cambio.
+  - **Insignia «Inscripciones abiertas»: la familia `emerald-300` del paso «Datos» de
+    `/registro`**, por pedido explícito: es adonde lleva el CTA de al lado. Cerradas va en
+    `slate` con candado.
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
@@ -1701,6 +1723,13 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
     «Otoño 2026»).
   - `children`: lo que va debajo de la descripción. Registro pasa ahí el aviso de cierre de
     inscripciones (y no pasa `descripcion` mientras estén cerradas).
+  - `descripcionFicha` (2026-12-18): la descripción en ficha HUD (`.hud-chaflan-medio`,
+    filetes laterales, Inter semibold blanca) en vez del párrafo gris, con las palabras
+    clave envueltas en `<Resalte>` (exportado del mismo archivo; por eso `descripcion`
+    acepta nodos). **Solo Torneos**: se probó en las siete páginas y en las descripciones
+    largas (Acerca, Contacto, Reglamento, Registro) se volvía un bloque que le peleaba al
+    título, y en las compactas (Carta, Registro) sumaba ~42 px a 375. Sirve para una frase
+    corta que nombra cosas.
   **Una página nueva usa `<HeroPagina>`**, no una copia del `<h1>` de Home ni el canon viejo
   (nota al final de esta viñeta). Las clases de las marcas «//» (`MARCA_HUD*`) viven en
   `src/components/marcaHud.ts`, compartidas con Home.
@@ -1996,6 +2025,9 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   **Segunda excepción (2026-12-16): «Ver clasificación completa»** del bloque compacto de la
   portada (`Clasificacion.tsx`), que es `.boton-hud`, con el mismo chaflán. Es secundario y no
   usa `CLASE_CTA_SECUNDARIO`.
+  **Tercera excepción (2026-12-19): «Ver en ATAK.GG»** de la tarjeta del split de `/torneos`,
+  con las clases de BotonTwitch (`.hud-chaflan-medio`, `.boton-hud`, `.boton-barrido`) y la
+  identidad de ATAK.GG (ver la excepción de paleta, arriba). Ya no usa `CLASE_CTA_SECUNDARIO`.
   La pastilla «Acceso administradores» del pie (2026-12-16) también es `.boton-hud`, pero no
   es un CTA: es discreta a propósito y no entra en este canon.
 - **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
