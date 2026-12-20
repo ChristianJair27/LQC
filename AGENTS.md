@@ -259,6 +259,19 @@ Todo lo que el flag gobierna, y qué hace cada uno cuando está en `false`:
 | `src/components/layout/Footer.tsx` | La columna del QR «Regístrate». El enlace «Registro» del bloque Recursos **se queda**. |
 | `src/components/BotonFelicitar.tsx` | Al revés que los demás: con `false` el botón de felicitar al campeón es PRIMARIO (relleno del equipo); con `true` pasa a secundario para no competirle al CTA de registro (ver [Felicitaciones al campeón](#felicitaciones-al-campeón-desde-el-2026-12-17)). |
 
+**⚠ Bug conocido que aparece al reabrir (diagnosticado el 2026-12-19, sin arreglar):** la
+columna del QR del pie tiene una pista fija de `7rem` (112 px, `Footer.tsx`, la grilla de
+`lg:grid-cols-[1fr_1fr_1fr_1fr_7rem]`), y su encabezado «Regístrate» con `CLASE_ENCABEZADO`
+(el reskin del 2026-12-06: bold, `tracking-[0.2em]` y barra `before:`) pide 148. Con
+`true`, todas las páginas desbordan en horizontal 14 px a 1024, 1280 y 1536 de ancho (baja
+a 0 en los ~28 px siguientes a cada salto de `container`), el texto se corta («REGÍSTRAT»)
+y la barra azul se aplasta a 0. Con `false` la columna no existe y no se ve. Fix propuesto,
+sin efecto con `false`: con la bandera en `true`, `lg:grid-cols-[1fr_1fr_1fr_1fr_9.5rem]
+lg:gap-x-4` (comprobado inyectando el CSS: 0 de desborde de 900 a 1550 en cinco páginas,
+la botonera de «Conectar» sigue en una fila). Un `overflow-x: clip` en `body` taparía el
+síntoma y dejaría el texto cortado. **Cualquier cambio de estilo en los encabezados del
+pie hay que verlo también con la bandera en `true`.**
+
 Lo que **no** se tocó y no hay que "arreglar": la ruta `/registro` en `App.tsx`, los 6
 ítems de `navItems` en `Header.tsx`, y los tres enlaces a
 `atakgg.revolution505.com/tournaments` — el alta en ATAK la dispara la base, no un link
@@ -1354,10 +1367,14 @@ autocontenido con su markup y sus clases de Tailwind inline.
     la variante oscura de ATAK (`#121216`, borde plateado → rojo) para no competirle a
     «Registrarme»; con cerradas es el protagonista de la tarjeta. La daga es
     `public/assets/logo-atak-recorte.webp` (recorte de 128 px, 5,2 KB); el original
-    `logo-atakkgg.png` (274 KB) no se toca.
-    **Deuda:** ese PNG de 274 KB lo sigue descargando `Header.tsx` en todas las páginas
-    (dos `<img>`, escritorio y menú móvil) y el muro de patrocinadores de Home (`lazy`);
-    pasarlos al recorte queda para otro cambio.
+    `logo-atakkgg.png` (274 KB) no se toca, y desde el 2026-12-19 ya no lo usa nadie: no lo
+    vuelvas a conectar.
+    El header (escritorio y menú móvil) y el muro de patrocinadores de Home usan desde el
+    2026-12-19 `public/assets/logo-atak-header.webp` (192×128, 4,2 KB), con el **mismo
+    encuadre 3:2** que el PNG: así la daga se ve del mismo tamaño sin tocar
+    `CLASE_LOGO_BOTON` (compartida con Revolution505) ni `LogoPatrocinador`. El recorte
+    cuadrado es solo para este botón: en las cajas `h-7 w-auto` pintaría la daga un 37 % más
+    grande. Ninguna página pide ya el PNG (−270 KB por página con caché vacía).
   - **Insignia «Inscripciones abiertas»: la familia `emerald-300` del paso «Datos» de
     `/registro`**, por pedido explícito: es adonde lleva el CTA de al lado. Cerradas va en
     `slate` con candado.
