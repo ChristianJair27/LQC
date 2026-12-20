@@ -40,6 +40,9 @@ entra hasta ~882. Con `largo` se queda en `sm:text-7xl` hasta lg (834 de 976). U
 más ancha que «Contacto» (293 px a 360 en escala normal) sin `largo`, o más que «Reglamento»
 con él, pide volver a medir en Chrome real.
 
+`descripcionFicha` (2026-12-18): la descripción en ficha HUD con `<Resalte>`; opcional y solo
+en Torneos, ver [[cabecera-torneos]]. `descripcion` es `ReactNode` desde entonces.
+
 `compacto`: `pt-12 pb-8 md:pt-16 md:pb-12` (normal: `pt-20 pb-12 md:py-28`), para no empujar
 la herramienta (Carta) o el formulario/aviso (Registro) fuera del primer pantallazo.
 

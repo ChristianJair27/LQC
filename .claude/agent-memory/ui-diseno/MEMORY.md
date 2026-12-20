@@ -27,4 +27,6 @@
 - [Final del bracket HUD](project_final-bracket-hud.md) — chaflán + cometa más claro que el anillo, `.hud-chaflan-recorte`, «L» de abajo desde md, acento solo en gráficos.
 - [Botón de felicitar](project_boton-felicitar.md) — base del `<button>`, `will-change`, foco sin hover; relleno con `rellenoDeAcento`, cifra con `cqi`, tres zonas.
 - [Tarjeta de la carta](project_gancho-carta.md) — chip HUD, caja de apoyo, pasos en hexágono; topes de alto; contraste medido sobre la tinta.
+- [Cabecera de /torneos](project_cabecera-torneos.md) — ficha de descripción opcional (`descripcionFicha`), insignia HUD 2 estados, FichaDato con sr-only.
+- [Botón de ATAK.GG](project_boton-atak.md) — excepción de paleta de tercero solo en ese botón; relleno tope #a51f28 por el barrido.
 - [Barra alineada al visor](project_barra-alineada-visor.md) — grilla con ubicación explícita desde xl, `grow`, holgura de 15 px; en lg, horario y botón en dos columnas.
