@@ -29,4 +29,5 @@
 - [Tarjeta de la carta](project_gancho-carta.md) — chip HUD, caja de apoyo, pasos en hexágono; topes de alto; contraste medido sobre la tinta.
 - [Cabecera de /torneos](project_cabecera-torneos.md) — ficha de descripción opcional (`descripcionFicha`), insignia HUD 2 estados, FichaDato con sr-only.
 - [Botón de ATAK.GG](project_boton-atak.md) — excepción de paleta de tercero solo en ese botón; relleno tope #a51f28 por el barrido.
+- [Logo de ATAK ligero](project_logo-atak-ligero.md) — WebP 3:2 192×128 en header y muro (no el recorte 1:1); a DPR 1 algo más blando, sin arreglo con afilado.
 - [Barra alineada al visor](project_barra-alineada-visor.md) — grilla con ubicación explícita desde xl, `grow`, holgura de 15 px; en lg, horario y botón en dos columnas.
