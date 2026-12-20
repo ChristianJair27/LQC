@@ -84,7 +84,7 @@ const ACENTO_ATAK =
 
 /* Los logos se normalizan por ALTURA y no por caja cuadrada, que es lo que hacía el botón
    original con su `w-7 h-7`. El de Revolution505 es casi cuadrado (755×796) y llenaba esa caja;
-   el de ATAK es APAISADO 3:2 (1264×843), así que dentro de una caja cuadrada `object-contain`
+   el de ATAK es APAISADO 3:2 (192×128), así que dentro de una caja cuadrada `object-contain`
    lo habría encajado a 28 de ancho por 18.7 de alto, dejándolo con aire arriba y abajo y
    visiblemente más chico que su vecino. Con alto fijo los dos miden 28 de alto y cada uno el
    ancho que le toca —27 y 42— que es como se ven parejos.
@@ -217,9 +217,11 @@ export default function Header() {
               className={`${CLASE_BOTON_EXTERNO} ${ACENTO_ATAK}`}
             >
               {/* El `alt` se conserva aunque el aria-label ya fije el nombre accesible: si el
-                  PNG no carga, es el texto que se pinta en su lugar. */}
+                  logo no carga, es el texto que se pinta en su lugar. */}
               <img
-                src="/assets/logo-atakkgg.png"
+                src="/assets/logo-atak-header.webp"
+                width={192}
+                height={128}
                 alt="ATAK.GG"
                 className={CLASE_LOGO_BOTON}
               />
@@ -321,7 +323,9 @@ export default function Header() {
                       3:2 y en la caja cuadrada `w-9 h-9` del original habría quedado con aire
                       arriba y abajo, más chico que el de Revolution505. */}
                   <img
-                    src="/assets/logo-atakkgg.png"
+                    src="/assets/logo-atak-header.webp"
+                    width={192}
+                    height={128}
                     alt="ATAK.GG"
                     className="h-9 w-auto object-contain"
                   />
