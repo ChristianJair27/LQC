@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award, Lock } from 'lucide-react'
+import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award, Lock, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
@@ -14,7 +14,7 @@ import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
-import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
+import { CLASE_CTA_PRIMARIO } from '../components/clasesCta'
 import { temporadasVerificadas } from '../lib/temporadas'
 import type { Temporada } from '../lib/temporadas'
 
@@ -82,6 +82,63 @@ const FECHAS_SPLIT = {
 const { inicio: INICIO, fin: FIN, anio: ANIO } = FECHAS_SPLIT
 const FECHAS_LARGA = `${INICIO.dia} de ${INICIO.mes} — ${FIN.dia} de ${FIN.mes} ${ANIO}`
 const FECHAS_CORTA = `${INICIO.dia} ${INICIO.mes.slice(0, 3)} — ${FIN.dia} ${FIN.mes.slice(0, 3)} ${ANIO}`
+
+/* BOTÓN DE ATAK.GG (2026-12-19). Lleva a la página del torneo en ATAK.GG y se viste con LA
+   IDENTIDAD DE ATAK, no con la de LQC: carmesí y granate con filo plateado (el de la daga), su
+   fondo casi negro y la daga de su logo. Es la única excepción de paleta de esta página y vive
+   SOLO acá (ver AGENTS.md, «Sistema de diseño»): el rojo es marca de un tercero.
+   PALETA, medida del sitio real (atakgg.revolution505.com; capturas locales, fuera del repo): rojo
+   `--td-red` #e8323c, granate `--td-red-deep` #8d1a22, tarjeta #121216, fondo #0a0a0c / #0e0e11,
+   texto #f5f5f6, secundario y plateado #b6b6c0 (y #e2e2e8 para el brillo del filo).
+   ⚠ El rojo puro NO va de fondo bajo texto: el blanco sobre #e8323c da 4,24:1 (el propio ATAK no
+   llega a 4,5). El relleno va de #8d1a22 a #a51f28 (blanco 9,1 → 7,4:1) y #e8323c queda para el
+   filo de abajo, el borde y la flecha. El hover NO aclara el relleno: enciende el borde, cruza el
+   barrido y corre la flecha, como el resto de los `.boton-hud`. El tope del relleno está en
+   #a51f28 y no más claro POR EL BARRIDO: la franja blanca al 22 % aclara el fondo al pasar, y con
+   el relleno hasta #b8232d el dominio caía a 4,48:1 en el pico. Medido en píxeles, en el pico de
+   la franja: título 4,98:1 y dominio (blanco) 4,89:1; en reposo, 7,7 y 7,5:1.
+   NO ES EL ROJO DE ERROR: el tono es vecino (356° contra 346° de `rose-500` y 352° de
+   `rose-300`), pero los errores de /registro son `rose-*` CLARO y ROSADO (luminosidad HSL 0,56 y
+   0,82 contra 0,33–0,38 de este relleno), en texto (`rose-300`) y bordes
+   finos (`rose-500/50`) sobre negro, y viven solo en esa página. Esto es un relleno grande y
+   OSCURO, con filo plateado y la daga al lado: se lee como la marca de un botón, no como un aviso.
+   CAJA: la pieza `.hud-chaflan` (index.css) del botón de Twitch, en la variante
+   `.hud-chaflan-medio` (cateto de 10 px en vez de 14), y la placa de la
+   daga con el corte de los botones de ATAK (abajo a la derecha). Las fuentes de ATAK (Barlow)
+   NO se cargan: Inter bold en mayúsculas con tracking hace de su botón, y mono el dominio.
+   JERARQUÍA, con la misma bandera que los otros CTA:
+   · ABIERTAS: «Registrarme» es el primario; este va en la variante secundaria de ATAK (su
+     tarjeta #121216, filo plateado → carmesí, textos claros) para no competirle.
+   · CERRADAS: es la única acción de la tarjeta y va con el relleno carmesí.
+   TAMAÑO: a 320 el botón mide 241 px y el dominio en mono de 12 px, 174; la flecha aparece
+   desde 360 (antes no entra junto al dominio, y en un teléfono no hay hover que la mueva).
+   Cerradas, desde `sm` tiene un ancho mínimo de 300 px: es el protagonista de la tarjeta.
+   `text-white` / colores explícitos en cada texto: la base `a { color }` de index.css los
+   pisaría. */
+const ATAK = INSCRIPCIONES_ABIERTAS
+  ? {
+      enlace: 'text-[#f5f5f6]',
+      borde: 'bg-gradient-to-br from-[#b6b6c0]/70 via-[#b6b6c0]/25 to-[#e8323c]/80',
+      luz: 'bg-[#e8323c]',
+      relleno: 'bg-gradient-to-r from-[#121216]/95 to-[#0e0e11]/95',
+      filo: 'from-[#e8323c]/0 via-[#e8323c]/60 to-[#e8323c]/0',
+      titulo: 'text-[#f5f5f6]',
+      dominio: 'text-[#b6b6c0]',
+      flecha: 'text-[#e8323c]'
+    }
+  : {
+      enlace: 'text-white sm:min-w-[300px]',
+      borde: 'bg-gradient-to-br from-[#e2e2e8] via-[#b6b6c0]/60 to-[#e8323c]',
+      luz: 'bg-[#f5f5f6]',
+      relleno: 'bg-gradient-to-r from-[#8d1a22] via-[#9a1c25] to-[#a51f28]',
+      filo: 'from-[#e8323c]/0 via-[#e8323c] to-[#ff4b57]',
+      titulo: 'text-white',
+      dominio: 'text-white',
+      flecha: 'text-white'
+    }
+
+/* El corte de los botones de ATAK: solo la esquina de abajo a la derecha. */
+const CORTE_ATAK = '[clip-path:polygon(0_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%)]'
 
 /* FICHA DE DATO de la tarjeta del split (2026-12-18): lectura de HUD en vez del chip gris.
    Caja `.hud-chaflan-medio` (index.css) con anillo cian → azul y relleno tintado, icono en el
@@ -301,12 +358,12 @@ export default function Torneos() {
               </div>
 
               {/* Apilados en móvil y en fila desde `sm`. `w-full sm:w-auto` para que apilados
-                  midan lo mismo: con el ancho por contenido, «Registrarme» y «Ver en ATAK»
+                  midan lo mismo: con el ancho por contenido, «Registrarme» y «Ver en ATAK.GG»
                   quedarían de anchos distintos, uno debajo del otro y centrados, que se lee
                   como un error de maquetación.
                   Con la convocatoria cerrada queda un solo botón y ese apareo deja de
                   importar, pero las clases NO se tocan: el `w-full sm:w-auto` que le queda a
-                  «Ver en ATAK» solo lo estira a lo ancho en móvil, que es como ya se veía, y
+                  «Ver en ATAK.GG» solo lo estira a lo ancho en móvil, que es como ya se veía, y
                   quitarlo obligaría a reponerlo al reabrir. */}
               <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4 md:mt-10">
                 {INSCRIPCIONES_ABIERTAS && (
@@ -318,17 +375,50 @@ export default function Torneos() {
                 )}
                 {/* El aria-label arranca con el texto visible EXACTO para no romper el control
                     por voz (WCAG 2.5.3, «Label in Name») y recién después avisa lo que el texto
-                    no dice. Misma fórmula que los enlaces externos del footer y del header. */}
+                    no dice. Misma fórmula que los enlaces externos del footer y del header.
+                    El botón lleva la identidad de ATAK.GG: ver «BOTÓN DE ATAK.GG», arriba. */}
                 <a
                   href={`https://atakgg.revolution505.com/tournaments/${SLUG_TORNEO}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Ver en ATAK (abre en pestaña nueva)"
-                  className={`${CLASE_CTA_SECUNDARIO} w-full sm:w-auto`}
+                  aria-label="Ver en ATAK.GG (abre en pestaña nueva)"
+                  className={`boton-hud boton-barrido hud-chaflan hud-chaflan-medio relative flex min-h-[56px] w-full items-center gap-[10px] py-[9px] pl-[11px] pr-[12px] text-left [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto sm:gap-3 sm:pl-[14px] sm:pr-[18px] ${ATAK.enlace}`}
                 >
-                  <Trophy className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  Ver en ATAK
-                  <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span className={`hud-chaflan-borde ${ATAK.borde}`} aria-hidden="true">
+                    <span className={`hud-chaflan-luz ${ATAK.luz}`} />
+                  </span>
+                  <span className={`hud-chaflan-relleno ${ATAK.relleno}`} aria-hidden="true">
+                    <span className="boton-barrido-luz" />
+                    <span className={`absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r ${ATAK.filo}`} />
+                  </span>
+                  {/* La daga en su placa: casi negra (el fondo de ATAK), filo plateado y el corte
+                      abajo a la derecha de los botones de ATAK. Decorativa: el nombre lo da el
+                      texto. Ancho y alto declarados para que no mueva nada al cargar. */}
+                  <span className="relative size-[34px] shrink-0 sm:size-[40px]" aria-hidden="true">
+                    <span className={`absolute inset-0 bg-gradient-to-br from-[#e2e2e8] to-[#b6b6c0]/50 ${CORTE_ATAK}`} />
+                    <span className={`absolute inset-px flex items-center justify-center bg-gradient-to-br from-[#121216] to-[#0a0a0c] ${CORTE_ATAK}`}>
+                      <img
+                        src="/assets/logo-atak-recorte.webp"
+                        alt=""
+                        width={128}
+                        height={128}
+                        decoding="async"
+                        className="size-[26px] object-contain sm:size-[30px]"
+                      />
+                    </span>
+                  </span>
+                  <span className="relative flex min-w-0 flex-1 flex-col">
+                    <span className={`text-[15px] font-bold uppercase leading-tight tracking-[0.08em] ${ATAK.titulo}`}>
+                      Ver en ATAK.GG
+                    </span>
+                    <span className={`mt-[3px] font-mono text-[12px] leading-tight ${ATAK.dominio}`}>
+                      atakgg.revolution505.com
+                    </span>
+                  </span>
+                  <ArrowRight
+                    className={`boton-hud-flecha relative hidden size-[18px] shrink-0 min-[360px]:block ${ATAK.flecha}`}
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
               </div>
