@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award, Lock, ArrowRight } from 'lucide-react'
+import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award, Lock, ArrowRight, ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
-import { SLUG_TORNEO } from '../lib/atak'
+import { URL_TORNEO_ATAK } from '../lib/atak'
 import Clasificacion from '../components/Clasificacion'
 import Emparejamientos from '../components/Emparejamientos'
 import BracketPlayoffs from '../components/BracketPlayoffs'
@@ -140,6 +140,43 @@ const ATAK = INSCRIPCIONES_ABIERTAS
 /* El corte de los botones de ATAK: solo la esquina de abajo a la derecha. */
 const CORTE_ATAK = '[clip-path:polygon(0_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%)]'
 
+/* «ATAK.GG» DE LA DESCRIPCIÓN DEL HERO (2026-12-19): enlace externo a la página del torneo, con
+   el MISMO href que el botón de la tarjeta (`URL_TORNEO_ATAK`, una sola constante en lib/atak.ts).
+   COLOR: el rojo de ATAK, pero en su tono de hover #ff4b57 y no en #e8323c, porque el texto va
+   sobre la ficha de la descripción (relleno azul tintado sobre el fondo de la página) y ahí,
+   medido en píxeles (el píxel de fondo más claro bajo las letras, de 320 a 1440), #e8323c da
+   3,9–4,3:1 y no llega. #ff4b57 da 5,0–5,5:1 con el fondo real y 4,5–5,1:1 con los halos de
+   `.lqc-lienzo::before` forzados a su pico: el margen es corto (a 768) y por eso no hay que
+   oscurecerlo ni bajarle el peso. Hover (solo con mouse: `pointer-fine:hover:`) #ff858d,
+   7,0:1 o más, y :active #ffc2c6, más claro aún: aclaran hacia el blanco, dentro de la familia.
+   El `!` del :active es para que le gane al hover, que por llevar media query sale después.
+   SIN DEPENDER DEL COLOR: subrayado fino (1 px, el rojo al 60 %) que en hover se vuelve de 2 px
+   y entero, más el icono de «abre en pestaña nueva».
+   ÁREA: `py-[3px]` en un enlace EN LÍNEA agranda la caja (y el área de toque y el anillo de
+   foco) sin mover el renglón: el padding vertical de un inline no cuenta en la altura de línea.
+   Así el rectángulo pasa de ~19 a ≥ 24 px de alto. `whitespace-nowrap` deja el icono pegado.
+   HERENCIAS DE LA BASE `a` (index.css) que se desarman: el color #66a3ff y el cian de `a:hover`
+   (las utilidades le ganan por capa), la barra de gradiente de `a::after` (`after:hidden`), el
+   peso 500 (`font-semibold`, el de la frase) y la `transition: all` (`transition-none`: en esta
+   página solo se animan transform y opacity; el cambio de color es instantáneo).
+   Foco: el anillo cian de los CTA, con `outline-hidden` (no `outline-none`, que en Tailwind 4
+   también apaga el contorno de alto contraste de Windows). El aria-label EMPIEZA con el texto
+   visible (WCAG 2.5.3), como el del botón. */
+function EnlaceAtak() {
+  return (
+    <a
+      href={URL_TORNEO_ATAK}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="ATAK.GG (abre en pestaña nueva)"
+      className="whitespace-nowrap rounded-[3px] py-[3px] font-semibold text-[#ff4b57] underline decoration-[#ff4b57]/60 decoration-1 underline-offset-[4px] transition-none [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black active:text-[#ffc2c6]! active:decoration-[#ffc2c6]! active:decoration-2! pointer-fine:hover:text-[#ff858d] pointer-fine:hover:decoration-[#ff858d] pointer-fine:hover:decoration-2"
+    >
+      ATAK.GG
+      <ExternalLink className="ml-[0.2em] inline-block size-[0.75em] align-[-0.04em]" strokeWidth={2.5} aria-hidden="true" />
+    </a>
+  )
+}
+
 /* FICHA DE DATO de la tarjeta del split (2026-12-18): lectura de HUD en vez del chip gris.
    Caja `.hud-chaflan-medio` (index.css) con anillo cian → azul y relleno tintado, icono en el
    hexágono de la marca y, al lado, etiqueta chica en mono + dato grande.
@@ -235,14 +272,15 @@ export default function Torneos() {
             La descripción (2026-12-18) va en ficha HUD y nombra las secciones de la página EN
             SU ORDEN, con las palabras de sus <h2> en el acento. ⚠ «Playoffs» vale mientras
             arriba esté el cuadro: cuando arranque el suizo del split siguiente, la primera
-            sección vuelve a ser «Emparejamientos» y esa palabra hay que cambiarla. */}
+            sección vuelve a ser «Emparejamientos» y esa palabra hay que cambiarla.
+            «ATAK.GG» (2026-12-19) es un enlace a la página del torneo: ver <EnlaceAtak>. */}
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Torneos"
           descripcion={
             <>
               <Resalte>Playoffs</Resalte>, <Resalte>clasificación</Resalte> y{' '}
-              <Resalte>resultados por serie</Resalte>, con datos de ATAK.GG.
+              <Resalte>resultados por serie</Resalte>, con datos de <EnlaceAtak />.
             </>
           }
           descripcionFicha
@@ -280,9 +318,25 @@ export default function Torneos() {
                     lleva el CTA de abajo. El punto late SOLO con `opacity` (`animate-pulse`, sin
                     escalar como hacía el `animate-ping` de antes) y con `prefers-reduced-motion`
                     queda quieto y entero (`motion-reduce:animate-none`, el reposo declarado).
-                  · CERRADAS: acero (`slate`), candado y nada que lata: no hay nada en curso que
-                    anunciar. Es el registro neutro, emparentado con el «Finalizado» del archivo,
-                    pero con tinte azulado para no leerse como un gris apagado.
+                  · CERRADAS (rojo de ESTADO desde el 2026-12-19; antes acero `slate`, que se leía
+                    como un dato más y no como «no disponible»): texto y candado `red-400`, borde
+                    `red-400` → `red-500` y relleno casi opaco (`red-950` al 75 % → al 90 %).
+                    Nada que lata: es un estado, no un aviso en curso.
+                    NO es el carmesí de ATAK (#e8323c / #8d1a22) del botón de abajo, que en
+                    cerradas es su protagonista relleno, ni el `rose-*` de los errores de
+                    /registro. Se separan por forma y luz, no por tono (los tres rondan el
+                    rojo): la insignia es CONTORNO fino y BRILLANTE con texto chico en mono; el
+                    botón es un RELLENO grande y OSCURO con filo plateado y la daga. Y el texto es
+                    `red-400` (saturado) y no `red-300`, que en pantalla es casi el `rose-300` de
+                    los errores. `red-*` ya existe en el sitio con el mismo sentido de estado (el
+                    punto «en vivo» del pie y la pastilla del visor de la transmisión). Ojo: la
+                    pastilla de ATAK del Header también usa `red-500`/`red-400`, pero como
+                    identidad de ATAK y acotada a su botón: es una coincidencia de clase, no
+                    el mismo rol; no se «unifican».
+                    Contraste del texto medido en píxeles sobre el relleno real (el píxel más
+                    claro, de 320 a 1440): 5,63:1 o más. El relleno es casi opaco a propósito:
+                    con `red-500` al 12 % arriba se transparentaba el decorado azul de la tarjeta
+                    y el texto bajaba a 4,22:1.
                   El texto va en caja normal en el JSX y lo pone en mayúsculas el `uppercase`, así
                   un lector de pantalla lee la frase y no deletrea. Icono y punto, `aria-hidden`.
                   ANCHO: mono de 12 px con tracking corto hasta `sm` (a 320 la tarjeta deja ~243 px
@@ -300,11 +354,11 @@ export default function Torneos() {
                   <span className="relative py-[9px] pl-[11px] pr-[12px]">Inscripciones abiertas</span>
                 </div>
               ) : (
-                <div className="hud-chaflan hud-chaflan-chico relative inline-flex items-stretch font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-slate-200 sm:text-[13px] sm:tracking-[0.16em] md:text-[14px]">
-                  <span className="hud-chaflan-borde bg-gradient-to-r from-slate-300/55 to-slate-400/30" aria-hidden="true" />
-                  <span className="hud-chaflan-relleno bg-gradient-to-b from-slate-700/50 to-slate-900/70" aria-hidden="true" />
-                  <span className="relative flex items-center border-r border-slate-300/25 px-[9px]" aria-hidden="true">
-                    <Lock className="size-[14px] text-slate-300" />
+                <div className="hud-chaflan hud-chaflan-chico relative inline-flex items-stretch font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-red-400 sm:text-[13px] sm:tracking-[0.16em] md:text-[14px]">
+                  <span className="hud-chaflan-borde bg-gradient-to-r from-red-400/85 to-red-500/50" aria-hidden="true" />
+                  <span className="hud-chaflan-relleno bg-gradient-to-b from-red-950/75 to-red-950/90" aria-hidden="true" />
+                  <span className="relative flex items-center border-r border-red-400/35 px-[9px]" aria-hidden="true">
+                    <Lock className="size-[14px] text-red-400" />
                   </span>
                   <span className="relative py-[9px] pl-[11px] pr-[12px]">Inscripciones cerradas</span>
                 </div>
@@ -378,7 +432,7 @@ export default function Torneos() {
                     no dice. Misma fórmula que los enlaces externos del footer y del header.
                     El botón lleva la identidad de ATAK.GG: ver «BOTÓN DE ATAK.GG», arriba. */}
                 <a
-                  href={`https://atakgg.revolution505.com/tournaments/${SLUG_TORNEO}`}
+                  href={URL_TORNEO_ATAK}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Ver en ATAK.GG (abre en pestaña nueva)"

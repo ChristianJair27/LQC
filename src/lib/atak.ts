@@ -51,6 +51,13 @@ const URL_TORNEOS = `${BASE_ATAK}/tournaments`
    El día que arranque el split siguiente se cambia UNA vez, acá. */
 export const SLUG_TORNEO = 'lqc-2026'
 
+/* La página PÚBLICA del torneo en ATAK.GG (el sitio, no `BASE_ATAK`, que es la API). UNA sola
+   constante para los dos enlaces de /torneos que llevan ahí —el «ATAK.GG» de la descripción del
+   hero y el botón «Ver en ATAK.GG» de la tarjeta del split—: dos copias de la URL se
+   desincronizarían en el primer cambio de slug, el mismo defecto que explica `BASE_ATAK`.
+   Derivada de `SLUG_TORNEO`, así que al cambiar de split se sigue cambiando una vez, arriba. */
+export const URL_TORNEO_ATAK = `https://atakgg.revolution505.com/tournaments/${SLUG_TORNEO}`
+
 /* La fila del contador de felicitaciones al campeón (`public.aplausos_campeon`, ver
    `src/lib/aplausos.ts`). Vive al lado de `SLUG_TORNEO` porque cambia con él: al arrancar el
    split siguiente hay que (1) insertar la fila nueva en la base —la RPC no crea filas— y
