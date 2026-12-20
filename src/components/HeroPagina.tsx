@@ -10,7 +10,11 @@ type PropsHeroPagina = {
   titulo: string
   /* Piso de abajo, entre las dos marcas «//» (p. ej. «Otoño 2026»). */
   subtitulo?: string
-  descripcion?: string
+  /* La frase de abajo. Acepta nodos para poder marcar palabras con <Resalte>. */
+  descripcion?: ReactNode
+  /* La frase en ficha HUD (chaflán, filetes laterales, Inter semibold blanca) y no en el
+     párrafo gris de siempre. Opcional: ver «FICHA DE LA DESCRIPCIÓN» más abajo. */
+  descripcionFicha?: boolean
   /* Logo + copa con el glow de <LogoBrillo>, el mismo par que la portada. Decorativos (`alt=""`):
      la marca ya la dice el kicker. */
   logos?: boolean
@@ -21,6 +25,13 @@ type PropsHeroPagina = {
   compacto?: boolean
   /* Lo que vaya debajo: CTA, avisos. */
   children?: ReactNode
+}
+
+/* Palabra clave de la descripción, en el acento con un brillo suave (`text-shadow`: los tokens
+   `--shadow-lqc*` son de caja). Para cambiar la frase no se toca el diseño: se envuelve la
+   palabra y listo. Es un <span>: el lector lee la frase de corrido. */
+export function Resalte({ children }: { children: ReactNode }) {
+  return <span className="text-lqc-accent [text-shadow:0_0_14px_rgba(0,212,255,0.4)]">{children}</span>
 }
 
 /* HERO DE PÁGINA INTERIOR (desde el 2026-12-11). La misma gramática que la portada de Home
@@ -44,12 +55,25 @@ type PropsHeroPagina = {
    834 desde 769 (96 px), que no entra hasta unos 882 de viewport; con `largo` se queda en
    `sm:text-7xl` (547 de 598 a 640, 626 de 752 a 800) y desde lg vuelve a `text-8xl` (834 de 976).
    Una palabra más ancha que «Contacto» sin `largo`, o más que «Reglamento» con él, pide
-   volver a medir. */
+   volver a medir.
+   FICHA DE LA DESCRIPCIÓN (`descripcionFicha`, 2026-12-18; hoy solo Torneos). La frase en una
+   caja `.hud-chaflan-medio` (index.css) con anillo cian → azul, relleno oscuro y un filete de
+   3 px a cada lado; Inter semibold BLANCA de 16 px (18 desde md) y las palabras clave en el
+   acento con <Resalte>. Es OPCIONAL y no el default porque se probó en las siete páginas
+   (capturas a 320–1440) y solo funciona con una frase corta que nombra cosas: en Acerca,
+   Contacto, Reglamento y Registro la descripción es una oración de 2 a 5 renglones sin
+   palabras que resaltar, y en blanco semibold dentro de la caja se volvía un bloque que le
+   peleaba al título (Acerca, 5 renglones a 375; +41 px de hero); en Carta y Registro, que
+   son `compacto` para no empujar la herramienta, la caja sumaba ~42 px a 375.
+   `text-balance` reparte los renglones (a 768 dejaba «de ATAK.GG.» solo). La frase de Torneos
+   entra en tres renglones a 320 y en dos desde 340, contados letra por letra con
+   `Range.getClientRects` (alto ÷ line-height engaña: suma el padding). */
 export default function HeroPagina({
   kicker,
   titulo,
   subtitulo,
   descripcion,
+  descripcionFicha = false,
   logos,
   largo,
   compacto,
@@ -112,9 +136,32 @@ export default function HeroPagina({
             )}
           </h1>
 
-          {descripcion && (
-            <p className="max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{descripcion}</p>
-          )}
+          {descripcion &&
+            (descripcionFicha ? (
+              <div className="hud-chaflan hud-chaflan-medio relative max-w-2xl">
+                <span
+                  className="hud-chaflan-borde bg-gradient-to-r from-lqc-accent/60 via-lqc-accent/20 to-lqc-500/60"
+                  aria-hidden="true"
+                />
+                <span
+                  className="hud-chaflan-relleno bg-gradient-to-b from-lqc-500/[0.16] to-black/50"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute inset-y-[12px] left-0 w-[3px] bg-gradient-to-b from-lqc-accent to-lqc-500"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute inset-y-[12px] right-0 w-[3px] bg-gradient-to-b from-lqc-500 to-lqc-accent"
+                  aria-hidden="true"
+                />
+                <p className="relative px-[20px] py-[11px] text-balance text-[16px] font-semibold leading-snug text-white md:px-[26px] md:py-[13px] md:text-[18px]">
+                  {descripcion}
+                </p>
+              </div>
+            ) : (
+              <p className="max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{descripcion}</p>
+            ))}
 
           {children}
         </div>

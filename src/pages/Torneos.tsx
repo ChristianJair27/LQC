@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award } from 'lucide-react'
+import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award, Lock } from 'lucide-react'
 import { useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { SLUG_TORNEO } from '../lib/atak'
 import Clasificacion from '../components/Clasificacion'
@@ -9,7 +10,7 @@ import BracketPlayoffs from '../components/BracketPlayoffs'
 import HistorialSeries from '../components/HistorialSeries'
 import { EmblemaEquipo, LineaCampeon } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
-import HeroPagina from '../components/HeroPagina'
+import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
@@ -56,13 +57,88 @@ const BTN_TEMPORADA =
 const BTN_TEMPORADA_ACTIVA =
   `${BTN_TEMPORADA_BASE} bg-lqc-accent/15 border border-lqc-accent/70 text-white`
 
-/* Chip de dato (fecha, equipos, premio), el mismo de la tarjeta del split. */
+/* Chip de dato (fecha, equipos, premio) del archivo de temporadas. La tarjeta del split ya no lo
+   usa: desde el 2026-12-18 lleva <FichaDato>. */
 const CHIP_DATO =
   'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-gray-300'
 
 /* Tarjeta de cifra del archivo: póster en chico, con el filo cian arriba. */
 const TARJETA_CIFRA =
   'relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-5 text-center backdrop-blur-sm md:p-6'
+
+/* La silueta del hexágono, la de `HEXAGONO` de Campeon.tsx (emblema), BotonTwitch.tsx,
+   BotonFelicitar.tsx y los pasos de la carta en Home.tsx. */
+const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%,6.7%_25%)]'
+
+/* Fechas del split, UNA sola fuente para las dos formas: la larga es el nombre accesible de la
+   ficha («25 de agosto — 28 de noviembre 2026») y la corta lo que se ve («25 ago — 28 nov 2026»,
+   abreviatura de tres letras sin punto, en mayúsculas por CSS). Es un dato del reglamento y NO de
+   la API: ver el comentario de las fichas, más abajo. */
+const FECHAS_SPLIT = {
+  inicio: { dia: 25, mes: 'agosto' },
+  fin: { dia: 28, mes: 'noviembre' },
+  anio: 2026
+}
+const { inicio: INICIO, fin: FIN, anio: ANIO } = FECHAS_SPLIT
+const FECHAS_LARGA = `${INICIO.dia} de ${INICIO.mes} — ${FIN.dia} de ${FIN.mes} ${ANIO}`
+const FECHAS_CORTA = `${INICIO.dia} ${INICIO.mes.slice(0, 3)} — ${FIN.dia} ${FIN.mes.slice(0, 3)} ${ANIO}`
+
+/* FICHA DE DATO de la tarjeta del split (2026-12-18): lectura de HUD en vez del chip gris.
+   Caja `.hud-chaflan-medio` (index.css) con anillo cian → azul y relleno tintado, icono en el
+   hexágono de la marca y, al lado, etiqueta chica en mono + dato grande.
+   ACCESIBLE: lo que se ve es una abreviatura en mayúsculas («25 AGO — 28 NOV 2026», «EQUIPOS
+   19»), así que va entero `aria-hidden` y el lector recibe la frase completa de siempre en un
+   `sr-only`. Sin `aria-label` en un <div> genérico: no todos los lectores lo leen. El `sr-only`
+   vive FUERA del span con `uppercase`, que si no lo hereda.
+   Tamaños en PX: bajo 768 la raíz baja a 14 px y un `text-xs` mediría 10,5. El dato escala
+   15 → 16 (desde 360) → 17 px (desde `sm`) y la caja se aprieta hasta `sm`: medido en Chrome,
+   «25 AGO — 28 NOV 2026» ocupa 176 px a 15 px y a 320 la ficha deja 182; con más letra o más
+   aire se partía en dos renglones. */
+function FichaDato({
+  Icono,
+  etiqueta,
+  dato,
+  frase
+}: {
+  Icono: LucideIcon
+  etiqueta: string
+  dato: string
+  frase: string
+}) {
+  return (
+    <div className="hud-chaflan hud-chaflan-medio relative flex min-w-0 items-center gap-[9px] px-[10px] py-[8px] text-left sm:gap-3 sm:px-[14px] sm:py-[10px]">
+      <span
+        className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 via-lqc-accent/25 to-lqc-500/50"
+        aria-hidden="true"
+      />
+      <span
+        className="hud-chaflan-relleno bg-gradient-to-r from-lqc-accent/[0.10] via-lqc-900/30 to-black/40"
+        aria-hidden="true"
+      />
+      <span className="sr-only">{frase}</span>
+      <span className="relative flex size-[30px] shrink-0 items-center justify-center sm:size-[34px]" aria-hidden="true">
+        <span className={`absolute inset-0 bg-gradient-to-b from-lqc-accent to-lqc-500 ${HEXAGONO}`} />
+        <span className={`absolute inset-[1.5px] bg-gradient-to-b from-lqc-800 to-lqc-900 ${HEXAGONO}`} />
+        <Icono className="relative size-[16px] text-lqc-accent" />
+      </span>
+      <span className="relative min-w-0" aria-hidden="true">
+        <span className="block font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.2em] text-lqc-accent">
+          {etiqueta}
+        </span>
+        <span className="mt-[5px] block text-[15px] font-bold uppercase leading-tight text-white tabular-nums min-[360px]:text-[16px] sm:text-[17px] sm:tracking-[0.03em]">
+          {dato}
+        </span>
+      </span>
+      {/* Filete que se apaga hacia la derecha: con dos columnas la ficha es más ancha que su dato
+          y el hueco quedaba muerto. Solo desde `md`: entre 640 y 767 la columna de la fecha va
+          justa y el hueco del filete (más el `gap`) partía el dato. */}
+      <span
+        className="relative mb-[9px] hidden h-px min-w-0 flex-1 self-end bg-gradient-to-r from-lqc-accent/35 to-transparent md:block"
+        aria-hidden="true"
+      />
+    </div>
+  )
+}
 
 export default function Torneos() {
   /* La temporada inicial del selector es la primera VERIFICADA (la más nueva), no un literal:
@@ -98,11 +174,21 @@ export default function Torneos() {
       <div className="relative z-10">
         {/* Hero de página interior (2026-12-11): la gramática de la portada en escala menor.
             Sin `subtitulo`: «Otoño 2026» repetía el título de la tarjeta de abajo («LQC Split
-            Otoño 2026»), que es donde la temporada se nombra. */}
+            Otoño 2026»), que es donde la temporada se nombra.
+            La descripción (2026-12-18) va en ficha HUD y nombra las secciones de la página EN
+            SU ORDEN, con las palabras de sus <h2> en el acento. ⚠ «Playoffs» vale mientras
+            arriba esté el cuadro: cuando arranque el suizo del split siguiente, la primera
+            sección vuelve a ser «Emparejamientos» y esa palabra hay que cambiarla. */}
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Torneos"
-          descripcion="Clasificación, resultados y playoffs de la liga, con datos de ATAK."
+          descripcion={
+            <>
+              <Resalte>Playoffs</Resalte>, <Resalte>clasificación</Resalte> y{' '}
+              <Resalte>resultados por serie</Resalte>, con datos de ATAK.GG.
+            </>
+          }
+          descripcionFicha
           logos
         />
 
@@ -127,52 +213,51 @@ export default function Torneos() {
             <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 px-5 py-8 text-center shadow-lqc-xl backdrop-blur-md sm:px-8 md:p-12">
               <DecoradoPoster />
               <div className="relative">
-              {/* El badge tiene que leerse como lo OPUESTO al «Finalizado» gris de las tarjetas
-                  del historial (`bg-gray-800/80`, sin movimiento). Va en verde y no en azul por
-                  dos razones: el verde es el código que el sitio YA usa para «pasando ahora»
-                  —es el mismo `bg-green-950/50 / text-green-300 / border-green-800/40` del
-                  badge «EN VIVO» de la portada— y porque un azul más en esta página, que es
-                  azul de arriba a abajo, no se distinguiría de nada.
-                  El punto lleva dos capas: una fija y otra que se expande con `animate-ping`.
-                  Eso es lo que da la sensación de latido; la regla global de
-                  `prefers-reduced-motion` de index.css ya la desactiva sola.
-                  El texto va en minúsculas en el JSX y lo pone en caja alta el `uppercase`, así
-                  un lector de pantalla lee la frase y no deletrea las mayúsculas.
-                  El estado ya NO está escrito a mano acá: lo decide INSCRIPCIONES_ABIERTAS
-                  (src/lib/inscripciones.ts). El comentario que ocupaba este lugar avisaba que
-                  «Inscripciones abiertas» estaba en DOS archivos y que había que borrarlas a
-                  mano el día del cierre; ese día llegó (2026-08-25) y el flag es lo que lo
-                  reemplaza.
-                  Cerrado, el badge NO desaparece: la fecha de inicio del split es el 25 de
-                  agosto y el estado de la convocatoria es justamente lo que alguien viene a
-                  mirar acá. Lo que cambia es el registro visual — se va el verde de «pasando
-                  ahora» y se va el latido, porque ya no hay nada en curso que anunciar, y
-                  queda el gris neutro emparentado con el «Finalizado» del historial. El punto
-                  se queda en una sola capa, sin `animate-ping`: da la forma del badge sin
-                  fingir actividad. */}
+              {/* INSIGNIA DE LA CONVOCATORIA (pieza HUD desde el 2026-12-18): chaflán chico de
+                  `.hud-chaflan` (index.css), con el icono en su celda a la izquierda separada por
+                  un filete, y el texto en mono. El estado lo decide INSCRIPCIONES_ABIERTAS
+                  (src/lib/inscripciones.ts); cerrado, la insignia NO desaparece: el estado de la
+                  convocatoria es justo lo que alguien viene a mirar acá.
+                  · ABIERTAS: esmeralda, la familia `emerald-300` del paso «Datos» de /registro
+                    (texto `emerald-300`; borde y relleno propios de la pieza HUD), que es adonde
+                    lleva el CTA de abajo. El punto late SOLO con `opacity` (`animate-pulse`, sin
+                    escalar como hacía el `animate-ping` de antes) y con `prefers-reduced-motion`
+                    queda quieto y entero (`motion-reduce:animate-none`, el reposo declarado).
+                  · CERRADAS: acero (`slate`), candado y nada que lata: no hay nada en curso que
+                    anunciar. Es el registro neutro, emparentado con el «Finalizado» del archivo,
+                    pero con tinte azulado para no leerse como un gris apagado.
+                  El texto va en caja normal en el JSX y lo pone en mayúsculas el `uppercase`, así
+                  un lector de pantalla lee la frase y no deletrea. Icono y punto, `aria-hidden`.
+                  ANCHO: mono de 12 px con tracking corto hasta `sm` (a 320 la tarjeta deja ~243 px
+                  útiles); desde `sm`, 13 px y tracking de rótulo. */}
               {INSCRIPCIONES_ABIERTAS ? (
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-green-800/40 bg-green-950/50 px-4 py-1.5 text-sm font-medium uppercase tracking-wide text-green-300 shadow-lg shadow-green-900/20">
-                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-400" />
+                <div className="hud-chaflan hud-chaflan-chico relative inline-flex items-stretch font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-emerald-300 sm:text-[13px] sm:tracking-[0.16em] md:text-[14px]">
+                  <span className="hud-chaflan-borde bg-emerald-300/50" aria-hidden="true" />
+                  <span className="hud-chaflan-relleno bg-gradient-to-b from-emerald-900/40 to-emerald-950/60" aria-hidden="true" />
+                  <span className="relative flex items-center border-r border-emerald-300/30 px-[10px]" aria-hidden="true">
+                    <span className="relative flex size-[10px] items-center justify-center">
+                      <span className="absolute inset-[-3px] rounded-full bg-emerald-300/20" />
+                      <span className="size-[8px] animate-pulse rounded-full bg-emerald-300 motion-reduce:animate-none" />
+                    </span>
                   </span>
-                  Inscripciones abiertas
+                  <span className="relative py-[9px] pl-[11px] pr-[12px]">Inscripciones abiertas</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-gray-700/60 bg-gray-900/70 px-4 py-1.5 text-sm font-medium uppercase tracking-wide text-gray-300 shadow-lg shadow-black/30">
-                  <span className="inline-flex h-2.5 w-2.5 rounded-full bg-gray-500" aria-hidden="true" />
-                  Inscripciones cerradas
+                <div className="hud-chaflan hud-chaflan-chico relative inline-flex items-stretch font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-slate-200 sm:text-[13px] sm:tracking-[0.16em] md:text-[14px]">
+                  <span className="hud-chaflan-borde bg-gradient-to-r from-slate-300/55 to-slate-400/30" aria-hidden="true" />
+                  <span className="hud-chaflan-relleno bg-gradient-to-b from-slate-700/50 to-slate-900/70" aria-hidden="true" />
+                  <span className="relative flex items-center border-r border-slate-300/25 px-[9px]" aria-hidden="true">
+                    <Lock className="size-[14px] text-slate-300" />
+                  </span>
+                  <span className="relative py-[9px] pl-[11px] pr-[12px]">Inscripciones cerradas</span>
                 </div>
               )}
 
-              <h2 className="titulo-seccion titulo-centrado mt-6">LQC Split Otoño 2026</h2>
+              <h2 className="titulo-seccion titulo-centrado mt-5 md:mt-6">LQC Split Otoño 2026</h2>
 
               {campeonato && <LineaCampeon campeonato={campeonato} />}
 
-              {/* Los dos datos duros, con el mismo separador «•» que ya usan las filas de
-                  metadatos de esta página. El punto va con `aria-hidden`: es decoración, y sin
-                  eso un lector de pantalla lo lee como «bala» entre dos frases.
-                  El conteo de equipos YA NO es el techo escrito a mano. El comentario que
+              {/* El conteo de equipos YA NO es el techo escrito a mano. El comentario que
                   ocupaba este lugar decía que «Hasta 32 equipos» era el TECHO y no un conteo
                   «porque no hay nada en el repo que sepa cuántos equipos van inscritos, y un
                   número en vivo pediría una fuente». La fuente apareció: `teamsRegistered` de
@@ -192,18 +277,27 @@ export default function Torneos() {
                   La fecha NO sale de la API a propósito: `startDate` responde 2026-09-01 y el
                   reglamento oficial dice 25 de agosto. Hay un dato mal y no se resuelve acá. */}
               {/* Desde el 2026-12-06 los dos datos van en fichas en vez de separados por «•»:
-                  la ficha ya los separa, y el punto entre dos fichas era ruido. */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <span className={CHIP_DATO}>
-                  <Calendar className="w-4 h-4 text-lqc-accent shrink-0" aria-hidden="true" />
-                  25 de agosto — 28 de noviembre 2026
-                </span>
-                <span className={CHIP_DATO}>
-                  <Users className="w-4 h-4 text-lqc-accent shrink-0" aria-hidden="true" />
-                  {torneo?.teamsRegistered != null && torneo.teamsRegistered > 0
-                    ? `${torneo.teamsRegistered} equipos participantes`
-                    : 'Hasta 32 equipos'}
-                </span>
+                  la ficha ya los separa, y el punto entre dos fichas era ruido. Desde el
+                  2026-12-18 son <FichaDato> (etiqueta + dato, ver arriba), apiladas hasta `sm` y
+                  en dos columnas parejas después, a todo el ancho de la tarjeta: el mismo borde
+                  izquierdo y derecho que el panel del campeón. La etiqueta es «Fechas» y no
+                  «Temporada»: esa palabra ya nombra el selector del archivo en esta página.
+                  Entre 640 y 767 las columnas van 1,25 : 1 porque la fecha no entra en media
+                  tarjeta. Hasta `md` los márgenes de la tarjeta bajan (h2 y fichas `mt-5`,
+                  botones `mt-7`): las fichas apiladas son más altas que los chips de antes y
+                  así la tarjeta no crece más de ~7 % en el teléfono. */}
+              <div className="mt-5 grid gap-[10px] sm:grid-cols-[1.25fr_1fr] md:mt-6 md:grid-cols-2">
+                <FichaDato Icono={Calendar} etiqueta="Fechas" dato={FECHAS_CORTA} frase={FECHAS_LARGA} />
+                {torneo?.teamsRegistered != null && torneo.teamsRegistered > 0 ? (
+                  <FichaDato
+                    Icono={Users}
+                    etiqueta="Equipos"
+                    dato={String(torneo.teamsRegistered)}
+                    frase={`${torneo.teamsRegistered} equipos participantes`}
+                  />
+                ) : (
+                  <FichaDato Icono={Users} etiqueta="Equipos" dato="Hasta 32" frase="Hasta 32 equipos" />
+                )}
               </div>
 
               {/* Apilados en móvil y en fila desde `sm`. `w-full sm:w-auto` para que apilados
@@ -214,7 +308,7 @@ export default function Torneos() {
                   importar, pero las clases NO se tocan: el `w-full sm:w-auto` que le queda a
                   «Ver en ATAK» solo lo estira a lo ancho en móvil, que es como ya se veía, y
                   quitarlo obligaría a reponerlo al reabrir. */}
-              <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4 md:mt-10">
                 {INSCRIPCIONES_ABIERTAS && (
                   <Link to="/registro" className={`${CLASE_CTA_PRIMARIO} w-full sm:w-auto`}>
                     <UserPlus className="w-5 h-5 shrink-0" aria-hidden="true" />
