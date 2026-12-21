@@ -11,12 +11,12 @@ los `cajasPorFila` de [[bloque-compacto-hud]] (ese reparto ya no existe en el c�
 - **Escalones que FLUYEN**: cada escalón = ficha de cifra + sus logos; `flex-wrap` en el `<ul>` y
   dentro de cada escalón (uno de 10 equipos envuelve, nunca scroll). Con flujo, dos escalones
   de dos equipos comparten renglón a 375: ahorra un renglón (~42 px) contra una fila por escalón.
-- **Ficha de cifra apilada** (16 px número + 12 px «pts», 40×36, chaflán chico, barra de
+- **(SUPERADO: hoy 40×44/56, ver [[logos-placa-clara-n1]].)** **Ficha de cifra apilada** (16 px número + 12 px «pts», 40×36, chaflán chico, barra de
   proporción abajo): mide 40 de ancho contra ~56 de «18 pts» en línea. Ese ancho es lo que hace
   entrar 4 logos en un renglón a 320 (210 < 234) y 2+2 a 375 (126+17,5+126 < 289).
-- **Logos 36 en teléfono, 40 desde md**: `LogoEquipo` fija el lado en línea, se pisa con
+- **(SUPERADO por [[logos-placa-clara-n1]]: hoy 44/56, placa clara y zona debajo.)** **Logos 36 en teléfono, 40 desde md**: `LogoEquipo` fija el lado en línea, se pisa con
   `max-md:size-[36px]!`. Con 40, a 1024–1440 quedan 3+2 escalones en vez de 4+1 huérfano.
-- **Huecos de 6 px** entre logos y renglones = lo que sobresale `FichaZona` (−6 px): la ficha toca
+- **(SUPERADO: la ficha ya no va en la esquina; huecos 8/10/12 entre renglones.)** **Huecos de 6 px** entre logos y renglones = lo que sobresale `FichaZona` (−6 px): la ficha toca
   la esquina redondeada del vecino, que está vacía. Trofeo del campeón abajo a la derecha (−5 px).
 - **Táctil: el logo es ENLACE a /torneos** (no nombres cortos: ATAK no tiene versión corta y un
   renglón de 12 px por escalón no cabía en el tope). Patrón de **enlace redundante**:

@@ -37,3 +37,5 @@
 - [Leyenda compacta y 12 px](project_leyenda-compacta-y-12px.md) — K: V/D/Pts ocultos bajo md; pie y «Sin rival» a 12; `text-[N]` hereda interlineado; diff de píxeles alineado.
 - [Logos en «Le siguen»](project_logos-le-siguen.md) — M2: escalones que fluyen, cifra apilada 40×36, enlace redundante (tabIndex −1 + frase sr-only), leyenda de zonas, altos.
 - [Nota de empates HUD](project_nota-empates-hud.md) — M3: caja chaflán con ícono en línea, caption corto, «Parte alta/media/baja»; trampas de contraste y servidor de HEAD.
+- [Logos 44/56 y placa clara](project_logos-placa-clara-n1.md) — N1: placa propia en LogoEscalon, zona como barra + ficha debajo, 64 px descartado por «líder».
+- [Cuadro tarde sin CLS](project_cuadro-tarde-n2.md) — N2: plazo 2 s desde el montaje, fundido por capas/variables de degradado, cómo medir CLS sin artefactos.
