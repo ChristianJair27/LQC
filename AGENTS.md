@@ -594,9 +594,10 @@ la lógica de arriba no se tocó):
 
 - **Compacta (portada):** un marcador grande a la izquierda —«Puntaje más alto», el número,
   «N equipos en la punta»— y a la derecha el grupo puntero con rótulos de columna
-  (`Equipo` / `V-D`). Debajo, **«Le siguen»**: el resto resumido por escalones de puntos
-  («18 pts · 4 equipos»), sin nombrar a nadie; reemplaza al «+ N equipos» suelto. Pie con la
-  leyenda en palabras y el enlace a la tabla completa como secundario. **Sin números de
+  (`Equipo` / `Victorias–derrotas` desde el 2026-12-21). Debajo, **«Le siguen»**: el resto
+  por escalones de puntos, con los LOGOS de cada escalón desde el 2026-12-21 (antes, «18 pts ·
+  4 equipos» sin nombrar a nadie). Pie con la leyenda de zonas y el enlace a la tabla completa
+  como secundario. **Sin números de
   puesto en la portada**, a propósito: pondrían un «1» junto a otro equipo justo debajo del
   bloque del campeón.
   **Desde el 2026-12-16 en lenguaje HUD** (solo presentación; la lógica no se tocó):
@@ -606,17 +607,28 @@ la lógica de arriba no se tocó):
     Solo cambia lo visual: el `sr-only` sigue diciendo «N equipos en la punta». Con N ≤ 8 lleva un rombo por equipo; con `resumir`,
     ni rombos ni nombres. Con un solo equipo dice «LÍDER» **sin el «1»**, que se leería como
     puesto. En el teléfono va al lado del número y desde md, debajo.
-  - **Escalones:** son mini-tarjetas con los puntos, «N equipos» y una barra proporcional al
-    puntaje más alto (`aria-hidden`; mide 0 si ese puntaje es 0). Van en **filas parejas,
-    nunca una caja sola**: a lo sumo tres por fila en el teléfono y cinco desde sm.
-    `cajasPorFila` reparte con las filas más llenas primero (5 → 3+2, 7 → 3+2+2; desde sm,
-    6 → 3+3, 7 → 4+3) y las cajas de cada fila crecen hasta llenar el ancho (`flex-wrap` +
-    `grow`). Si todo entra en una fila, cada caja mide una columna y no se estira. **La barra
-    se mide contra el ancho de UNA columna, no contra su caja** (el `<ul>` es `@container`):
-    si no, en una caja estirada un escalón más bajo dibujaba una barra más larga. La grilla de
-    antes (cuatro por fila en el teléfono) dejaba con cinco escalones uno solo en la segunda
-    fila y el texto a 6 px del borde (2026-12-16). Medido de 1 a 8 escalones, de 320 a 1440.
-  - **Leyenda:** son dos etiquetas, `V-D` y `PTS`.
+  - **Escalones con logos (desde el 2026-12-21; reemplazan a las cajas «18 pts · 4 equipos»
+    y a `cajasPorFila`, que ya no existen):** `LeSiguen` + `LogoEscalon`. Cada escalón es una
+    ficha apilada con la cifra (16 px) y «pts» (12 px), y a su lado los logos de ese puntaje:
+    36 px en el teléfono y 40 desde md, cada uno con la ficha de su ZONA (ver «Zonas de la
+    clasificación» en el sistema de diseño) y el campeón con trofeo. Sin logo, el monograma
+    de `LogoEquipo` (`iniciales`/`datosDeEquipo`); nada escrito a mano. Escalones y logos
+    hacen `flex-wrap`: **nunca scroll horizontal** (probado con un escalón de 10). Desde md
+    «Le siguen» es una banda a todo el ancho bajo las dos columnas. **Los logos van en el
+    orden de `marcarFilas`, sin número**: entre récords idénticos ese orden es el desempate de
+    ATAK, que no conocemos; no es un puesto, y se conserva igual que en `/torneos` para que
+    las dos pantallas no difieran.
+    **El nombre en táctil:** cada logo es un enlace a `/torneos`, donde el mismo logo aparece
+    con su nombre; con mouse, `title`. No hay nombres cortos bajo los logos: ATAK no los da y
+    abreviar sería inventar. Esos enlaces repiten el destino de «Ver clasificación completa»,
+    así que van con `tabIndex={-1}` dentro de un grupo `aria-hidden`, y cada escalón lleva UNA
+    frase `sr-only` («18 puntos: Galaxy Gaming (playoffs), …, y RAKU (playoffs)»; el campeón,
+    «2 DOPE (directo a cuartos, campeón del split)»). En Tab el bloque sigue teniendo una sola
+    parada.
+  - **Leyenda (desde el 2026-12-21):** `LeyendaZonas` reemplaza a las etiquetas `V-D` / `PTS`:
+    solo las zonas que se ven, con la misma ficha que los logos; sin cuadro empieza con «Por
+    posición»; suma «Campeón del split» solo si el campeón cae en «Le siguen». La cabecera de
+    la punta dice «Equipo / Victorias–derrotas» a 13 px y el chip V-D de cada fila va a 14 px.
   - **Botón:** «Ver clasificación completa» es un botón HUD (`.boton-hud`), secundario, de
     44 px de alto.
   - **Lectura:** es la misma de antes, también en el árbol de Chromium, que expone el
@@ -626,10 +638,22 @@ la lógica de arriba no se tocó):
     +6 %. **Tope acordado: +15 % en todos los casos**, no solo en el real. Con 6 a 8
     escalones el máximo es +8,8 % (a 1440); en el teléfono, con 7 u 8, tres filas de
     escalones quedan en +1,4 %.
+    **Con los logos (2026-12-21) ese tope ya no se cumple en todos los casos.** Contra el
+    bloque de cajas: con los datos de hoy (4 en la punta) +9,3 % a 375 y +10,0 % a 320 (el
+    pedido era ~10 % a 375); a 768 +15,7 % y a 1440 +11,2 %. **Con un solo líder, +25 % a
+    375**: seis escalones con logos de 36 px no caben en menos renglones (lo crece el dato, no
+    la maqueta). Lo único que lo bajaría es de diseño, para el dueño: meter nombre y V-D del
+    líder en el panel «LÍDER» y quitar la lista de una fila (≈+9 %). Con todos empatados,
+    −12 %.
 - **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
   símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en insignia, «=» en insignia punteada
   (`gray-300`, antes `gray-600`, que no llegaba a AA), barra de puntos bajo cada nombre contra
-  el puntaje más alto, y el grupo de puntos más alto con filo cian a la izquierda.
+  el puntaje más alto y, desde el 2026-12-21, la ZONA de cada fila (franja lateral, tinte y
+  número; ver «Zonas de la clasificación»). Al pie, una nota HUD (`CajaChaflan`, ícono `Info`
+  `aria-hidden`, 14 px, `gray-200`, 15,9:1): «Mismo récord, mismo puesto: se marca con «=». El
+  orden dentro del grupo no es una posición: desempata el pareo suizo.» Se lee tal cual; el
+  `<caption>` `sr-only` dice solo «Clasificación del Split Otoño 2026.» para no repetirla. La
+  portada no lleva nota: agrupa por puntos y no usa «=».
 - **Ni corona, ni trofeo, ni «líder/campeón» en la tabla**: al cierre del split el campeón
   sale 4.º. (La cadena «Líder» del bloque compacto con un único equipo arriba es anterior y
   se conservó.)
@@ -1442,29 +1466,53 @@ autocontenido con su markup y sus clases de Tailwind inline.
     accesible es «ATAK.GG, página del torneo (abre en pestaña nueva)» (2026-12-20) para no
     confundirse con la pastilla del Header, «ATAK.GG (abre en pestaña nueva)», que va a la
     lista de torneos (`/tournaments`).
-- **EXCEPCIÓN de paleta: ORO para la punta de la clasificación (2026-12-20)**, pedida por el
-  dueño («que lo superior se identifique con un color»). `amber-300` en franja, borde y rombos,
-  `amber-200`/`amber-100` en texto, barras `amber-500 → amber-200` (constantes `ORO_*` de
-  `Clasificacion.tsx`). Oro y no verde: es la convención del primer puesto y el verde ya
-  significa «estado OK» (insignia de abiertas, pasos de `/registro`); matiz 85–92°, lejos de
-  los rojos. **Va al GRUPO de puntaje más alto entero, nunca a un «1.º» suelto** (la regla de
-  empates de `marcarFilas` manda: hoy son 4 empatados a 27 y van los 4); con un líder solo,
-  solo él; si toda la tabla comparte el puntaje (`hayPunta` falso), no se pinta nada, ni en la
-  tabla ni en el bloque de la portada. El campeón del split (de `campeonDe`) lleva trofeo y
-  «Campeón» en el acento de SU equipo, no en oro: marca a un equipo, no un puesto. Se compara
-  con `mismoEquipo()` (`lib/equipos.ts`, por slug), nunca con `===`. Contrastes medidos en
-  píxeles: 10:1 o más en todo lo dorado.
+- **Zonas de la clasificación (2026-12-21; reemplazan al ORO de la punta del 2026-12-20, que
+  ya no existe: ni `ORO_*`, ni `amber-*`, ni `hayPunta`).** Pedidas por el dueño: «verde lo
+  mejor, ámbar intermedio, rojo lo peor», llamativo pero no intenso. **La zona es la
+  clasificación REAL, sacada del cuadro de playoffs** que las páginas ya consumen
+  (`useBracketAtak`; sin peticiones nuevas): `clasificadosDePlayoffs()` en `lib/bracket.ts`
+  mira la primera ronda de playoffs (`esBye`/`equipoQueDescansa`) y devuelve los directos, los
+  de primera ronda y en qué ronda entran los directos. VERDE «Directo a cuartos» = bye; ÁMBAR
+  «Playoffs» = juega la primera ronda; ROJO apagado «No clasificó» = no está en el cuadro. La
+  ronda del verde sale de `final − rondaDirectos` (0 final, 1 semifinales, 2 cuartos, 3
+  octavos), no del texto del nombre de la ronda. Nombres comparados con `mismoEquipo()`.
+  **La tabla no se «corrige»:** al cierre de 2026 Axolotl y CT&S (13.º) juegan octavos y
+  Heralds Of Cthulhu y The Town Boys (11.º) no; la zona dice lo que pasó en el cuadro.
+  **Sin cuadro** (suizo u otro split), **o si ningún nombre del cuadro coincide** (ATAK
+  renombró a alguien), se reparte por posición: cortes en ⌈n/3⌉ y ⌈2n/3⌉ sobre el puesto del
+  GRUPO, **sin partir nunca un grupo «=»** (hoy da 8/4/6, por eso no se llama «tercio»), con
+  las etiquetas «Parte alta / Parte media / Parte baja» y la leyenda encabezada por «Por
+  posición». Si todo queda de un color (todos empatados), no se pinta nada.
+  **Sin parpadeo:** mientras el bracket no respondió (`cargandoCuadro`), tabla y bloque
+  quedan en esqueleto; un error o null cae al respaldo. Peor caso: los 8 s del corte de
+  `pedirJson`. Un sondeo posterior solo cambia colores.
+  **Color:** tokens `--color-zona-alta` (= `emerald-300`), `--color-zona-media` (ámbar
+  apagado), `--color-zona-baja` y `--color-zona-baja-texto` (rojo de croma 0,09, distinto del
+  `red-400` de la insignia de cerradas y del carmesí de ATAK), en `index.css`. Se aplican
+  como franja lateral, tinte tenue (`background-image` sobre la alternancia, sin romper el
+  hover) y número de puesto; el resto del texto no cambia. Contraste del número: 7,33 /
+  6,98 / 6,19:1 en el peor caso. **No solo color:** una ficha redonda de 14 px con ícono de
+  12 px (`IconoZona`/`FichaZona`: chevrones, rombo, guion grueso), `aria-hidden`, sobre la
+  esquina de la insignia de puesto (holgura con la tinta de «15»: 0,21 px a 375), y la zona en
+  texto en el `sr-only` de cada fila: «1 (directo a cuartos) Mythical Dragons…». Simulado con
+  deuteranopía y protanopía: verde y rojo quedan en grises parecidos y los separan las marcas.
+  En la portada el panel «Puntaje más alto» toma el verde solo si todo el grupo puntero
+  comparte zona; si no, queda cian. El campeón (`campeonDe`) sigue con trofeo y «Campeón» en
+  el acento de SU equipo. **Pendiente de mirar en Safari/iPhone:** el tinte va en el `<tr>`,
+  y WebKit históricamente pintaba fondos de fila celda por celda.
   **Leyenda de la tabla en el celular (2026-12-20):** bajo `md` se ocultan los chips «V
-  Victorias», «D Derrotas» y «Pts Puntos» (`max-md:hidden`), porque el encabezado de la tabla
+  Victorias», «D Derrotas» y «Pts Puntos» (y desde el 2026-12-21 también «# Puesto»)
+  (`max-md:hidden`), porque el encabezado de la tabla
   ya muestra la sigla y `Columna` lleva el nombre largo en `sr-only`; la leyenda entera es
   `aria-hidden`. **Si alguien quita ese `sr-only` o esconde columnas en el teléfono, hay que
   volver a mostrar los chips.** El «=» dice «Mismo récord: comparten puesto». Alto: 173 → 100
   px a 320 y 145 → 72 a 375. El pie del bloque de la portada y «Sin rival» del historial van
   a 12 px (interlineado fijo de 16 en el pie: `text-[12px]` suelto hereda 1,5); de 320 a
   ~339 px la segunda etiqueta del pie baja a su renglón (+29 px), aceptado antes que recortar.
-  Siguen por debajo de 12 px, fuera de esa tanda: «pts» y «N equipos» de los escalones de la
-  portada (10,5), la ficha «N SERIES» de `HistorialSeries` (11) y el título de columna del
-  cuadro de playoffs (10,5).
+  Siguen por debajo de 12 px: la ficha «N SERIES» de `HistorialSeries` (11) y el título de
+  columna del cuadro de playoffs (10,5). (Los «pts» y «N equipos» de los escalones de la
+  portada se resolvieron el 2026-12-21: «pts» a 12 px y «N equipos» ya no existe.) La leyenda
+  de la tabla con las tres zonas mide 100 px a 320 y 375 (+28 a 375).
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
