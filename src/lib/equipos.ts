@@ -105,6 +105,16 @@ function slugEquipo(nombre: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/* ¿Dos nombres son el MISMO equipo? (2026-12-20) Con el slug, que es la clave con la que ya se
+   buscan logo y acento: da igual un espacio de más, una mayúscula o un acento («Nephyx  Esports»,
+   «2 dope»). Lo usan la clasificación (el trofeo del campeón) y el cuadro de playoffs (el camino
+   del campeón), que comparan el nombre de `/standings` o de cada serie con el de la final; antes
+   comparaban con `===`. Un slug vacío (nombre sin letras ni dígitos) no empata con nada. */
+export function mismoEquipo(a: string, b: string): boolean {
+  const slug = slugEquipo(a)
+  return slug !== '' && slug === slugEquipo(b)
+}
+
 /* ── Color: luminancia y contraste WCAG 2, y HSL ida y vuelta. ── */
 
 type Rgb = [number, number, number]

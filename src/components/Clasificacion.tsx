@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import type { CSSProperties, ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Trophy } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
+import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
 import LogoEquipo from './LogoEquipo'
 
 /* Clasificación en vivo del split, leída de la API pública de ATAK.GG.
@@ -33,6 +34,29 @@ import LogoEquipo from './LogoEquipo'
    ser un resumen, y recortarla a los primeros publicaría un corte dentro de un
    empate, que es exactamente lo que esta pantalla evita. */
 const TOPE_GRUPO_PUNTERO = 8
+
+/* EXCEPCIÓN DE PALETA: EL ORO DE LA PUNTA (2026-12-20). El dueño pidió que «el primero» se
+   distinguiera con un color «que identifique como que es el superior» (sugirió verde o
+   amarillo). Va ORO —`amber-300` de Tailwind, con `amber-200`/`amber-100` para el texto y
+   `amber-500` en el arranque de las barras— y SOLO en el grupo de la punta: el grupo de PUNTOS
+   más alto (`grupoPuntos === 0`), nunca una fila suelta. Con cuatro equipos a 27 pts los cuatro
+   van de oro; con un líder solo, va solo él. Es la regla de empates de `marcarFilas` llevada al
+   color: pintar de oro solo la primera fila publicaría un primer lugar que la liga no declaró.
+   POR QUÉ ORO Y NO VERDE: el oro es la convención del primer puesto en cualquier tabla
+   deportiva y se lee sin leyenda. El verde ya significa «estado OK» en el sitio —la insignia
+   «Inscripciones abiertas» de /torneos y los pasos de /registro, en `emerald-300`/`green-400`—
+   y en una tabla se leería como «clasificado» o «disponible», que no es lo que dice.
+   NO SE CRUZA CON LOS ROJOS: el oro vive en 85–92° de matiz; el rojo de estado (`red-400`), el
+   carmesí de ATAK (`#e8323c`) y el rosa de errores (`rose-*`) viven en 346–360°. Tampoco es el
+   ámbar del paso «Pago» de /registro (otra página y otra excepción; no se mezclan).
+   Acotada a la clasificación (las dos variantes): no la copies a otra parte. El campeón del split
+   NO va de oro: lleva el trofeo en el acento de SU equipo (`MarcaCampeon`), el mismo del bloque
+   del campeón, porque «puntaje más alto» y «campeón» son cosas distintas —al cierre del split el
+   campeón sale 4.º, empatado en la punta—.
+   La sombra de la franja usa `var(--color-amber-300)`: Tailwind 4 emite la variable porque la
+   encuentra escrita en las clases. Contraste medido en píxeles (ver AGENTS.md). */
+const ORO_FRANJA_TABLA = 'shadow-[inset_4px_0_0_0_var(--color-amber-300)]'
+const ORO_FRANJA_LISTA = 'shadow-[inset_3px_0_0_0_var(--color-amber-300)]'
 
 /* ------------------------------------------------------------------ */
 /*  Empates                                                            */
@@ -148,6 +172,35 @@ function Marcador({ fila }: { fila: FilaClasificacion }) {
   )
 }
 
+/* LA MARCA DEL CAMPEÓN DEL SPLIT (2026-12-20): el trofeo al lado del nombre del equipo que ganó
+   la final, en las dos variantes. Sale del bracket (`campeonDe`, lo calcula la página), no de la
+   tabla: marca a un EQUIPO, no un puesto, y por eso no contradice al bloque del campeón —que es
+   lo que impedía poner trofeos acá antes—. En el acento del equipo (`datosDeEquipo`, el mismo
+   del bloque del campeón), no en el oro de la punta: son dos lecturas distintas.
+   El trofeo siempre; la palabra «Campeón», desde `sm`: a 320 la columna del nombre deja ~60 px y
+   la caja con la palabra partía el renglón. El lector oye «2 DOPE (campeón del split)», como el
+   «(ganó)» del cuadro (un `sr-only` en minúscula: el texto visible va en caja alta y Chromium
+   lo expondría así; entre paréntesis porque el `sr-only` es absoluto y el árbol le antepone un
+   espacio: con coma quedaba «2 DOPE , campeón»).
+   12 px reales, en px: la raíz baja a 14 px bajo 768. El acento da ≥ 4,5:1 contra el fondo de
+   referencia del sitio (lib/equipos.ts); sobre el oro de la tabla se midió aparte. */
+function MarcaCampeon({ nombre }: { nombre: string }) {
+  const { acento } = datosDeEquipo(nombre)
+  return (
+    <>
+      <span className="sr-only">(campeón del split)</span>
+      <span
+        aria-hidden="true"
+        className="-my-px ml-2 inline-flex shrink-0 items-center gap-1 rounded-sm border px-1 py-0 align-middle font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.12em]"
+        style={{ color: acento, borderColor: `${acento}66`, backgroundColor: `${acento}14` }}
+      >
+        <Trophy className="h-[13px] w-[13px] shrink-0" />
+        <span className="hidden sm:inline">Campeón</span>
+      </span>
+    </>
+  )
+}
+
 /* Esqueletos: misma geometría que el contenido real para que al llegar los datos no
    salte el layout. Molde de `EsqueletoGaleria`: `role="status"`, el texto en
    `sr-only` y las cajas con `aria-hidden` porque no significan nada.
@@ -181,7 +234,7 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
   return (
     <th
       scope="col"
-      className={`${CELDA} ${clase} font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-gray-300`}
+      className={`${CELDA} ${clase} font-mono text-[12px] font-medium uppercase tracking-[0.15em] text-gray-300`}
     >
       {largo === undefined ? (
         corto
@@ -201,15 +254,40 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
    dibujo que tiene cada símbolo en la tabla, así se aprende antes de leer.
    `aria-hidden` entera: para el lector de pantalla los encabezados ya dicen la palabra
    completa y cada «=» anuncia «Empatado en el puesto N»; repetirlo sería ruido. */
-function Leyenda() {
-  const chip = 'inline-flex items-center gap-2 text-xs text-gray-300'
+/* Desde el 2026-12-20 abre con la franja de ORO («puntaje más alto») y, si el campeón está en la
+   tabla, con el trofeo; las dos van primero porque son lo primero que el ojo ve en la tabla. El
+   texto de la leyenda pasó de `text-xs` (10,5 px reales en el teléfono, con la raíz de 14 px) a
+   12 px en px. */
+function Leyenda({ conPunta, campeon }: { conPunta: boolean; campeon: string | null }) {
+  const chip = 'inline-flex items-center gap-2 text-[12px] text-gray-300'
   const simbolo =
-    'inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1 font-mono text-[11px]'
+    'inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1 font-mono text-[12px]'
   return (
     <div
       className="mb-4 flex flex-wrap gap-x-5 gap-y-2 rounded-2xl border border-white/10 bg-black/30 px-4 py-3"
       aria-hidden="true"
     >
+      {conPunta && (
+        <span className={chip}>
+          {/* Muestra de la fila: la franja de 4 px y el tinte, con el rombo de la marca en oro.
+              Sin cifra adentro: un «1» se leería como puesto y un «Pts» repetiría la columna. */}
+          <span className={`${simbolo} ${ORO_FRANJA_TABLA} border-amber-300/40 bg-amber-300/10 pl-[6px]`}>
+            <span className="h-1.5 w-1.5 rotate-45 bg-amber-300" />
+          </span>
+          Puntaje más alto
+        </span>
+      )}
+      {campeon !== null && (
+        <span className={chip}>
+          <span
+            className={`${simbolo} border-current`}
+            style={{ color: datosDeEquipo(campeon).acento }}
+          >
+            <Trophy className="h-[13px] w-[13px]" />
+          </span>
+          Campeón del split
+        </span>
+      )}
       <span className={chip}>
         <span className={`${simbolo} border-white/15 bg-white/5 text-white`}>#</span>
         Puesto
@@ -234,15 +312,27 @@ function Leyenda() {
   )
 }
 
-function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
+function TablaCompleta({
+  standings,
+  campeon
+}: {
+  standings: FilaClasificacion[]
+  campeon: string | null
+}) {
   const marcadas = marcarFilas(standings)
   /* Para la barra de puntos de cada fila. Es una proporción contra el puntaje más alto, no
      un dato nuevo: dice de un vistazo quién va arriba y cuánta distancia hay. */
   const maxPuntos = Math.max(1, ...standings.map((f) => f.points))
+  /* LA PUNTA, en oro (ver ORO_FRANJA_TABLA). Si TODA la tabla comparte el puntaje más alto no
+     hay punta —nadie va arriba de nadie— y no se pinta: un oro de punta a punta no distingue
+     nada. El trofeo solo si el campeón aparece en la tabla con ese nombre exacto. */
+  const hayPunta = marcadas.some((m) => m.grupoPuntos > 0)
+  const campeonEnTabla =
+    campeon !== null ? (standings.find((f) => mismoEquipo(f.team, campeon))?.team ?? null) : null
 
   return (
     <>
-      <Leyenda />
+      <Leyenda conPunta={hayPunta} campeon={campeonEnTabla} />
       {/* Un <table> de verdad y no una grilla de <div>: es dato tabular, y es lo que
           deja que un lector de pantalla anuncie «Equipo, Mythical Dragons. Victorias,
           2» en vez de leer cinco números sueltos. Es la primera tabla del sitio.
@@ -269,30 +359,40 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
           </thead>
           <tbody>
             {marcadas.map(({ fila, numero, puestoGrupo, grupoPuntos, abreGrupoPuntos }) => {
-              /* El grupo de puntos más alto lleva un filo cian a la izquierda: «estos van
-                 arriba». NI corona, NI trofeo, NI «líder»: al cierre del split esta tabla
-                 mezcla suizo y playoffs y el campeón sale 4.º; un adorno de primer puesto
-                 contradiría al bloque del campeón. */
-              const punteros = grupoPuntos === 0
+              /* LA PUNTA —el grupo de puntos más alto, entero— va de ORO (ver
+                 ORO_FRANJA_TABLA): franja de 4 px, tinte dorado, número y puntos en oro, barra
+                 dorada y el nombre en blanco seminegrita. NUNCA una fila sola: con cuatro a 27
+                 pts van los cuatro, cada uno con el número o el «=» que ya le da `marcarFilas`.
+                 Ni corona ni «1.º»: al cierre del split esta tabla mezcla suizo y playoffs y el
+                 campeón sale 4.º; un adorno de primer puesto contradiría al bloque del campeón.
+                 El campeón lleva su propia marca (`MarcaCampeon`), esté donde esté. */
+              const punta = hayPunta && grupoPuntos === 0
               return (
                 <tr
                   key={clave(fila)}
                   className={[
-                    /* El tinte alterna por grupo de PUNTOS y arranca encendido, así el
-                       grupo puntero queda destacado sin necesidad de un caso especial
-                       que diga «el primero va distinto». */
-                    grupoPuntos % 2 === 0 ? 'bg-blue-950/25' : 'bg-transparent',
-                    abreGrupoPuntos ? 'border-t border-lqc-accent/20' : '',
-                    punteros ? 'shadow-[inset_3px_0_0_0_#00d4ff]' : '',
-                    'transition-colors duration-200 hover:bg-lqc-800/30'
+                    /* El tinte alterna por grupo de PUNTOS y arranca encendido; la punta
+                       cambia el azul por el oro, sin romper la alternancia de abajo. */
+                    punta
+                      ? `bg-amber-300/[0.07] ${ORO_FRANJA_TABLA} hover:bg-amber-300/[0.11]`
+                      : grupoPuntos % 2 === 0
+                        ? 'bg-blue-950/25 hover:bg-lqc-800/30'
+                        : 'bg-transparent hover:bg-lqc-800/30',
+                    /* La línea que cierra la punta, en oro: separa «la punta» de «le siguen». */
+                    abreGrupoPuntos
+                      ? grupoPuntos === 1 && hayPunta
+                        ? 'border-t border-amber-300/30'
+                        : 'border-t border-lqc-accent/20'
+                      : '',
+                    'transition-colors duration-200'
                   ].join(' ')}
                 >
                   <td className={`${CELDA} text-center`}>
                     {numero !== null ? (
                       <span
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border font-heading text-xs font-bold tabular-nums md:h-8 md:w-8 md:text-sm ${
-                          punteros
-                            ? 'border-lqc-accent/50 bg-lqc-accent/10 text-white'
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border font-heading text-[12px] font-bold tabular-nums md:h-8 md:w-8 md:text-sm ${
+                          punta
+                            ? 'border-amber-300/60 bg-amber-300/15 text-amber-100'
                             : 'border-white/10 bg-white/5 text-gray-200'
                         }`}
                       >
@@ -303,7 +403,9 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
                         <span className="sr-only">Empatado en el puesto {puestoGrupo}</span>
                         <span
                           aria-hidden="true"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed border-white/25 font-mono text-sm text-gray-300 md:h-8 md:w-8"
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed font-mono text-sm md:h-8 md:w-8 ${
+                            punta ? 'border-amber-300/45 text-amber-200' : 'border-white/25 text-gray-300'
+                          }`}
                         >
                           =
                         </span>
@@ -312,7 +414,9 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
                   </td>
                   <th
                     scope="row"
-                    className={`${CELDA} font-sans text-sm font-medium text-gray-100 md:text-base`}
+                    className={`${CELDA} font-sans text-sm md:text-base ${
+                      punta ? 'font-semibold text-white' : 'font-medium text-gray-100'
+                    }`}
                   >
                     {/* El logo va al lado del BLOQUE nombre + barra, no del renglón del
                         nombre: así sus 28 px caben en el alto que ya tenía la celda. El
@@ -323,6 +427,7 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
                       <LogoEquipo nombre={fila.team} size={28} className="-my-1" />
                       <div className="min-w-0 flex-1 break-words">
                         {fila.team}
+                        {fila.team === campeonEnTabla && <MarcaCampeon nombre={fila.team} />}
                         {/* Barra de puntos contra el puntaje más alto. Decorado: el número
                             exacto está en la columna Pts. */}
                         <span
@@ -330,22 +435,24 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
                           aria-hidden="true"
                         >
                           <span
-                            className="block h-full rounded-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
+                            className={`block h-full rounded-full bg-gradient-to-r ${
+                              punta ? 'from-amber-500 to-amber-200' : 'from-lqc-500 to-lqc-accent'
+                            }`}
                             style={{ width: `${(fila.points / maxPuntos) * 100}%` }}
                           />
                         </span>
                       </div>
                     </div>
                   </th>
-                  <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
+                  <td className={`${CELDA} text-center text-sm tabular-nums ${punta ? 'text-gray-100' : 'text-gray-300'}`}>
                     {fila.wins}
                   </td>
-                  <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
+                  <td className={`${CELDA} text-center text-sm tabular-nums ${punta ? 'text-gray-100' : 'text-gray-300'}`}>
                     {fila.losses}
                   </td>
                   <td
-                    className={`${CELDA} text-center font-heading text-sm font-bold tabular-nums md:text-base ${
-                      punteros ? 'text-lqc-accent' : 'text-white'
+                    className={`${CELDA} text-center font-heading font-bold tabular-nums ${
+                      punta ? 'text-base text-amber-300 md:text-lg' : 'text-sm text-white md:text-base'
                     }`}
                   >
                     {fila.points}
@@ -382,12 +489,27 @@ function TablaCompleta({ standings }: { standings: FilaClasificacion[] }) {
 
 /* Rótulo de sección dentro del bloque: el rombo de la marca y el texto en mono, caja alta.
    El rombo va `aria-hidden`; el texto se lee como antes. */
-function Rotulo({ children, className = '' }: { children: ReactNode; className?: string }) {
+/* Desde el 2026-12-20, con `oro` para el rótulo de la punta («Puntaje más alto»), y en 12 px
+   reales (antes `text-[11px]`, que en el teléfono queda igual: es px). */
+function Rotulo({
+  children,
+  className = '',
+  oro = false
+}: {
+  children: ReactNode
+  className?: string
+  oro?: boolean
+}) {
   return (
     <p
-      className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-accent ${className}`}
+      className={`flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.2em] ${
+        oro ? 'text-amber-300' : 'text-lqc-accent'
+      } ${className}`}
     >
-      <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-lqc-accent" aria-hidden="true" />
+      <span
+        className={`h-1.5 w-1.5 shrink-0 rotate-45 ${oro ? 'bg-amber-300' : 'bg-lqc-accent'}`}
+        aria-hidden="true"
+      />
       {children}
     </p>
   )
@@ -437,21 +559,29 @@ function CajaChaflan({
    La lectura es LITERALMENTE la de antes —«4 equipos en la punta» o «Líder»— porque va en
    un `sr-only` aparte y lo visual es `aria-hidden`: Chromium expone el texto con su
    `text-transform`, y sin esto el lector recibía «EQUIPOS EN LA PUNTA» partido del «4». */
-function CajaPunta({ cantidad, resumir }: { cantidad: number; resumir: boolean }) {
+/* Desde el 2026-12-20 va de ORO, como todo lo de la punta (ver ORO_FRANJA_TABLA): borde, tinte,
+   tic, rótulo y rombos. «en la punta» pasó de 11 a 12 px; para que siga en un renglón la caja
+   del teléfono pasó de 10 a 11rem. Sin punta (`oro` en false: toda la tabla con el mismo
+   puntaje) vuelve al cian de antes. */
+function CajaPunta({ cantidad, resumir, oro }: { cantidad: number; resumir: boolean; oro: boolean }) {
   return (
     <CajaChaflan
       tamano="medio"
-      borde="bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15"
-      relleno="bg-lqc-accent/[0.08]"
-      decorado={<span className="absolute left-0 top-0 h-0.5 w-12 bg-lqc-accent" />}
-      className="max-w-[10rem] text-left md:mt-3 md:max-w-none"
+      borde={
+        oro
+          ? 'bg-gradient-to-b from-amber-300/70 to-amber-300/15'
+          : 'bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15'
+      }
+      relleno={oro ? 'bg-amber-300/[0.08]' : 'bg-lqc-accent/[0.08]'}
+      decorado={<span className={`absolute left-0 top-0 h-0.5 w-12 ${oro ? 'bg-amber-300' : 'bg-lqc-accent'}`} />}
+      className="max-w-[11rem] text-left md:mt-3 md:max-w-none"
     >
       <p className="sr-only">
         {cantidad === 1 ? 'Líder' : `${contar(cantidad, 'equipo', 'equipos')} en la punta`}
       </p>
       {cantidad === 1 ? (
         <p
-          className="px-3.5 py-2 font-heading text-lg font-black uppercase leading-none tracking-[0.12em] text-white"
+          className={`px-3.5 py-2 font-heading text-lg font-black uppercase leading-none tracking-[0.12em] ${oro ? 'text-amber-100' : 'text-white'}`}
           aria-hidden="true"
         >
           Líder
@@ -462,17 +592,19 @@ function CajaPunta({ cantidad, resumir }: { cantidad: number; resumir: boolean }
             {cantidad}
           </span>{' '}
           <span className="flex min-w-0 flex-col gap-1">
-            {/* Hasta md la caja va al lado del número y mide 10rem: «equipos en la punta»
-                se partía en dos renglones. Ahí basta «en la punta» —el «equipos» lo dice el
+            {/* Hasta md la caja va al lado del número: «equipos en la punta» se partía en dos
+                renglones. Ahí basta «en la punta» —el «equipos» lo dice el
                 número grande—; desde md, columna propia, va la frase entera. Es solo lo
                 visual: la lectura es el `sr-only` de arriba. */}
-            <span className="font-mono text-[11px] uppercase leading-tight tracking-[0.12em] text-lqc-accent">
+            <span
+              className={`font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${oro ? 'text-amber-200' : 'text-lqc-accent'}`}
+            >
               <span className="hidden md:inline">equipos </span>en la punta
             </span>
             {!resumir && (
               <span className="flex flex-wrap gap-1.5">
                 {Array.from({ length: cantidad }, (_, i) => (
-                  <span key={i} className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" />
+                  <span key={i} className={`h-1.5 w-1.5 rotate-45 ${oro ? 'bg-amber-300' : 'bg-lqc-accent'}`} />
                 ))}
               </span>
             )}
@@ -488,6 +620,8 @@ function CajaPunta({ cantidad, resumir }: { cantidad: number; resumir: boolean }
 function Etiqueta({ sigla, children }: { sigla: string; children: ReactNode }) {
   return (
     <span className="inline-flex items-stretch overflow-hidden rounded-sm border border-white/10 bg-black/40 text-xs">
+      {/* 11 px a propósito: a 12 las dos etiquetas ya no caben en un renglón a 320 y el pie
+          crece 26 px (medido el 2026-12-20). */}
       <span className="flex items-center bg-lqc-accent/15 px-1.5 font-mono text-[11px] font-medium tracking-wider text-lqc-accent">
         {sigla}
       </span>
@@ -518,7 +652,13 @@ function cajasPorFila(n: number, max: number): number[] {
   return porCaja
 }
 
-function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
+function BloqueCompacto({
+  standings,
+  campeon
+}: {
+  standings: FilaClasificacion[]
+  campeon: string | null
+}) {
   const marcadas = marcarFilas(standings)
   /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas». Hoy son
      seis equipos con 6 pts —cinco de 2-0 y uno de 2-1— y cortar en cinco partiría un
@@ -527,6 +667,10 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
   const puntos = punteros[0]?.fila.points ?? 0
   const resto = standings.length - punteros.length
   const resumir = punteros.length > TOPE_GRUPO_PUNTERO
+  /* LA PUNTA, igual que en la tabla completa (`hayPunta` de TablaCompleta): si TODA la tabla
+     comparte el puntaje más alto no hay punta y el bloque se ve como antes, en cian. Sin esto la
+     portada pintaba de oro «19 en la punta» mientras /torneos no pintaba nada. */
+  const hayPunta = marcadas.some((m) => m.grupoPuntos > 0)
 
   /* «Le siguen»: el resto de la tabla resumido por ESCALONES DE PUNTOS —«18 pts · 4
      equipos»—, sin nombrar a nadie. Es la misma lectura gruesa por puntos con la que
@@ -562,20 +706,31 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
             justo lo contrario de lo que la tabla de /torneos declara a dos clics —allá un
             récord distinto lleva su propio número—. Las dos pantallas se contradecirían, y
             la que más se ve es esta. El récord de cada uno está a la derecha de su nombre.
-            Ni corona ni trofeo: al cierre del split el campeón puede no estar en este grupo,
-            y el bloque del campeón está justo arriba. */}
+            Ni corona ni «1.º»: al cierre del split el campeón puede no estar en este grupo,
+            y el bloque del campeón está justo arriba. El campeón, si está en la lista, lleva
+            su trofeo (`MarcaCampeon`) junto al nombre.
+            Desde el 2026-12-20 la punta entera va de ORO (ver ORO_FRANJA_TABLA): el rótulo, la
+            cifra con su resplandor, la caja «en la punta» y la franja de cada equipo. «Le
+            siguen» queda en cian y blanco: la jerarquía es punta > le siguen > enlace. Todo ese
+            oro depende de `hayPunta`: sin punta, cian como antes. */}
         <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 px-6 py-5 text-center md:border-b-0 md:border-r md:px-8 md:py-6 md:text-left">
-          <Rotulo className="justify-center md:justify-start">Puntaje más alto</Rotulo>
+          <Rotulo oro={hayPunta} className="justify-center md:justify-start">Puntaje más alto</Rotulo>
           {/* En el teléfono el número y la caja van lado a lado, como un marcador: apilados
               sumaban casi 50 px de alto. Si no entran (un puntaje de tres cifras en una
               pantalla angosta), `flex-wrap` baja la caja: nunca hay scroll horizontal. Desde
               md la columna es angosta y vuelven a apilarse. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:block">
-            <p className="shrink-0 font-heading font-black leading-none text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]">
+            <p
+              className={`shrink-0 font-heading font-black leading-none ${
+                hayPunta
+                  ? 'text-amber-200 [filter:drop-shadow(0_0_18px_rgba(255,210,48,0.35))]'
+                  : 'text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]'
+              }`}
+            >
               <span className="text-6xl tabular-nums md:text-7xl">{puntos}</span>
               <span className="ml-2 text-xl text-gray-300">pts</span>
             </p>
-            <CajaPunta cantidad={punteros.length} resumir={resumir} />
+            <CajaPunta cantidad={punteros.length} resumir={resumir} oro={hayPunta} />
           </div>
         </div>
 
@@ -589,13 +744,15 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
               {/* Rótulos de columna: sin ellos «9-2» es un número suelto. `aria-hidden`
                   porque cada récord ya trae su lectura larga en `sr-only`. Desde el
                   2026-12-16 son una cabecera de tabla HUD: el rombo de la marca y una línea de
-                  base, en vez de dos palabras sueltas. */}
+                  base, en vez de dos palabras sueltas. A 12 px reales desde el 2026-12-20. */}
               <div
-                className="mb-2 flex items-center justify-between border-b border-lqc-accent/15 pb-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300"
+                className={`mb-2 flex items-center justify-between border-b pb-1.5 font-mono text-[12px] uppercase tracking-[0.15em] text-gray-300 ${
+                  hayPunta ? 'border-amber-300/20' : 'border-lqc-accent/15'
+                }`}
                 aria-hidden="true"
               >
                 <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent/70" />
+                  <span className={`h-1.5 w-1.5 rotate-45 ${hayPunta ? 'bg-amber-300/80' : 'bg-lqc-accent/70'}`} />
                   Equipo
                 </span>
                 <span>V-D</span>
@@ -604,17 +761,28 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
                 {punteros.map(({ fila }) => (
                   <li
                     key={clave(fila)}
-                    className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 shadow-[inset_3px_0_0_0_#00d4ff]"
+                    className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-2.5 ${
+                      hayPunta
+                        ? `border-amber-300/20 bg-gradient-to-r from-amber-300/[0.09] to-white/[0.03] ${ORO_FRANJA_LISTA}`
+                        : 'border-white/10 bg-white/[0.04] shadow-[inset_3px_0_0_0_#00d4ff]'
+                    }`}
                   >
                     {/* `-my-1`: el logo de 28 px no estira la fila, que mide lo que el
                         renglón de texto más su padding (ver la tabla completa). */}
                     <span className="flex min-w-0 items-center gap-2.5">
                       <LogoEquipo nombre={fila.team} size={28} className="-my-1" />
-                      <span className="min-w-0 break-words font-medium text-gray-100">
+                      <span
+                        className={`min-w-0 break-words ${hayPunta ? 'font-semibold text-white' : 'font-medium text-gray-100'}`}
+                      >
                         {fila.team}
+                        {campeon !== null && mismoEquipo(fila.team, campeon) && <MarcaCampeon nombre={fila.team} />}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-sm tabular-nums text-gray-200">
+                    <span
+                      className={`shrink-0 rounded-md border bg-black/40 px-2 py-0.5 font-mono text-sm tabular-nums ${
+                        hayPunta ? 'border-amber-300/25 text-amber-100' : 'border-white/10 text-gray-200'
+                      }`}
+                    >
                       <Marcador fila={fila} />
                     </span>
                   </li>
@@ -754,15 +922,20 @@ function BloqueCompacto({ standings }: { standings: FilaClasificacion[] }) {
 
 /* `torneo` y `cargando` llegan por props y NO se piden acá: los pide la página con
    `useTorneoAtak()`, porque en Torneos el mismo dato lo comparte la fila de metadatos
-   del split. Este componente es solo presentación. */
+   del split. Este componente es solo presentación.
+   `campeon` (2026-12-20): el nombre del ganador de la final, tal como lo escribe ATAK, o `null`
+   sin cuadro o sin final jugada. Lo calcula la página con `campeonDe` (ya lo tenía para el bloque
+   del campeón) y acá solo pone el trofeo junto a ese nombre (`MarcaCampeon`). */
 export default function Clasificacion({
   variante,
   torneo,
-  cargando
+  cargando,
+  campeon = null
 }: {
   variante: 'completa' | 'compacta'
   torneo: TorneoAtak | null
   cargando: boolean
+  campeon?: string | null
 }) {
   const completa = variante === 'completa'
   /* `some(...)` y no `length > 0`: un split recién sembrado puede devolver las 19 filas
@@ -784,9 +957,9 @@ export default function Clasificacion({
         <Encabezado />
         {hayDatos ? (
           completa ? (
-            <TablaCompleta standings={torneo.standings} />
+            <TablaCompleta standings={torneo.standings} campeon={campeon} />
           ) : (
-            <BloqueCompacto standings={torneo.standings} />
+            <BloqueCompacto standings={torneo.standings} campeon={campeon} />
           )
         ) : (
           <EsqueletoTabla filas={completa ? 10 : 6} />

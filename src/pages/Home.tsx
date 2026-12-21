@@ -644,7 +644,12 @@ export default function Home() {
             consistencia con sus vecinas; envolviendo un null renderiza un <div> sin
             clases ni contenido, que no ocupa nada. */}
         <Reveal>
-          <Clasificacion variante="compacta" torneo={torneo} cargando={cargandoTorneo} />
+          <Clasificacion
+            variante="compacta"
+            torneo={torneo}
+            cargando={cargandoTorneo}
+            campeon={campeonato?.campeon ?? null}
+          />
         </Reveal>
 
         {/* Segundo camino al registro. Existe por el móvil: arriba está el hero, pero entre

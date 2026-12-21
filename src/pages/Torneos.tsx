@@ -509,7 +509,12 @@ export default function Torneos() {
             centrado y 19 filas tabulares la convierten en un contenedor.
             El <section> y el <h2> viven DENTRO del componente: si la API falla no queda un
             encabezado colgado sobre un hueco, no se pinta nada. Ver Clasificacion.tsx. */}
-        <Clasificacion variante="completa" torneo={torneo} cargando={cargando} />
+        <Clasificacion
+          variante="completa"
+          torneo={torneo}
+          cargando={cargando}
+          campeon={campeonato?.campeon ?? null}
+        />
 
         {/* RESULTADOS POR SERIE (desde el 2026-12-06). Último bloque del presente: el detalle va
             después del acumulado. Si hay temporadas verificadas, después empieza el archivo; si
