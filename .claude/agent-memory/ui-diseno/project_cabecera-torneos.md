@@ -1,6 +1,6 @@
 ---
 name: cabecera-torneos
-description: F1 de /torneos (2026-12-18) — descripción del hero en ficha HUD opcional (`descripcionFicha` + <Resalte>), insignia de inscripciones HUD en dos estados, fichas de dato etiqueta+dato con sr-only; por qué opcional y cómo se cuidó el alto
+description: F1 y H1 de /torneos (2026-12-18/20) — descripción del hero en ficha HUD opcional (`descripcionFicha` + <Resalte>), insignia de inscripciones HUD en dos estados, fichas de dato etiqueta+dato con sr-only; por qué opcional y cómo se cuidó el alto
 metadata:
   type: project
 ---
@@ -32,3 +32,17 @@ contar líneas con `Range.getClientRects` por carácter.
 márgenes `mt-5`/`mt-7` hasta md. Queda ~6 % de holgura a 768 para el botón de F2 (el caso
 más justo). Contraste peor medido: resalte cian sobre el brillo, 6,62:1. Ver
 [[hero-pagina]], [[bloque-compacto-hud]], [[gancho-carta]].
+
+**H1 (2026-12-19/20, pedido del dueño):** insignia CERRADAS pasó de `slate` a rojo de estado:
+texto y candado `red-400`, borde `red-400/85 → red-500/50`, relleno `red-950/75 → /90` (casi
+opaco: con `red-500/12` arriba se transparentaba el decorado azul y el texto caía a 4,22:1; así
+5,63:1). `red-400` y no `red-300` (≈ `rose-300` de errores). Se separa del carmesí de ATAK por
+forma y luz (contorno fino brillante vs relleno grande oscuro), no por tono. `red-*` YA estaba
+en uso (pastilla ATAK del Header `red-500`, punto en vivo del pie, visor): no creer «no está en uso».
+«ATAK.GG» de la descripción es `<EnlaceAtak>` (Torneos.tsx) con `URL_TORNEO_ATAK` de lib/atak.ts
+(una constante para enlace y botón). Color #ff4b57: #e8323c da 3,9–4,3:1 bajo las letras; #ff4b57
+5,0–5,5 (4,5–5,1 con halos forzados; margen corto a 768). `py-[3px]` en el inline = rect 26–27 px
+sin mover renglones. Medir el fondo con el rect del TEXTO (Range), no con el del enlace con padding:
+el padding recoge el glow cian de los <Resalte> vecinos y da cifras falsas (3,4:1).
+Ojo: el Header tiene otra pastilla con el MISMO aria-label «ATAK.GG (abre en pestaña nueva)» hacia
+/tournaments (otro destino).

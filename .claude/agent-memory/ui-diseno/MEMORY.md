@@ -27,7 +27,8 @@
 - [Final del bracket HUD](project_final-bracket-hud.md) — chaflán + cometa más claro que el anillo, `.hud-chaflan-recorte`, «L» de abajo desde md, acento solo en gráficos.
 - [Botón de felicitar](project_boton-felicitar.md) — base del `<button>`, `will-change`, foco sin hover; relleno con `rellenoDeAcento`, cifra con `cqi`, tres zonas.
 - [Tarjeta de la carta](project_gancho-carta.md) — chip HUD, caja de apoyo, pasos en hexágono; topes de alto; contraste medido sobre la tinta.
-- [Cabecera de /torneos](project_cabecera-torneos.md) — ficha de descripción opcional (`descripcionFicha`), insignia HUD 2 estados, FichaDato con sr-only.
+- [Cabecera de /torneos](project_cabecera-torneos.md) — ficha de descripción opcional (`descripcionFicha`), insignia HUD (cerradas en red-400 desde H1), enlace ATAK.GG con URL_TORNEO_ATAK.
 - [Botón de ATAK.GG](project_boton-atak.md) — excepción de paleta de tercero solo en ese botón; relleno tope #a51f28 por el barrido.
 - [Logo de ATAK ligero](project_logo-atak-ligero.md) — WebP 3:2 192×128 en header y muro (no el recorte 1:1); a DPR 1 algo más blando, sin arreglo con afilado.
 - [Barra alineada al visor](project_barra-alineada-visor.md) — grilla con ubicación explícita desde xl, `grow`, holgura de 15 px; en lg, horario y botón en dos columnas.
+- [Tarjeta del split: campeón y fila](project_tarjeta-split-campeon.md) — H2: grilla con felicitar a la derecha, ficha del subcampeón, fila de 3; topes y trampas.

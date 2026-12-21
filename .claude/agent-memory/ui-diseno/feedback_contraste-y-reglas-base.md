@@ -52,3 +52,7 @@ tono.
   padding propio. El anillo de foco cian base conviene conservarlo.
 
 Ver también [[migracion-sin-morado]], [[verificar-alcance-con-grep]].
+
+**:active contra `pointer-fine:hover:` (2026-12-20):** la variante con media query sale DESPUÉS en el
+CSS, así que con el mouse encima el `active:` pierde siempre. Ponerle `!` al `active:` (comentado).
+Y en un enlace de texto, `transition-none`: la base `a { transition: all .3s }` animaría el color.
