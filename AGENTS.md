@@ -1445,6 +1445,17 @@ autocontenido con su markup y sus clases de Tailwind inline.
   «Campeón» en el acento de SU equipo, no en oro: marca a un equipo, no un puesto. Se compara
   con `mismoEquipo()` (`lib/equipos.ts`, por slug), nunca con `===`. Contrastes medidos en
   píxeles: 10:1 o más en todo lo dorado.
+  **Leyenda de la tabla en el celular (2026-12-20):** bajo `md` se ocultan los chips «V
+  Victorias», «D Derrotas» y «Pts Puntos» (`max-md:hidden`), porque el encabezado de la tabla
+  ya muestra la sigla y `Columna` lleva el nombre largo en `sr-only`; la leyenda entera es
+  `aria-hidden`. **Si alguien quita ese `sr-only` o esconde columnas en el teléfono, hay que
+  volver a mostrar los chips.** El «=» dice «Mismo récord: comparten puesto». Alto: 173 → 100
+  px a 320 y 145 → 72 a 375. El pie del bloque de la portada y «Sin rival» del historial van
+  a 12 px (interlineado fijo de 16 en el pie: `text-[12px]` suelto hereda 1,5); de 320 a
+  ~339 px la segunda etiqueta del pie baja a su renglón (+29 px), aceptado antes que recortar.
+  Siguen por debajo de 12 px, fuera de esa tanda: «pts» y «N equipos» de los escalones de la
+  portada (10,5), la ficha «N SERIES» de `HistorialSeries` (11) y el título de columna del
+  cuadro de playoffs (10,5).
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
