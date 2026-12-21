@@ -110,3 +110,20 @@ sea que el tope de `main` no es y=0 sino y=64 (móvil) / y=81 (escritorio).
 - No hay `pngjs` en el repo: para leer píxeles de una captura, pasar el buffer en base64 a
   `page.evaluate`, `Image` + canvas + `getImageData` (data URL, sin CORS). Un color computado
   puede venir en `oklch(...)` (gris de Tailwind 4): pintarlo en un canvas de 1 px y leer el sRGB.
+
+**Contraste y animaciones (2026-12-20, Tanda I):**
+- Texto OSCURO sobre caja clara (cifra negra en caja cian): el peor caso es el píxel MÁS OSCURO
+  del fondo, no el más claro. Elegir según la luminancia del texto.
+- Medir sobre el Range del NODO DE TEXTO y no del elemento: un chip con borde mete el borde en
+  el rectángulo y da 2,8:1 falso. En letra de 12 px con `leading-none`, recortar 2 px arriba y
+  abajo (el área del glifo pisa el padding).
+- Para medir con todo quieto: `*{animation:none!important}`, NO `animation-play-state:paused`:
+  lo que arrancó tarde (p. ej. pausado por `SeccionConPausa` fuera de pantalla) queda congelado
+  en su `from` con opacidad 0 y el fondo sale negro.
+- Brillo máximo de un barrido: `animation:none` + `transform` fijo en 4 posiciones, quedarse
+  con el peor.
+- Parpadeo de entradas: rAF en `addInitScript` que anota si una tarjeta se vio con opacidad
+  ≥ 0,95 y ≥ 30 % en pantalla y luego bajó de 0,5.
+- Junction a `node_modules` para compilar una copia parcial (verificar que el primer commit
+  compila solo): crearla y BORRARLA con PowerShell (`[IO.Directory]::Delete` si `LinkType` es
+  `Junction`); un `rm -rf` podría seguirla.

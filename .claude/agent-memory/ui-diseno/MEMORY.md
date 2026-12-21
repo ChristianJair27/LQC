@@ -32,3 +32,5 @@
 - [Logo de ATAK ligero](project_logo-atak-ligero.md) — WebP 3:2 192×128 en header y muro (no el recorte 1:1); a DPR 1 algo más blando, sin arreglo con afilado.
 - [Barra alineada al visor](project_barra-alineada-visor.md) — grilla con ubicación explícita desde xl, `grow`, holgura de 15 px; en lg, horario y botón en dos columnas.
 - [Tarjeta del split: campeón y fila](project_tarjeta-split-campeon.md) — H2: grilla con felicitar a la derecha, ficha del subcampeón, fila de 3; topes y trampas.
+- [Oro de la punta](project_oro-punta-clasificacion.md) — I1: oro al GRUPO de la punta (nunca una fila), trofeo del campeón en su acento; sr-only entre paréntesis.
+- [Cuadro con vida](project_cuadro-con-vida.md) — I2: entrada por `scroll` (IO parpadea), ganador lleno/perdedor vacío, camino del campeón, reducido con animation:none.
