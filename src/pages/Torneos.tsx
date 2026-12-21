@@ -187,7 +187,14 @@ function EnlaceAtak() {
    Tamaños en PX: bajo 768 la raíz baja a 14 px y un `text-xs` mediría 10,5. El dato escala
    15 → 16 (desde 360) → 17 px (desde `sm`) y la caja se aprieta hasta `sm`: medido en Chrome,
    «25 AGO — 28 NOV 2026» ocupa 176 px a 15 px y a 320 la ficha deja 182; con más letra o más
-   aire se partía en dos renglones. */
+   aire se partía en dos renglones.
+   CERRADAS DESDE 1024 (`FICHA_FILA_DE_TRES`): la ficha va en la fila de tres con el botón de
+   ATAK (ver «FILA DE DATOS Y ACCIONES») y se aprieta: padding de 10 px, hueco de 9 y el dato
+   sin `tracking`. Sin eso, con el respaldo «Hasta 32» (API caída) las dos fichas medían 288 +
+   163 px y el botón, con su mínimo de 300, se salía de la grilla 21 px por la derecha. */
+const FICHA_FILA_DE_TRES = INSCRIPCIONES_ABIERTAS
+  ? { caja: '', dato: '' }
+  : { caja: 'lg:gap-[9px] lg:px-[10px]', dato: 'lg:tracking-normal' }
 function FichaDato({
   Icono,
   etiqueta,
@@ -200,7 +207,7 @@ function FichaDato({
   frase: string
 }) {
   return (
-    <div className="hud-chaflan hud-chaflan-medio relative flex min-w-0 items-center gap-[9px] px-[10px] py-[8px] text-left sm:gap-3 sm:px-[14px] sm:py-[10px]">
+    <div className={`hud-chaflan hud-chaflan-medio relative flex min-w-0 items-center gap-[9px] px-[10px] py-[8px] text-left sm:gap-3 sm:px-[14px] sm:py-[10px] ${FICHA_FILA_DE_TRES.caja}`}>
       <span
         className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 via-lqc-accent/25 to-lqc-500/50"
         aria-hidden="true"
@@ -219,15 +226,17 @@ function FichaDato({
         <span className="block font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.2em] text-lqc-accent">
           {etiqueta}
         </span>
-        <span className="mt-[5px] block text-[15px] font-bold uppercase leading-tight text-white tabular-nums min-[360px]:text-[16px] sm:text-[17px] sm:tracking-[0.03em]">
+        <span className={`mt-[5px] block text-[15px] font-bold uppercase leading-tight text-white tabular-nums min-[360px]:text-[16px] sm:text-[17px] sm:tracking-[0.03em] ${FICHA_FILA_DE_TRES.dato}`}>
           {dato}
         </span>
       </span>
       {/* Filete que se apaga hacia la derecha: con dos columnas la ficha es más ancha que su dato
           y el hueco quedaba muerto. Solo desde `md`: entre 640 y 767 la columna de la fecha va
-          justa y el hueco del filete (más el `gap`) partía el dato. */}
+          justa y el hueco del filete (más el `gap`) partía el dato. Con inscripciones CERRADAS
+          se apaga desde `lg`: ahí la ficha mide lo que su contenido (fila de tres, ver «FILA DE
+          DATOS Y ACCIONES») y el filete, aun en 0 px, sumaba el `gap` como hueco muerto. */}
       <span
-        className="relative mb-[9px] hidden h-px min-w-0 flex-1 self-end bg-gradient-to-r from-lqc-accent/35 to-transparent md:block"
+        className={`relative mb-[9px] hidden h-px min-w-0 flex-1 self-end bg-gradient-to-r from-lqc-accent/35 to-transparent md:block ${INSCRIPCIONES_ABIERTAS ? '' : 'lg:hidden'}`}
         aria-hidden="true"
       />
     </div>
@@ -387,17 +396,28 @@ export default function Torneos() {
                   no arrancó.
                   La fecha NO sale de la API a propósito: `startDate` responde 2026-09-01 y el
                   reglamento oficial dice 25 de agosto. Hay un dato mal y no se resuelve acá. */}
-              {/* Desde el 2026-12-06 los dos datos van en fichas en vez de separados por «•»:
-                  la ficha ya los separa, y el punto entre dos fichas era ruido. Desde el
-                  2026-12-18 son <FichaDato> (etiqueta + dato, ver arriba), apiladas hasta `sm` y
-                  en dos columnas parejas después, a todo el ancho de la tarjeta: el mismo borde
-                  izquierdo y derecho que el panel del campeón. La etiqueta es «Fechas» y no
-                  «Temporada»: esa palabra ya nombra el selector del archivo en esta página.
-                  Entre 640 y 767 las columnas van 1,25 : 1 porque la fecha no entra en media
-                  tarjeta. Hasta `md` los márgenes de la tarjeta bajan (h2 y fichas `mt-5`,
-                  botones `mt-7`): las fichas apiladas son más altas que los chips de antes y
-                  así la tarjeta no crece más de ~7 % en el teléfono. */}
-              <div className="mt-5 grid gap-[10px] sm:grid-cols-[1.25fr_1fr] md:mt-6 md:grid-cols-2">
+              {/* FILA DE DATOS Y ACCIONES (2026-12-20). Desde el 2026-12-06 los dos datos van en
+                  fichas en vez de separados por «•», y desde el 2026-12-18 son <FichaDato>
+                  (etiqueta + dato, ver arriba). La etiqueta es «Fechas» y no «Temporada»: esa
+                  palabra ya nombra el selector del archivo en esta página.
+                  Desde el rediseño del 2026-12-20 los botones viven en la MISMA grilla que las
+                  fichas (antes iban en una fila aparte, centrados y solos debajo), con el mismo
+                  borde izquierdo y derecho que el panel del campeón:
+                  · < 640: todo apilado a lo ancho: Fechas, Equipos, [Registrarme], Ver en ATAK.GG.
+                    La fecha («25 AGO — 28 NOV 2026», 176 px a 15 px) no entra en media tarjeta a
+                    375 (la columna deja ~85 px al dato), así que las fichas NO van de a dos.
+                  · 640–1023: fichas de a dos (1,25 : 1 entre 640 y 767, porque la fecha no entra
+                    en media tarjeta; parejas desde `md`) y debajo los botones.
+                  · CERRADAS desde 1024: UNA fila de tres piezas de alto parejo —Fechas | Equipos |
+                    Ver en ATAK.GG— con las fichas al ancho de su contenido (`auto`) y el botón en
+                    lo que queda (≥ 300 px). Así las fichas no quedan anchas y vacías ni el botón
+                    solo abajo.
+                  · ABIERTAS: «Registrarme» es el CTA primario y va PRIMERO en la fila de las
+                    acciones, que queda debajo de las fichas (de a dos desde 640, también en
+                    escritorio: en una fila de cuatro no entran). «Ver en ATAK.GG» sigue en su
+                    variante secundaria. 6 px más de aire arriba de las acciones para que no se
+                    lean como una tercera ficha. */}
+              <div className={`mt-5 grid gap-[10px] sm:grid-cols-[1.25fr_1fr] md:mt-6 md:grid-cols-2 ${INSCRIPCIONES_ABIERTAS ? '' : 'lg:grid-cols-[auto_auto_minmax(0,1fr)]'}`}>
                 <FichaDato Icono={Calendar} etiqueta="Fechas" dato={FECHAS_CORTA} frase={FECHAS_LARGA} />
                 {torneo?.teamsRegistered != null && torneo.teamsRegistered > 0 ? (
                   <FichaDato
@@ -409,19 +429,8 @@ export default function Torneos() {
                 ) : (
                   <FichaDato Icono={Users} etiqueta="Equipos" dato="Hasta 32" frase="Hasta 32 equipos" />
                 )}
-              </div>
-
-              {/* Apilados en móvil y en fila desde `sm`. `w-full sm:w-auto` para que apilados
-                  midan lo mismo: con el ancho por contenido, «Registrarme» y «Ver en ATAK.GG»
-                  quedarían de anchos distintos, uno debajo del otro y centrados, que se lee
-                  como un error de maquetación.
-                  Con la convocatoria cerrada queda un solo botón y ese apareo deja de
-                  importar, pero las clases NO se tocan: el `w-full sm:w-auto` que le queda a
-                  «Ver en ATAK.GG» solo lo estira a lo ancho en móvil, que es como ya se veía, y
-                  quitarlo obligaría a reponerlo al reabrir. */}
-              <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4 md:mt-10">
                 {INSCRIPCIONES_ABIERTAS && (
-                  <Link to="/registro" className={`${CLASE_CTA_PRIMARIO} w-full sm:w-auto`}>
+                  <Link to="/registro" className={`${CLASE_CTA_PRIMARIO} mt-[6px] w-full`}>
                     <UserPlus className="w-5 h-5 shrink-0" aria-hidden="true" />
                     Registrarme
                     <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -436,7 +445,7 @@ export default function Torneos() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Ver en ATAK.GG (abre en pestaña nueva)"
-                  className={`boton-hud boton-barrido hud-chaflan hud-chaflan-medio relative flex min-h-[56px] w-full items-center gap-[10px] py-[9px] pl-[11px] pr-[12px] text-left [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:w-auto sm:gap-3 sm:pl-[14px] sm:pr-[18px] ${ATAK.enlace}`}
+                  className={`boton-hud boton-barrido hud-chaflan hud-chaflan-medio relative flex min-h-[56px] w-full items-center gap-[10px] py-[9px] pl-[11px] pr-[12px] text-left [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:gap-3 sm:pl-[14px] sm:pr-[18px] ${ATAK.enlace} ${INSCRIPCIONES_ABIERTAS ? 'mt-[6px]' : 'sm:col-span-2 lg:col-span-1'}`}
                 >
                   <span className={`hud-chaflan-borde ${ATAK.borde}`} aria-hidden="true">
                     <span className={`hud-chaflan-luz ${ATAK.luz}`} />
