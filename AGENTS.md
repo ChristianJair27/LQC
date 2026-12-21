@@ -765,6 +765,21 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   que no se dibujan conectores tarjeta a tarjeta. En teléfono las rondas van apiladas.
   En `lg` el panel se sale de la columna de 4xl (`-mx-16`/`-mx-24`) y el título no: dentro
   de 4xl, cuatro rondas dejaban las tarjetas en ~180 px y los nombres en tres renglones.
+  **Con vida desde el 2026-12-20** (index.css, bloques «TANDA I2» / «EL CUADRO DE PLAYOFFS
+  CON VIDA»): ganador con el marcador LLENO de cian y nombre en seminegrita, perdedor con la
+  caja vacía, gris y logo al 55 % (se distinguen sin color; también en `HistorialSeries`, que
+  comparte `TarjetaSerie`, pero sin animación). Cada tarjeta entra (sube 14 px, 0,55 s) al
+  asomar, escalonada por ronda desde `md`; luego crece el filo del ganador y salta la palomita;
+  la luz cruza el **camino del campeón** (sus series, por `mismoEquipo`, no conectores) ronda a
+  ronda; la final suma cometa doble, salto del trofeo y chispas (4 rombos de 4 px). El
+  disparo es un listener `scroll` PASIVO + `useLayoutEffect` que pone `data-visto`: **con
+  IntersectionObserver parpadeaba** (avisa después de pintar: la tarjeta se veía, desaparecía
+  y volvía a entrar). Sin `data-visto` la tarjeta queda entera (el oculto vive solo en el
+  `from` de los fotogramas). `.serie-entra`, `.serie-filo` y `.serie-palomita` están
+  excluidas de la pausa de `[data-fuera-de-pantalla]` (son de una vuelta; pausadas quedarían
+  ocultas). Reduced motion: `animation: none` explícito en todo lo que tiene retraso (la
+  manta global no anula `backwards`) y sin chispas. Alto del cuadro igual (+0,5–0,8 % solo
+  por textos que pasaron de 11 a 12 px).
 - **Resultados por serie** (`HistorialSeries`): entre la clasificación y el selector de
   temporada. Solo las rondas que **no** son playoffs (las otras ya están en el cuadro), una
   `<details>` plegada por ronda, la más reciente primero.
@@ -1418,6 +1433,18 @@ autocontenido con su markup y sus clases de Tailwind inline.
     hereda de la regla base `a` (barra `::after`, peso 500, transición de color). Ojo: comparte
     el nombre accesible «ATAK.GG (abre en pestaña nueva)» con la pastilla del Header, que va a
     `/tournaments` (otro destino); deuda conocida.
+- **EXCEPCIÓN de paleta: ORO para la punta de la clasificación (2026-12-20)**, pedida por el
+  dueño («que lo superior se identifique con un color»). `amber-300` en franja, borde y rombos,
+  `amber-200`/`amber-100` en texto, barras `amber-500 → amber-200` (constantes `ORO_*` de
+  `Clasificacion.tsx`). Oro y no verde: es la convención del primer puesto y el verde ya
+  significa «estado OK» (insignia de abiertas, pasos de `/registro`); matiz 85–92°, lejos de
+  los rojos. **Va al GRUPO de puntaje más alto entero, nunca a un «1.º» suelto** (la regla de
+  empates de `marcarFilas` manda: hoy son 4 empatados a 27 y van los 4); con un líder solo,
+  solo él; si toda la tabla comparte el puntaje (`hayPunta` falso), no se pinta nada, ni en la
+  tabla ni en el bloque de la portada. El campeón del split (de `campeonDe`) lleva trofeo y
+  «Campeón» en el acento de SU equipo, no en oro: marca a un equipo, no un puesto. Se compara
+  con `mismoEquipo()` (`lib/equipos.ts`, por slug), nunca con `===`. Contrastes medidos en
+  píxeles: 10:1 o más en todo lo dorado.
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
