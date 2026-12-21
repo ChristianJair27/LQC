@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, Info, Trophy } from 'lucide-react'
 import type { PartidaBracket } from '../lib/atak'
 import { equipoQueDescansa, estadoSerie, TEXTO_ADMINISTRATIVO } from '../lib/bracket'
-import { datosDeEquipo } from '../lib/equipos'
+import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
 import LogoEquipo from './LogoEquipo'
 
 /* Una serie del bracket, con los CUATRO estados de `estadoSerie` (lib/bracket.ts). La usan
@@ -42,82 +42,157 @@ export function LeyendaAdministrativo() {
 
 /* Fila de equipo. Mismo criterio que la de Emparejamientos: `min-w-0` + `break-words`
    porque los nombres no tienen tope de largo, y el marcador con `!== null` porque un 0 es
-   un marcador válido. `ganador` solo se pasa cuando hay resultado: en una pendiente nadie
-   va resaltado.
-   Desde el 2026-12-06 cada equipo es una FRANJA, como en un cuadro de esports: la del
-   ganador lleva filo cian a la izquierda y fondo apenas encendido, y el marcador va en una
-   caja (en Inter: ver abajo). `campeon` es el ganador de la FINAL: en lugar de la palomita lleva el
-   trofeo (el lector de pantalla sigue oyendo «(ganó)»; la final es la tarjeta destacada y su
-   columna ya dice «Final»).
+   un marcador válido. `ganador` y `perdio` solo se pasan cuando hay resultado: en una
+   pendiente nadie va resaltado ni apagado.
+   Desde el 2026-12-06 cada equipo es una FRANJA, como en un cuadro de esports. `campeon` es el
+   ganador de la FINAL: en lugar de la palomita lleva el trofeo (el lector de pantalla sigue
+   oyendo «(ganó)»; la final es la tarjeta destacada y su columna ya dice «Final»).
+   GANADOR Y PERDEDOR (2026-12-20, «resaltar los colores de los ganadores»). La diferencia ya no
+   depende solo del color, y se lee a 320:
+     · ganador: filo de 3 px, fondo encendido, nombre en seminegrita blanca, palomita más gruesa
+       y el marcador en una caja LLENA de cian con la cifra en negro (13:1);
+     · perdedor: nombre en `gray-400` (≥ 6:1 sobre la tarjeta), logo al 55 % y el marcador en una
+       caja VACÍA, solo el contorno. Lleno contra vacío se distingue sin ver el color.
+   El filo es una capa (`serie-filo`) y no un `box-shadow`, para poder encenderlo al entrar la
+   tarjeta (ver <BracketPlayoffs>); quieto se ve igual que el de antes.
+   EL CAMINO DEL CAMPEÓN (`camino`, solo en el cuadro): en las rondas anteriores a la final, la
+   franja del equipo que terminó campeón lleva el filo en el acento de SU equipo y una franja de
+   luz de una sola vez (`serie-barrido`), ronda por ronda, hasta la final. Es el mismo equipo en
+   cada serie —un dato—, no una línea entre tarjetas: qué serie alimenta a cuál no está en la API.
+   `finalista` es el que perdió la final: NO se apaga como un perdedor más. Filo y caja en el
+   plateado del subcampeón (`slate-300`, el de `FichaSubcampeon`) y el nombre claro.
    Desde el 2026-12-16 el campeón va además en el color de SU equipo (`acento`, de
    `datosDeEquipo`): el filo y el trofeo, no el texto —el nombre sigue blanco—. Son gráficos,
    y el acento ya da ≥ 4,5:1 contra el fondo de referencia del sitio (`FONDO_ACENTO`, más claro
    que esta franja). El fondo de la franja y la caja del marcador siguen en cian a propósito:
    un velo rosa sobre el azul tira a morado. Y lleva la franja de luz de una sola vez
-   (`final-barrido`, index.css), que la enciende <MarcoFinal> al entrar en pantalla; por ella la
-   franja del campeón recorta (`overflow-hidden`).
+   (`final-barrido`, index.css), que la enciende <MarcoFinal> al entrar en pantalla, más el
+   destello del trofeo (`final-trofeo` + `final-onda`) y, después, las chispas (`final-chispa`):
+   el único movimiento perpetuo nuevo, cuatro rombos de 4 px. Por ellas la franja del campeón
+   recorta (`overflow-hidden`).
    El logo (`LogoEquipo`, 20 px, decorativo) va antes del nombre, con `-my-0.5`: en una fila
    sin marcador («Por jugar») el alto lo pone el renglón, y en móvil (root de 14 px) el
    renglón mide menos de 20 px. Una fila nunca es del BYE: esa partida se pinta como
    «descansa», abajo, con el logo del equipo que descansa y ninguno para el BYE. */
+const PLATA = '#cbd5e1' // slate-300, el plateado de FichaSubcampeon (Campeon.tsx)
+
+/* Las chispas del campeón: hacia dónde se abre cada una (px en x). Cuatro, alternando lados. */
+const CHISPAS = ['-9px', '8px', '-4px', '11px']
+
+/* El filo de la franja: la capa que se enciende al entrar la tarjeta. */
+function Filo({ color }: { color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="serie-filo pointer-events-none absolute inset-y-0 left-0 w-[3px]"
+      style={{ backgroundColor: color }}
+    />
+  )
+}
+
+/* La franja de luz del camino del campeón: cruza una vez, cuando la tarjeta ya entró. */
+function LuzCamino() {
+  return (
+    <span
+      aria-hidden="true"
+      className="serie-barrido pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/[0.13] to-transparent"
+    />
+  )
+}
+
 function FilaEquipo({
   nombre,
   marcador,
   ganador,
+  perdio,
   administrativo,
   campeon,
+  finalista,
+  camino,
   acento
 }: {
   nombre: string
   marcador: number | null
   ganador: boolean
+  /* Hay resultado y este equipo no ganó. */
+  perdio: boolean
   administrativo: boolean
   campeon: boolean
+  /* Perdió la FINAL: el subcampeón. */
+  finalista: boolean
+  /* Acento del campeón cuando esta franja es la suya en una ronda anterior a la final. */
+  camino?: string
   /* Solo con `campeon`: el acento del equipo campeón. */
   acento?: string
 }) {
   const acentoCampeon = campeon ? acento : undefined
+  const colorFilo = acentoCampeon ?? camino ?? (finalista ? PLATA : ganador ? '#00d4ff' : undefined)
+  const apagado = perdio && !finalista
   return (
     <div
-      className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
-        ganador
-          ? acentoCampeon
-            ? 'relative overflow-hidden bg-lqc-accent/[0.07]'
-            : 'bg-lqc-accent/[0.07] shadow-[inset_3px_0_0_0_#00d4ff]'
-          : ''
-      }`}
-      style={acentoCampeon ? { boxShadow: `inset 3px 0 0 0 ${acentoCampeon}` } : undefined}
+      className={`relative flex items-center justify-between gap-3 px-3.5 py-2.5 ${
+        ganador ? 'bg-lqc-accent/[0.09]' : finalista ? 'bg-slate-300/[0.05]' : ''
+      } ${acentoCampeon ? 'overflow-hidden' : ''}`}
     >
+      {colorFilo && <Filo color={colorFilo} />}
       {acentoCampeon && (
         <span
           aria-hidden="true"
           className="final-barrido pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/[0.13] to-transparent"
         />
       )}
+      {camino && <LuzCamino />}
       <span
-        className={`flex min-w-0 items-center gap-2 ${
-          ganador ? 'font-medium text-white' : 'text-gray-300'
+        className={`relative flex min-w-0 items-center gap-2 ${
+          ganador
+            ? 'font-semibold text-white'
+            : finalista
+              ? 'font-medium text-gray-100'
+              : apagado
+                ? 'text-gray-400'
+                : 'text-gray-300'
         }`}
       >
-        <LogoEquipo nombre={nombre} size={20} className="-my-0.5" />
+        <LogoEquipo nombre={nombre} size={20} className={`-my-0.5 ${apagado ? 'opacity-55' : ''}`} />
         <span className="min-w-0 break-words">{nombre}</span>
         {ganador && (
           <>
             <span className="sr-only">(ganó)</span>
-            {campeon ? (
-              <Trophy
-                className="h-4 w-4 shrink-0 text-lqc-accent"
-                style={acentoCampeon ? { color: acentoCampeon } : undefined}
+            {acentoCampeon ? (
+              <span className="relative inline-flex shrink-0" aria-hidden="true">
+                <Trophy className="final-trofeo h-4 w-4" style={{ color: acentoCampeon }} />
+                <span
+                  className="final-onda pointer-events-none absolute -inset-1 rounded-full border-2"
+                  style={{ borderColor: acentoCampeon }}
+                />
+                {CHISPAS.map((dx, k) => (
+                  <span
+                    key={k}
+                    className="final-chispa pointer-events-none absolute left-1/2 top-1/2 -ml-0.5 -mt-0.5 h-1 w-1"
+                    style={
+                      {
+                        backgroundColor: k % 2 === 0 ? acentoCampeon : '#ffffff',
+                        '--k': k,
+                        '--dx': dx
+                      } as CSSProperties
+                    }
+                  />
+                ))}
+              </span>
+            ) : campeon ? (
+              <Trophy className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+            ) : (
+              <Check
+                className="serie-palomita h-4 w-4 shrink-0 text-lqc-accent"
+                strokeWidth={3}
                 aria-hidden="true"
               />
-            ) : (
-              <Check className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
             )}
           </>
         )}
       </span>
       {marcador !== null && (
-        <span className="flex shrink-0 items-center gap-1.5">
+        <span className="relative flex shrink-0 items-center gap-1.5">
           {/* El ⓘ va junto al marcador del GANADOR y no en los dos: describe la serie, no
               a cada equipo, y repetido se leería dos veces. */}
           {administrativo && ganador && <IconoAdministrativo />}
@@ -125,7 +200,13 @@ function FilaEquipo({
               si no hubiera marcador. */}
           <span
             className={`min-w-7 rounded-md px-1.5 py-0.5 text-center font-sans text-sm font-bold tabular-nums ${
-              ganador ? 'bg-lqc-accent/15 text-white' : 'bg-white/5 text-gray-400'
+              ganador
+                ? 'bg-lqc-accent text-black'
+                : finalista
+                  ? 'bg-slate-300/15 text-slate-100'
+                  : apagado
+                    ? 'text-gray-400 ring-1 ring-inset ring-white/15'
+                    : 'bg-white/5 text-gray-400'
             }`}
           >
             {marcador}
@@ -143,7 +224,9 @@ function FilaEquipo({
      · un borde de energía: el anillo del chaflán en cian a media luz (35 %; el borde de antes
        iba al 60 %),
        y encima un cometa que lo recorre cada 8 s (`final-giro`: un cónico que gira, recortado
-       por el anillo; el patrón de `credito-giro` del pie y del emblema del campeón);
+       por el anillo; el patrón de `credito-giro` del pie y del emblema del campeón). Desde el
+       2026-12-20 son DOS cometas opuestos en el mismo cónico (cabezas a 180° y 360°): el doble
+       de energía con el mismo giro y la misma capa, sin una animación más;
      · dos marcos de esquina de HUD por FUERA, en las dos esquinas sin chaflán (los pinta
        `TarjetaSerie`, al lado del marco: el anillo y la caja de contenido recortan).
    Más la franja de luz de una sola vez sobre el campeón: este componente observa la tarjeta
@@ -187,7 +270,7 @@ function MarcoFinal({ children, conCampeon }: { children: ReactNode; conCampeon:
       className="hud-chaflan hud-chaflan-medio relative shadow-lqc-lg"
     >
       <div aria-hidden="true" className="hud-chaflan-borde overflow-hidden bg-lqc-accent/35">
-        <div className="final-giro absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,transparent_190deg,rgba(0,212,255,0.6)_270deg,#00d4ff_320deg,#ffffff_352deg,transparent_360deg)]" />
+        <div className="final-giro absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,transparent_100deg,rgba(0,212,255,0.6)_140deg,#00d4ff_165deg,#ffffff_178deg,transparent_180deg,transparent_280deg,rgba(0,212,255,0.6)_320deg,#00d4ff_345deg,#ffffff_358deg,transparent_360deg)]" />
       </div>
       <div className="hud-chaflan-recorte relative m-px bg-gradient-to-br from-lqc-800/70 via-lqc-900/80 to-black">
         <div
@@ -208,10 +291,23 @@ function MarcoFinal({ children, conCampeon }: { children: ReactNode; conCampeon:
    dos juntas se leían como una «L» doble. Ahí la del panel hace de pareja de la de arriba. */
 const ESQUINA_FINAL = 'pointer-events-none absolute h-3 w-3 border-lqc-accent/80'
 
+/* ENTRADA DE LA TARJETA en el cuadro (2026-12-20). <BracketPlayoffs> pasa la posición de la
+   tarjeta y el listener de `scroll` de <BracketPlayoffs> le pone `data-visto` al <li> cuando
+   asoma: con eso entra
+   (`serie-entra`: sube 14 px y aparece), se enciende el filo del ganador y salta la palomita, y
+   en el camino del campeón cruza la luz. Los retrasos salen de estas variables (index.css,
+   «EL CUADRO DE PLAYOFFS CON VIDA»): `--i`, el orden dentro de la columna, y `--col-md` /
+   `--col-lg`, la columna dentro de su FILA visual en cada ancho —en el teléfono las columnas
+   se apilan y cada tarjeta entra cuando asoma, sin esperar a las de arriba—.
+   Sin `entrada` (el historial de series) no hay nada de esto: la tarjeta está quieta. */
+export type EntradaTarjeta = { i: number; colMd: number; colLg: number }
+
 export default function TarjetaSerie({
   partida,
   enPlayoffs,
-  destacada = false
+  destacada = false,
+  campeon,
+  entrada
 }: {
   partida: PartidaBracket
   /* Cambia la lectura del BYE: en el suizo descansar SUMA una victoria y 3 puntos
@@ -222,6 +318,9 @@ export default function TarjetaSerie({
      encendido y el trofeo del ganador en el color de su equipo, para que el ojo llegue ahí
      primero. */
   destacada?: boolean
+  /* El campeón del split (`campeonDe`), para pintar su camino en las rondas anteriores. */
+  campeon?: string
+  entrada?: EntradaTarjeta
 }) {
   const estado = estadoSerie(partida)
   const hayResultado = estado === 'jugada' || estado === 'administrativo'
@@ -229,49 +328,78 @@ export default function TarjetaSerie({
      tabla de equipos devuelve el cian de la casa, y la franja se ve como antes. */
   const acentoCampeon =
     destacada && hayResultado && partida.winner ? datosDeEquipo(partida.winner).acento : undefined
+  /* El camino: en una tarjeta que NO es la final, la franja del campeón lleva su acento. */
+  const acentoCamino = !destacada && campeon ? datosDeEquipo(campeon).acento : undefined
+  const caminoDe = (equipo: string) =>
+    acentoCamino !== undefined && campeon !== undefined && mismoEquipo(equipo, campeon)
+      ? acentoCamino
+      : undefined
 
+  const fila = (equipo: string, marcador: number | null) => {
+    const gano = hayResultado && partida.winner === equipo
+    return (
+      <FilaEquipo
+        nombre={equipo}
+        marcador={marcador}
+        ganador={gano}
+        perdio={hayResultado && !gano}
+        administrativo={estado === 'administrativo'}
+        campeon={destacada && gano}
+        finalista={destacada && hayResultado && !gano}
+        camino={gano ? caminoDe(equipo) : undefined}
+        acento={acentoCampeon}
+      />
+    )
+  }
+
+  const descansa = estado === 'descansa' ? equipoQueDescansa(partida) : null
   const contenido =
-    estado === 'descansa' ? (
-      <div className="space-y-1 px-3.5 py-3">
-        <div className="flex items-center gap-2 text-gray-100">
-          <LogoEquipo nombre={equipoQueDescansa(partida)} size={20} className="-my-0.5" />
-          <span className="min-w-0 break-words">{equipoQueDescansa(partida)}</span>
+    descansa !== null ? (
+      <div className="relative space-y-1 px-3.5 py-3">
+        {caminoDe(descansa) && (
+          <>
+            <Filo color={caminoDe(descansa) as string} />
+            <LuzCamino />
+          </>
+        )}
+        <div className="relative flex items-center gap-2 text-gray-100">
+          <LogoEquipo nombre={descansa} size={20} className="-my-0.5" />
+          <span className="min-w-0 break-words">{descansa}</span>
         </div>
-        <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
+        {/* 12 px en el cuadro; 11 en el suizo del historial: a 12 «SIN RIVAL · CUENTA COMO
+            VICTORIA» se parte en dos renglones a 375 y el historial crece ~150 px (medido el
+            2026-12-20). */}
+        <div
+          className={`relative font-mono uppercase tracking-[0.15em] text-gray-400 ${enPlayoffs ? 'text-[12px]' : 'text-[11px]'}`}
+        >
           {enPlayoffs ? 'Pasa directo' : 'Sin rival · cuenta como victoria'}
         </div>
       </div>
     ) : (
       <div className="divide-y divide-white/5">
-        <FilaEquipo
-          nombre={partida.team1}
-          marcador={partida.score1}
-          ganador={hayResultado && partida.winner === partida.team1}
-          administrativo={estado === 'administrativo'}
-          campeon={destacada && hayResultado && partida.winner === partida.team1}
-          acento={acentoCampeon}
-        />
-        <FilaEquipo
-          nombre={partida.team2}
-          marcador={partida.score2}
-          ganador={hayResultado && partida.winner === partida.team2}
-          administrativo={estado === 'administrativo'}
-          campeon={destacada && hayResultado && partida.winner === partida.team2}
-          acento={acentoCampeon}
-        />
+        {fila(partida.team1, partida.score1)}
+        {fila(partida.team2, partida.score2)}
         {estado === 'por-jugar' && (
           /* gray-400 y no gray-500: sobre el azul del sitio gray-500 da 3,8:1, debajo de AA
              para texto chico (ver los contrastes del lienzo en AGENTS.md). */
-          <div className="px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
+          <div className="px-3.5 py-2 font-mono text-[12px] uppercase tracking-[0.15em] text-gray-400">
             Por jugar
           </div>
         )}
       </div>
     )
 
+  const propsEntrada =
+    entrada === undefined
+      ? {}
+      : {
+          'data-entra': '',
+          style: { '--i': entrada.i, '--col-md': entrada.colMd, '--col-lg': entrada.colLg } as CSSProperties
+        }
+
   if (destacada) {
     return (
-      <li className="relative text-sm">
+      <li className={`relative text-sm ${entrada ? 'serie-entra serie-tarjeta' : ''}`} {...propsEntrada}>
         <span aria-hidden="true">
           <span className={`${ESQUINA_FINAL} -right-1.5 -top-1.5 border-r-2 border-t-2`} />
           <span className={`${ESQUINA_FINAL} -bottom-1.5 -left-1.5 hidden border-b-2 border-l-2 md:block`} />
@@ -282,7 +410,12 @@ export default function TarjetaSerie({
   }
 
   return (
-    <li className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 text-sm backdrop-blur-sm">
+    <li
+      className={`relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 text-sm backdrop-blur-sm ${
+        entrada ? 'serie-entra serie-tarjeta' : ''
+      }`}
+      {...propsEntrada}
+    >
       {contenido}
     </li>
   )

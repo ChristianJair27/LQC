@@ -1185,6 +1185,100 @@
     animation: carta-brillo 2.4s ease-in-out 1;
   }
 
+  /* ===== TANDA I2 · EL CUADRO DE PLAYOFFS CON VIDA (2026-12-20) — inicio ===== */
+  /* El dueño pidió los playoffs «casi animados totalmente», con más vida en los finalistas.
+     Todo es `transform` y `opacity` (cero reflujo, cero CLS) y todo pasa UNA vez, salvo las
+     chispas del campeón: el único movimiento perpetuo nuevo (cuatro rombos de 4 px). La sección es
+     <SeccionConPausa>, así que fuera de pantalla todo queda en pausa.
+     · ENTRADA (`serie-entra`, en el <li>): sube 14 px y aparece en 0,55 s cuando la tarjeta asoma
+       —el `data-visto` lo pone el listener de `scroll` de <BracketPlayoffs>—. Escalonada: 45 ms
+       por tarjeta dentro de la columna y, desde md, 300 ms por columna dentro de su fila visual,
+       así en lg las rondas entran de izquierda a derecha. En el teléfono las columnas se apilan y
+       cada tarjeta entra cuando asoma, sin esperar a ninguna (por eso los retrasos por columna
+       van en media query).
+     · FILO DEL GANADOR (`serie-filo`): crece desde el centro 0,28 s después de la entrada; la
+       PALOMITA (`serie-palomita`) salta con un rebote corto a los 0,36 s.
+     · CAMINO DEL CAMPEÓN (`serie-barrido`): una franja de luz cruza la franja del campeón en cada
+       ronda, 0,65 s después de que su tarjeta entra. Como las columnas entran escalonadas, en lg
+       la luz avanza ronda por ronda hasta la final, donde la toma `final-barrido` (arriba).
+     · FINAL, cuando <MarcoFinal> pone `data-final-visto`: el trofeo del campeón da un salto
+       (`final-trofeo`, a los 1,75 s, cuando la luz de `final-barrido` ya lo cruzó) con una onda
+       en el acento del equipo (`final-onda`); desde los 2,6 s quedan las chispas
+       (`final-chispa`): cuatro rombos que suben 16 px y se apagan, uno cada 0,8 s, en un ciclo
+       de 3,2 s. Es el reposo vivo; el cometa doble del borde y el halo que respira ya estaban.
+     · HOVER (solo mouse): la tarjeta sube 2 px.
+     REPOSO SEGURO: cada estado oculto vive en el fotograma `from` con `backwards`, nunca en una
+     clase de base; sin `data-visto` (JS no corrió o la tarjeta nunca asomó) todo
+     está quieto y entero. La onda y las chispas son lo único con `opacity: 0` de base: son
+     adorno puro y su reposo es no estar.
+     MOVIMIENTO REDUCIDO: el bloque de `prefers-reduced-motion` (al final del archivo) apaga todo
+     esto con `animation: none` —la manta solo acelera, y no anula los retrasos: con ellos la
+     tarjeta quedaría invisible hasta un segundo— y quita las chispas. Queda el cuadro final,
+     quieto y completo. */
+  .serie-entra {
+    --retraso: calc(var(--i, 0) * 45ms);
+  }
+
+  @media (min-width: 48rem) {
+    .serie-entra {
+      --retraso: calc(var(--col-md, 0) * 300ms + var(--i, 0) * 45ms);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .serie-entra {
+      --retraso: calc(var(--col-lg, 0) * 300ms + var(--i, 0) * 45ms);
+    }
+  }
+
+  .serie-entra[data-visto] {
+    animation: serie-entra 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--retraso) backwards;
+  }
+
+  [data-visto] .serie-filo {
+    animation: serie-filo 0.4s ease-out calc(var(--retraso) + 0.28s) backwards;
+  }
+
+  [data-visto] .serie-palomita {
+    animation: serie-palomita 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--retraso) + 0.36s) backwards;
+  }
+
+  .serie-barrido {
+    transform: skewX(-12deg);
+  }
+
+  [data-visto] .serie-barrido {
+    animation: serie-barrido 0.9s ease-in-out calc(var(--retraso) + 0.65s) 1;
+  }
+
+  .serie-tarjeta {
+    transition: transform 0.2s ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .serie-tarjeta:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  [data-final-visto] .final-trofeo {
+    animation: final-trofeo 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.75s 1;
+  }
+
+  .final-onda,
+  .final-chispa {
+    opacity: 0;
+  }
+
+  [data-final-visto] .final-onda {
+    animation: final-onda 0.9s ease-out 1.8s 1;
+  }
+
+  [data-final-visto] .final-chispa {
+    animation: final-chispa 3.2s ease-out calc(2.6s + var(--k, 0) * 0.8s) infinite;
+  }
+  /* ===== TANDA I2 · EL CUADRO DE PLAYOFFS CON VIDA — fin ===== */
+
   /* BARRIDO DE LUZ de un botón (2026-12-15; el de Twitch, BotonTwitch.tsx, y desde el 2026-12-17
      el de felicitar al campeón, BotonFelicitar.tsx). Una franja
      que cruza el botón de izquierda a derecha al pasar el mouse o al enfocarlo con teclado.
@@ -1712,6 +1806,95 @@
   }
 }
 
+/* ===== TANDA I2 · fotogramas del cuadro con vida (ver «EL CUADRO DE PLAYOFFS CON VIDA») ===== */
+@keyframes serie-entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes serie-filo {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes serie-palomita {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Como `carta-brillo` pero sin la pausa del 60 %: el retraso lo pone la ronda. */
+@keyframes serie-barrido {
+  from {
+    transform: translateX(0) skewX(-12deg);
+  }
+  to {
+    transform: translateX(420%) skewX(-12deg);
+  }
+}
+
+@keyframes final-trofeo {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.5) rotate(-12deg);
+  }
+  55% {
+    transform: scale(0.9) rotate(6deg);
+  }
+  75% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes final-onda {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* `--dx` (inline, TarjetaSerie.tsx) abre cada chispa hacia un lado. El `rotate(45deg)` la vuelve
+   rombo: va en el fotograma porque la animación pisa `transform`. */
+@keyframes final-chispa {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(45deg) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), -16px) rotate(45deg) scale(1);
+  }
+}
+/* ===== TANDA I2 · fin de los fotogramas ===== */
+
 /* Hover del campeón: ver «HOVER DEL CAMPEÓN» en la capa de utilidades. */
 @keyframes campeon-vaiven {
   0%, 100% {
@@ -1945,10 +2128,14 @@
    `animation-play-state: running`, porque el atajo lo reinicia.
    MENOS `.animate-fade-in`: es de una sola vuelta (no gasta nada fuera de pantalla), y congelado
    en su primer cuadro dejaría en opacidad 0 lo que monta mientras la sección no se ve —una rama
-   del visor que cambió de estado allá abajo, o la página impresa—. */
-[data-fuera-de-pantalla] *:not(.animate-fade-in),
-[data-fuera-de-pantalla] *:not(.animate-fade-in)::before,
-[data-fuera-de-pantalla] *:not(.animate-fade-in)::after {
+   del visor que cambió de estado allá abajo, o la página impresa—.
+   Desde el 2026-12-20, por lo mismo, tampoco la entrada de las tarjetas del cuadro de playoffs
+   (`.serie-entra`, `.serie-filo`, `.serie-palomita`, ver «EL CUADRO DE PLAYOFFS CON VIDA»): son de
+   una vuelta, y en pausa quedarían en su `from` —tarjeta en opacidad 0, filo y palomita
+   ocultos— si el cuadro se marca fuera de pantalla (llega tarde por fetch) o al imprimir. */
+[data-fuera-de-pantalla] *:not(.animate-fade-in, .serie-entra, .serie-filo, .serie-palomita),
+[data-fuera-de-pantalla] *:not(.animate-fade-in, .serie-entra, .serie-filo, .serie-palomita)::before,
+[data-fuera-de-pantalla] *:not(.animate-fade-in, .serie-entra, .serie-filo, .serie-palomita)::after {
   animation-play-state: paused;
 }
 
@@ -2137,6 +2324,27 @@ iframe:hover {
      FINAL DEL CUADRO DE PLAYOFFS». */
   .final-giro {
     opacity: 0;
+  }
+
+  /* TANDA I2 · El cuadro de playoffs con vida: nada entra, nada se enciende ni salta; queda el
+     cuadro final, quieto y completo. `animation: none` y no la manta: la manta no anula los
+     retrasos, y con `backwards` la tarjeta quedaría oculta hasta un segundo. Las chispas se
+     quitan y la tarjeta no sube con el mouse. Ver «EL CUADRO DE PLAYOFFS CON VIDA». */
+  .serie-entra[data-visto],
+  [data-visto] .serie-filo,
+  [data-visto] .serie-palomita,
+  [data-visto] .serie-barrido,
+  [data-final-visto] .final-trofeo,
+  [data-final-visto] .final-onda {
+    animation: none;
+  }
+
+  .final-chispa {
+    display: none;
+  }
+
+  .serie-tarjeta:hover {
+    transform: none;
   }
 
   /* Botón de felicitaciones: sin partículas ni latido —el número solo cambia—, sin giro del

@@ -1,5 +1,7 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { PartidaBracket } from '../lib/atak'
 import {
+  campeonDe,
   estadoSerie,
   formatoDeSerie,
   nombreRondaPlayoffs,
@@ -32,7 +34,12 @@ import SeccionConPausa from './transmision/SeccionConPausa'
    Desde el 2026-12-16 la final se siente como el punto de llegada: el halo de atrás respira
    (`final-latido`) y la tarjeta es una pieza de HUD con borde de energía (<MarcoFinal>, en
    TarjetaSerie.tsx). Son animaciones infinitas, así que la sección es <SeccionConPausa>: fuera
-   de pantalla quedan en pausa. */
+   de pantalla quedan en pausa.
+   Desde el 2026-12-20 el cuadro entero tiene vida («casi animado totalmente», pidió el dueño):
+   cada tarjeta entra al asomar, ronda por ronda en lg; el filo del ganador se enciende y salta
+   la palomita; una luz recorre la franja del campeón ronda por ronda hasta la final, donde su
+   trofeo da un salto y quedan chispas. Ver el efecto de abajo, `EntradaTarjeta` en
+   TarjetaSerie.tsx y «EL CUADRO DE PLAYOFFS CON VIDA» en index.css. */
 
 /* Clases ENTERAS y no armadas con plantilla: Tailwind solo genera las que encuentra
    escritas en el código. 4 rondas (octavos → final) es el caso real; con 2 o 3 no hace
@@ -45,7 +52,65 @@ const COLUMNAS: Record<number, string> = {
   5: 'md:grid-cols-3 lg:grid-cols-5'
 }
 
+/* Cuántas columnas hay por FILA visual en md y en lg, según las clases de arriba (la misma
+   tabla, en números): con eso cada tarjeta sabe en qué columna de su fila cae, que es lo que
+   escalona su entrada (ver `EntradaTarjeta` en TarjetaSerie.tsx). */
+const POR_FILA: Record<number, { md: number; lg: number }> = {
+  2: { md: 2, lg: 2 },
+  3: { md: 3, lg: 3 },
+  4: { md: 2, lg: 4 },
+  5: { md: 3, lg: 5 }
+}
+
 export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket[] | null }) {
+  const panel = useRef<HTMLDivElement>(null)
+
+  /* EL CUADRO CON VIDA (2026-12-20): cada tarjeta entra cuando asoma. Se marca el <li> con
+     `data-visto` directo en el DOM, sin estado de React (no re-renderiza 15 tarjetas por una
+     marca); React no toca ese atributo porque no es suyo, así que sobrevive al sondeo de 30 s, y
+     las tarjetas que traiga un sondeo nuevo se revisan en la pasada siguiente del efecto (depende
+     de `partidas`). El estado oculto vive en los fotogramas (index.css), nunca en una clase de
+     base: una tarjeta sin marcar está quieta y ENTERA.
+     POR QUÉ UN `scroll` Y NO UN IntersectionObserver. Con el observador las tarjetas
+     PARPADEABAN: el observador avisa después de pintar, así que una tarjeta ya pintada entera
+     desaparecía para volver a entrar. Medido con un rAF que vigila la opacidad de cada tarjeta
+     mientras se baja: con un salto de scroll parpadeaban casi todas, a todos los anchos. El
+     evento `scroll` se despacha ANTES de pintar el cuadro siguiente, así que la marca llega a
+     tiempo y el primer cuadro visible ya es el `from` del fotograma. Medido igual: cero
+     parpadeos bajando lento, rápido, a saltos y con el cuadro llegando tarde por fetch.
+     · Revisa SOLO las pendientes (como mucho 15 rectángulos por evento) y se desengancha cuando
+       no queda ninguna.
+     · Marca la tarjeta cuando su borde de arriba entra en la ventana más un 8 % por debajo: al
+       bajar despacio arranca justo antes de asomar. Las que ya quedaron ARRIBA (el cuadro llegó
+       con la página más abajo) también se marcan: animan fuera de la vista y al subir ya están.
+     · La primera revisión va en un efecto de LAYOUT, antes de pintar: si el cuadro aparece ya en
+       pantalla, su primer cuadro es el `from`. */
+  useLayoutEffect(() => {
+    const raiz = panel.current
+    if (!raiz) return
+    const pendientes = new Set(raiz.querySelectorAll('[data-entra]:not([data-visto])'))
+    const revisar = () => {
+      const limite = window.innerHeight * 1.08
+      /* Dos pasadas: primero se leen TODOS los rectángulos y después se marca. Leer y marcar
+         intercalados forzaría un recálculo de estilos por tarjeta (cada marca invalida el
+         estilo y la lectura siguiente lo exige al día). */
+      const asoman = [...pendientes].filter((el) => el.getBoundingClientRect().top < limite)
+      for (const el of asoman) {
+        el.setAttribute('data-visto', '')
+        pendientes.delete(el)
+      }
+      if (pendientes.size === 0) soltar()
+    }
+    const soltar = () => {
+      window.removeEventListener('scroll', revisar)
+      window.removeEventListener('resize', revisar)
+    }
+    window.addEventListener('scroll', revisar, { passive: true })
+    window.addEventListener('resize', revisar)
+    revisar()
+    return soltar
+  }, [partidas])
+
   if (partidas === null) return null
   const rondas = rondasDePlayoffs(partidas)
   if (rondas.length === 0) return null
@@ -62,6 +127,9 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
       partidas: deLaRonda
     }
   })
+  /* El campeón del split, para pintar su camino ronda por ronda (`campeon` de TarjetaSerie). */
+  const campeon = campeonDe(partidas)?.campeon
+  const porFila = POR_FILA[columnas.length] ?? { md: 3, lg: 3 }
   const hayAdministrativo = columnas.some((c) =>
     c.partidas.some((p) => estadoSerie(p) === 'administrativo')
   )
@@ -84,7 +152,10 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
             En `lg` el panel SE SALE de la columna de 4xl (`-mx-16`, `-mx-24` en xl) y el
             título no: cuatro rondas en 4xl dejaban las tarjetas en ~180 px y partían
             «False Promise Gaming» en tres renglones. A 1024 sigue entrando con aire. */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-6 shadow-lqc-lg backdrop-blur-md lg:-mx-16 xl:-mx-24">
+        <div
+          ref={panel}
+          className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-6 shadow-lqc-lg backdrop-blur-md lg:-mx-16 xl:-mx-24"
+        >
           <DecoradoPoster halo="derecha" />
           <div
             className={`relative grid grid-cols-1 gap-8 md:gap-4 lg:gap-6 ${COLUMNAS[columnas.length] ?? 'md:grid-cols-3'}`}
@@ -113,7 +184,7 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                     {c.formato && (
                       <>
                         <span className="sr-only"> · </span>
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-lqc-accent">
+                        <span className="font-mono text-[12px] uppercase tracking-wider text-lqc-accent">
                           {c.formato}
                         </span>
                       </>
@@ -130,8 +201,15 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                     />
                   )}
                   <ul className="relative flex flex-1 flex-col justify-around gap-3">
-                    {c.partidas.map((p) => (
-                      <TarjetaSerie key={p.id} partida={p} enPlayoffs destacada={esFinal} />
+                    {c.partidas.map((p, j) => (
+                      <TarjetaSerie
+                        key={p.id}
+                        partida={p}
+                        enPlayoffs
+                        destacada={esFinal}
+                        campeon={campeon}
+                        entrada={{ i: j, colMd: i % porFila.md, colLg: i % porFila.lg }}
+                      />
                     ))}
                   </ul>
                   {/* CONECTOR DE COLUMNA, decorado y nada más: una línea vertical en el hueco
