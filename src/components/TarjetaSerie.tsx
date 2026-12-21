@@ -366,11 +366,13 @@ export default function TarjetaSerie({
           <LogoEquipo nombre={descansa} size={20} className="-my-0.5" />
           <span className="min-w-0 break-words">{descansa}</span>
         </div>
-        {/* 12 px en el cuadro; 11 en el suizo del historial: a 12 «SIN RIVAL · CUENTA COMO
-            VICTORIA» se parte en dos renglones a 375 y el historial crece ~150 px (medido el
+        {/* 12 px en px en los dos. En el suizo del historial el espaciado baja de 0,15 a
+            0,1 em: «SIN RIVAL · CUENTA COMO VICTORIA» mide 269 px y entra en un renglón donde
+            ya entraba a 11 px (desde ~375); con 0,15 em se partía a 375 y el historial crecía
+            ~150 px. De 320 a ~370 ya iba en dos renglones a 11 px y sigue igual (medido el
             2026-12-20). */}
         <div
-          className={`relative font-mono uppercase tracking-[0.15em] text-gray-400 ${enPlayoffs ? 'text-[12px]' : 'text-[11px]'}`}
+          className={`relative font-mono text-[12px] uppercase text-gray-400 ${enPlayoffs ? 'tracking-[0.15em]' : 'tracking-[0.1em]'}`}
         >
           {enPlayoffs ? 'Pasa directo' : 'Sin rival · cuenta como victoria'}
         </div>

@@ -619,13 +619,16 @@ function CajaPunta({ cantidad, resumir, oro }: { cantidad: number; resumir: bool
 }
 
 /* Una etiqueta de la leyenda del pie: la abreviatura en su cajita de cian y lo que significa
-   al lado. Va dentro de un contenedor `aria-hidden`, como la leyenda de antes. */
+   al lado. Va dentro de un contenedor `aria-hidden`, como la leyenda de antes.
+   Sigla y texto a 12 px en px (antes 11 y `text-xs`, que con la raíz de 14 del teléfono daba
+   10,5). A 12 las dos etiquetas suman 255 px: caben en un renglón desde ~340 px de ancho; de
+   320 a ~339 la segunda baja a un renglón propio (+29 px de alto del pie, medido el
+   2026-12-20: 27 por el renglón nuevo y 2 por el interlineado de 16). Se aceptó ese costo antes que recortar texto o apretar los rellenos. El
+   interlineado va fijo en 16 px, el que daba `text-xs` en escritorio: sin él heredaría 1,5. */
 function Etiqueta({ sigla, children }: { sigla: string; children: ReactNode }) {
   return (
-    <span className="inline-flex items-stretch overflow-hidden rounded-sm border border-white/10 bg-black/40 text-xs">
-      {/* 11 px a propósito: a 12 las dos etiquetas ya no caben en un renglón a 320 y el pie
-          crece 26 px (medido el 2026-12-20). */}
-      <span className="flex items-center bg-lqc-accent/15 px-1.5 font-mono text-[11px] font-medium tracking-wider text-lqc-accent">
+    <span className="inline-flex items-stretch overflow-hidden rounded-sm border border-white/10 bg-black/40 text-[12px]/[16px]">
+      <span className="flex items-center bg-lqc-accent/15 px-1.5 font-mono text-[12px] font-medium tracking-wider text-lqc-accent">
         {sigla}
       </span>
       <span className="px-2 py-0.5 text-gray-300">{children}</span>
@@ -885,7 +888,7 @@ function BloqueCompacto({
       <div className="flex flex-col gap-2.5 border-t border-white/10 bg-black/30 px-6 py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
         {/* Qué mide cada cosa, en dos etiquetas: la abreviatura y su significado. `aria-hidden`
             porque los récords ya se leen completos («9 victorias, 2 derrotas»). */}
-        <p className="flex flex-wrap items-center gap-2" aria-hidden="true">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5" aria-hidden="true">
           <Etiqueta sigla="V-D">victorias y derrotas</Etiqueta>
           <Etiqueta sigla="PTS">puntos</Etiqueta>
         </p>
