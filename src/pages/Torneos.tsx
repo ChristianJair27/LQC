@@ -13,7 +13,7 @@ import DecoradoPoster from '../components/DecoradoPoster'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
-import { campeonDe, rondasDePlayoffs } from '../lib/bracket'
+import { campeonDe, clasificadosDePlayoffs, rondasDePlayoffs } from '../lib/bracket'
 import { CLASE_CTA_PRIMARIO } from '../components/clasesCta'
 import { temporadasVerificadas } from '../lib/temporadas'
 import type { Temporada } from '../lib/temporadas'
@@ -266,6 +266,9 @@ export default function Torneos() {
      exactamente como durante el suizo: sin campeón, con <Emparejamientos>. */
   const campeonato = partidas === null ? null : campeonDe(partidas)
   const hayPlayoffs = partidas !== null && rondasDePlayoffs(partidas).length > 0
+  /* Las zonas de la clasificación: quién pasa directo, quién juega la primera ronda y quién no
+     clasificó (ver Clasificacion.tsx). */
+  const clasificados = partidas === null ? null : clasificadosDePlayoffs(partidas)
 
   /* `undefined` si no queda ninguna temporada verificada (el caso desde el 2026-12-10: las
      tres de 2025 venían de la plantilla inicial, ver lib/temporadas.ts). Con eso el archivo
@@ -515,6 +518,8 @@ export default function Torneos() {
           torneo={torneo}
           cargando={cargando}
           campeon={campeonato?.campeon ?? null}
+          cuadro={clasificados}
+          cargandoCuadro={cargandoBracket}
         />
 
         {/* RESULTADOS POR SERIE (desde el 2026-12-06). Último bloque del presente: el detalle va

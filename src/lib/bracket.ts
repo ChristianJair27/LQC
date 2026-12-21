@@ -167,6 +167,46 @@ export function formatoDeSerie(partidas: PartidaBracket[]): string | null {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Quién clasificó a los playoffs                                     */
+/* ------------------------------------------------------------------ */
+
+/* Los equipos de la PRIMERA ronda del cuadro, separados en dos: los que descansan (BYE: pasan
+   directo a la ronda siguiente) y los que la juegan. Lo usa la clasificación para pintar sus
+   zonas (Clasificacion.tsx): sale del cuadro y NO de la tabla porque la tabla y el cuadro no
+   siempre coinciden —al cierre del 2026 juegan octavos dos equipos del puesto 13 y no los dos
+   del 11— y quien clasificó es quien está en el cuadro.
+   `rondaDirectos` es la ronda a la que llegan los del BYE (la segunda del cuadro) y `final` la
+   última, para nombrarla con `nombreRondaPlayoffs` sin suponer que siempre son cuartos.
+   `null` si no se reconoce un cuadro (`rondasDePlayoffs` vacío). Los nombres van tal como los
+   escribe ATAK: compararlos con la tabla es trabajo de `mismoEquipo` (lib/equipos.ts). */
+export type ClasificadosPlayoffs = {
+  directos: string[]
+  primeraRonda: string[]
+  rondaDirectos: number
+  final: number
+}
+
+export function clasificadosDePlayoffs(partidas: PartidaBracket[]): ClasificadosPlayoffs | null {
+  const rondas = rondasDePlayoffs(partidas)
+  if (rondas.length === 0) return null
+
+  const primera = partidas.filter((p) => p.round === rondas[0])
+  const directos = primera.filter(esBye).map(equipoQueDescansa)
+  /* Sin el literal BYE: un BYE contra BYE no pasa, pero el dato es ajeno. */
+  const primeraRonda = primera
+    .filter((p) => !esBye(p))
+    .flatMap((p) => [p.team1, p.team2])
+    .filter((equipo) => equipo !== BYE)
+
+  return {
+    directos: directos.filter((equipo) => equipo !== BYE),
+    primeraRonda,
+    rondaDirectos: rondas[1],
+    final: rondas[rondas.length - 1]
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /*  Campeón                                                            */
 /* ------------------------------------------------------------------ */
 

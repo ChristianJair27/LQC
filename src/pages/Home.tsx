@@ -7,7 +7,7 @@ import { BloqueCampeon } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
-import { campeonDe } from '../lib/bracket'
+import { campeonDe, clasificadosDePlayoffs } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
@@ -238,9 +238,12 @@ export default function Home() {
 
   /* El campeón del split sale de la FINAL del bracket, que es otro endpoint y otro sondeo
      (el mismo hook que usa /torneos). Si falla o todavía no hay final con ganador,
-     `campeonato` es null y la portada queda como estaba. */
-  const { partidas } = useBracketAtak()
+     `campeonato` es null y la portada queda como estaba.
+     Del mismo bracket salen las ZONAS de la clasificación (quién clasificó a los playoffs; ver
+     Clasificacion.tsx), sin otra petición. */
+  const { partidas, cargando: cargandoBracket } = useBracketAtak()
   const campeonato = partidas === null ? null : campeonDe(partidas)
+  const clasificados = partidas === null ? null : clasificadosDePlayoffs(partidas)
   
   useEffect(() => {
     /* `montado` antes de cada setState —el mismo patrón de Login.tsx y RutaProtegida.tsx—:
@@ -649,6 +652,8 @@ export default function Home() {
             torneo={torneo}
             cargando={cargandoTorneo}
             campeon={campeonato?.campeon ?? null}
+            cuadro={clasificados}
+            cargandoCuadro={cargandoBracket}
           />
         </Reveal>
 

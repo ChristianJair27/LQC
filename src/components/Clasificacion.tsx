@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import type { CSSProperties, ReactNode } from 'react'
-import { ChevronRight, Trophy } from 'lucide-react'
+import { ChevronRight, ChevronsUp, Minus, Trophy } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
+import type { ClasificadosPlayoffs } from '../lib/bracket'
 import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
 import LogoEquipo from './LogoEquipo'
 
@@ -35,28 +36,103 @@ import LogoEquipo from './LogoEquipo'
    empate, que es exactamente lo que esta pantalla evita. */
 const TOPE_GRUPO_PUNTERO = 8
 
-/* EXCEPCIÓN DE PALETA: EL ORO DE LA PUNTA (2026-12-20). El dueño pidió que «el primero» se
-   distinguiera con un color «que identifique como que es el superior» (sugirió verde o
-   amarillo). Va ORO —`amber-300` de Tailwind, con `amber-200`/`amber-100` para el texto y
-   `amber-500` en el arranque de las barras— y SOLO en el grupo de la punta: el grupo de PUNTOS
-   más alto (`grupoPuntos === 0`), nunca una fila suelta. Con cuatro equipos a 27 pts los cuatro
-   van de oro; con un líder solo, va solo él. Es la regla de empates de `marcarFilas` llevada al
-   color: pintar de oro solo la primera fila publicaría un primer lugar que la liga no declaró.
-   POR QUÉ ORO Y NO VERDE: el oro es la convención del primer puesto en cualquier tabla
-   deportiva y se lee sin leyenda. El verde ya significa «estado OK» en el sitio —la insignia
-   «Inscripciones abiertas» de /torneos y los pasos de /registro, en `emerald-300`/`green-400`—
-   y en una tabla se leería como «clasificado» o «disponible», que no es lo que dice.
-   NO SE CRUZA CON LOS ROJOS: el oro vive en 85–92° de matiz; el rojo de estado (`red-400`), el
-   carmesí de ATAK (`#e8323c`) y el rosa de errores (`rose-*`) viven en 346–360°. Tampoco es el
-   ámbar del paso «Pago» de /registro (otra página y otra excepción; no se mezclan).
-   Acotada a la clasificación (las dos variantes): no la copies a otra parte. El campeón del split
-   NO va de oro: lleva el trofeo en el acento de SU equipo (`MarcaCampeon`), el mismo del bloque
-   del campeón, porque «puntaje más alto» y «campeón» son cosas distintas —al cierre del split el
-   campeón sale 4.º, empatado en la punta—.
-   La sombra de la franja usa `var(--color-amber-300)`: Tailwind 4 emite la variable porque la
-   encuentra escrita en las clases. Contraste medido en píxeles (ver AGENTS.md). */
-const ORO_FRANJA_TABLA = 'shadow-[inset_4px_0_0_0_var(--color-amber-300)]'
-const ORO_FRANJA_LISTA = 'shadow-[inset_3px_0_0_0_var(--color-amber-300)]'
+/* ZONAS DE COLOR (2026-12-20; reemplazan al oro de la punta de ese mismo día). El dueño de la liga
+   pidió una GAMA por zonas, llamativa pero no intensa: VERDE para lo mejor, ÁMBAR para lo
+   intermedio y ROJO para lo peor. Los tonos son tokens de index.css (`--color-zona-*`, con el
+   porqué de cada uno) y se aplican SOLO como franja lateral, tinte tenue de la fila y número de
+   posición (más el panel de la punta de la portada): nunca a todo el texto.
+   QUÉ ES UNA ZONA. La clasificación REAL, que sale del cuadro de playoffs y no del puesto:
+   · alta  → pasa directo (BYE) a la segunda ronda del cuadro: «Directo a cuartos».
+   · media → clasificó y juega la primera ronda: «Playoffs».
+   · baja  → no aparece en el cuadro: «No clasificó».
+   Tabla y cuadro no siempre coinciden (al cierre del 2026 juegan octavos Axolotl y CT&S, del
+   puesto 13, y no Heralds Of Cthulhu ni The Town Boys, del 11): se pinta lo que dice el cuadro,
+   que es quien jugó. Los nombres se comparan con `mismoEquipo`.
+   RESPALDO SIN CUADRO (suizo de otro split, bracket caído): tercios de POSICIÓN, y la leyenda lo
+   dice («Por posición»). Ver `zonasDeFilas`.
+   NO SOLO COLOR: cada zona lleva además una marca propia —chevrones dobles, rombo, guion— en una
+   ficha sobre la esquina de la insignia de posición (o del logo, en la portada), y el lector de
+   pantalla oye la zona en cada fila. */
+type Zona = 'alta' | 'media' | 'baja'
+const ORDEN_ZONAS: Zona[] = ['alta', 'media', 'baja']
+
+type Zonas = {
+  /* `null`: no se pinta ninguna zona (sin cuadro y con toda la tabla en un mismo tercio). */
+  fuente: 'cuadro' | 'posicion' | null
+  /* Una por fila de `marcarFilas`, en el mismo orden. */
+  porFila: (Zona | null)[]
+  etiquetas: Record<Zona, string>
+}
+
+/* Clases ENTERAS por zona (Tailwind solo genera las que encuentra escritas). */
+const ZONA: Record<
+  Zona,
+  {
+    franja: string
+    franjaLista: string
+    tinte: string
+    tinteLista: string
+    insignia: string
+    igual: string
+    ficha: string
+    muestra: string
+    texto: string
+    fondo: string
+    borde: string
+    relleno: string
+    linea: string
+    brillo: string
+  }
+> = {
+  alta: {
+    franja: 'shadow-[inset_4px_0_0_0_var(--color-zona-alta)]',
+    franjaLista: 'shadow-[inset_3px_0_0_0_var(--color-zona-alta)]',
+    tinte: 'bg-gradient-to-r from-zona-alta/[0.09] to-transparent to-70%',
+    tinteLista: 'bg-gradient-to-r from-zona-alta/[0.09] to-white/[0.03]',
+    insignia: 'border-zona-alta/50 bg-zona-alta/[0.1] text-zona-alta',
+    igual: 'border-zona-alta/45 text-zona-alta',
+    ficha: 'border-zona-alta/60 text-zona-alta',
+    muestra: 'shadow-[inset_3px_0_0_0_var(--color-zona-alta)] border-zona-alta/40 bg-zona-alta/10 text-zona-alta',
+    texto: 'text-zona-alta',
+    fondo: 'bg-zona-alta',
+    borde: 'bg-gradient-to-b from-zona-alta/70 to-zona-alta/15',
+    relleno: 'bg-zona-alta/[0.08]',
+    linea: 'border-zona-alta/25',
+    brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-alta)_35%,transparent))]'
+  },
+  media: {
+    franja: 'shadow-[inset_4px_0_0_0_var(--color-zona-media)]',
+    franjaLista: 'shadow-[inset_3px_0_0_0_var(--color-zona-media)]',
+    tinte: 'bg-gradient-to-r from-zona-media/[0.08] to-transparent to-70%',
+    tinteLista: 'bg-gradient-to-r from-zona-media/[0.08] to-white/[0.03]',
+    insignia: 'border-zona-media/50 bg-zona-media/[0.1] text-zona-media',
+    igual: 'border-zona-media/45 text-zona-media',
+    ficha: 'border-zona-media/60 text-zona-media',
+    muestra: 'shadow-[inset_3px_0_0_0_var(--color-zona-media)] border-zona-media/40 bg-zona-media/10 text-zona-media',
+    texto: 'text-zona-media',
+    fondo: 'bg-zona-media',
+    borde: 'bg-gradient-to-b from-zona-media/70 to-zona-media/15',
+    relleno: 'bg-zona-media/[0.08]',
+    linea: 'border-zona-media/25',
+    brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-media)_35%,transparent))]'
+  },
+  baja: {
+    franja: 'shadow-[inset_4px_0_0_0_var(--color-zona-baja)]',
+    franjaLista: 'shadow-[inset_3px_0_0_0_var(--color-zona-baja)]',
+    tinte: 'bg-gradient-to-r from-zona-baja/[0.08] to-transparent to-70%',
+    tinteLista: 'bg-gradient-to-r from-zona-baja/[0.08] to-white/[0.03]',
+    insignia: 'border-zona-baja/50 bg-zona-baja/[0.1] text-zona-baja-texto',
+    igual: 'border-zona-baja/45 text-zona-baja-texto',
+    ficha: 'border-zona-baja/60 text-zona-baja',
+    muestra: 'shadow-[inset_3px_0_0_0_var(--color-zona-baja)] border-zona-baja/40 bg-zona-baja/10 text-zona-baja',
+    texto: 'text-zona-baja',
+    fondo: 'bg-zona-baja',
+    borde: 'bg-gradient-to-b from-zona-baja/70 to-zona-baja/15',
+    relleno: 'bg-zona-baja/[0.08]',
+    linea: 'border-zona-baja/25',
+    brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-baja)_35%,transparent))]'
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /*  Empates                                                            */
@@ -136,6 +212,102 @@ function marcarFilas(filas: FilaClasificacion[]): FilaMarcada[] {
   })
 }
 
+/* La ronda a la que llegan los del BYE, en corto para la etiqueta: «Directo a cuartos». Con
+   otro tamaño de cuadro dice la ronda que corresponda, sin suponer que siempre son cuartos. */
+function destinoDeLosDirectos(cuadro: ClasificadosPlayoffs): string {
+  /* Por la DISTANCIA a la final, no por el texto de `nombreRondaPlayoffs`: si ese nombre cambia
+     de redacción, la etiqueta no cae en silencio en «la ronda N». */
+  switch (cuadro.final - cuadro.rondaDirectos) {
+    case 0:
+      return 'la final'
+    case 1:
+      return 'semifinales'
+    case 2:
+      return 'cuartos'
+    case 3:
+      return 'octavos'
+    default:
+      return `la ronda ${cuadro.rondaDirectos}`
+  }
+}
+
+/* La zona de cada fila (ver ZONA, arriba).
+   CON CUADRO: lo que dice el cuadro, fila por fila (`mismoEquipo` para comparar nombres).
+   SIN CUADRO: tercios de POSICIÓN con `n` equipos: alta hasta el puesto ⌈n/3⌉, media hasta
+   ⌈2n/3⌉ y baja el resto —con 18, puestos 1–6, 7–12 y 13–18—. Cuenta el PUESTO DEL GRUPO
+   (`puestoGrupo`, el número que lleva el primero de cada grupo con «=»), así que un grupo con «=»
+   NUNCA se parte entre dos zonas: cae entero donde cae su primer puesto. Con grupos grandes los
+   tercios quedan desparejos, y es a propósito: con los datos del cierre del 2026 el grupo del
+   puesto 5 (cuatro equipos 6-5) entra entero en la zona alta, que queda de 8 (puestos 1–8); media
+   de 4 (9–12) y baja de 6 (13–18). Partirlo publicaría una diferencia entre equipos que la tabla
+   declara iguales. Si todo cae en un mismo tercio (toda la tabla empatada), no se pinta nada: un
+   solo color no distingue a nadie. */
+function zonasDeFilas(marcadas: FilaMarcada[], cuadro: ClasificadosPlayoffs | null): Zonas {
+  if (cuadro !== null) {
+    const porCuadro: Zona[] = marcadas.map(({ fila }) =>
+      cuadro.directos.some((e) => mismoEquipo(e, fila.team))
+        ? 'alta'
+        : cuadro.primeraRonda.some((e) => mismoEquipo(e, fila.team))
+          ? 'media'
+          : 'baja'
+    )
+    /* Si NINGÚN equipo de la tabla aparece en el cuadro (ATAK renombró equipos, o el cuadro es de
+       otro torneo), la tabla entera saldría roja y «No clasificó», que es falso. Ese cuadro no
+       sirve para pintar: se ignora y se cae al respaldo por posición de abajo. */
+    if (porCuadro.some((z) => z !== 'baja')) {
+      return {
+        fuente: 'cuadro',
+        porFila: porCuadro,
+        etiquetas: {
+          alta: `Directo a ${destinoDeLosDirectos(cuadro)}`,
+          media: 'Playoffs',
+          baja: 'No clasificó'
+        }
+      }
+    }
+  }
+
+  const n = marcadas.length
+  const tope1 = Math.ceil(n / 3)
+  const tope2 = Math.ceil((2 * n) / 3)
+  const porFila: Zona[] = marcadas.map(({ puestoGrupo }) =>
+    puestoGrupo <= tope1 ? 'alta' : puestoGrupo <= tope2 ? 'media' : 'baja'
+  )
+  const etiquetas = { alta: 'Tercio superior', media: 'Tercio medio', baja: 'Tercio inferior' }
+  if (porFila.every((z) => z === porFila[0])) {
+    return { fuente: null, porFila: marcadas.map(() => null), etiquetas }
+  }
+  return { fuente: 'posicion', porFila, etiquetas }
+}
+
+/* La marca no cromática de cada zona: chevrones dobles arriba, rombo, guion. Decorativa: el
+   lector de pantalla oye la zona en texto. Trazo grueso (3,5 y 4,5 sobre 24) porque en
+   deuteranopía el verde y el rojo quedan casi del mismo gris y la marca es lo que los separa. */
+function IconoZona({ zona, className = '' }: { zona: Zona; className?: string }) {
+  if (zona === 'alta') return <ChevronsUp className={className} strokeWidth={3.5} aria-hidden="true" />
+  if (zona === 'baja') return <Minus className={className} strokeWidth={4.5} aria-hidden="true" />
+  return (
+    <span className={`grid place-items-center ${className}`} aria-hidden="true">
+      <span className="block size-[6px] rotate-45 bg-current" />
+    </span>
+  )
+}
+
+/* La ficha redonda con la marca, montada sobre la esquina de arriba a la izquierda de la
+   insignia de posición (tabla) o del logo (portada). Va ENCIMA de la esquina, no al lado: a 320
+   la columna del puesto mide lo que la insignia y no cabe nada más. En px: la raíz baja a 14 px
+   bajo 768. */
+function FichaZona({ zona }: { zona: Zona }) {
+  return (
+    <span
+      className={`pointer-events-none absolute -left-[6px] -top-[6px] grid size-[14px] place-items-center rounded-full border bg-[#060a14] ${ZONA[zona].ficha}`}
+      aria-hidden="true"
+    >
+      <IconoZona zona={zona} className="size-[12px]" />
+    </span>
+  )
+}
+
 /* `key` estable y única: el nombre del equipo alcanzaría hoy, pero nada garantiza que
    ATAK no repita uno, y una `key` duplicada hace que React reutilice la fila
    equivocada al reordenar. */
@@ -176,14 +348,14 @@ function Marcador({ fila }: { fila: FilaClasificacion }) {
    la final, en las dos variantes. Sale del bracket (`campeonDe`, lo calcula la página), no de la
    tabla: marca a un EQUIPO, no un puesto, y por eso no contradice al bloque del campeón —que es
    lo que impedía poner trofeos acá antes—. En el acento del equipo (`datosDeEquipo`, el mismo
-   del bloque del campeón), no en el oro de la punta: son dos lecturas distintas.
+   del bloque del campeón), no en el color de su zona: son dos lecturas distintas.
    El trofeo siempre; la palabra «Campeón», desde `sm`: a 320 la columna del nombre deja ~60 px y
    la caja con la palabra partía el renglón. El lector oye «2 DOPE (campeón del split)», como el
    «(ganó)» del cuadro (un `sr-only` en minúscula: el texto visible va en caja alta y Chromium
    lo expondría así; entre paréntesis porque el `sr-only` es absoluto y el árbol le antepone un
    espacio: con coma quedaba «2 DOPE , campeón»).
    12 px reales, en px: la raíz baja a 14 px bajo 768. El acento da ≥ 4,5:1 contra el fondo de
-   referencia del sitio (lib/equipos.ts); sobre el oro de la tabla se midió aparte. */
+   referencia del sitio (lib/equipos.ts); sobre el tinte de las zonas se midió aparte. */
 function MarcaCampeon({ nombre }: { nombre: string }) {
   const { acento } = datosDeEquipo(nombre)
   return (
@@ -254,32 +426,35 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
    dibujo que tiene cada símbolo en la tabla, así se aprende antes de leer.
    `aria-hidden` entera: para el lector de pantalla los encabezados ya dicen la palabra
    completa y cada «=» anuncia «Empatado en el puesto N»; repetirlo sería ruido. */
-/* Desde el 2026-12-20 abre con la franja de ORO («puntaje más alto») y, si el campeón está en la
-   tabla, con el trofeo; las dos van primero porque son lo primero que el ojo ve en la tabla. El
-   texto de la leyenda pasó de `text-xs` (10,5 px reales en el teléfono, con la raíz de 14 px) a
-   12 px en px. */
-/* Bajo md (768) se ocultan «V», «D» y «Pts» (`max-md:hidden`): el encabezado de la tabla ya
-   muestra esas siglas y el lector oye «Victorias / Derrotas / Puntos» por el `sr-only` de
-   `Columna`. Sin ellas la leyenda baja de 173 a 100 px a 320 y de 145 a 72 a 375. */
-function Leyenda({ conPunta, campeon }: { conPunta: boolean; campeon: string | null }) {
+/* Desde el 2026-12-20 abre con las ZONAS (ver ZONA): una muestra por zona presente, con su franja,
+   su tinte y su marca, y la etiqueta. Sin cuadro, las etiquetas son los tercios y la leyenda
+   arranca con «Por posición». Después el trofeo, si el campeón está en la tabla. El texto, a 12 px
+   en px (antes `text-xs`, 10,5 px reales en el teléfono, con la raíz de 14 px). */
+/* Bajo md (768) se ocultan «#», «V», «D» y «Pts» (`max-md:hidden`): el encabezado de la tabla ya
+   muestra esas siglas y el lector oye «Puesto / Victorias / Derrotas / Puntos» por el `sr-only` de
+   `Columna`. «#» se sumó a las ocultas con las zonas, para que la leyenda no vuelva a crecer. */
+function Leyenda({ zonas, campeon }: { zonas: Zonas; campeon: string | null }) {
   const chip = 'inline-flex items-center gap-2 text-[12px] text-gray-300'
   const simbolo =
     'inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1 font-mono text-[12px]'
+  const presentes = ORDEN_ZONAS.filter((z) => zonas.porFila.includes(z))
   return (
     <div
-      className="mb-4 flex flex-wrap gap-x-5 gap-y-2 rounded-2xl border border-white/10 bg-black/30 px-4 py-3"
+      className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-white/10 bg-black/30 px-4 py-3"
       aria-hidden="true"
     >
-      {conPunta && (
-        <span className={chip}>
-          {/* Muestra de la fila: la franja de 4 px y el tinte, con el rombo de la marca en oro.
-              Sin cifra adentro: un «1» se leería como puesto y un «Pts» repetiría la columna. */}
-          <span className={`${simbolo} ${ORO_FRANJA_TABLA} border-amber-300/40 bg-amber-300/10 pl-[6px]`}>
-            <span className="h-1.5 w-1.5 rotate-45 bg-amber-300" />
-          </span>
-          Puntaje más alto
-        </span>
+      {zonas.fuente === 'posicion' && (
+        <span className="font-mono text-[12px] uppercase tracking-[0.15em] text-gray-300">Por posición</span>
       )}
+      {zonas.fuente !== null &&
+        presentes.map((z) => (
+          <span key={z} className={chip}>
+            <span className={`${simbolo} ${ZONA[z].muestra} pl-[5px]`}>
+              <IconoZona zona={z} className="size-[12px]" />
+            </span>
+            {zonas.etiquetas[z]}
+          </span>
+        ))}
       {campeon !== null && (
         <span className={chip}>
           <span
@@ -291,7 +466,7 @@ function Leyenda({ conPunta, campeon }: { conPunta: boolean; campeon: string | n
           Campeón del split
         </span>
       )}
-      <span className={chip}>
+      <span className={`${chip} max-md:hidden`}>
         <span className={`${simbolo} border-white/15 bg-white/5 text-white`}>#</span>
         Puesto
       </span>
@@ -317,25 +492,25 @@ function Leyenda({ conPunta, campeon }: { conPunta: boolean; campeon: string | n
 
 function TablaCompleta({
   standings,
-  campeon
+  campeon,
+  cuadro
 }: {
   standings: FilaClasificacion[]
   campeon: string | null
+  cuadro: ClasificadosPlayoffs | null
 }) {
   const marcadas = marcarFilas(standings)
+  const zonas = zonasDeFilas(marcadas, cuadro)
   /* Para la barra de puntos de cada fila. Es una proporción contra el puntaje más alto, no
      un dato nuevo: dice de un vistazo quién va arriba y cuánta distancia hay. */
   const maxPuntos = Math.max(1, ...standings.map((f) => f.points))
-  /* LA PUNTA, en oro (ver ORO_FRANJA_TABLA). Si TODA la tabla comparte el puntaje más alto no
-     hay punta —nadie va arriba de nadie— y no se pinta: un oro de punta a punta no distingue
-     nada. El trofeo solo si el campeón aparece en la tabla con ese nombre exacto. */
-  const hayPunta = marcadas.some((m) => m.grupoPuntos > 0)
+  /* El trofeo solo si el campeón aparece en la tabla (`mismoEquipo`). */
   const campeonEnTabla =
     campeon !== null ? (standings.find((f) => mismoEquipo(f.team, campeon))?.team ?? null) : null
 
   return (
     <>
-      <Leyenda conPunta={hayPunta} campeon={campeonEnTabla} />
+      <Leyenda zonas={zonas} campeon={campeonEnTabla} />
       {/* Un <table> de verdad y no una grilla de <div>: es dato tabular, y es lo que
           deja que un lector de pantalla anuncie «Equipo, Mythical Dragons. Victorias,
           2» en vez de leer cinco números sueltos. Es la primera tabla del sitio.
@@ -361,65 +536,60 @@ function TablaCompleta({
             </tr>
           </thead>
           <tbody>
-            {marcadas.map(({ fila, numero, puestoGrupo, grupoPuntos, abreGrupoPuntos }) => {
-              /* LA PUNTA —el grupo de puntos más alto, entero— va de ORO (ver
-                 ORO_FRANJA_TABLA): franja de 4 px, tinte dorado, número y puntos en oro, barra
-                 dorada y el nombre en blanco seminegrita. NUNCA una fila sola: con cuatro a 27
-                 pts van los cuatro, cada uno con el número o el «=» que ya le da `marcarFilas`.
-                 Ni corona ni «1.º»: al cierre del split esta tabla mezcla suizo y playoffs y el
-                 campeón sale 4.º; un adorno de primer puesto contradiría al bloque del campeón.
-                 El campeón lleva su propia marca (`MarcaCampeon`), esté donde esté. */
-              const punta = hayPunta && grupoPuntos === 0
+            {marcadas.map(({ fila, numero, puestoGrupo, grupoPuntos, abreGrupoPuntos }, i) => {
+              /* LA ZONA de la fila (ver ZONA): franja de 4 px a la izquierda, tinte tenue que
+                 se apaga hacia la derecha y la insignia del puesto en el color de la zona, con
+                 la ficha de su marca en la esquina. El tinte es un degradado (`background-image`)
+                 encima del color de fondo, así que la alternancia por grupo de PUNTOS sigue
+                 debajo y el hover la cambia igual que antes. El resto de la fila no cambia de
+                 color. El lector oye la zona después del puesto: «5 (playoffs)». */
+              const zona = zonas.porFila[i]
+              const z = zona === null ? null : ZONA[zona]
               return (
                 <tr
                   key={clave(fila)}
                   className={[
-                    /* El tinte alterna por grupo de PUNTOS y arranca encendido; la punta
-                       cambia el azul por el oro, sin romper la alternancia de abajo. */
-                    punta
-                      ? `bg-amber-300/[0.07] ${ORO_FRANJA_TABLA} hover:bg-amber-300/[0.11]`
-                      : grupoPuntos % 2 === 0
-                        ? 'bg-blue-950/25 hover:bg-lqc-800/30'
-                        : 'bg-transparent hover:bg-lqc-800/30',
-                    /* La línea que cierra la punta, en oro: separa «la punta» de «le siguen». */
-                    abreGrupoPuntos
-                      ? grupoPuntos === 1 && hayPunta
-                        ? 'border-t border-amber-300/30'
-                        : 'border-t border-lqc-accent/20'
-                      : '',
+                    /* El tinte de fondo alterna por grupo de PUNTOS y arranca encendido. */
+                    grupoPuntos % 2 === 0
+                      ? 'bg-blue-950/25 hover:bg-lqc-800/30'
+                      : 'bg-transparent hover:bg-lqc-800/30',
+                    z !== null ? `${z.franja} ${z.tinte}` : '',
+                    abreGrupoPuntos ? 'border-t border-lqc-accent/20' : '',
                     'transition-colors duration-200'
                   ].join(' ')}
                 >
                   <td className={`${CELDA} text-center`}>
-                    {numero !== null ? (
-                      <span
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border font-heading text-[12px] font-bold tabular-nums md:h-8 md:w-8 md:text-sm ${
-                          punta
-                            ? 'border-amber-300/60 bg-amber-300/15 text-amber-100'
-                            : 'border-white/10 bg-white/5 text-gray-200'
-                        }`}
-                      >
-                        {numero}
-                      </span>
-                    ) : (
-                      <>
-                        <span className="sr-only">Empatado en el puesto {puestoGrupo}</span>
+                    <span className="relative inline-flex align-middle">
+                      {numero !== null ? (
                         <span
-                          aria-hidden="true"
-                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed font-mono text-sm md:h-8 md:w-8 ${
-                            punta ? 'border-amber-300/45 text-amber-200' : 'border-white/25 text-gray-300'
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border font-heading text-[12px] font-bold tabular-nums md:h-8 md:w-8 md:text-sm ${
+                            z !== null ? z.insignia : 'border-white/10 bg-white/5 text-gray-200'
                           }`}
                         >
-                          =
+                          {numero}
                         </span>
-                      </>
+                      ) : (
+                        <>
+                          <span className="sr-only">Empatado en el puesto {puestoGrupo}</span>
+                          <span
+                            aria-hidden="true"
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed font-mono text-sm md:h-8 md:w-8 ${
+                              z !== null ? z.igual : 'border-white/25 text-gray-300'
+                            }`}
+                          >
+                            =
+                          </span>
+                        </>
+                      )}
+                      {zona !== null && <FichaZona zona={zona} />}
+                    </span>
+                    {zona !== null && (
+                      <span className="sr-only">({zonas.etiquetas[zona].toLowerCase()})</span>
                     )}
                   </td>
                   <th
                     scope="row"
-                    className={`${CELDA} font-sans text-sm md:text-base ${
-                      punta ? 'font-semibold text-white' : 'font-medium text-gray-100'
-                    }`}
+                    className={`${CELDA} font-sans text-sm font-medium text-gray-100 md:text-base`}
                   >
                     {/* El logo va al lado del BLOQUE nombre + barra, no del renglón del
                         nombre: así sus 28 px caben en el alto que ya tenía la celda. El
@@ -438,26 +608,20 @@ function TablaCompleta({
                           aria-hidden="true"
                         >
                           <span
-                            className={`block h-full rounded-full bg-gradient-to-r ${
-                              punta ? 'from-amber-500 to-amber-200' : 'from-lqc-500 to-lqc-accent'
-                            }`}
+                            className="block h-full rounded-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
                             style={{ width: `${(fila.points / maxPuntos) * 100}%` }}
                           />
                         </span>
                       </div>
                     </div>
                   </th>
-                  <td className={`${CELDA} text-center text-sm tabular-nums ${punta ? 'text-gray-100' : 'text-gray-300'}`}>
+                  <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
                     {fila.wins}
                   </td>
-                  <td className={`${CELDA} text-center text-sm tabular-nums ${punta ? 'text-gray-100' : 'text-gray-300'}`}>
+                  <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
                     {fila.losses}
                   </td>
-                  <td
-                    className={`${CELDA} text-center font-heading font-bold tabular-nums ${
-                      punta ? 'text-base text-amber-300 md:text-lg' : 'text-sm text-white md:text-base'
-                    }`}
-                  >
+                  <td className={`${CELDA} text-center font-heading text-sm font-bold tabular-nums text-white md:text-base`}>
                     {fila.points}
                   </td>
                 </tr>
@@ -492,25 +656,26 @@ function TablaCompleta({
 
 /* Rótulo de sección dentro del bloque: el rombo de la marca y el texto en mono, caja alta.
    El rombo va `aria-hidden`; el texto se lee como antes. */
-/* Desde el 2026-12-20, con `oro` para el rótulo de la punta («Puntaje más alto»), y en 12 px
-   reales (antes `text-[11px]`, que en el teléfono queda igual: es px). */
+/* Desde el 2026-12-20, con `zona` para el rótulo de la punta («Puntaje más alto»: el color de la
+   zona de esos equipos, si comparten una), y en 12 px reales (antes `text-[11px]`, que en el
+   teléfono queda igual: es px). */
 function Rotulo({
   children,
   className = '',
-  oro = false
+  zona = null
 }: {
   children: ReactNode
   className?: string
-  oro?: boolean
+  zona?: Zona | null
 }) {
   return (
     <p
       className={`flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.2em] ${
-        oro ? 'text-amber-300' : 'text-lqc-accent'
+        zona !== null ? ZONA[zona].texto : 'text-lqc-accent'
       } ${className}`}
     >
       <span
-        className={`h-1.5 w-1.5 shrink-0 rotate-45 ${oro ? 'bg-amber-300' : 'bg-lqc-accent'}`}
+        className={`h-1.5 w-1.5 shrink-0 rotate-45 ${zona !== null ? ZONA[zona].fondo : 'bg-lqc-accent'}`}
         aria-hidden="true"
       />
       {children}
@@ -562,21 +727,18 @@ function CajaChaflan({
    La lectura es LITERALMENTE la de antes —«4 equipos en la punta» o «Líder»— porque va en
    un `sr-only` aparte y lo visual es `aria-hidden`: Chromium expone el texto con su
    `text-transform`, y sin esto el lector recibía «EQUIPOS EN LA PUNTA» partido del «4». */
-/* Desde el 2026-12-20 va de ORO, como todo lo de la punta (ver ORO_FRANJA_TABLA): borde, tinte,
-   tic, rótulo y rombos. «en la punta» pasó de 11 a 12 px; para que siga en un renglón la caja
-   del teléfono pasó de 10 a 11rem. Sin punta (`oro` en false: toda la tabla con el mismo
-   puntaje) vuelve al cian de antes. */
-function CajaPunta({ cantidad, resumir, oro }: { cantidad: number; resumir: boolean; oro: boolean }) {
+/* Desde el 2026-12-20 va en el color de la ZONA de la punta (`zona`: la que comparten todos sus
+   equipos; ver BloqueCompacto): borde, tinte, tic, rótulo y rombos. «en la punta» pasó de 11 a
+   12 px; para que siga en un renglón la caja del teléfono pasó de 10 a 11rem. Sin zona común
+   (`null`) va en el cian de antes. */
+function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boolean; zona: Zona | null }) {
+  const z = zona === null ? null : ZONA[zona]
   return (
     <CajaChaflan
       tamano="medio"
-      borde={
-        oro
-          ? 'bg-gradient-to-b from-amber-300/70 to-amber-300/15'
-          : 'bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15'
-      }
-      relleno={oro ? 'bg-amber-300/[0.08]' : 'bg-lqc-accent/[0.08]'}
-      decorado={<span className={`absolute left-0 top-0 h-0.5 w-12 ${oro ? 'bg-amber-300' : 'bg-lqc-accent'}`} />}
+      borde={z !== null ? z.borde : 'bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15'}
+      relleno={z !== null ? z.relleno : 'bg-lqc-accent/[0.08]'}
+      decorado={<span className={`absolute left-0 top-0 h-0.5 w-12 ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />}
       className="max-w-[11rem] text-left md:mt-3 md:max-w-none"
     >
       <p className="sr-only">
@@ -584,7 +746,7 @@ function CajaPunta({ cantidad, resumir, oro }: { cantidad: number; resumir: bool
       </p>
       {cantidad === 1 ? (
         <p
-          className={`px-3.5 py-2 font-heading text-lg font-black uppercase leading-none tracking-[0.12em] ${oro ? 'text-amber-100' : 'text-white'}`}
+          className="px-3.5 py-2 font-heading text-lg font-black uppercase leading-none tracking-[0.12em] text-white"
           aria-hidden="true"
         >
           Líder
@@ -600,14 +762,14 @@ function CajaPunta({ cantidad, resumir, oro }: { cantidad: number; resumir: bool
                 número grande—; desde md, columna propia, va la frase entera. Es solo lo
                 visual: la lectura es el `sr-only` de arriba. */}
             <span
-              className={`font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${oro ? 'text-amber-200' : 'text-lqc-accent'}`}
+              className={`font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${z !== null ? z.texto : 'text-lqc-accent'}`}
             >
               <span className="hidden md:inline">equipos </span>en la punta
             </span>
             {!resumir && (
               <span className="flex flex-wrap gap-1.5">
                 {Array.from({ length: cantidad }, (_, i) => (
-                  <span key={i} className={`h-1.5 w-1.5 rotate-45 ${oro ? 'bg-amber-300' : 'bg-lqc-accent'}`} />
+                  <span key={i} className={`h-1.5 w-1.5 rotate-45 ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />
                 ))}
               </span>
             )}
@@ -660,23 +822,33 @@ function cajasPorFila(n: number, max: number): number[] {
 
 function BloqueCompacto({
   standings,
-  campeon
+  campeon,
+  cuadro
 }: {
   standings: FilaClasificacion[]
   campeon: string | null
+  cuadro: ClasificadosPlayoffs | null
 }) {
   const marcadas = marcarFilas(standings)
+  const zonas = zonasDeFilas(marcadas, cuadro)
   /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas». Hoy son
      seis equipos con 6 pts —cinco de 2-0 y uno de 2-1— y cortar en cinco partiría un
      empate al medio, publicando un quinto y un sexto puesto que la liga no declaró. */
-  const punteros = marcadas.filter((m) => m.grupoPuntos === 0)
+  const punteros = marcadas
+    .map((m, i) => ({ ...m, zona: zonas.porFila[i] }))
+    .filter((m) => m.grupoPuntos === 0)
   const puntos = punteros[0]?.fila.points ?? 0
   const resto = standings.length - punteros.length
   const resumir = punteros.length > TOPE_GRUPO_PUNTERO
-  /* LA PUNTA, igual que en la tabla completa (`hayPunta` de TablaCompleta): si TODA la tabla
-     comparte el puntaje más alto no hay punta y el bloque se ve como antes, en cian. Sin esto la
-     portada pintaba de oro «19 en la punta» mientras /torneos no pintaba nada. */
-  const hayPunta = marcadas.some((m) => m.grupoPuntos > 0)
+  /* LA ZONA DE LA PUNTA: el panel de la izquierda (rótulo, cifra y caja) toma el color de la zona
+     solo si TODOS los equipos de la punta comparten la misma; si no, queda en cian. Cada equipo de
+     la lista lleva SU zona, no la del grupo: el grupo es de puntos y puede mezclar zonas (con el
+     cuadro del cierre del 2026 no pasa: los cuatro de 27 pts son los cuatro del BYE). */
+  const zonaPunta =
+    punteros.length > 0 && punteros.every((m) => m.zona !== null && m.zona === punteros[0].zona)
+      ? punteros[0].zona
+      : null
+  const zp = zonaPunta === null ? null : ZONA[zonaPunta]
 
   /* «Le siguen»: el resto de la tabla resumido por ESCALONES DE PUNTOS —«18 pts · 4
      equipos»—, sin nombrar a nadie. Es la misma lectura gruesa por puntos con la que
@@ -715,12 +887,12 @@ function BloqueCompacto({
             Ni corona ni «1.º»: al cierre del split el campeón puede no estar en este grupo,
             y el bloque del campeón está justo arriba. El campeón, si está en la lista, lleva
             su trofeo (`MarcaCampeon`) junto al nombre.
-            Desde el 2026-12-20 la punta entera va de ORO (ver ORO_FRANJA_TABLA): el rótulo, la
-            cifra con su resplandor, la caja «en la punta» y la franja de cada equipo. «Le
-            siguen» queda en cian y blanco: la jerarquía es punta > le siguen > enlace. Todo ese
-            oro depende de `hayPunta`: sin punta, cian como antes. */}
+            Desde el 2026-12-20 el panel va en el color de la ZONA de la punta (`zonaPunta`: el
+            rótulo, la cifra con su resplandor y la caja «en la punta») y cada equipo de la lista
+            lleva la franja, el tinte y la marca de SU zona. «Le siguen» queda en cian y blanco: la
+            jerarquía es punta > le siguen > enlace. Sin zona común, cian como antes. */}
         <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 px-6 py-5 text-center md:border-b-0 md:border-r md:px-8 md:py-6 md:text-left">
-          <Rotulo oro={hayPunta} className="justify-center md:justify-start">Puntaje más alto</Rotulo>
+          <Rotulo zona={zonaPunta} className="justify-center md:justify-start">Puntaje más alto</Rotulo>
           {/* En el teléfono el número y la caja van lado a lado, como un marcador: apilados
               sumaban casi 50 px de alto. Si no entran (un puntaje de tres cifras en una
               pantalla angosta), `flex-wrap` baja la caja: nunca hay scroll horizontal. Desde
@@ -728,15 +900,13 @@ function BloqueCompacto({
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:block">
             <p
               className={`shrink-0 font-heading font-black leading-none ${
-                hayPunta
-                  ? 'text-amber-200 [filter:drop-shadow(0_0_18px_rgba(255,210,48,0.35))]'
-                  : 'text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]'
+                zp !== null ? `${zp.texto} ${zp.brillo}` : 'text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]'
               }`}
             >
               <span className="text-6xl tabular-nums md:text-7xl">{puntos}</span>
               <span className="ml-2 text-xl text-gray-300">pts</span>
             </p>
-            <CajaPunta cantidad={punteros.length} resumir={resumir} oro={hayPunta} />
+            <CajaPunta cantidad={punteros.length} resumir={resumir} zona={zonaPunta} />
           </div>
         </div>
 
@@ -753,42 +923,43 @@ function BloqueCompacto({
                   base, en vez de dos palabras sueltas. A 12 px reales desde el 2026-12-20. */}
               <div
                 className={`mb-2 flex items-center justify-between border-b pb-1.5 font-mono text-[12px] uppercase tracking-[0.15em] text-gray-300 ${
-                  hayPunta ? 'border-amber-300/20' : 'border-lqc-accent/15'
+                  zp !== null ? zp.linea : 'border-lqc-accent/15'
                 }`}
                 aria-hidden="true"
               >
                 <span className="flex items-center gap-2">
-                  <span className={`h-1.5 w-1.5 rotate-45 ${hayPunta ? 'bg-amber-300/80' : 'bg-lqc-accent/70'}`} />
+                  <span className={`h-1.5 w-1.5 rotate-45 ${zp !== null ? zp.fondo : 'bg-lqc-accent/70'}`} />
                   Equipo
                 </span>
                 <span>V-D</span>
               </div>
               <ul className="space-y-2">
-                {punteros.map(({ fila }) => (
+                {punteros.map(({ fila, zona }) => (
                   <li
                     key={clave(fila)}
-                    className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-2.5 ${
-                      hayPunta
-                        ? `border-amber-300/20 bg-gradient-to-r from-amber-300/[0.09] to-white/[0.03] ${ORO_FRANJA_LISTA}`
-                        : 'border-white/10 bg-white/[0.04] shadow-[inset_3px_0_0_0_#00d4ff]'
+                    className={`flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-2.5 ${
+                      zona !== null
+                        ? `${ZONA[zona].tinteLista} ${ZONA[zona].franjaLista}`
+                        : 'bg-white/[0.04] shadow-[inset_3px_0_0_0_#00d4ff]'
                     }`}
                   >
                     {/* `-my-1`: el logo de 28 px no estira la fila, que mide lo que el
-                        renglón de texto más su padding (ver la tabla completa). */}
+                        renglón de texto más su padding (ver la tabla completa). La ficha de la
+                        zona va sobre la esquina del logo, como sobre la insignia en la tabla. */}
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <LogoEquipo nombre={fila.team} size={28} className="-my-1" />
-                      <span
-                        className={`min-w-0 break-words ${hayPunta ? 'font-semibold text-white' : 'font-medium text-gray-100'}`}
-                      >
+                      <span className="relative -my-1 inline-flex shrink-0">
+                        <LogoEquipo nombre={fila.team} size={28} />
+                        {zona !== null && <FichaZona zona={zona} />}
+                      </span>
+                      <span className="min-w-0 break-words font-medium text-gray-100">
                         {fila.team}
+                        {zona !== null && (
+                          <span className="sr-only">({zonas.etiquetas[zona].toLowerCase()})</span>
+                        )}
                         {campeon !== null && mismoEquipo(fila.team, campeon) && <MarcaCampeon nombre={fila.team} />}
                       </span>
                     </span>
-                    <span
-                      className={`shrink-0 rounded-md border bg-black/40 px-2 py-0.5 font-mono text-sm tabular-nums ${
-                        hayPunta ? 'border-amber-300/25 text-amber-100' : 'border-white/10 text-gray-200'
-                      }`}
-                    >
+                    <span className="shrink-0 rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-sm tabular-nums text-gray-200">
                       <Marcador fila={fila} />
                     </span>
                   </li>
@@ -931,17 +1102,28 @@ function BloqueCompacto({
    del split. Este componente es solo presentación.
    `campeon` (2026-12-20): el nombre del ganador de la final, tal como lo escribe ATAK, o `null`
    sin cuadro o sin final jugada. Lo calcula la página con `campeonDe` (ya lo tenía para el bloque
-   del campeón) y acá solo pone el trofeo junto a ese nombre (`MarcaCampeon`). */
+   del campeón) y acá solo pone el trofeo junto a ese nombre (`MarcaCampeon`).
+   `cuadro` y `cargandoCuadro` (2026-12-20): quién clasificó a los playoffs (`clasificadosDePlayoffs`,
+   del MISMO bracket que la página ya pide para el campeón) y si ese bracket todavía no respondió
+   por primera vez. Mientras no responde se sigue mostrando el esqueleto aunque la tabla ya esté:
+   las zonas salen del cuadro, y pintar primero por posición y después por cuadro cambiaría el
+   color de filas enteras a la vista. Las dos peticiones salen juntas al montar; si el bracket
+   falla, `cargandoCuadro` pasa a false en el primer intento y se pinta por posición. El peor caso
+   es el corte de 8 s de lib/atak.ts con el bracket colgado. */
 export default function Clasificacion({
   variante,
   torneo,
   cargando,
-  campeon = null
+  campeon = null,
+  cuadro = null,
+  cargandoCuadro = false
 }: {
   variante: 'completa' | 'compacta'
   torneo: TorneoAtak | null
   cargando: boolean
   campeon?: string | null
+  cuadro?: ClasificadosPlayoffs | null
+  cargandoCuadro?: boolean
 }) {
   const completa = variante === 'completa'
   /* `some(...)` y no `length > 0`: un split recién sembrado puede devolver las 19 filas
@@ -961,11 +1143,11 @@ export default function Clasificacion({
     <section className={completa ? 'pb-20' : 'py-20 bg-black/20'}>
       <div className="container mx-auto px-6 max-w-4xl">
         <Encabezado />
-        {hayDatos ? (
+        {hayDatos && !cargandoCuadro ? (
           completa ? (
-            <TablaCompleta standings={torneo.standings} campeon={campeon} />
+            <TablaCompleta standings={torneo.standings} campeon={campeon} cuadro={cuadro} />
           ) : (
-            <BloqueCompacto standings={torneo.standings} campeon={campeon} />
+            <BloqueCompacto standings={torneo.standings} campeon={campeon} cuadro={cuadro} />
           )
         ) : (
           <EsqueletoTabla filas={completa ? 10 : 6} />

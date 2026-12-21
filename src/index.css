@@ -26,6 +26,21 @@
   --color-lqc-accent: #00d4ff;
   --color-lqc-metal: #e0f7ff;
 
+  /* ZONAS DE LA CLASIFICACIÓN (2026-12-20, Clasificacion.tsx): verde para lo mejor, ámbar para
+     lo intermedio y rojo para lo peor, en tintes SUAVES. Solo se usan como franja lateral, tinte
+     tenue de la fila y número de posición; nunca en todo el texto ni de relleno.
+     · Alta: el esmeralda del sitio (`emerald-300`, el de la insignia «Inscripciones abiertas»).
+     · Media: ámbar APAGADO, croma 0,10 (el `amber-300` de Tailwind tiene 0,17).
+     · Baja: rojo APAGADO, croma 0,09 y matiz 20°. Se separa de los rojos de alerta por la
+       saturación —menos de la mitad que `red-400` (0,19) y el carmesí de ATAK #e8323c (0,21)— y
+       por el uso: estos nunca rellenan ni bordean un botón o una insignia.
+       `-texto` es el mismo tono, más claro (L 76 %), solo para el número de la insignia: con el de
+       la franja el número quedaba en 4,61:1, demasiado justo. */
+  --color-zona-alta: oklch(84.5% 0.143 164.978);
+  --color-zona-media: oklch(82% 0.1 80);
+  --color-zona-baja: oklch(68% 0.09 20);
+  --color-zona-baja-texto: oklch(76% 0.08 20);
+
   /* Colores base */
   --color-background: #0a0a0f;
   --color-foreground: #ffffff;
