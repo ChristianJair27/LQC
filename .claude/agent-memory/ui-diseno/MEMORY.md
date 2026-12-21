@@ -34,3 +34,4 @@
 - [Tarjeta del split: campeón y fila](project_tarjeta-split-campeon.md) — H2: grilla con felicitar a la derecha, ficha del subcampeón, fila de 3; topes y trampas.
 - [Oro de la punta](project_oro-punta-clasificacion.md) — I1: oro al GRUPO de la punta (nunca una fila), trofeo del campeón en su acento; sr-only entre paréntesis.
 - [Cuadro con vida](project_cuadro-con-vida.md) — I2: entrada por `scroll` (IO parpadea), ganador lleno/perdedor vacío, camino del campeón, reducido con animation:none.
+- [Leyenda compacta y 12 px](project_leyenda-compacta-y-12px.md) — K: V/D/Pts ocultos bajo md; pie y «Sin rival» a 12; `text-[N]` hereda interlineado; diff de píxeles alineado.

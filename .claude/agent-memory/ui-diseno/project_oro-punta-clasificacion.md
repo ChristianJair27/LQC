@@ -25,7 +25,8 @@ Clasificacion.tsx, en las dos variantes, como EXCEPCIÓN de paleta comentada jun
   regla de color de una variante tiene que estar en la otra: revisar las DOS con los casos raros.
 - Campeón por `mismoEquipo` (lib/equipos.ts, slug: espacios, mayúsculas, acentos), no por `===`;
   lo usa también el cuadro (I2 depende de I1 por eso).
-- 11 px que se quedan: la sigla de las etiquetas del pie (a 12 el pie se parte a 320, +26 px).
+- Pie del bloque compacto: desde la tanda K, sigla y texto a 12 px; se parte solo bajo ~340 px
+  (ver [[leyenda-compacta-y-12px]]).
 - `sr-only` de la marca: «(campeón del split)» entre paréntesis. Con «, campeón…» el árbol
   quedaba «2 DOPE , campeón»: un `sr-only` es absoluto y Chromium le antepone un espacio.
 - Chip en la fila: `-my-px py-0 align-middle` o la fila crece 3,5 px en móvil.

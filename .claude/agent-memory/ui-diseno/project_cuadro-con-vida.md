@@ -30,8 +30,9 @@ BracketPlayoffs.tsx + TarjetaSerie.tsx + el bloque «EL CUADRO DE PLAYOFFS CON V
 - La regla de pausa de `[data-fuera-de-pantalla]` excluye `.serie-entra/.serie-filo/.serie-palomita`
   (como `.animate-fade-in`): una entrada de una vuelta en pausa queda en su `from` (opacidad 0) si
   el cuadro llega tarde o al imprimir. `revisar()` lee todos los rects y después marca.
-- «Sin rival · cuenta como victoria» (suizo, historial) queda en 11 px: a 12 se parte a 375 y el
-  historial crece ~150 px. En el cuadro, «Pasa directo» y «Por jugar» van a 12.
+- «Sin rival · cuenta como victoria» (suizo, historial): desde la tanda K, a 12 px con
+  `tracking-[0.1em]`, sin renglones de más (ver [[leyenda-compacta-y-12px]]). En el cuadro,
+  «Pasa directo» y «Por jugar» van a 12 con 0.15em.
 - Costo: +4 infinitas de ~10–30 px²; Paint/estilos con y sin chispas dentro del ruido; 0 Layout.
 
 **How to apply:** entrada de listas al hacer scroll → este patrón (scroll + layout effect), no
