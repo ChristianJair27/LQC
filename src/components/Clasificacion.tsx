@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { ChevronRight, ChevronsUp, Minus, Trophy } from 'lucide-react'
+import { ChevronRight, ChevronsUp, Info, Minus, Trophy } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
 import type { ClasificadosPlayoffs } from '../lib/bracket'
 import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
@@ -273,7 +273,10 @@ function zonasDeFilas(marcadas: FilaMarcada[], cuadro: ClasificadosPlayoffs | nu
   const porFila: Zona[] = marcadas.map(({ puestoGrupo }) =>
     puestoGrupo <= tope1 ? 'alta' : puestoGrupo <= tope2 ? 'media' : 'baja'
   )
-  const etiquetas = { alta: 'Tercio superior', media: 'Tercio medio', baja: 'Tercio inferior' }
+  /* «Parte alta / media / baja» y no «Tercio …» (2026-12-21, texto de `contenido`): un grupo con
+     «=» no se parte, así que los bloques no salen en tercios (con los datos del cierre, 8, 4 y 6
+     equipos) y llamarlos tercios afirmaba un reparto que no es. El cálculo sí parte de tercios. */
+  const etiquetas = { alta: 'Parte alta', media: 'Parte media', baja: 'Parte baja' }
   if (porFila.every((z) => z === porFila[0])) {
     return { fuente: null, porFila: marcadas.map(() => null), etiquetas }
   }
@@ -427,9 +430,10 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
    `aria-hidden` entera: para el lector de pantalla los encabezados ya dicen la palabra
    completa y cada «=» anuncia «Empatado en el puesto N»; repetirlo sería ruido. */
 /* Desde el 2026-12-20 abre con las ZONAS (ver ZONA): una muestra por zona presente, con su franja,
-   su tinte y su marca, y la etiqueta. Sin cuadro, las etiquetas son los tercios y la leyenda
-   arranca con «Por posición». Después el trofeo, si el campeón está en la tabla. El texto, a 12 px
-   en px (antes `text-xs`, 10,5 px reales en el teléfono, con la raíz de 14 px). */
+   su tinte y su marca, y la etiqueta. Sin cuadro, las etiquetas son las partes por posición
+   («Parte alta / media / baja», ver `zonasDeFilas`) y la leyenda arranca con «Por posición».
+   Después el trofeo, si el campeón está en la tabla. El texto, a 12 px en px (antes
+   `text-xs`, 10,5 px reales en el teléfono, con la raíz de 14 px). */
 /* Bajo md (768) se ocultan «#», «V», «D» y «Pts» (`max-md:hidden`): el encabezado de la tabla ya
    muestra esas siglas y el lector oye «Puesto / Victorias / Derrotas / Puntos» por el `sr-only` de
    `Columna`. «#» se sumó a las ocultas con las zonas, para que la leyenda no vuelva a crecer. */
@@ -522,10 +526,11 @@ function TablaCompleta({
           columna «Pts», que quedaría inalcanzable. */}
       <div className="overflow-hidden rounded-3xl border border-lqc-accent/20 bg-black/40 shadow-lqc-lg backdrop-blur-md">
         <table className="w-full border-collapse text-left">
-          <caption className="sr-only">
-            Clasificación del Split Otoño 2026. Los equipos con el mismo récord comparten
-            puesto: solo el primero de cada grupo lleva número.
-          </caption>
+          {/* Solo el nombre (2026-12-21): los empates ya los explica la nota de abajo, que el
+              lector lee tal cual, y cada fila con «=» dice «Empatado en el puesto N». Con la
+              explicación también acá se oía dos veces. El nombre del split va escrito: no hay
+              constante para él (está igual en Torneos.tsx y Campeon.tsx). */}
+          <caption className="sr-only">Clasificación del Split Otoño 2026.</caption>
           <thead>
             <tr className="border-b border-lqc-accent/25 bg-lqc-900/60">
               <Columna corto="#" largo="Puesto" clase="w-12 text-center sm:w-14" />
@@ -632,11 +637,27 @@ function TablaCompleta({
       </div>
 
       {/* La nota NO es decorativa: sin ella el «=» es un símbolo sin significado, y la
-          tabla volvería a leerse como un ranking de 1 a 19. */}
-      <p className="mt-4 text-sm leading-relaxed text-gray-400">
-        Los equipos con el mismo récord comparten puesto y se marcan con «=». El orden
-        dentro de un grupo no es una posición: el desempate lo resuelve el pareo suizo.
-      </p>
+          tabla volvería a leerse como un ranking de 1 a 19.
+          NOTA HUD (2026-12-21; texto de `contenido`): la misma caja en chaflán de las fichas del
+          sitio (`CajaChaflan`, abajo), anillo cian tenue y relleno casi opaco, así el contraste
+          no depende de los halos del lienzo. Va al ancho de la tabla (es un bloque, como ella).
+          14 px en px (antes `text-sm`, 12,25 px reales en el teléfono) y gris 200 (antes gris
+          400, que daba 5,4:1). El ícono va EN LÍNEA con el texto y no en una columna propia, que le quitaría
+          al renglón el ancho del ícono más su hueco (~30 px; por cuenta, no medido): en línea, la
+          nota mide 3 renglones a 375 y 4 a 320, medido. `aria-hidden`:
+          el lector lee el párrafo tal cual. `text-pretty`: sin él, a 1024–1440 «suizo.» quedaba
+          solo en el segundo renglón. */}
+      <CajaChaflan tamano="medio" borde="bg-lqc-accent/30" relleno="bg-[#060a14]/95" className="mt-4">
+        <p className="px-[14px] py-[10px] text-[14px]/[21px] text-pretty text-gray-200">
+          <Info
+            className="mr-[7px] inline-block size-[16px] align-[-3px] text-lqc-accent"
+            strokeWidth={2.25}
+            aria-hidden="true"
+          />
+          Mismo récord, mismo puesto: se marca con «=». El orden dentro del grupo no es una
+          posición: desempata el pareo suizo.
+        </p>
+      </CajaChaflan>
     </>
   )
 }
