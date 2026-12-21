@@ -1583,14 +1583,14 @@
   /* La leyenda, en UN renglón siempre: si partiera en dos, el botón crecería al pasar de
      «felicitaciones» a «tus felicitaciones» (medido: +17,6 px a 320). Se achica con el mismo
      cálculo que la cifra: JetBrains Mono avanza 0,6 em por letra, más 0,15 em de `tracking`,
-     y `--leyenda-car` es el largo del texto. A 11 px salvo en lo más angosto. El alto de
+     y `--leyenda-car` es el largo del texto. A 12 px salvo en lo más angosto. El alto de
      renglón va FIJO (`1rem`, no relativo a la letra): achicada, la leyenda bajaba el alto del
      botón hasta 3,5 px. */
   .aplauso-leyenda {
     white-space: nowrap;
     letter-spacing: 0.15em;
     line-height: 1rem;
-    font-size: min(11px, calc((100cqi - var(--cifra-resta, 4.5rem)) / (var(--leyenda-car, 14) * 0.76)));
+    font-size: min(12px, calc((100cqi - var(--cifra-resta, 4.5rem)) / (var(--leyenda-car, 14) * 0.76)));
   }
 
   /* RESPALDO SIN UNIDADES DE CONTENEDOR (navegadores de antes de 2023): el `min()` con `cqi`

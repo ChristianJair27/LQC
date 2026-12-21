@@ -161,14 +161,15 @@ const CORTE_ATAK = '[clip-path:polygon(0_0,100%_0,100%_calc(100%-6px),calc(100%-
    página solo se animan transform y opacity; el cambio de color es instantáneo).
    Foco: el anillo cian de los CTA, con `outline-hidden` (no `outline-none`, que en Tailwind 4
    también apaga el contorno de alto contraste de Windows). El aria-label EMPIEZA con el texto
-   visible (WCAG 2.5.3), como el del botón. */
+   visible (WCAG 2.5.3), como el del botón, y dice «página del torneo» para distinguirlo de la
+   pastilla de ATAK.GG del header, que lleva a la lista de torneos de ATAK. */
 function EnlaceAtak() {
   return (
     <a
       href={URL_TORNEO_ATAK}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="ATAK.GG (abre en pestaña nueva)"
+      aria-label="ATAK.GG, página del torneo (abre en pestaña nueva)"
       className="whitespace-nowrap rounded-[3px] py-[3px] font-semibold text-[#ff4b57] underline decoration-[#ff4b57]/60 decoration-1 underline-offset-[4px] transition-none [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black active:text-[#ffc2c6]! active:decoration-[#ffc2c6]! active:decoration-2! pointer-fine:hover:text-[#ff858d] pointer-fine:hover:decoration-[#ff858d] pointer-fine:hover:decoration-2"
     >
       ATAK.GG
