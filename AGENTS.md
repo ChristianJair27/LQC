@@ -254,7 +254,7 @@ Todo lo que el flag gobierna, y qué hace cada uno cuando está en `false`:
 | --- | --- |
 | `src/pages/Registro.tsx` | Los campos del formulario, la casilla obligatoria de privacidad y el bloque de errores + botón «Registrarme». Aparece en su lugar un aviso de cierre bajo el título del hero. |
 | `src/pages/Home.tsx` | El CTA «Registrarme» del hero con su línea «Inscripciones abiertas», y la sección «¿Vas a competir?» entera, con su QR. |
-| `src/pages/Torneos.tsx` | El CTA «Registrarme» del split, y el botón «Ver en ATAK.GG» pasa de variante oscura a protagonista carmesí. La insignia NO desaparece: desde el 2026-12-18 es una pieza HUD que pasa de esmeralda con un punto que late (solo `opacity`) a acero (`slate`) con candado y el texto «Inscripciones cerradas». |
+| `src/pages/Torneos.tsx` | El CTA «Registrarme» del split, y el botón «Ver en ATAK.GG» pasa de variante oscura a protagonista carmesí. La insignia NO desaparece: desde el 2026-12-18 es una pieza HUD que pasa de esmeralda con un punto que late (solo `opacity`) a un rojo de ESTADO (`red-400`, contorno, desde el 2026-12-20; antes acero `slate`) con candado y el texto «Inscripciones cerradas». |
 | `src/pages/Contacto.tsx` | La respuesta del FAQ «¿Cómo nos inscribimos?» — la primera, la que el acordeón abre por defecto — cambia por la de cierre. Las dos redacciones viven en `RESPUESTA_INSCRIPCION_ABIERTA` y `RESPUESTA_INSCRIPCION_CERRADA`, a nivel de módulo. |
 | `src/components/layout/Footer.tsx` | La columna del QR «Regístrate». El enlace «Registro» del bloque Recursos **se queda**. |
 | `src/components/BotonFelicitar.tsx` | Al revés que los demás: con `false` el botón de felicitar al campeón es PRIMARIO (relleno del equipo); con `true` pasa a secundario para no competirle al CTA de registro (ver [Felicitaciones al campeón](#felicitaciones-al-campeón-desde-el-2026-12-17)). |
@@ -519,7 +519,7 @@ tipo no los recoge).
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/lib/atak.ts` | Transporte: `obtenerTorneo(slug, señal)` y `obtenerBracket(slug, señal)`, las dos sobre un `pedirJson()` privado que concentra el corte y la composición de la señal. Mismo CONTRATO que `validarRiotId` — **nunca lanza, nunca escribe en consola**, todo fallo colapsa en `null`. También exporta `SLUG_TORNEO`. |
+| `src/lib/atak.ts` | Transporte: `obtenerTorneo(slug, señal)` y `obtenerBracket(slug, señal)`, las dos sobre un `pedirJson()` privado que concentra el corte y la composición de la señal. Mismo CONTRATO que `validarRiotId` — **nunca lanza, nunca escribe en consola**, todo fallo colapsa en `null`. También exporta `SLUG_TORNEO` y `URL_TORNEO_ATAK` (la página del torneo en ATAK.GG: la usan el botón de la tarjeta y el enlace del subtítulo de `/torneos`; no la armes a mano en otro lado). |
 | `src/hooks/useTorneoAtak.ts` | Sondeo cada **30 s** (con 15 s de caché del lado del servidor, más seguido no traería nada nuevo), quieto con la pestaña oculta (`useSondeoVisible`). |
 | `src/components/Clasificacion.tsx` | **Solo presentación.** Variantes `completa` (tabla de los 19) y `compacta` (bloque de portada). |
 | `src/hooks/useBracketAtak.ts` | Sondeo del **bracket**, 30 s, gemelo del anterior. |
@@ -713,7 +713,7 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   `/acerca`) se ve igual.
   **El mismo hover en `LineaCampeon` (/torneos, 2026-12-16)**, sin una regla de CSS más: las
   dos tarjetas comparten las piezas de Campeon.tsx (`hoverDelCampeon`, `CapaAcento`,
-  `franjasAcento`, `EmblemaConHover`, `NombreCampeon` con `tamano` grande/chico). El panel no
+  `franjasAcento`, `EmblemaConHover`, `NombreCampeon` con `tamano` grande/chico, y `medio` desde el 2026-12-20). El panel no
   tiene monograma ni barra (el hover no agrega piezas que el reposo no tenga). Hasta el
   2026-12-17 no tenía nada enfocable y el estado llegaba solo por `:hover` (en táctil late el
   emblema en `:active`); desde ese día lleva el botón de felicitaciones, y con Tab se enciende
@@ -728,6 +728,27 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   Ctrl+clic», que acá no aplica: el panel no tiene enlaces), ahora en dos lugares. Salida
   posible: que el destello y el portador de los rombos tomen el texto de `content:
   attr(data-nombre)` en un pseudo, que la búsqueda de la página no encuentra.
+- **Tarjeta del split de `/torneos` rediseñada (2026-12-20)**: en `LineaCampeon` el campeón
+  usa los tamaños nuevos `medio` (emblema 105 px en teléfono, 120 desde 768; nombre con tope
+  32 / 40 / 46 px) y el subcampeón tiene ficha HUD propia (`FichaSubcampeon`: emblema `mini`
+  de 46 px con el logo de `datosDeEquipo` o el monograma, «Subcampeón», nombre y «Final 3-1»
+  de `marcadorDelCampeon`; plateado, sin dorado ni acento; si `subcampeon` viene vacío no se
+  pinta y la grilla se rebalancea). `grande` y `chico` no cambiaron: la portada es la misma.
+  Disposición: bajo 640 una columna (emblema → nombre → felicitar → subcampeón; ese es el
+  orden del DOM y de lectura en todos los anchos); de 640 a 1023 el emblema a la izquierda;
+  desde 1024 tres columnas `[auto | 1fr | 16rem]` con el felicitar a la derecha, centrado con
+  el emblema. Con cerradas, desde 1024, Fechas | Equipos | Ver en ATAK.GG van en UNA fila de
+  alto parejo; con abiertas, 2×2 con «Registrarme» primero. Alto de la tarjeta a 1440: 675,9
+  → 510,5 px; a 375: 700,8 → 748,2.
+  **El nombre nunca se parte a mitad de palabra:** `estiloNombreMedio` pone `font-size:
+  min(var(--nombre-tope), Ncqi)` con N = 100 ÷ ancho en em de su palabra más ancha (tabla
+  aproximada de Orbitron 900 en `anchoPalabraEm`), contra la columna del nombre, que es
+  `@container`. CSS puro: sin JS que mida ni CLS. «BreakersStorm» baja a 18–23 px.
+  Trampas: el escalón de 46 px va en `min-[48.0625rem]:` y no en `min-[769px]:`, que Tailwind
+  ordena ANTES de `md:` y perdía; y la fila de tres solo cabe porque las fichas se aprietan en
+  lg (`FICHA_FILA_DE_TRES`): con el respaldo «Hasta 32» el botón llegó a salirse 21 px de la
+  grilla sin que el desborde del documento lo notara (cae en el padding). Mide los bordes de
+  cada pieza contra su grilla, no solo el scroll horizontal.
 - **Cuadro de playoffs** (`BracketPlayoffs`): en `/torneos`, justo antes de
   `<Emparejamientos>`, que **se oculta en su lugar** (`!hayPlayoffs &&`) cuando hay cuadro.
   Sin eso mostraba la final como «Ronda 13 · 1 jugada».
@@ -1352,7 +1373,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
   cada texto, con el texto ocultado): el mínimo es «Registrarme», blanco sobre `green-700`,
   con **4,95:1**; los textos de color van de 8,1:1 a 13,7:1. El color nunca va solo: cada
   paso lleva número, icono y etiqueta.
-- **EXCEPCIÓN de paleta, solo en la tarjeta del split de `/torneos` (2026-12-18/19).**
+- **EXCEPCIÓN de paleta, solo en `/torneos`: la tarjeta del split y el subtítulo del hero (2026-12-18/20).**
   - **Botón «Ver en ATAK.GG»: el carmesí de ATAK.GG, marca de un tercero.** La paleta se
     midió en su sitio (`--td-red #e8323c`, `--td-red-hover #ff4b57`, `--td-red-deep
     #8d1a22`, fondos `#121216` / `#0e0e11`, texto `#f5f5f6` / `#b6b6c0`); sus capturas de
@@ -1376,8 +1397,27 @@ autocontenido con su markup y sus clases de Tailwind inline.
     cuadrado es solo para este botón: en las cajas `h-7 w-auto` pintaría la daga un 37 % más
     grande. Ninguna página pide ya el PNG (−270 KB por página con caché vacía).
   - **Insignia «Inscripciones abiertas»: la familia `emerald-300` del paso «Datos» de
-    `/registro`**, por pedido explícito: es adonde lleva el CTA de al lado. Cerradas va en
-    `slate` con candado.
+    `/registro`**, por pedido explícito: es adonde lleva el CTA de al lado.
+  - **Insignia «Inscripciones cerradas»: rojo de ESTADO** (2026-12-20; antes acero `slate`,
+    que se leía como un dato más): texto y candado `red-400`, borde `red-400 → red-500`,
+    relleno `red-950` casi opaco (75 → 90 %), sin animación. Texto 5,63:1 o más medido en
+    píxeles de 320 a 1440 (con el relleno al 12 % se transparentaba el decorado azul y caía a
+    4,22). `red-400` y no `red-300`, que en pantalla es casi el `rose-300` de los errores de
+    `/registro`. **No compite con el carmesí del botón de ATAK** aunque el tono sea vecino
+    (356–360°): se separan por forma y luz —la insignia es un contorno fino y brillante con
+    texto chico en mono; el botón, un relleno grande y oscuro con filo plateado y la daga—.
+    `red-*` ya estaba en el sitio: el punto «en vivo» del pie y el visor de la transmisión
+    (estado), y la pastilla de ATAK del Header (identidad de ATAK, otro rol: no se «unifican»).
+  - **«ATAK.GG» del subtítulo del hero es un enlace** (`EnlaceAtak`, Torneos.tsx, 2026-12-20)
+    a `URL_TORNEO_ATAK`, en pestaña nueva, en **`#ff4b57`** (el hover de ATAK) y no en
+    `#e8323c`: este no llega a 4,5:1 sobre la caja del subtítulo (3,9–4,3 medido); `#ff4b57`
+    da 5,0–5,5 (4,57 en el peor caso, a 768 con los halos del fondo al máximo: **margen
+    corto**, si alguien oscurece la ficha o baja el peso de la letra, vuelve a medir). Hover
+    `#ff858d` solo con mouse, `:active` `#ffc2c6` (con `!`, si no el hover le gana), subrayado
+    de 1 px (2 en hover), ícono aria-hidden, foco con anillo cian. Anula a propósito lo que
+    hereda de la regla base `a` (barra `::after`, peso 500, transición de color). Ojo: comparte
+    el nombre accesible «ATAK.GG (abre en pestaña nueva)» con la pastilla del Header, que va a
+    `/tournaments` (otro destino); deuda conocida.
 - **Tipografía:** títulos con `--font-heading` (**Orbitron**), cuerpo con
   `--font-sans` (**Inter**).
 - **Título de sección (canon desde el 2026-12-06): `<h2 className="titulo-seccion mb-12">`.**
