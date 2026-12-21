@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ChevronRight, ChevronsUp, Info, Minus, Trophy } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
@@ -133,6 +134,41 @@ const ZONA: Record<
     linea: 'border-zona-baja/25',
     brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-baja)_35%,transparent))]'
   }
+}
+
+/* EL CUADRO QUE LLEGA TARDE (2026-12-21, tanda N2). La tabla espera al cuadro como mucho
+   `ESPERA_CUADRO_MS` (ver `Clasificacion`, abajo); si no llegó, se pinta con el respaldo por
+   posición y, cuando llega, las zonas reales entran FUNDIDAS sobre la misma geometría:
+   · los colores de zona (franja, tinte, insignia, barra, rótulos) pasan de un tono al otro con
+     `transition` de color —el tinte es un degradado, y lo que transiciona son sus variables
+     `--tw-gradient-from/to`, que Tailwind registra como `<color>`—, así que nunca hay un
+     fotograma «sin color»: el verde va al ámbar directamente;
+   · las marcas (chevrones, rombo, guion) no se pueden interpolar: van las TRES apiladas en la
+     misma celda y solo cambia la opacidad (`FichaZona`, `MarcaZona`);
+   · las leyendas cambian de TEXTO, así que se cruzan dos capas en la misma caja (ver `Leyenda`
+     y `CapasLeyendaZonas`), que mide lo que la más alta: no salta nada de lugar;
+   · lo que aparece con el cuadro (el trofeo del campeón) entra con `@starting-style`.
+   Nada de esto cambia la geometría: son colores y opacidades. Con `prefers-reduced-motion` el
+   cambio es instantáneo (`motion-reduce:transition-none`, además de la manta de index.css,
+   que no anula los `delay` y por eso no alcanza sola). Un sondeo posterior que cambie zonas
+   usa las mismas transiciones. */
+const ESPERA_CUADRO_MS = 2000
+const FUNDIDO = 'duration-500 ease-in-out motion-reduce:transition-none'
+const FUNDIDO_COLOR = `transition-colors ${FUNDIDO}`
+const FUNDIDO_OPACIDAD = `transition-opacity ${FUNDIDO}`
+/* Lo que APARECE con el cuadro (el trofeo del campeón), solo si antes se vio el respaldo:
+   arranca transparente (`@starting-style`) y se enciende. Con el cuadro a tiempo no se usa: la
+   tabla entra entera, de una. */
+const APARECER = `transition-opacity starting:opacity-0 ${FUNDIDO}`
+
+/* La leyenda MÁS ANCHA que puede dejar un cuadro: las tres zonas, la etiqueta más larga del
+   verde y el trofeo. Mientras la tabla está en respaldo esperando al cuadro, va invisible en la
+   caja de la leyenda (ver `Leyenda`) para reservarle el alto: si al llegar el cuadro su leyenda
+   tuviera un renglón más que la del respaldo, empujaría a toda la tabla. */
+const ZONAS_RESERVA: Zonas = {
+  fuente: 'cuadro',
+  porFila: ['alta', 'media', 'baja'],
+  etiquetas: { alta: 'Directo a semifinales', media: 'Playoffs', baja: 'No clasificó' }
 }
 
 /* ------------------------------------------------------------------ */
@@ -309,14 +345,30 @@ function IconoZona({
 /* La ficha redonda con la marca, montada sobre la esquina de arriba a la izquierda de la
    insignia de posición. SOLO la tabla de /torneos (la portada usa `MarcaZona`, debajo del logo o
    sobre la franja). Va ENCIMA de la esquina, no al lado: a 320 la columna del puesto mide lo que
-   la insignia y no cabe nada más. En px: la raíz baja a 14 px bajo 768. */
-function FichaZona({ zona }: { zona: Zona }) {
+   la insignia y no cabe nada más. En px: la raíz baja a 14 px bajo 768.
+   Desde la tanda N2 (2026-12-21) las tres marcas van APILADAS en la misma celda de la grilla, cada
+   una con su aro, y solo se ve la de `zona`: así el cambio de zona —el cuadro que llega tarde, o
+   un sondeo— es un fundido de opacidad y no un salto de dibujo. Sin zona (`null`), la ficha
+   entera queda transparente, lista para encenderse. Misma geometría que la ficha única de antes:
+   14 px con aro de 1 e ícono de 12. */
+function FichaZona({ zona }: { zona: Zona | null }) {
   return (
     <span
-      className={`pointer-events-none absolute -left-[6px] -top-[6px] grid size-[14px] place-items-center rounded-full border bg-[#060a14] ${ZONA[zona].ficha}`}
+      className={`pointer-events-none absolute -left-[6px] -top-[6px] grid size-[14px] rounded-full bg-[#060a14] ${FUNDIDO_OPACIDAD} ${
+        zona === null ? 'opacity-0' : ''
+      }`}
       aria-hidden="true"
     >
-      <IconoZona zona={zona} className="size-[12px]" />
+      {ORDEN_ZONAS.map((z) => (
+        <span
+          key={z}
+          className={`col-start-1 row-start-1 grid place-items-center rounded-full border ${ZONA[z].ficha} ${FUNDIDO_OPACIDAD} ${
+            z === zona ? '' : 'opacity-0'
+          }`}
+        >
+          <IconoZona zona={z} className="size-[12px]" />
+        </span>
+      ))}
     </span>
   )
 }
@@ -329,14 +381,26 @@ function FichaZona({ zona }: { zona: Zona }) {
    del logo. 16 px con ícono de 12 (18 y 13 desde lg), contra los 14 y 12 de la tabla, y con el
    aro en el color PLENO de la zona (`border-current`), no al 60 % como en la tabla: medido, el aro
    al 60 % daba 2,5:1 contra el fondo oscuro, y pleno pasa de 3:1 contra el fondo y contra la placa.
-   `FichaZona` no cambia: es la de la tabla de /torneos. En px: la raíz baja a 14 px bajo 768. */
-function MarcaZona({ zona, className = '' }: { zona: Zona; className?: string }) {
+   `FichaZona` no cambia: es la de la tabla de /torneos. En px: la raíz baja a 14 px bajo 768.
+   Desde la tanda N2, como `FichaZona`: las tres marcas apiladas y solo se ve la de `zona`. */
+function MarcaZona({ zona, className = '' }: { zona: Zona | null; className?: string }) {
   return (
     <span
-      className={`pointer-events-none grid size-[16px] shrink-0 place-items-center rounded-full border border-current bg-[#060a14] lg:size-[18px] ${ZONA[zona].texto} ${className}`}
+      className={`pointer-events-none grid size-[16px] shrink-0 rounded-full bg-[#060a14] lg:size-[18px] ${FUNDIDO_OPACIDAD} ${
+        zona === null ? 'opacity-0' : ''
+      } ${className}`}
       aria-hidden="true"
     >
-      <IconoZona zona={zona} className="size-[12px] lg:size-[13px]" rombo="size-[6px] lg:size-[7px]" />
+      {ORDEN_ZONAS.map((z) => (
+        <span
+          key={z}
+          className={`col-start-1 row-start-1 grid place-items-center rounded-full border border-current ${ZONA[z].texto} ${FUNDIDO_OPACIDAD} ${
+            z === zona ? '' : 'opacity-0'
+          }`}
+        >
+          <IconoZona zona={z} className="size-[12px] lg:size-[13px]" rombo="size-[6px] lg:size-[7px]" />
+        </span>
+      ))}
     </span>
   )
 }
@@ -345,19 +409,30 @@ function MarcaZona({ zona, className = '' }: { zona: Zona; className?: string })
    con `MarcaZona` centrada encima (la ficha sobresale 6 px arriba y abajo de la barra: la centra
    `items-center` aunque no quepa). El ancho lo pone quien la usa. `extra`: otra ficha al lado (el
    trofeo del campeón). Sin zona, solo `extra`. */
+/* `vacia` (tanda N2): con el respaldo a la vista, la barra y la ficha van aunque no haya zona,
+   transparentes, para que el cuadro que llega las encienda con fundido y no de golpe. */
 function BarraZona({
   zona,
   extra,
+  vacia = false,
   className = ''
 }: {
   zona: Zona | null
   extra?: ReactNode
+  vacia?: boolean
   className?: string
 }) {
+  const conBarra = zona !== null || vacia
   return (
     <span className={`relative flex h-[4px] items-center justify-center gap-[2px] ${className}`} aria-hidden="true">
-      {zona !== null && <span className={`absolute inset-0 rounded-full ${ZONA[zona].fondo}`} />}
-      {zona !== null && <MarcaZona zona={zona} className="relative" />}
+      {conBarra && (
+        <span
+          className={`absolute inset-0 rounded-full transition-[background-color,opacity] ${FUNDIDO} ${
+            zona !== null ? ZONA[zona].fondo : 'opacity-0'
+          }`}
+        />
+      )}
+      {conBarra && <MarcaZona zona={zona} className="relative" />}
       {extra}
     </span>
   )
@@ -411,14 +486,17 @@ function Marcador({ fila }: { fila: FilaClasificacion }) {
    espacio: con coma quedaba «2 DOPE , campeón»).
    12 px reales, en px: la raíz baja a 14 px bajo 768. El acento da ≥ 4,5:1 contra el fondo de
    referencia del sitio (lib/equipos.ts); sobre el tinte de las zonas se midió aparte. */
-function MarcaCampeon({ nombre }: { nombre: string }) {
+/* `aparecer` (tanda N2): llegó con el cuadro DESPUÉS del respaldo; entra con un fundido. */
+function MarcaCampeon({ nombre, aparecer = false }: { nombre: string; aparecer?: boolean }) {
   const { acento } = datosDeEquipo(nombre)
   return (
     <>
       <span className="sr-only">(campeón del split)</span>
       <span
         aria-hidden="true"
-        className="-my-px ml-2 inline-flex shrink-0 items-center gap-1 rounded-sm border px-1 py-0 align-middle font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.12em]"
+        className={`-my-px ml-2 inline-flex shrink-0 items-center gap-1 rounded-sm border px-1 py-0 align-middle font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.12em] ${
+          aparecer ? APARECER : ''
+        }`}
         style={{ color: acento, borderColor: `${acento}66`, backgroundColor: `${acento}14` }}
       >
         <Trophy className="h-[13px] w-[13px] shrink-0" />
@@ -489,16 +567,60 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
 /* Bajo md (768) se ocultan «#», «V», «D» y «Pts» (`max-md:hidden`): el encabezado de la tabla ya
    muestra esas siglas y el lector oye «Puesto / Victorias / Derrotas / Puntos» por el `sr-only` de
    `Columna`. «#» se sumó a las ocultas con las zonas, para que la leyenda no vuelva a crecer. */
-function Leyenda({ zonas, campeon }: { zonas: Zonas; campeon: string | null }) {
+/* LAS CAPAS DE UNA LEYENDA QUE CAMBIA (tanda N2, 2026-12-21). Cuando el cuadro llega después del
+   respaldo, la leyenda cambia de TEXTO («Parte alta» → «Directo a cuartos») y el ancho de cada
+   entrada cambia con él: podría envolver en otro número de renglones y mover la tabla entera. Por
+   eso la caja es una grilla de UNA celda y las versiones van apiladas en ella; la caja mide lo
+   que la más alta, y cambiar de una a otra es un cruce de opacidad que no mueve nada:
+   · `fija`: la única capa cuando el cuadro llegó a tiempo (o nunca hubo respaldo que cambiar);
+   · `sale`: la del respaldo, que se queda (invisible) para que la caja no encoja;
+   · `entra`: la real, que se enciende un poco después de que la otra empieza a apagarse;
+   · `reserva`: `ZONAS_RESERVA`, invisible, mientras se espera el cuadro (ver `Clasificacion`).
+   `content-center`: si la caja quedó más alta que la capa visible, el sobrante se reparte arriba
+   y abajo. Las invisibles llevan `invisible` además de opacidad 0: ni se seleccionan ni las
+   encuentra el buscador del navegador. */
+type Capa = 'fija' | 'sale' | 'entra' | 'reserva'
+const CAPA: Record<Capa, string> = {
+  fija: '',
+  sale: `invisible opacity-0 transition-[opacity,visibility] duration-200 ease-in motion-reduce:transition-none`,
+  entra: `transition-opacity duration-300 delay-150 ease-out starting:opacity-0 motion-reduce:transition-none`,
+  reserva: 'invisible'
+}
+const CELDA_CAPA = 'col-start-1 row-start-1 min-w-0 content-center'
+
+function Leyenda({
+  zonas,
+  campeon,
+  respaldo = null,
+  reservar = false
+}: {
+  zonas: Zonas
+  campeon: string | null
+  /* Las zonas del respaldo que se vio antes, si las de ahora ya son del cuadro. */
+  respaldo?: Zonas | null
+  reservar?: boolean
+}) {
+  return (
+    <div className="mb-4 grid rounded-2xl border border-white/10 bg-black/30 px-4 py-3" aria-hidden="true">
+      {respaldo !== null && <ChipsLeyenda key="respaldo" zonas={respaldo} campeon={null} capa="sale" />}
+      <ChipsLeyenda
+        key={zonas.fuente === 'cuadro' ? 'real' : 'respaldo'}
+        zonas={zonas}
+        campeon={campeon}
+        capa={respaldo !== null ? 'entra' : 'fija'}
+      />
+      {reservar && <ChipsLeyenda key="reserva" zonas={ZONAS_RESERVA} campeon="" capa="reserva" />}
+    </div>
+  )
+}
+
+function ChipsLeyenda({ zonas, campeon, capa }: { zonas: Zonas; campeon: string | null; capa: Capa }) {
   const chip = 'inline-flex items-center gap-2 text-[12px] text-gray-300'
   const simbolo =
     'inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1 font-mono text-[12px]'
   const presentes = ORDEN_ZONAS.filter((z) => zonas.porFila.includes(z))
   return (
-    <div
-      className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-white/10 bg-black/30 px-4 py-3"
-      aria-hidden="true"
-    >
+    <div className={`${CELDA_CAPA} flex flex-wrap items-center gap-x-5 gap-y-2 ${CAPA[capa]}`}>
       {zonas.fuente === 'posicion' && (
         <span className="font-mono text-[12px] uppercase tracking-[0.15em] text-gray-300">Por posición</span>
       )}
@@ -546,17 +668,25 @@ function Leyenda({ zonas, campeon }: { zonas: Zonas; campeon: string | null }) {
   )
 }
 
+/* `respaldoVisto` y `reservar` (tanda N2): ver `Clasificacion`. Con `respaldoVisto` y las zonas ya
+   del cuadro, la leyenda cruza la del respaldo con la real y el trofeo entra con fundido. */
 function TablaCompleta({
   standings,
+  marcadas,
+  zonas,
   campeon,
-  cuadro
+  respaldoVisto,
+  reservar
 }: {
   standings: FilaClasificacion[]
+  /* `marcarFilas` y `zonasDeFilas` los calcula `Clasificacion` (necesita la fuente efectiva). */
+  marcadas: FilaMarcada[]
+  zonas: Zonas
   campeon: string | null
-  cuadro: ClasificadosPlayoffs | null
+  respaldoVisto: boolean
+  reservar: boolean
 }) {
-  const marcadas = marcarFilas(standings)
-  const zonas = zonasDeFilas(marcadas, cuadro)
+  const llegoTarde = respaldoVisto && zonas.fuente === 'cuadro'
   /* Para la barra de puntos de cada fila. Es una proporción contra el puntaje más alto, no
      un dato nuevo: dice de un vistazo quién va arriba y cuánta distancia hay. */
   const maxPuntos = Math.max(1, ...standings.map((f) => f.points))
@@ -566,7 +696,12 @@ function TablaCompleta({
 
   return (
     <>
-      <Leyenda zonas={zonas} campeon={campeonEnTabla} />
+      <Leyenda
+        zonas={zonas}
+        campeon={campeonEnTabla}
+        respaldo={llegoTarde ? zonasDeFilas(marcadas, null) : null}
+        reservar={reservar}
+      />
       {/* Un <table> de verdad y no una grilla de <div>: es dato tabular, y es lo que
           deja que un lector de pantalla anuncie «Equipo, Mythical Dragons. Victorias,
           2» en vez de leer cinco números sueltos. Es la primera tabla del sitio.
@@ -612,14 +747,16 @@ function TablaCompleta({
                       : 'bg-transparent hover:bg-lqc-800/30',
                     z !== null ? `${z.franja} ${z.tinte}` : '',
                     abreGrupoPuntos ? 'border-t border-lqc-accent/20' : '',
-                    'transition-colors duration-200'
+                    /* El hover (fondo) a 200 ms, como siempre; la zona (franja = sombra, tinte =
+                       variables del degradado) al ritmo del fundido de la tanda N2. */
+                    'transition-[background-color,box-shadow,--tw-gradient-from,--tw-gradient-to] duration-[200ms,500ms,500ms,500ms] ease-in-out motion-reduce:transition-none'
                   ].join(' ')}
                 >
                   <td className={`${CELDA} text-center`}>
                     <span className="relative inline-flex align-middle">
                       {numero !== null ? (
                         <span
-                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border font-heading text-[12px] font-bold tabular-nums md:h-8 md:w-8 md:text-sm ${
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border font-heading text-[12px] font-bold tabular-nums md:h-8 md:w-8 md:text-sm ${FUNDIDO_COLOR} ${
                             z !== null ? z.insignia : 'border-white/10 bg-white/5 text-gray-200'
                           }`}
                         >
@@ -630,7 +767,7 @@ function TablaCompleta({
                           <span className="sr-only">Empatado en el puesto {puestoGrupo}</span>
                           <span
                             aria-hidden="true"
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed font-mono text-sm md:h-8 md:w-8 ${
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed font-mono text-sm md:h-8 md:w-8 ${FUNDIDO_COLOR} ${
                               z !== null ? z.igual : 'border-white/25 text-gray-300'
                             }`}
                           >
@@ -638,7 +775,9 @@ function TablaCompleta({
                           </span>
                         </>
                       )}
-                      {zona !== null && <FichaZona zona={zona} />}
+                      {/* Con el respaldo a la vista va aunque no haya zona (toda la tabla
+                          empatada): así el cuadro que llega la enciende con fundido. */}
+                      {(zonas.fuente !== null || respaldoVisto) && <FichaZona zona={zona} />}
                     </span>
                     {zona !== null && (
                       <span className="sr-only">({zonas.etiquetas[zona].toLowerCase()})</span>
@@ -657,7 +796,7 @@ function TablaCompleta({
                       <LogoEquipo nombre={fila.team} size={28} className="-my-1" />
                       <div className="min-w-0 flex-1 break-words">
                         {fila.team}
-                        {fila.team === campeonEnTabla && <MarcaCampeon nombre={fila.team} />}
+                        {fila.team === campeonEnTabla && <MarcaCampeon nombre={fila.team} aparecer={llegoTarde} />}
                         {/* Barra de puntos contra el puntaje más alto. Decorado: el número
                             exacto está en la columna Pts. */}
                         <span
@@ -744,12 +883,12 @@ function Rotulo({
 }) {
   return (
     <p
-      className={`flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.2em] ${
+      className={`flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.2em] ${FUNDIDO_COLOR} ${
         zona !== null ? ZONA[zona].texto : 'text-lqc-accent'
       } ${className}`}
     >
       <span
-        className={`h-1.5 w-1.5 shrink-0 rotate-45 ${zona !== null ? ZONA[zona].fondo : 'bg-lqc-accent'}`}
+        className={`h-1.5 w-1.5 shrink-0 rotate-45 ${FUNDIDO_COLOR} ${zona !== null ? ZONA[zona].fondo : 'bg-lqc-accent'}`}
         aria-hidden="true"
       />
       {children}
@@ -812,9 +951,11 @@ function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boo
   return (
     <CajaChaflan
       tamano="medio"
-      borde={z !== null ? z.borde : 'bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15'}
-      relleno={z !== null ? z.relleno : 'bg-lqc-accent/[0.08]'}
-      decorado={<span className={`absolute left-0 top-0 h-0.5 w-12 ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />}
+      borde={`${FUNDIDO_COLOR} ${z !== null ? z.borde : 'bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15'}`}
+      relleno={`${FUNDIDO_COLOR} ${z !== null ? z.relleno : 'bg-lqc-accent/[0.08]'}`}
+      decorado={
+        <span className={`absolute left-0 top-0 h-0.5 w-12 ${FUNDIDO_COLOR} ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />
+      }
       className="max-w-[11rem] text-left md:mt-3 md:max-w-none"
     >
       <p className="sr-only">
@@ -836,14 +977,14 @@ function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boo
             {/* «EN LA PUNTA» y nada más, en UN renglón (`whitespace-nowrap`): el «equipos» lo
                 dice el número grande. Es solo lo visual: la lectura es el `sr-only` de arriba. */}
             <span
-              className={`whitespace-nowrap font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${z !== null ? z.texto : 'text-lqc-accent'}`}
+              className={`whitespace-nowrap font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${FUNDIDO_COLOR} ${z !== null ? z.texto : 'text-lqc-accent'}`}
             >
               en la punta
             </span>
             {!resumir && (
               <span className="flex flex-wrap gap-1.5">
                 {Array.from({ length: cantidad }, (_, i) => (
-                  <span key={i} className={`h-1.5 w-1.5 rotate-45 ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />
+                  <span key={i} className={`h-1.5 w-1.5 rotate-45 ${FUNDIDO_COLOR} ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />
                 ))}
               </span>
             )}
@@ -869,18 +1010,14 @@ function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boo
    suelto hereda 1,5 y cada renglón crece 2 px. `min-w-0`: cuando no cabe junto al botón, es la
    leyenda la que baja de renglón (entrada por entrada, cada una `whitespace-nowrap`), no el botón
    el que se parte. */
-function LeyendaZonas({
-  zonas,
-  presentes,
-  campeon
-}: {
-  zonas: Zonas
-  presentes: Zona[]
-  campeon: string | null
-}) {
+/* Desde la tanda N2 (2026-12-21) es UNA CAPA de `CapasLeyendaZonas`, que las apila: el
+   `aria-hidden` y el `min-w-0` pasaron a esa caja. */
+type LeyendaDeZonas = { zonas: Zonas; presentes: Zona[]; campeon: string | null }
+
+function LeyendaZonas({ zonas, presentes, campeon, capa }: LeyendaDeZonas & { capa: Capa }) {
   const acentoCampeon = campeon === null ? null : datosDeEquipo(campeon).acento
   return (
-    <p className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5" aria-hidden="true">
+    <p className={`${CELDA_CAPA} flex flex-wrap items-center gap-x-4 gap-y-1.5 ${CAPA[capa]}`}>
       {zonas.fuente === 'posicion' && (
         <span className="font-mono text-[12px]/[16px] uppercase tracking-[0.15em] text-gray-300">Por posición</span>
       )}
@@ -892,8 +1029,13 @@ function LeyendaZonas({
       ))}
       {campeon !== null && acentoCampeon !== null && (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-gray-300">
+          {/* `-my-px` SOLO en la capa de reserva (tanda N2): la reserva lleva siempre el trofeo, y
+              su ficha de 18 px estiraba el renglón a 18 y dejaba la caja 2 px más alta a 320–375
+              cuando la leyenda real no lo trae. Las capas reales quedan como en N1. */}
           <span
-            className="grid size-[18px] shrink-0 place-items-center rounded-full border bg-[#060a14]"
+            className={`grid size-[18px] shrink-0 place-items-center rounded-full border bg-[#060a14] ${
+              capa === 'reserva' ? '-my-px' : ''
+            }`}
             style={{ color: acentoCampeon, borderColor: acentoCampeon }}
           >
             <Trophy className="size-[11px]" />
@@ -902,6 +1044,37 @@ function LeyendaZonas({
         </span>
       )}
     </p>
+  )
+}
+
+/* La caja de la leyenda del pie con sus capas apiladas (ver `Leyenda` de la tabla: es el mismo
+   cruce). `actual` es la que se ve; `respaldo`, la del respaldo que se vio antes, si `actual` ya
+   es del cuadro; `reservar`, la más ancha posible mientras se espera el cuadro. Una grilla de una
+   celda de `minmax(0,1fr)`: mide lo que la capa más alta, y como ítem del pie se encoge
+   (`min-w-0`) igual que lo hacía la leyenda sola. Sin ninguna capa con contenido no se pinta. */
+function CapasLeyendaZonas({
+  actual,
+  respaldo,
+  reservar
+}: {
+  actual: LeyendaDeZonas
+  respaldo: LeyendaDeZonas | null
+  reservar: boolean
+}) {
+  const tiene = (l: LeyendaDeZonas) => l.presentes.length > 0 || l.campeon !== null
+  if (!tiene(actual) && (respaldo === null || !tiene(respaldo)) && !reservar) return null
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)]" aria-hidden="true">
+      {respaldo !== null && <LeyendaZonas key="respaldo" {...respaldo} campeon={null} capa="sale" />}
+      <LeyendaZonas
+        key={actual.zonas.fuente === 'cuadro' ? 'real' : 'respaldo'}
+        {...actual}
+        capa={respaldo !== null ? 'entra' : 'fija'}
+      />
+      {reservar && (
+        <LeyendaZonas key="reserva" zonas={ZONAS_RESERVA} presentes={ORDEN_ZONAS} campeon="" capa="reserva" />
+      )}
+    </div>
   )
 }
 
@@ -957,7 +1130,19 @@ function LeyendaZonas({
    nada visible, así que no vale la pena subir ese estado. */
 const PLACA_ESCALON = 'bg-[radial-gradient(circle_at_50%_40%,#50617b,#2a3548)]!'
 
-function LogoEscalon({ nombre, zona, esCampeon }: { nombre: string; zona: Zona | null; esCampeon: boolean }) {
+function LogoEscalon({
+  nombre,
+  zona,
+  esCampeon,
+  aparecer,
+  respaldoVisto
+}: {
+  nombre: string
+  zona: Zona | null
+  esCampeon: boolean
+  aparecer: boolean
+  respaldoVisto: boolean
+}) {
   const { acento, logo, fondoOpaco = false } = datosDeEquipo(nombre)
   const aSangre = logo !== undefined && fondoOpaco
   return (
@@ -981,13 +1166,16 @@ function LogoEscalon({ nombre, zona, esCampeon }: { nombre: string; zona: Zona |
           aria-hidden="true"
         />
       </span>
-      {(zona !== null || esCampeon) && (
+      {(zona !== null || esCampeon || respaldoVisto) && (
         <BarraZona
           zona={zona}
+          vacia={respaldoVisto}
           extra={
             esCampeon ? (
               <span
-                className="pointer-events-none relative grid size-[16px] place-items-center rounded-full border bg-[#060a14] lg:size-[18px]"
+                className={`pointer-events-none relative grid size-[16px] place-items-center rounded-full border bg-[#060a14] lg:size-[18px] ${
+                  aparecer ? APARECER : ''
+                }`}
                 style={{ color: acento, borderColor: acento }}
               >
                 <Trophy className="size-[10px] lg:size-[11px]" />
@@ -1034,12 +1222,17 @@ function LeSiguen({
   escalones,
   puntos,
   zonas,
-  campeon
+  campeon,
+  aparecer,
+  respaldoVisto
 }: {
   escalones: Escalon[]
   puntos: number
   zonas: Zonas
   campeon: string | null
+  /* Tanda N2: el cuadro llegó después del respaldo; el trofeo del campeón entra con fundido. */
+  aparecer: boolean
+  respaldoVisto: boolean
 }) {
   return (
     <>
@@ -1095,6 +1288,8 @@ function LeSiguen({
                     nombre={fila.team}
                     zona={zona}
                     esCampeon={campeon !== null && mismoEquipo(fila.team, campeon)}
+                    aparecer={aparecer}
+                    respaldoVisto={respaldoVisto}
                   />
                 ))}
               </span>
@@ -1106,17 +1301,23 @@ function LeSiguen({
   )
 }
 
+/* `respaldoVisto` y `reservar` (tanda N2): ver `Clasificacion` y `TablaCompleta`. */
 function BloqueCompacto({
   standings,
+  marcadas,
+  zonas,
   campeon,
-  cuadro
+  respaldoVisto,
+  reservar
 }: {
   standings: FilaClasificacion[]
+  marcadas: FilaMarcada[]
+  zonas: Zonas
   campeon: string | null
-  cuadro: ClasificadosPlayoffs | null
+  respaldoVisto: boolean
+  reservar: boolean
 }) {
-  const marcadas = marcarFilas(standings)
-  const zonas = zonasDeFilas(marcadas, cuadro)
+  const llegoTarde = respaldoVisto && zonas.fuente === 'cuadro'
   /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas». Hoy son
      seis equipos con 6 pts —cinco de 2-0 y uno de 2-1— y cortar en cinco partiría un
      empate al medio, publicando un quinto y un sexto puesto que la liga no declaró. */
@@ -1150,16 +1351,17 @@ function BloqueCompacto({
     else escalones.push({ puntos: m.fila.points, equipos: [equipo] })
   })
   /* Las zonas que se VEN en el bloque, para la leyenda del pie: las de la punta solo si se
-     nombra (con `resumir` no se ve ningún equipo de la punta) y las de todos los escalones. */
-  const visibles = [
-    ...(resumir ? [] : punteros.map((m) => m.zona)),
-    ...escalones.flatMap((e) => e.equipos.map((q) => q.zona))
-  ]
-  const zonasPresentes = zonas.fuente === null ? [] : ORDEN_ZONAS.filter((z) => visibles.includes(z))
+     nombra (con `resumir` no se ve ningún equipo de la punta) y las de todos los escalones (todas
+     las filas que no son de la punta). Por ÍNDICE de fila y no por zona, para poder sacarlas
+     también de las zonas del respaldo cuando el cuadro llega tarde (tanda N2). */
+  const filasVisibles = marcadas.flatMap((m, i) => (resumir && m.grupoPuntos === 0 ? [] : [i]))
+  const presentesDe = (z: Zonas) =>
+    z.fuente === null ? [] : ORDEN_ZONAS.filter((zona) => filasVisibles.some((i) => z.porFila[i] === zona))
   const campeonAbajo =
     campeon === null
       ? null
       : (escalones.flatMap((e) => e.equipos).find((q) => mismoEquipo(q.fila.team, campeon))?.fila.team ?? null)
+  const zonasRespaldo = llegoTarde ? zonasDeFilas(marcadas, null) : null
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/20 bg-gradient-to-br from-lqc-800/40 via-lqc-900/60 to-black/70 shadow-lqc-lg backdrop-blur-md">
@@ -1191,7 +1393,7 @@ function BloqueCompacto({
               md la columna es angosta y vuelven a apilarse. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:block">
             <p
-              className={`shrink-0 font-heading font-black leading-none ${
+              className={`shrink-0 font-heading font-black leading-none transition-[color,filter] ${FUNDIDO} ${
                 zp !== null ? `${zp.texto} ${zp.brillo}` : 'text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]'
               }`}
             >
@@ -1208,7 +1410,9 @@ function BloqueCompacto({
               hacer. Queda el marcador de la izquierda —que ya dice cuántos son y con
               cuántos puntos— y el enlace a la tabla completa. «Le siguen» sube a esta columna. */}
           {resumir ? (
-            resto > 0 && <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} />
+            resto > 0 && (
+              <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} aparecer={llegoTarde} respaldoVisto={respaldoVisto} />
+            )
           ) : (
             <>
               {/* Rótulos de columna: sin ellos «9-2» es un número suelto. `aria-hidden`
@@ -1218,13 +1422,15 @@ function BloqueCompacto({
                   adivinarlo. En mono caja alta «VICTORIAS–DERROTAS» no entra a 320 junto a
                   «EQUIPO»; en Inter sobra lugar. */}
               <div
-                className={`mb-2 flex items-center justify-between gap-3 border-b pb-1.5 text-[13px]/[18px] font-medium text-gray-200 ${
+                className={`mb-2 flex items-center justify-between gap-3 border-b pb-1.5 text-[13px]/[18px] font-medium text-gray-200 ${FUNDIDO_COLOR} ${
                   zp !== null ? zp.linea : 'border-lqc-accent/15'
                 }`}
                 aria-hidden="true"
               >
                 <span className="flex items-center gap-2">
-                  <span className={`h-1.5 w-1.5 rotate-45 ${zp !== null ? zp.fondo : 'bg-lqc-accent/70'}`} />
+                  <span
+                    className={`h-1.5 w-1.5 rotate-45 ${FUNDIDO_COLOR} ${zp !== null ? zp.fondo : 'bg-lqc-accent/70'}`}
+                  />
                   Equipo
                 </span>
                 <span>Victorias–derrotas</span>
@@ -1233,7 +1439,7 @@ function BloqueCompacto({
                 {punteros.map(({ fila, zona }) => (
                   <li
                     key={clave(fila)}
-                    className={`relative flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-1.5 md:py-2.5 ${
+                    className={`relative flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-1.5 md:py-2.5 transition-[background-color,box-shadow,--tw-gradient-from,--tw-gradient-to] ${FUNDIDO} ${
                       zona !== null
                         ? `${ZONA[zona].tinteLista} ${ZONA[zona].franjaLista}`
                         : 'bg-white/[0.04] shadow-[inset_3px_0_0_0_#00d4ff]'
@@ -1244,7 +1450,7 @@ function BloqueCompacto({
                         ZONA (desde la tanda N1, 2026-12-21) va centrada sobre la franja lateral de
                         la fila, a la izquierda del logo y sin tocarlo (≥ 4,5 px), y no sobre su
                         esquina: es la misma lectura que la barra con ficha de «Le siguen». */}
-                    {zona !== null && (
+                    {(zona !== null || respaldoVisto) && (
                       <MarcaZona
                         zona={zona}
                         className="absolute left-[1.5px] top-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -1259,7 +1465,9 @@ function BloqueCompacto({
                         {zona !== null && (
                           <span className="sr-only">({zonas.etiquetas[zona].toLowerCase()})</span>
                         )}
-                        {campeon !== null && mismoEquipo(fila.team, campeon) && <MarcaCampeon nombre={fila.team} />}
+                        {campeon !== null && mismoEquipo(fila.team, campeon) && (
+                          <MarcaCampeon nombre={fila.team} aparecer={llegoTarde} />
+                        )}
                       </span>
                     </span>
                     {/* El récord a 14 px en px (antes `text-sm`: 12,25 px reales en el teléfono). */}
@@ -1280,15 +1488,19 @@ function BloqueCompacto({
             alto; a lo ancho entran tres con los datos del cierre del 2026. */}
         {!resumir && resto > 0 && (
           <div className="px-[16px] pb-5 md:col-span-2 md:border-t md:border-white/10 md:px-8 md:py-5">
-            <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} />
+            <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} aparecer={llegoTarde} respaldoVisto={respaldoVisto} />
           </div>
         )}
       </div>
 
       <div className="flex flex-col gap-2.5 border-t border-white/10 bg-black/30 px-[16px] py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
-        {(zonasPresentes.length > 0 || campeonAbajo !== null) && (
-          <LeyendaZonas zonas={zonas} presentes={zonasPresentes} campeon={campeonAbajo} />
-        )}
+        <CapasLeyendaZonas
+          actual={{ zonas, presentes: presentesDe(zonas), campeon: campeonAbajo }}
+          respaldo={
+            zonasRespaldo === null ? null : { zonas: zonasRespaldo, presentes: presentesDe(zonasRespaldo), campeon: null }
+          }
+          reservar={reservar}
+        />
         {/* BOTÓN HUD, secundario: la acción primaria de la portada no es esta, así que va con
             relleno oscuro translúcido y solo el borde en color, como el de Twitch en su
             variante secundaria (mismas capas: anillo, relleno y contenido; ver BotonTwitch.tsx).
@@ -1335,11 +1547,34 @@ function BloqueCompacto({
    del campeón) y acá solo pone el trofeo junto a ese nombre (`MarcaCampeon`).
    `cuadro` y `cargandoCuadro` (2026-12-20): quién clasificó a los playoffs (`clasificadosDePlayoffs`,
    del MISMO bracket que la página ya pide para el campeón) y si ese bracket todavía no respondió
-   por primera vez. Mientras no responde se sigue mostrando el esqueleto aunque la tabla ya esté:
-   las zonas salen del cuadro, y pintar primero por posición y después por cuadro cambiaría el
-   color de filas enteras a la vista. Las dos peticiones salen juntas al montar; si el bracket
-   falla, `cargandoCuadro` pasa a false en el primer intento y se pinta por posición. El peor caso
-   es el corte de 8 s de lib/atak.ts con el bracket colgado. */
+   por primera vez. Si falla, `cargandoCuadro` pasa a false en el primer intento y se pinta por
+   posición.
+   EL PLAZO DEL CUADRO (2026-12-21, tanda N2). Hasta esa tanda la tabla esperaba al cuadro sin
+   tope —con el bracket colgado, los 8 s del corte de `pedirJson` (lib/atak.ts)— para no cambiar
+   de color a la vista. Ahora lo espera como mucho `ESPERA_CUADRO_MS` (2 s) CONTADOS DESDE EL
+   MONTAJE, y no desde que llegó la tabla: el montaje es el mismo commit en que la página dispara
+   las dos peticiones (los hooks viven en la página y <Reveal> monta a sus hijos de una), así que
+   el reloj mide lo que lleva esperando el bracket, y el esqueleto no dura más de
+   máx(tabla, 2 s). Contado desde la tabla, una tabla de 1,9 s más un cuadro colgado darían 3,9 s
+   de esqueleto: los dos retrasos sumados. Si a los 2 s el cuadro no llegó, la tabla se pinta con
+   el respaldo por posición y, cuando llega, las zonas reales entran fundidas (ver «EL CUADRO QUE
+   LLEGA TARDE», arriba). Sin peticiones nuevas y sin tocar el hook.
+   · `respaldoVisto`: la tabla se pintó alguna vez sin zonas del cuadro (sin cuadro, o con uno que
+     `zonasDeFilas` descartó). Habilita el cruce de leyendas y el
+     fundido del trofeo si el cuadro llega después (por el plazo, o por un sondeo de 30 s que lo
+     trae por primera vez tras un fallo).
+   · `reservar`: la tabla se pintó MIENTRAS el cuadro seguía en camino. Suma la leyenda de reserva
+     (`ZONAS_RESERVA`) para que la que traiga el cuadro no pueda ser más alta. Con un fallo rápido
+     (antes de 2 s) no se reserva: ahí la tabla sin cuadro es lo esperable (suizo, otro split) y
+     reservar agrandaría su leyenda para siempre por un cuadro que casi nunca llega después.
+   Los dos son «pegajosos» (una vez en true, no vuelven): quitar la reserva achicaría la caja.
+   Se guardan con el patrón de estado derivado durante el render (setState condicional, que React
+   resuelve antes de pintar), y no en un efecto: con un efecto se pintaría un fotograma sin las
+   capas y otro con ellas.
+   SIN `aria-live` para el cambio: la zona es un dato de apoyo de cada fila, y anunciar «cambiaron
+   las zonas» en mitad de otra lectura sería ruido. El `sr-only` de cada fila y la leyenda salen
+   del MISMO objeto `zonas` en el mismo render: quien recorra la tabla oye siempre la versión
+   vigente, sin mezcla de «parte alta» y «directo a cuartos». */
 export default function Clasificacion({
   variante,
   torneo,
@@ -1363,6 +1598,27 @@ export default function Clasificacion({
   const hayDatos =
     torneo !== null && torneo.standings.some((f) => f.wins + f.losses > 0)
 
+  const [plazoVencido, setPlazoVencido] = useState(false)
+  /* Sin reloj si el cuadro ya respondió (o nunca hubo que esperarlo). Depende de `cargandoCuadro`
+     solo para cortarlo cuando responde: pasa de true a false una única vez, así que el reloj
+     arranca en el montaje y no se rearma. */
+  useEffect(() => {
+    if (!cargandoCuadro) return
+    const reloj = setTimeout(() => setPlazoVencido(true), ESPERA_CUADRO_MS)
+    return () => clearTimeout(reloj)
+  }, [cargandoCuadro])
+  const pintaTabla = hayDatos && (!cargandoCuadro || plazoVencido)
+  /* Las zonas se calculan ACÁ, una vez por render, y bajan a las variantes: `respaldoVisto` mira
+     la fuente EFECTIVA, no si hay cuadro. Un cuadro que `zonasDeFilas` descarta (ningún nombre
+     coincide) pinta el respaldo igual que no tener cuadro, y si un sondeo trae después uno válido
+     tiene que fundirse como cualquier otro. */
+  const marcadas = pintaTabla ? marcarFilas(torneo.standings) : []
+  const zonas = zonasDeFilas(marcadas, pintaTabla ? cuadro : null)
+  const [respaldoVisto, setRespaldoVisto] = useState(false)
+  if (pintaTabla && zonas.fuente !== 'cuadro' && !respaldoVisto) setRespaldoVisto(true)
+  const [reservar, setReservar] = useState(false)
+  if (pintaTabla && cargandoCuadro && !reservar) setReservar(true)
+
   /* Sin datos y sin carga en curso, no se pinta NADA: ni <section>, ni encabezado, ni
      aviso. La página queda como si esta sección no existiera. Cubre los tres casos: la
      API falló, `standings` vino vacío, o el torneo no jugó todavía ninguna jornada.
@@ -1373,11 +1629,25 @@ export default function Clasificacion({
     <section className={completa ? 'pb-20' : 'py-20 bg-black/20'}>
       <div className="container mx-auto px-6 max-w-4xl">
         <Encabezado />
-        {hayDatos && !cargandoCuadro ? (
+        {pintaTabla ? (
           completa ? (
-            <TablaCompleta standings={torneo.standings} campeon={campeon} cuadro={cuadro} />
+            <TablaCompleta
+              standings={torneo.standings}
+              marcadas={marcadas}
+              zonas={zonas}
+              campeon={campeon}
+              respaldoVisto={respaldoVisto}
+              reservar={reservar}
+            />
           ) : (
-            <BloqueCompacto standings={torneo.standings} campeon={campeon} cuadro={cuadro} />
+            <BloqueCompacto
+              standings={torneo.standings}
+              marcadas={marcadas}
+              zonas={zonas}
+              campeon={campeon}
+              respaldoVisto={respaldoVisto}
+              reservar={reservar}
+            />
           )
         ) : (
           <EsqueletoTabla filas={completa ? 10 : 6} />
