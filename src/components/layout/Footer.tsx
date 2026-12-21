@@ -144,16 +144,33 @@ export default function Footer() {
             contenedor mide 1024px y quedan 992 útiles tras el px-4, así que cinco columnas
             iguales con `gap-8` dan (992 − 4 huecos de 32) / 5 = 172.8px. Otra vez por debajo
             de 188 y otra vez la botonera en dos filas.
-            La salida es que el QR NO sea una columna igual: `[1fr_1fr_1fr_1fr_7rem]` le da
-            una pista fija de 112px —lo que mide su cuadro y nada más— y reparte el resto
-            entre las cuatro de contenido. Con `lg:gap-x-6` (24px) eso deja
-            (992 − 4 huecos de 24 − 112) / 4 = 196px por columna: 8px de margen sobre los 188
-            de la botonera. El gap horizontal baja de 32 a 24 solo en `lg` y solo en el eje x,
-            que es de donde salen esos 8px; el vertical sigue en 32 para no tocar el ritmo de
-            `md`, donde las columnas se apilan de a dos.
-            En `xl` el contenedor pasa a 1280px y sobra de todo: 260px por columna.
-            Anchos calculados desde el CSS compilado, no medidos en un navegador. */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_7rem] gap-8 lg:gap-x-6">
+            La salida es que el QR NO sea una columna igual: tiene una pista fija y el resto
+            se reparte entre las cuatro de contenido. Son DOS grillas, según la bandera
+            INSCRIPCIONES_ABIERTAS, porque la columna del QR solo existe con ella en true:
+            · cerradas: `[1fr_1fr_1fr_1fr_7rem]` con `lg:gap-x-6` (24px), la de siempre. La
+              pista de 112px queda vacía y las cuatro dan (992 − 4 huecos de 24 − 112) / 4 =
+              196px: 8px de margen sobre los 188 de la botonera.
+            · abiertas: `[1fr_1fr_1fr_1fr_9.5rem]` con `lg:gap-x-4` (16px). La pista de 112px
+              medía lo que el cuadro del QR (108), pero no lo que su encabezado: «REGÍSTRATE»
+              con CLASE_ENCABEZADO (bold, `tracking-[0.2em]`, barra de 6 + hueco de 10) pide
+              148px. Con 112 el texto se salía de la columna, la barra quedaba aplastada a 0 y
+              TODAS las páginas desbordaban 14px a 1024, 1280 y 1536 (bajando a 0 en los ~28px
+              siguientes). Estuvo escondido porque la columna está apagada desde el
+              2026-08-25 y el reskin del encabezado llegó después. 152px (9.5rem) lo aloja con
+              4 de margen, y el gap a 16 compensa: (992 − 4 huecos de 16 − 152) / 4 = 194px
+              por columna, 6px sobre los 188 de la botonera.
+            Las dos cadenas van enteras y literales para que Tailwind las encuentre. El gap
+            vertical sigue en 32 (`gap-8`) para no tocar el ritmo de `md`, donde las columnas
+            se apilan de a dos. En `xl` (1280) y `2xl` (1536) sobra de todo.
+            Medido en navegador el 2026-12-20, con un build de la bandera en true: sin
+            desborde de 900 a 1560px en las cinco páginas. */}
+        <div
+          className={
+            INSCRIPCIONES_ABIERTAS
+              ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_9.5rem] gap-8 lg:gap-x-4"
+              : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_7rem] gap-8 lg:gap-x-6"
+          }
+        >
           {/* Logo y descripción */}
           <div className="space-y-4">
             {/* La copa real de la liga en lugar del trofeo genérico de lucide. «QUERÉTARO»
@@ -361,7 +378,7 @@ export default function Footer() {
               fila de tres cajas chicas de 26 a 68 px de alto, y un bloque de 108px le duplicaba
               el alto a la fila y descolocaba el aviso de Riot.
               Cómo se acomoda en cada tamaño:
-              · `lg`: pista fija de 112px (ver el comentario de la grilla). El cuadro mide 108,
+              · `lg`: pista fija de 152px (ver el comentario de la grilla). El cuadro mide 108,
                 así que el contenido pasa a vertical —`lg:flex-col`— y el texto cae DEBAJO del
                 código, envolviendo en dos o tres líneas. De lado no entraría.
               · `md` (2×2): quedan cinco bloques en dos columnas, así que este cae solo en la
@@ -378,10 +395,12 @@ export default function Footer() {
               no está en el archivo—, así que lo único posible es no ofrecerlo. El enlace
               «Registro» del bloque Recursos de acá arriba SÍ se queda: la página existe y
               ahora es donde se informa el cierre.
-              Ojo al reabrir: en `lg` esta columna ocupa una pista fija de 112px de la
-              grilla (ver el comentario de la grilla). Oculta, esa pista queda vacía y las
-              otras cuatro no se reacomodan — es el comportamiento buscado, no un bug de
-              maquetación. */}
+              Ojo: en `lg` esta columna tiene pista propia y la grilla cambia con la bandera
+              (ver el comentario de la grilla). Cerradas, la pista de 112px queda vacía y las
+              otras cuatro no se reacomodan: es lo buscado. Abiertas, la pista es de 152px
+              porque el encabezado «Regístrate» pide 148: con la de 112 que tuvo hasta el
+              2026-12-20 se salía de la columna y la página desbordaba 14px. Si cambia
+              CLASE_ENCABEZADO o este texto, medir el pie con la bandera en true. */}
           {INSCRIPCIONES_ABIERTAS && (
           <div className="space-y-4">
             <h4 className={CLASE_ENCABEZADO}>Regístrate</h4>
@@ -393,13 +412,14 @@ export default function Footer() {
                   de CLASE_ICONO): sin él, un cuadrado blanco puro sobre `bg-black` se lee como
                   una imagen que no cargó bien. */}
               <div className="rounded-lg bg-white p-1.5 shadow-lg shadow-black/50 ring-1 ring-gray-800">
-                {/* 96px es el TECHO que impone la pista de 112px, no una preferencia: 96 + los
-                    12 del `p-1.5` dan los 108 del cuadro. Sirve como marca visual y escanea de
-                    cerca, pero no es un QR "de cartel": son 37 módulos (versión 5) en 96px, o
-                    sea 2.1px por módulo. Para que escanee con holgura harían falta ~144px, y
-                    ese ancho en `lg` deja las otras columnas en 185px — por debajo de los 188
-                    de la botonera. O sea que el pie NO puede alojar un QR grande sin reacomodar
-                    «Conectar»; el grande es el de Home, que tiene la tarjeta entera para él.
+                {/* 96px es lo que entraba en la pista de 112px que tuvo esta columna: 96 + los
+                    12 del `p-1.5` dan los 108 del cuadro. La pista pasó a 152 por el encabezado
+                    (ver la grilla) y el QR NO se agrandó con ella. Sirve como marca visual y
+                    escanea de cerca, pero no es un QR "de cartel": son 37 módulos (versión 5) en
+                    96px, o sea 2.1px por módulo. Para que escanee con holgura harían falta
+                    ~144px (cuadro de 156): eso pide ensanchar otra vez la pista y achicar las
+                    otras cuatro, que hoy dan 194px contra los 188 de la botonera de «Conectar».
+                    El grande es el de Home, que tiene la tarjeta entera para él.
                     `width`/`height` además de las clases porque el SVG declara `width="45mm"`
                     —unos 170px intrínsecos— y sin medidas explícitas se pintaría a ese tamaño.
                     `block` evita el hueco de línea base de una imagen `inline`, que acá se
