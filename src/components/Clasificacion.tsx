@@ -51,8 +51,9 @@ const TOPE_GRUPO_PUNTERO = 8
    RESPALDO SIN CUADRO (suizo de otro split, bracket caído): tercios de POSICIÓN, y la leyenda lo
    dice («Por posición»). Ver `zonasDeFilas`.
    NO SOLO COLOR: cada zona lleva además una marca propia —chevrones dobles, rombo, guion— en una
-   ficha sobre la esquina de la insignia de posición (o del logo, en la portada), y el lector de
-   pantalla oye la zona en cada fila. */
+   ficha: en la tabla, sobre la esquina de la insignia de posición (`FichaZona`); en la portada,
+   `MarcaZona`, sobre la barra de color bajo cada logo de «Le siguen» o sobre la franja lateral de
+   las filas de la punta, nunca encima de un logo. El lector de pantalla oye la zona en cada fila. */
 type Zona = 'alta' | 'media' | 'baja'
 const ORDEN_ZONAS: Zona[] = ['alta', 'media', 'baja']
 
@@ -285,21 +286,30 @@ function zonasDeFilas(marcadas: FilaMarcada[], cuadro: ClasificadosPlayoffs | nu
 
 /* La marca no cromática de cada zona: chevrones dobles arriba, rombo, guion. Decorativa: el
    lector de pantalla oye la zona en texto. Trazo grueso (3,5 y 4,5 sobre 24) porque en
-   deuteranopía el verde y el rojo quedan casi del mismo gris y la marca es lo que los separa. */
-function IconoZona({ zona, className = '' }: { zona: Zona; className?: string }) {
+   deuteranopía el verde y el rojo quedan casi del mismo gris y la marca es lo que los separa.
+   `rombo`: el lado del rombo (los íconos de lucide escalan con `className`; el rombo, no). */
+function IconoZona({
+  zona,
+  className = '',
+  rombo = 'size-[6px]'
+}: {
+  zona: Zona
+  className?: string
+  rombo?: string
+}) {
   if (zona === 'alta') return <ChevronsUp className={className} strokeWidth={3.5} aria-hidden="true" />
   if (zona === 'baja') return <Minus className={className} strokeWidth={4.5} aria-hidden="true" />
   return (
     <span className={`grid place-items-center ${className}`} aria-hidden="true">
-      <span className="block size-[6px] rotate-45 bg-current" />
+      <span className={`block rotate-45 bg-current ${rombo}`} />
     </span>
   )
 }
 
 /* La ficha redonda con la marca, montada sobre la esquina de arriba a la izquierda de la
-   insignia de posición (tabla) o del logo (portada). Va ENCIMA de la esquina, no al lado: a 320
-   la columna del puesto mide lo que la insignia y no cabe nada más. En px: la raíz baja a 14 px
-   bajo 768. */
+   insignia de posición. SOLO la tabla de /torneos (la portada usa `MarcaZona`, debajo del logo o
+   sobre la franja). Va ENCIMA de la esquina, no al lado: a 320 la columna del puesto mide lo que
+   la insignia y no cabe nada más. En px: la raíz baja a 14 px bajo 768. */
 function FichaZona({ zona }: { zona: Zona }) {
   return (
     <span
@@ -307,6 +317,48 @@ function FichaZona({ zona }: { zona: Zona }) {
       aria-hidden="true"
     >
       <IconoZona zona={zona} className="size-[12px]" />
+    </span>
+  )
+}
+
+/* LA MARCA DE ZONA DE LA PORTADA (2026-12-21, tanda N1). La misma ficha redonda con el ícono que
+   `FichaZona`, pero más grande y SIN posición propia: la ubica quien la usa. Oscar la veía
+   diminuta y montada sobre la esquina del logo, así que en la portada ya no va encima de ningún
+   logo: en «Le siguen», centrada sobre la barra de color de debajo de cada logo (`BarraZona`,
+   ver `LogoEscalon`); en la lista de la punta, sobre la franja lateral de la fila, a la izquierda
+   del logo. 16 px con ícono de 12 (18 y 13 desde lg), contra los 14 y 12 de la tabla, y con el
+   aro en el color PLENO de la zona (`border-current`), no al 60 % como en la tabla: medido, el aro
+   al 60 % daba 2,5:1 contra el fondo oscuro, y pleno pasa de 3:1 contra el fondo y contra la placa.
+   `FichaZona` no cambia: es la de la tabla de /torneos. En px: la raíz baja a 14 px bajo 768. */
+function MarcaZona({ zona, className = '' }: { zona: Zona; className?: string }) {
+  return (
+    <span
+      className={`pointer-events-none grid size-[16px] shrink-0 place-items-center rounded-full border border-current bg-[#060a14] lg:size-[18px] ${ZONA[zona].texto} ${className}`}
+      aria-hidden="true"
+    >
+      <IconoZona zona={zona} className="size-[12px] lg:size-[13px]" rombo="size-[6px] lg:size-[7px]" />
+    </span>
+  )
+}
+
+/* La seña de zona de «Le siguen» y de la leyenda del pie: una BARRA de 4 px en el color de la zona
+   con `MarcaZona` centrada encima (la ficha sobresale 6 px arriba y abajo de la barra: la centra
+   `items-center` aunque no quepa). El ancho lo pone quien la usa. `extra`: otra ficha al lado (el
+   trofeo del campeón). Sin zona, solo `extra`. */
+function BarraZona({
+  zona,
+  extra,
+  className = ''
+}: {
+  zona: Zona | null
+  extra?: ReactNode
+  className?: string
+}) {
+  return (
+    <span className={`relative flex h-[4px] items-center justify-center gap-[2px] ${className}`} aria-hidden="true">
+      {zona !== null && <span className={`absolute inset-0 rounded-full ${ZONA[zona].fondo}`} />}
+      {zona !== null && <MarcaZona zona={zona} className="relative" />}
+      {extra}
     </span>
   )
 }
@@ -739,8 +791,10 @@ function CajaChaflan({
    así que comparte panel y cian, y no flota aparte. Baja a propósito (2026-12-16): el bloque
    no debe crecer más del 15 % contra el de texto suelto. Fondo tintado de cian, borde que se
    apaga hacia abajo y un tic de acento arriba a la izquierda, pegado al chaflán.
-   · 2 o más: el número grande y «EN LA PUNTA» en el teléfono o «EQUIPOS EN LA PUNTA» desde
-     md. Con 8 o menos, un rombo por equipo
+   · 2 o más: el número grande y «EN LA PUNTA», en todos los anchos (desde el 2026-12-21, tanda
+     N1: hasta entonces desde md decía «EQUIPOS EN LA PUNTA», que en la columna de 15rem se
+     partía en dos renglones a 1024–1440; el «equipos» lo dice el número). Con 8 o menos, un
+     rombo por equipo
      (`aria-hidden`: el número ya lo dice). Con más de 8 —el modo `resumir`— sin rombos: doce
      rombos serían otra vez la lista que ese modo existe para no mostrar.
    · 1: «LÍDER» solo, SIN el «1». El número no suma nada que la palabra no diga —un líder es
@@ -779,14 +833,12 @@ function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boo
             {cantidad}
           </span>{' '}
           <span className="flex min-w-0 flex-col gap-1">
-            {/* Hasta md la caja va al lado del número: «equipos en la punta» se partía en dos
-                renglones. Ahí basta «en la punta» —el «equipos» lo dice el
-                número grande—; desde md, columna propia, va la frase entera. Es solo lo
-                visual: la lectura es el `sr-only` de arriba. */}
+            {/* «EN LA PUNTA» y nada más, en UN renglón (`whitespace-nowrap`): el «equipos» lo
+                dice el número grande. Es solo lo visual: la lectura es el `sr-only` de arriba. */}
             <span
-              className={`font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${z !== null ? z.texto : 'text-lqc-accent'}`}
+              className={`whitespace-nowrap font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${z !== null ? z.texto : 'text-lqc-accent'}`}
             >
-              <span className="hidden md:inline">equipos </span>en la punta
+              en la punta
             </span>
             {!resumir && (
               <span className="flex flex-wrap gap-1.5">
@@ -805,15 +857,18 @@ function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boo
 /* LA LEYENDA DE ZONAS DEL PIE (2026-12-21; reemplaza a las etiquetas «V-D victorias y derrotas»
    y «PTS puntos»). La portada pintaba las zonas sin explicarlas. Muestra SOLO las zonas que se
    ven en el bloque (`presentes`: las de la punta, si se nombra, y las de «Le siguen»), con la
-   MISMA marca que llevan los logos —la ficha redonda, no la muestra con franja de la tabla:
-   en la portada lo que se ve es la ficha— y la misma etiqueta que la tabla. Sin cuadro arranca
+   MISMA marca que llevan los logos —desde la tanda N1 (2026-12-21), la barra de color con la
+   ficha encima (`BarraZona`), no la muestra con franja de la tabla— y la misma etiqueta que la
+   tabla. Sin cuadro arranca
    con «Por posición», como la tabla. Las siglas salieron porque ya no hacen falta: la cabecera
    de la punta dice «Victorias–derrotas» con todas las letras y «pts» va junto a cada cifra.
    `campeon`: SOLO si el campeón cae en «Le siguen», donde su marca es un trofeo sin palabra; en
    la lista de la punta la marca dice «Campeón» desde sm y no hace falta explicarla.
    `aria-hidden` entera, como la de la tabla: el lector oye la zona junto a cada equipo.
    12 px en px (la raíz baja a 14 px bajo 768) con interlineado fijo de 16: un `text-[12px]`
-   suelto hereda 1,5 y cada renglón crece 2 px. */
+   suelto hereda 1,5 y cada renglón crece 2 px. `min-w-0`: cuando no cabe junto al botón, es la
+   leyenda la que baja de renglón (entrada por entrada, cada una `whitespace-nowrap`), no el botón
+   el que se parte. */
 function LeyendaZonas({
   zonas,
   presentes,
@@ -825,15 +880,13 @@ function LeyendaZonas({
 }) {
   const acentoCampeon = campeon === null ? null : datosDeEquipo(campeon).acento
   return (
-    <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5" aria-hidden="true">
+    <p className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5" aria-hidden="true">
       {zonas.fuente === 'posicion' && (
         <span className="font-mono text-[12px]/[16px] uppercase tracking-[0.15em] text-gray-300">Por posición</span>
       )}
       {presentes.map((z) => (
         <span key={z} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-gray-300">
-          <span className={`grid size-[18px] shrink-0 place-items-center rounded-full border bg-[#060a14] ${ZONA[z].ficha}`}>
-            <IconoZona zona={z} className="size-[12px]" />
-          </span>
+          <BarraZona zona={z} className="w-[24px] shrink-0" />
           {zonas.etiquetas[z]}
         </span>
       ))}
@@ -841,7 +894,7 @@ function LeyendaZonas({
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-gray-300">
           <span
             className="grid size-[18px] shrink-0 place-items-center rounded-full border bg-[#060a14]"
-            style={{ color: acentoCampeon, borderColor: `${acentoCampeon}99` }}
+            style={{ color: acentoCampeon, borderColor: acentoCampeon }}
           >
             <Trophy className="size-[11px]" />
           </span>
@@ -852,10 +905,29 @@ function LeyendaZonas({
   )
 }
 
-/* UN LOGO DE «LE SIGUEN» (2026-12-21). 36 px en el teléfono, el mínimo que pidió el dueño, y 40
-   desde md, donde sobra ancho: así a 1024–1440 los cinco escalones quedan en 3 + 2 y no en 4 + 1.
-   `LogoEquipo` fija el lado en línea, por eso el teléfono lo pisa con `!` (relleno de 4 px en
-   los dos tamaños). La ficha de SU zona va en la esquina, como en la punta y en la tabla.
+/* UN LOGO DE «LE SIGUEN» (2026-12-21; tamaño, placa y marca de zona de la tanda N1, el mismo
+   día: Oscar no distinguía los logos de 36 y 40 px, algunos se perdían en la placa oscura y la
+   ficha de zona le tapaba la esquina).
+   TAMAÑO: 44 px en el teléfono y 56 desde md. `LogoEquipo` fija lado, relleno y radio EN LÍNEA
+   según `size`: se le pasa 56 y el teléfono lo pisa con `!` (una clase con !important le gana al
+   estilo en línea). El relleno de 44 (4 px) solo se pisa en los transparentes: los de fondo opaco
+   van a sangre, sin relleno. Se probó 64 desde lg: con un solo líder (seis escalones) «Le siguen»
+   pasaba de dos a tres renglones a 1024–1440 y el bloque crecía +36 %; con 56 entran en dos.
+   PLACA CLARA, IGUAL PARA TODOS (`PLACA_ESCALON`). Sobre el azul casi negro de `LogoEquipo`,
+   Heralds Of Cthulhu (morado oscuro), Requiem y REV505 (rojos oscuros) se perdían. Acá la placa es
+   un pizarra azulado de luminosidad media, más claro arriba al centro, con un borde fino claro
+   encima (≥ 3:1 contra el fondo del bloque). Ver el porqué de los tonos en `PLACA_ESCALON`. Va en
+   `LogoEscalon` y NO en `LogoEquipo`: esa placa la comparten la tabla, el cuadro y las series.
+   LA ZONA VA DEBAJO, NO ENCIMA: una BARRA de 4 px del color de la zona bajo el logo, de su mismo
+   ancho, con la ficha del ícono (16 px; 18 desde lg) centrada encima (`BarraZona`). La barra lleva
+   el color, mucho más visible que el aro de 14 px de antes; el ícono es la marca no cromática.
+   La ficha se monta 3–4 px sobre el borde de abajo de la placa, que es su relleno (4 px a 44, 6 a
+   56): no tapa dibujo de ningún logo transparente; a los tres a sangre les cubre un gajo al
+   centro del borde de abajo. Por debajo cae 6–7 px bajo la barra, dentro del hueco entre
+   renglones (8, 10 y 12 px). Ni barra ni ficha salen del ancho del logo: no invaden al vecino.
+   Barra + ficha y no una ficha al costado: al costado cada logo pedía ~20 px más de ancho, y a
+   375 los escalones de dos equipos dejaban de compartir renglón (un renglón más rompía el tope
+   de alto del bloque).
    CÓMO SE CONOCE EL NOMBRE. Con mouse, el `title` (el tooltip del navegador). En táctil no hay
    hover: el logo es un ENLACE a la clasificación completa, donde el mismo logo va con su nombre
    escrito. Se eligió esto y no nombres cortos debajo porque los nombres de ATAK no tienen
@@ -869,26 +941,60 @@ function LeyendaZonas({
    <li>). El `alt` lleva el nombre igual (`soloLogo`), por si la imagen se lee fuera del árbol.
    Es un <a>: `after:hidden` apaga la barra de `a::after`. El hover, solo con mouse.
    EL CAMPEÓN, si cae acá (la punta es por puntos y el campeón sale del cuadro), lleva su trofeo
-   en la esquina de abajo a la derecha, en su acento, como `MarcaCampeon` en la lista de arriba;
-   la frase del lector y el `title` dicen «(campeón del split)», y la leyenda suma la entrada. */
+   en su acento, como `MarcaCampeon` en la lista de arriba: una ficha más sobre la barra, al lado
+   de la de su zona (16 + 2 + 16 px entran en los 44 del logo), con el aro pleno como `MarcaZona`
+   (también en la leyenda). La frase del lector y el `title`
+   dicen «(campeón del split)», y la leyenda suma la entrada. */
+/* La placa clara de «Le siguen». Base radial #50617b → #2a3548 (matiz ~215°, el azul de la casa
+   apagado) MÁS la luz central que `LogoEquipo` ya pone encima a los transparentes, que la aclara
+   ~16 % al centro. Se midió (OKLab, píxel por píxel, las 13 imágenes transparentes a 56 px) contra
+   cuatro candidatas: una placa más clara separaba un poco más a Heralds y Requiem, pero bajaba el
+   blanco del monograma (BR, CT, LF) por debajo de 4,5:1 y empastaba al azul de Hive. Hex literal
+   y no token: es un tono propio de esta placa, no de la paleta. */
+/* `aSangre` repite el criterio de `LogoEquipo` salvo una cosa: no sabe si la imagen FALLÓ (eso es
+   estado interno de `LogoEquipo`). Si un logo a sangre no carga, se ve el monograma con el relleno
+   de 6 px de la talla 56 también en el teléfono, en vez de 4: el monograma va centrado y no cambia
+   nada visible, así que no vale la pena subir ese estado. */
+const PLACA_ESCALON = 'bg-[radial-gradient(circle_at_50%_40%,#50617b,#2a3548)]!'
+
 function LogoEscalon({ nombre, zona, esCampeon }: { nombre: string; zona: Zona | null; esCampeon: boolean }) {
-  const { acento } = datosDeEquipo(nombre)
+  const { acento, logo, fondoOpaco = false } = datosDeEquipo(nombre)
+  const aSangre = logo !== undefined && fondoOpaco
   return (
     <Link
       to="/torneos"
       tabIndex={-1}
       title={esCampeon ? `${nombre} (campeón del split)` : nombre}
-      className="relative inline-flex shrink-0 rounded-[7px] md:rounded-[8px] [-webkit-tap-highlight-color:transparent] after:hidden transition-[filter] duration-200 pointer-fine:hover:brightness-125"
+      className="flex shrink-0 flex-col gap-[2px] [-webkit-tap-highlight-color:transparent] after:hidden transition-[filter] duration-200 pointer-fine:hover:brightness-125 md:gap-[3px]"
     >
-      <LogoEquipo nombre={nombre} size={40} soloLogo className="max-md:size-[36px]!" />
-      {zona !== null && <FichaZona zona={zona} />}
-      {esCampeon && (
+      <span className="relative flex rounded-[9px] md:rounded-[11px]">
+        <LogoEquipo
+          nombre={nombre}
+          size={56}
+          soloLogo
+          className={`${PLACA_ESCALON} max-md:size-[44px]! max-md:rounded-[9px]! ${
+            aSangre ? '' : 'max-md:p-[4px]!'
+          }`}
+        />
         <span
-          className="pointer-events-none absolute -bottom-[5px] -right-[5px] grid size-[16px] place-items-center rounded-full border bg-[#060a14]"
-          style={{ color: acento, borderColor: `${acento}99` }}
-        >
-          <Trophy className="size-[10px]" />
-        </span>
+          className="pointer-events-none absolute inset-0 rounded-[inherit] border border-lqc-100/50"
+          aria-hidden="true"
+        />
+      </span>
+      {(zona !== null || esCampeon) && (
+        <BarraZona
+          zona={zona}
+          extra={
+            esCampeon ? (
+              <span
+                className="pointer-events-none relative grid size-[16px] place-items-center rounded-full border bg-[#060a14] lg:size-[18px]"
+                style={{ color: acento, borderColor: acento }}
+              >
+                <Trophy className="size-[10px] lg:size-[11px]" />
+              </span>
+            ) : undefined
+          }
+        />
       )}
     </Link>
   )
@@ -900,13 +1006,17 @@ type Escalon = { puntos: number; equipos: { fila: FilaClasificacion; zona: Zona 
 
 /* «LE SIGUEN» (2026-12-21): el resto de la tabla, UN ESCALÓN POR PUNTAJE, con los LOGOS de sus
    equipos como protagonistas. Pedido del dueño: las cajas «18 pts / 4 equipos» no se entendían.
-   · LA CIFRA es una ficha chica en chaflán al lado de los logos, del mismo alto que un logo
-     (36 px): el número a 16 px y «pts» a 12 debajo, en Inter y no en Orbitron (el 0 de Orbitron
+   · LA CIFRA es una ficha chica en chaflán al lado de los logos, del mismo alto que la placa de
+     un logo (44 y 56 px; la barra de zona queda debajo, fuera de ese alto): el número a 16 px
+     (18 desde md, 20 desde lg) y «pts» a 12 debajo, en Inter y no en Orbitron (el 0 de Orbitron
      lleva barra y a este tamaño se lee «Ø»; hay escalones de 0 pts). Apilado y no «18 pts» en
-     un renglón porque así mide 40 px de ancho y no ~56: es lo que deja que dos escalones de dos
-     equipos compartan renglón a 375 (126 + 17,5 + 126 < 289 px de contenido) y que uno de
-     cuatro entre en un renglón a 320 (210 < 234). La barra de abajo es la de antes: la
-     proporción contra el puntaje más alto, decorativa, acotada a [0, 1] y sin dividir por cero.
+     un renglón porque así mide 40 px de ancho y no ~56. Las cuentas de ancho (tanda N1, con el
+     relleno del bloque a 16 px bajo md): a 375 dos escalones de dos equipos comparten renglón
+     (140 + 14 + 140 = 294 ≤ 299 px de contenido) y a 320 uno de cuatro entra en un renglón
+     (240 ≤ 244); a 768, el de cuatro y dos de dos (644 ≤ 654), y desde lg, con un solo líder,
+     los de 3, 4 y 2 equipos (768 ≤ 782). La barra de abajo es la de
+     antes: la proporción contra el puntaje más alto, decorativa, acotada a [0, 1] y sin dividir
+     por cero.
    · «N equipos» se fue: lo dicen los logos.
    · EL ORDEN de izquierda a derecha es el de `marcarFilas`, el mismo de /torneos. Entre récords
      idénticos es el desempate de ATAK, que no conocemos: NO es un puesto, y no lleva número. Se
@@ -914,11 +1024,10 @@ type Escalon = { puntos: number; equipos: { fila: FilaClasificacion; zona: Zona 
    · FLUYEN EN ORDEN, un escalón detrás de otro, y `flex-wrap` baja al renglón siguiente el que
      no entra; dentro de un escalón los logos también se envuelven (uno de diez equipos ocupa
      varios renglones), así que nunca hay scroll horizontal. Un escalón no se parte entre dos
-     renglones salvo que no entre solo en uno. El hueco entre escalones (`gap-x-5`) es casi tres
-     veces el de entre logos (6 px), y la ficha de la cifra abre cada uno: se lee dónde empieza.
-     Los huecos de 6 px, entre logos y entre renglones, son justo lo que sobresale la ficha de
-     zona arriba y a la izquierda de cada logo: la ficha toca la esquina redondeada del vecino,
-     que ahí está vacía, y no tapa su dibujo.
+     renglones salvo que no entre solo en uno. El hueco entre escalones (14 px; 24 desde lg) es
+     más del doble del de entre logos (6; 8 desde lg), y la ficha de la cifra abre cada uno: se
+     lee dónde empieza. El hueco entre renglones (8, 10 y 12 px) deja 2–5 px entre la ficha de
+     zona, que cuelga bajo la barra, y la placa del renglón de abajo.
    · LECTOR DE PANTALLA: una frase por escalón, «18 puntos: Axolotl (playoffs), CT&S (playoffs)
      y…», y lo visual `aria-hidden` (ver `LogoEscalon`, por qué los logos no se anuncian). */
 function LeSiguen({
@@ -935,7 +1044,7 @@ function LeSiguen({
   return (
     <>
       <Rotulo>Le siguen</Rotulo>
-      <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-[6px]">
+      <ul className="mt-2.5 flex flex-wrap gap-x-[14px] gap-y-[8px] md:gap-y-[10px] lg:gap-x-[24px] lg:gap-y-[12px]">
         {escalones.map((e) => {
           const fraccion =
             puntos > 0 && Number.isFinite(e.puntos / puntos) ? Math.min(1, Math.max(0, e.puntos / puntos)) : 0
@@ -948,7 +1057,7 @@ function LeSiguen({
             return extras.length > 0 ? `${fila.team} (${extras.join(', ')})` : fila.team
           })
           return (
-            <li key={e.puntos} className="flex min-w-0 items-start gap-2">
+            <li key={e.puntos} className="flex min-w-0 items-start gap-[6px] lg:gap-[8px]">
               <span className="sr-only">
                 {contar(e.puntos, 'punto', 'puntos')}: {listaEs.format(nombres)}
               </span>
@@ -967,14 +1076,19 @@ function LeSiguen({
                 className="shrink-0"
               >
                 <span
-                  className="flex h-[36px] min-w-[40px] flex-col md:h-[40px] items-center justify-center px-1 pb-0.5 leading-none"
+                  className="flex h-[44px] min-w-[40px] flex-col items-center justify-center px-1 pb-0.5 leading-none md:h-[56px] md:gap-[2px] lg:min-w-[48px]"
                   aria-hidden="true"
                 >
-                  <span className="text-[16px]/[16px] font-bold tabular-nums text-white">{e.puntos}</span>
+                  <span className="text-[16px]/[16px] font-bold tabular-nums text-white md:text-[18px]/[18px] lg:text-[20px]/[20px]">
+                    {e.puntos}
+                  </span>
                   <span className="text-[12px]/[13px] text-gray-300">pts</span>
                 </span>
               </CajaChaflan>
-              <span className="flex min-w-0 flex-wrap gap-[6px] md:gap-2" aria-hidden="true">
+              <span
+                className="flex min-w-0 flex-wrap gap-x-[6px] gap-y-[8px] md:gap-y-[10px] lg:gap-x-[8px] lg:gap-y-[12px]"
+                aria-hidden="true"
+              >
                 {e.equipos.map(({ fila, zona }) => (
                   <LogoEscalon
                     key={clave(fila)}
@@ -1069,7 +1183,7 @@ function BloqueCompacto({
             rótulo, la cifra con su resplandor y la caja «en la punta») y cada equipo de la lista
             lleva la franja, el tinte y la marca de SU zona. «Le siguen» queda en cian y blanco: la
             jerarquía es punta > le siguen > enlace. Sin zona común, cian como antes. */}
-        <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 px-6 py-5 text-center md:border-b-0 md:border-r md:px-8 md:py-6 md:text-left">
+        <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 px-[16px] py-5 text-center md:border-b-0 md:border-r md:px-8 md:py-6 md:text-left">
           <Rotulo zona={zonaPunta} className="justify-center md:justify-start">Puntaje más alto</Rotulo>
           {/* En el teléfono el número y la caja van lado a lado, como un marcador: apilados
               sumaban casi 50 px de alto. Si no entran (un puntaje de tres cifras en una
@@ -1088,7 +1202,7 @@ function BloqueCompacto({
           </div>
         </div>
 
-        <div className="px-6 py-5 md:px-8 md:py-6">
+        <div className="px-[16px] py-5 md:px-8 md:py-6">
           {/* Pasado el tope NO se nombra a nadie: cualquier subconjunto sería un recorte
               arbitrario dentro del empate, que es justo lo que este bloque existe para no
               hacer. Queda el marcador de la izquierda —que ya dice cuántos son y con
@@ -1119,19 +1233,26 @@ function BloqueCompacto({
                 {punteros.map(({ fila, zona }) => (
                   <li
                     key={clave(fila)}
-                    className={`flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-1.5 md:py-2.5 ${
+                    className={`relative flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-1.5 md:py-2.5 ${
                       zona !== null
                         ? `${ZONA[zona].tinteLista} ${ZONA[zona].franjaLista}`
                         : 'bg-white/[0.04] shadow-[inset_3px_0_0_0_#00d4ff]'
                     }`}
                   >
                     {/* `-my-1`: el logo de 28 px no estira la fila, que mide lo que el
-                        renglón de texto más su padding (ver la tabla completa). La ficha de la
-                        zona va sobre la esquina del logo, como sobre la insignia en la tabla. */}
+                        renglón de texto más su padding (ver la tabla completa). LA MARCA DE LA
+                        ZONA (desde la tanda N1, 2026-12-21) va centrada sobre la franja lateral de
+                        la fila, a la izquierda del logo y sin tocarlo (≥ 4,5 px), y no sobre su
+                        esquina: es la misma lectura que la barra con ficha de «Le siguen». */}
+                    {zona !== null && (
+                      <MarcaZona
+                        zona={zona}
+                        className="absolute left-[1.5px] top-1/2 -translate-x-1/2 -translate-y-1/2"
+                      />
+                    )}
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <span className="relative -my-1 inline-flex shrink-0">
+                      <span className="-my-1 inline-flex shrink-0">
                         <LogoEquipo nombre={fila.team} size={28} />
-                        {zona !== null && <FichaZona zona={zona} />}
                       </span>
                       <span className="min-w-0 break-words font-medium text-gray-100">
                         {fila.team}
@@ -1158,13 +1279,13 @@ function BloqueCompacto({
             uno o dos escalones por renglón (por cuenta de anchos, no medido) y el bloque sería más
             alto; a lo ancho entran tres con los datos del cierre del 2026. */}
         {!resumir && resto > 0 && (
-          <div className="px-6 pb-5 md:col-span-2 md:border-t md:border-white/10 md:px-8 md:py-5">
+          <div className="px-[16px] pb-5 md:col-span-2 md:border-t md:border-white/10 md:px-8 md:py-5">
             <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} />
           </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-2.5 border-t border-white/10 bg-black/30 px-6 py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
+      <div className="flex flex-col gap-2.5 border-t border-white/10 bg-black/30 px-[16px] py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
         {(zonasPresentes.length > 0 || campeonAbajo !== null) && (
           <LeyendaZonas zonas={zonas} presentes={zonasPresentes} campeon={campeonAbajo} />
         )}
@@ -1179,10 +1300,13 @@ function BloqueCompacto({
             texto visible. Es un <a>: `text-gray-100` pisa el color base de los enlaces,
             `after:hidden` la barra de `a::after`, y el anillo de foco va explícito (no se
             recorta: el `clip-path` está en las capas, no en el <a>). `sm:ml-auto`: sin leyenda (sin
-            zonas, o con la punta resumida y nadie debajo) queda solo y se va igual a la derecha. */}
+            zonas, o con la punta resumida y nadie debajo) queda solo y se va igual a la derecha.
+            `shrink-0 whitespace-nowrap` (tanda N1): con la leyenda larga —un solo líder y el
+            campeón en «Le siguen»— a 640–768 el botón se encogía y partía su texto en dos
+            renglones; ahora nunca se parte y es la leyenda la que se envuelve. */}
         <Link
           to="/torneos"
-          className="boton-hud hud-chaflan hud-chaflan-medio relative inline-flex min-h-[44px] items-center justify-center gap-2 self-start px-5 py-2.5 text-sm font-medium text-gray-100 [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:ml-auto sm:self-auto"
+          className="boton-hud hud-chaflan hud-chaflan-medio relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap px-5 py-2.5 text-sm font-medium text-gray-100 [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:ml-auto sm:self-auto"
         >
           <span className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 to-lqc-500/50" aria-hidden="true">
             <span className="hud-chaflan-luz bg-lqc-accent" />
