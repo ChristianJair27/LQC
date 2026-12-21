@@ -259,16 +259,21 @@ Todo lo que el flag gobierna, y qué hace cada uno cuando está en `false`:
 | `src/components/layout/Footer.tsx` | La columna del QR «Regístrate». El enlace «Registro» del bloque Recursos **se queda**. |
 | `src/components/BotonFelicitar.tsx` | Al revés que los demás: con `false` el botón de felicitar al campeón es PRIMARIO (relleno del equipo); con `true` pasa a secundario para no competirle al CTA de registro (ver [Felicitaciones al campeón](#felicitaciones-al-campeón-desde-el-2026-12-17)). |
 
-**⚠ Bug conocido que aparece al reabrir (diagnosticado el 2026-12-19, sin arreglar):** la
-columna del QR del pie tiene una pista fija de `7rem` (112 px, `Footer.tsx`, la grilla de
+**Bug del pie al reabrir: RESUELTO el 2026-12-20** (diagnosticado el 2026-12-19). La
+columna del QR del pie tenía una pista fija de `7rem` (112 px, `Footer.tsx`, la grilla de
 `lg:grid-cols-[1fr_1fr_1fr_1fr_7rem]`), y su encabezado «Regístrate» con `CLASE_ENCABEZADO`
 (el reskin del 2026-12-06: bold, `tracking-[0.2em]` y barra `before:`) pide 148. Con
-`true`, todas las páginas desbordan en horizontal 14 px a 1024, 1280 y 1536 de ancho (baja
-a 0 en los ~28 px siguientes a cada salto de `container`), el texto se corta («REGÍSTRAT»)
-y la barra azul se aplasta a 0. Con `false` la columna no existe y no se ve. Fix propuesto,
-sin efecto con `false`: con la bandera en `true`, `lg:grid-cols-[1fr_1fr_1fr_1fr_9.5rem]
-lg:gap-x-4` (comprobado inyectando el CSS: 0 de desborde de 900 a 1550 en cinco páginas,
-la botonera de «Conectar» sigue en una fila). Un `overflow-x: clip` en `body` taparía el
+`true`, todas las páginas desbordaban en horizontal 14 px a 1024, 1280 y 1536 de ancho (baja
+a 0 en los ~28 px siguientes a cada salto de `container`), el texto se cortaba («REGÍSTRAT»)
+y la barra azul se aplasta a 0 (también 2 px a 1560). Con `false` la columna no existe y no
+se ve. **Arreglo aplicado:** la grilla de `Footer.tsx` depende de la bandera; con `true`,
+`lg:grid-cols-[1fr_1fr_1fr_1fr_9.5rem] lg:gap-x-4` (pista de 152 px, columnas de 194 contra
+los 188 de la botonera de «Conectar», margen de 4 px al encabezado); con `false`, la cadena
+EXACTA de antes (comprobado en el DOM y por píxeles: capturas de cerradas idénticas). 0 de
+desborde en 67 anchos de 900 a 1560 en cinco páginas. Los márgenes son chicos: si cambian
+`CLASE_ENCABEZADO`, el texto «Regístrate» o los íconos, mide con la bandera en `true`. Mide
+con Google Fonts cargada: con la fuente de respaldo el texto mide distinto y engaña. Un
+`overflow-x: clip` en `body` habría tapado el
 síntoma y dejaría el texto cortado. **Cualquier cambio de estilo en los encabezados del
 pie hay que verlo también con la bandera en `true`.**
 
@@ -927,7 +932,10 @@ rediseño del mismo día, y a 10,09 kB al sacar el cliente de Supabase (2026-12-
   toma `min(tope, (100cqi − hexágono) / ancho del texto en em)`, con anchos de Orbitron medidos;
   solo se achica si no entra al tope (36 px desde 768; con la raíz de 14 px, 28 px por debajo
   de 640 y 31,5 entre 640 y 767). Con «999,999,999» sobran 2–4 px a cualquier ancho. La
-  leyenda va en un solo renglón con el mismo cálculo (10,5–11 px en `/torneos` a 320).
+  leyenda va en un solo renglón con el mismo cálculo, con tope de 12 px (subió de 11 el
+  2026-12-20; «felicitaciones» llega a 12 de 320 a 1440, «tus felicitaciones» baja a ~10 en
+  las columnas angostas). Blanco sobre el relleno: 4,51:1 en el punto más claro del barrido a
+  320, sin margen: una letra mayor o un barrido más claro lo bajan de 4,5.
   ⚠ `container-type` le da al botón ancho intrínseco 0: necesita un ancho definido por el
   padre. En `/torneos` la columna de texto se estira (`w-full … sm:w-auto`) y el botón va a
   `w-full max-w-80`; antes medía lo que la línea del subcampeón (con «XO», 160 px y la
@@ -1430,9 +1438,10 @@ autocontenido con su markup y sus clases de Tailwind inline.
     corto**, si alguien oscurece la ficha o baja el peso de la letra, vuelve a medir). Hover
     `#ff858d` solo con mouse, `:active` `#ffc2c6` (con `!`, si no el hover le gana), subrayado
     de 1 px (2 en hover), ícono aria-hidden, foco con anillo cian. Anula a propósito lo que
-    hereda de la regla base `a` (barra `::after`, peso 500, transición de color). Ojo: comparte
-    el nombre accesible «ATAK.GG (abre en pestaña nueva)» con la pastilla del Header, que va a
-    `/tournaments` (otro destino); deuda conocida.
+    hereda de la regla base `a` (barra `::after`, peso 500, transición de color). Su nombre
+    accesible es «ATAK.GG, página del torneo (abre en pestaña nueva)» (2026-12-20) para no
+    confundirse con la pastilla del Header, «ATAK.GG (abre en pestaña nueva)», que va a la
+    lista de torneos (`/tournaments`).
 - **EXCEPCIÓN de paleta: ORO para la punta de la clasificación (2026-12-20)**, pedida por el
   dueño («que lo superior se identifique con un color»). `amber-300` en franja, borde y rombos,
   `amber-200`/`amber-100` en texto, barras `amber-500 → amber-200` (constantes `ORO_*` de
