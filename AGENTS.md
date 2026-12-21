@@ -602,16 +602,33 @@ la lógica de arriba no se tocó):
   bloque del campeón.
   **Desde el 2026-12-16 en lenguaje HUD** (solo presentación; la lógica no se tocó):
   - **«En la punta»:** es una caja con chaflán, fondo tintado cian y tic de acento, con el N
-    grande y la etiqueta en mono: «EN LA PUNTA» en el teléfono (al lado del número la caja
-    mide 10rem y la frase entera se partía en dos renglones) y «EQUIPOS EN LA PUNTA» desde md.
+    grande y la etiqueta corta en mono **«EN LA PUNTA» en todos los anchos**, en un renglón
+    (`whitespace-nowrap`). Hasta el 2026-12-21 desde md decía «EQUIPOS EN LA PUNTA», que en la
+    columna de 15rem se partía en dos renglones a 1024–1440; el «equipos» lo dice el número.
     Solo cambia lo visual: el `sr-only` sigue diciendo «N equipos en la punta». Con N ≤ 8 lleva un rombo por equipo; con `resumir`,
     ni rombos ni nombres. Con un solo equipo dice «LÍDER» **sin el «1»**, que se leería como
     puesto. En el teléfono va al lado del número y desde md, debajo.
   - **Escalones con logos (desde el 2026-12-21; reemplazan a las cajas «18 pts · 4 equipos»
     y a `cajasPorFila`, que ya no existen):** `LeSiguen` + `LogoEscalon`. Cada escalón es una
-    ficha apilada con la cifra (16 px) y «pts» (12 px), y a su lado los logos de ese puntaje:
-    36 px en el teléfono y 40 desde md, cada uno con la ficha de su ZONA (ver «Zonas de la
-    clasificación» en el sistema de diseño) y el campeón con trofeo. Sin logo, el monograma
+    ficha apilada con la cifra (16 px; 18 desde md y 20 desde lg) y «pts» (12 px), del alto de
+    la placa, y a su lado los logos de ese puntaje: **44 px en el teléfono y 56 desde md**
+    (tanda N1, 2026-12-21; antes 36 y 40). Se probó 64 desde lg y se descartó: con un solo
+    líder «Le siguen» pasaba a tres renglones y el bloque crecía +36 % a 1440.
+    **Placa clara igual para todos** (`PLACA_ESCALON` en `LogoEscalon`, no en `LogoEquipo`, que
+    comparten la tabla, el cuadro y las series): radial pizarra azulado `#50617b → #2a3548` más
+    la luz central de `LogoEquipo`, con borde `lqc-100/50` (contorno ≥ 4,99:1 contra el bloque);
+    el monograma blanco queda en 4,89:1. Sobre la placa casi negra Heralds Of Cthulhu, Requiem
+    y REV505 se perdían; una placa más clara apagaba a los logos blancos y al monograma.
+    **La zona va DEBAJO del logo, no encima:** una barra de 4 px del color de la zona, del ancho
+    del logo, con la ficha del ícono (16 px; 18 desde lg) centrada encima (`BarraZona` +
+    `MarcaZona`). La ficha solo pisa el relleno de abajo de la placa (a ningún transparente le
+    tapa dibujo; a los tres a sangre, un gajo de 3–4 px al centro) y no sale del ancho de su
+    logo. El campeón suma su trofeo al lado de la ficha de zona, sobre la misma barra.
+    En la lista de la punta la ficha va sobre la franja lateral de la fila, a la izquierda del
+    logo (≥ 4,5 px de holgura), no sobre su esquina. `MarcaZona` lleva el aro en el color pleno
+    de la zona (al 60 % daba 2,5:1); `FichaZona` (la de la tabla) no cambió.
+    Bajo md el bloque usa 16 px de relleno lateral (antes 21): es lo que deja entrar un escalón
+    de cuatro a 320 y dos de dos a 375 con logos de 44. Sin logo, el monograma
     de `LogoEquipo` (`iniciales`/`datosDeEquipo`); nada escrito a mano. Escalones y logos
     hacen `flex-wrap`: **nunca scroll horizontal** (probado con un escalón de 10). Desde md
     «Le siguen» es una banda a todo el ancho bajo las dos columnas. **Los logos van en el
@@ -626,7 +643,7 @@ la lógica de arriba no se tocó):
     «2 DOPE (directo a cuartos, campeón del split)»). En Tab el bloque sigue teniendo una sola
     parada.
   - **Leyenda (desde el 2026-12-21):** `LeyendaZonas` reemplaza a las etiquetas `V-D` / `PTS`:
-    solo las zonas que se ven, con la misma ficha que los logos; sin cuadro empieza con «Por
+    solo las zonas que se ven, con la misma seña que los logos (barra de 24 px con la ficha); sin cuadro empieza con «Por
     posición»; suma «Campeón del split» solo si el campeón cae en «Le siguen». La cabecera de
     la punta dice «Equipo / Victorias–derrotas» a 13 px y el chip V-D de cada fila va a 14 px.
   - **Botón:** «Ver clasificación completa» es un botón HUD (`.boton-hud`), secundario, de
@@ -645,6 +662,15 @@ la lógica de arriba no se tocó):
     la maqueta). Lo único que lo bajaría es de diseño, para el dueño: meter nombre y V-D del
     líder en el panel «LÍDER» y quitar la lista de una fila (≈+9 %). Con todos empatados,
     −12 %.
+    **Con logos de 44/56, placa clara y barra de zona (tanda N1, 2026-12-21), contra el bloque
+    de logos de 36/40:** con los datos de hoy (con o sin cuadro) 320 +7,1 %, 375 +8,6 %
+    (673 → 731), 768 +10,1 %, 1024–1440 +9,9 % (525 → 577). Todos empatados: igual en el
+    teléfono y −2 a −3 % desde md (la caja «EN LA PUNTA» ya no parte). **Un solo líder:** 375
+    +13 % (585 → 661: cinco renglones de logos), 1024–1440 +12,4 % y **768 +30 %** (409 → 532;
+    tres renglones: con 56 px los escalones de 3 y 4 equipos no entran con el de 15 en 654 px).
+    Es decisión del dueño: ahí chocan el mínimo de 44/56 px y el tope de alto. El botón «Ver
+    clasificación completa» no se parte nunca (`shrink-0 whitespace-nowrap`): si no cabe, es la
+    leyenda la que baja de renglón.
 - **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
   símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en insignia, «=» en insignia punteada
   (`gray-300`, antes `gray-600`, que no llegaba a AA), barra de puntos bajo cada nombre contra
@@ -1483,9 +1509,38 @@ autocontenido con su markup y sus clases de Tailwind inline.
   GRUPO, **sin partir nunca un grupo «=»** (hoy da 8/4/6, por eso no se llama «tercio»), con
   las etiquetas «Parte alta / Parte media / Parte baja» y la leyenda encabezada por «Por
   posición». Si todo queda de un color (todos empatados), no se pinta nada.
-  **Sin parpadeo:** mientras el bracket no respondió (`cargandoCuadro`), tabla y bloque
-  quedan en esqueleto; un error o null cae al respaldo. Peor caso: los 8 s del corte de
-  `pedirJson`. Un sondeo posterior solo cambia colores.
+  **Cuadro tarde, sin saltos (tanda N2, 2026-12-21; reemplaza al «Sin parpadeo» que dejaba
+  la tabla en esqueleto hasta los 8 s del corte de `pedirJson`):** tabla y bloque esperan al
+  bracket como mucho **2 s (`ESPERA_CUADRO_MS`) contados desde el montaje** de
+  `<Clasificacion>` —el mismo commit en que la página dispara las dos peticiones, así que es
+  lo que lleva esperando el bracket; contado desde la llegada de la tabla, los dos retrasos se
+  sumarían—. Si no llegó, se pinta el respaldo por posición; si llega después (por el plazo o
+  por un sondeo de 30 s que lo trae por primera vez), las zonas reales entran **fundidas sobre
+  la misma geometría**: colores por `transition` (franja = `box-shadow`, tinte = las variables
+  `--tw-gradient-from/to`, que Tailwind registra como `<color>`: el verde pasa al ámbar sin un
+  fotograma gris), las tres marcas apiladas con opacidad (`FichaZona`, `MarcaZona`), las
+  leyendas como capas en una grilla de una celda (sale la del respaldo, entra la real) y el
+  trofeo con `@starting-style`. Mientras el cuadro está en camino se suma una leyenda
+  invisible de reserva (`ZONAS_RESERVA`: tres zonas, «Directo a semifinales», trofeo) para que
+  la real no pueda tener un renglón más. `respaldoVisto` y `reservar` son estado pegajoso
+  guardado durante el render (no en un efecto: habría un fotograma sin capas). Con
+  `prefers-reduced-motion` todo lleva `motion-reduce:transition-none` (la manta de index.css
+  no anula los `delay`). Sin `aria-live`: el `sr-only` de cada fila y la leyenda salen del
+  mismo objeto `zonas`, nunca hay mezcla. **Medido** (preview local, ATAK simulado): tabla a la
+  vista con el cuadro rápido en ~0,7–0,9 s; a 1,5 s, ~2,1–2,2 s (ya con zonas reales); a 3 s,
+  tabla a ~2,6 s y zonas reales a ~3,7 s; colgado, ~2,6 s (antes 8,6 s). Los 2 s corren desde
+  el montaje, que llega ~0,6 s después de la navegación. Dentro de la sección el cambio no
+  mueve nada: alto de sección, leyenda y filas idénticos en 320–1440, y la geometría de
+  sección y leyenda igual a la de HEAD en el estado final (la ficha del trofeo de la leyenda de
+  reserva lleva `-my-px`, solo en esa capa, para no agrandar la caja 2 px a 320–375).
+  `respaldoVisto` mira la fuente EFECTIVA (`zonas.fuente !== 'cuadro'`): un cuadro con nombres
+  ajenos cuenta como respaldo. **Deuda aceptada:** la reserva no se quita nunca en esa visita
+  (quitarla achicaría la caja); con el cuadro colgado y todos empatados deja ~48 px vacíos en el
+  pie de la portada a 320–375. **Lo que sí se mueve, y no es de la
+  tabla:** cuando el bracket llega tarde, /torneos inserta el cuadro de playoffs (y quita el
+  esqueleto de emparejamientos) y la portada el bloque del campeón, ARRIBA de la
+  clasificación, sin anclaje de scroll: quien ya la esté mirando la ve bajar entera. También
+  pasa en HEAD con el esqueleto; es deuda de las páginas.
   **Color:** tokens `--color-zona-alta` (= `emerald-300`), `--color-zona-media` (ámbar
   apagado), `--color-zona-baja` y `--color-zona-baja-texto` (rojo de croma 0,09, distinto del
   `red-400` de la insignia de cerradas y del carmesí de ATAK), en `index.css`. Se aplican
@@ -1497,7 +1552,10 @@ autocontenido con su markup y sus clases de Tailwind inline.
   texto en el `sr-only` de cada fila: «1 (directo a cuartos) Mythical Dragons…». Simulado con
   deuteranopía y protanopía: verde y rojo quedan en grises parecidos y los separan las marcas.
   En la portada el panel «Puntaje más alto» toma el verde solo si todo el grupo puntero
-  comparte zona; si no, queda cian. El campeón (`campeonDe`) sigue con trofeo y «Campeón» en
+  comparte zona; si no, queda cian. **En la portada la marca no va sobre la esquina del logo**
+  (desde el 2026-12-21, tanda N1): `MarcaZona` de 16 px con el aro pleno, sobre una barra de
+  color bajo cada logo de «Le siguen» y sobre la franja lateral en las filas de la punta (ver
+  «Escalones con logos» en la sección de la clasificación). El campeón (`campeonDe`) sigue con trofeo y «Campeón» en
   el acento de SU equipo. **Pendiente de mirar en Safari/iPhone:** el tinte va en el `<tr>`,
   y WebKit históricamente pintaba fondos de fila celda por celda.
   **Leyenda de la tabla en el celular (2026-12-20):** bajo `md` se ocultan los chips «V
