@@ -258,6 +258,9 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
    tabla, con el trofeo; las dos van primero porque son lo primero que el ojo ve en la tabla. El
    texto de la leyenda pasó de `text-xs` (10,5 px reales en el teléfono, con la raíz de 14 px) a
    12 px en px. */
+/* Bajo md (768) se ocultan «V», «D» y «Pts» (`max-md:hidden`): el encabezado de la tabla ya
+   muestra esas siglas y el lector oye «Victorias / Derrotas / Puntos» por el `sr-only` de
+   `Columna`. Sin ellas la leyenda baja de 173 a 100 px a 320 y de 145 a 72 a 375. */
 function Leyenda({ conPunta, campeon }: { conPunta: boolean; campeon: string | null }) {
   const chip = 'inline-flex items-center gap-2 text-[12px] text-gray-300'
   const simbolo =
@@ -294,17 +297,17 @@ function Leyenda({ conPunta, campeon }: { conPunta: boolean; campeon: string | n
       </span>
       <span className={chip}>
         <span className={`${simbolo} border-dashed border-white/25 text-gray-300`}>=</span>
-        Mismo récord que el de arriba: comparten puesto
+        Mismo récord: comparten puesto
       </span>
-      <span className={chip}>
+      <span className={`${chip} max-md:hidden`}>
         <span className={`${simbolo} border-white/15 text-gray-200`}>V</span>
         Victorias
       </span>
-      <span className={chip}>
+      <span className={`${chip} max-md:hidden`}>
         <span className={`${simbolo} border-white/15 text-gray-200`}>D</span>
         Derrotas
       </span>
-      <span className={chip}>
+      <span className={`${chip} max-md:hidden`}>
         <span className={`${simbolo} border-lqc-accent/40 text-lqc-accent`}>Pts</span>
         Puntos
       </span>
