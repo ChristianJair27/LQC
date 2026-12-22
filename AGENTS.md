@@ -532,6 +532,7 @@ tipo no los recoge).
 | `src/lib/bracket.ts` | Lectura del bracket para el cierre del split, sin React: `rondasDePlayoffs`, `estadoSerie` (4 estados), `campeonDe` y `resumenDeSerie` (series disputadas y partidas jugadas, para las cifras de `/acerca`). Ver [Cierre del split](#cierre-del-split-desde-el-2026-12-06). |
 | `src/components/Campeon.tsx` | **Solo presentación.** `BloqueCampeon` (portada) y `LineaCampeon` (tarjeta del split de `/torneos`). |
 | `src/components/BracketPlayoffs.tsx` | **Solo presentación.** El cuadro de playoffs, en `/torneos`, en el lugar de los emparejamientos. |
+| `src/components/Reserva.tsx` | Guarda desde el primer pintado el alto de lo que llega tarde (esqueletos de `BracketPlayoffs`, `Campeon` y `Clasificacion`). Ver «Altos reservados y `SE_ESPERA_CUADRO`». |
 | `src/components/HistorialSeries.tsx` | **Solo presentación.** Las rondas del suizo serie por serie, plegadas, en `/torneos`. |
 | `src/components/TarjetaSerie.tsx` | La tarjeta de una serie que comparten los dos de arriba, con el ⓘ de los resultados administrativos. |
 
@@ -878,7 +879,106 @@ de `Registro.tsx`, el aviso de cierre y la «Finalidad» del Aviso de Privacidad
 descripciones de `index.html`). Al cambiar `SLUG_TORNEO` para el split siguiente, cambia
 también en todos esos lugares, **y el contador de felicitaciones pide su fila nueva y su
 `CLAVE_APLAUSOS`** (subsección siguiente). Lo demás se resuelve solo: sin final con ganador no hay
-campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo.
+campeón ni cuadro, y `/torneos` vuelve a verse como durante el suizo. **Salvo los altos
+reservados:** `SE_ESPERA_CUADRO` se apaga sola al cambiar `SLUG_TORNEO`, pero el esqueleto de la
+clasificación reserva SIEMPRE el alto de la tabla de Otoño 2026 (19 equipos): con otro número de
+equipos hay que volver a medirlo, y al cerrar el split hay que encender la constante y medir los
+otros tres. Ver «Altos reservados y `SE_ESPERA_CUADRO`», abajo.
+
+### Altos reservados y `SE_ESPERA_CUADRO` (desde el 2026-12-22)
+
+**El problema que resuelve.** El bracket de ATAK es otra petición y puede llegar segundos
+después que la clasificación. Lo que sale de él va ARRIBA de la tabla: el cuadro de playoffs y
+la línea del campeón en la tarjeta del split (`/torneos`), y el bloque del campeón (portada).
+Insertado tarde, la tabla entera bajaba con el lector encima: CLS medido de 0,93 a 1,40 en
+`/torneos` y hasta 1,99 en la portada, con la página recargada a la altura de la tabla.
+
+**Cómo.** `<Reserva>` (`src/components/Reserva.tsx`) pinta desde el primer fotograma un
+esqueleto del MISMO alto que el contenido final y lo reemplaza cuando llega. Los altos son
+medidas, no estimaciones, y viven en `src/index.css`, bloque «ALTOS RESERVADOS» (al final del
+archivo), una clase por bloque con un `@media (min-width)` por cada escalón real:
+
+| Clase | Qué guarda | ¿Depende de `SE_ESPERA_CUADRO`? |
+|---|---|---|
+| `.reserva-linea` | panel del campeón en la tarjeta del split (`/torneos`, `EsqueletoLineaCampeon`) | sí |
+| `.reserva-playoffs` | cuadro de playoffs más su leyenda (`/torneos`, `EsqueletoPlayoffs`) | sí |
+| `.reserva-campeon` | bloque del campeón (portada, `EsqueletoCampeon`) | sí |
+| `.reserva-clasif-completa` / `-compacta` | tabla de `/torneos` / bloque de la portada (`EsqueletoTabla`, Clasificacion.tsx) | **no: siempre** |
+
+Son 39 reglas (5 + 6 + 6 + 12 + 10). La clasificación tiene más porque en el teléfono los nombres
+de equipo pasan a un renglón a medida que la pantalla se ensancha. 768 tiene su propia regla en
+todas: ya es `md:` pero la raíz todavía es de 14 px.
+
+**Si la reserva sobra** (API caída, bracket colgado, sin campeón o sin cuadro):
+- si está fuera de la pantalla, se suelta corrigiendo el scroll y no se mueve nada;
+- si está a la vista, rige `POLITICA` en `Reserva.tsx`. **Oscar eligió 'fundir' el
+  2026-12-22**: se funde en 200 ms (instantáneo con movimiento reducido) y se pliega. No queda
+  hueco, pero lo de abajo sube, y eso cuenta como CLS. La alternativa, 'esperar', daba 0 CLS
+  pero dejaba a la vista un esqueleto vacío de +233 a +397 px en la tarjeta de `/torneos`.
+
+CLS final con 'fundir' (Chrome; modo a = carga arriba; modo b = recarga con la vista en la
+clasificación, emulada porque la SPA no restaura el scroll; 320, 375, 768 y 1440):
+
+| Caso | Antes | Ahora |
+|---|---|---|
+| `/torneos` b, el cuadro llega a 0,3, 1,5 o 3 s | 0,93–1,40 | 0 |
+| `/torneos` a, el cuadro llega | 0,02–0,20 | 0 (queda el ruido del hero y las fuentes, ≤ 0,014) |
+| Portada b, el cuadro llega | hasta 1,99 | 0 de las reservas; a 768 y 1440 queda el salto ajeno de «Transmisión en Vivo» hacia 1,6 s (0,01–0,29, ver Deudas) |
+| `/torneos` a, API caída o sin cuadro (la reserva se pliega a la vista) | 0–0,01 | 0,02–0,19 |
+| API caída con la clasificación a la vista (b) | 0, porque la tabla no aparecía | 0,65–0,93 en `/torneos`, 0,20–0,95 en la portada |
+
+**`SE_ESPERA_CUADRO`** (`src/lib/atak.ts`) es `SLUG_TORNEO === SPLIT_CON_CUADRO`. Dice si hay
+que guardar el lugar del cuadro y del campeón antes de que responda nada. No puede salir de los
+datos: el `phase: "complete"` de `/torneo` llega por la misma red que el bracket y no hay caché.
+
+**⚠ CHECKLIST DE CIERRE DE SPLIT (y de apertura del siguiente):**
+1. **Al ABRIR un split** (cambias `SLUG_TORNEO`): no toques `SPLIT_CON_CUADRO`. Con el slug viejo,
+   `SE_ESPERA_CUADRO` queda en `false` y no se reserva nada para el cuadro ni para el campeón,
+   que durante el suizo no existen. **Sí vuelve a medir `.reserva-clasif-*`** en cuanto se sepa
+   cuántos equipos juegan, y cada vez que eso cambie (altas, bajas, un nombre mucho más largo).
+   La clasificación reserva siempre.
+2. **Al CERRAR el split** (final con ganador publicada en ATAK): pon en `SPLIT_CON_CUADRO` el slug
+   del split y vuelve a medir `.reserva-linea`, `.reserva-playoffs` y `.reserva-campeon` con los
+   datos finales (otro campeón, otro marcador u otras rondas cambian los altos). Build y deploy.
+3. **Si se olvida o se adelanta:**
+   - **`true` sin cuadro** (el slug puesto antes de jugar la final, o ATAK sin bracket): cada
+     visita pinta los esqueletos y, al responder el bracket sin cuadro ni campeón, la reserva
+     se funde y se pliega. CLS de 0,02 a 0,19 cargando arriba en `/torneos`, y la tarjeta
+     «parpadea» un esqueleto. En la portada solo se nota si se recarga a media página.
+   - **`false` con cuadro** (no se puso el slug al cerrar): vuelve el salto de antes. La tabla
+     baja cuando llega el bracket (CLS de hasta 1,40 en `/torneos` y 1,99 en la portada).
+   - **Altos viejos con datos nuevos:** un salto del tamaño del error. Si la reserva es corta,
+     lo de abajo baja al llegar el contenido; si es larga, la diferencia queda como hueco hasta
+     que se pliega.
+4. **Cómo volver a medir.** El script de la tanda no está en el repo: depende de un arnés de
+   Playwright con las respuestas de ATAK simuladas, fuera de él. El procedimiento:
+   - `npm run build` y `npx vite preview`, con la API real (la lectura es pública) o simulada;
+     con Google Fonts cargadas, porque sin ellas cambian los anchos de texto.
+   - Abrir la página a 1440, esperar `document.fonts.ready` y los datos, y luego redimensionar
+     el viewport de 320 a 1440 de 1 en 1 (sin recargar), midiendo en cada ancho, con
+     `getBoundingClientRect().height`:
+     - **línea:** el alto de `.campeon-tarjeta` dentro de la tarjeta «LQC Split…», sin su margen;
+     - **playoffs:** desde el borde de arriba del elemento que sigue al encabezado de
+       «Playoffs» hasta el final de su contenedor (panel más leyenda);
+     - **campeón:** el alto del elemento que sigue al `<h2>` «Campeón del Split…»;
+     - **clasificación:** desde el borde de abajo del `<h2>` «Clasificación» menos su
+       `margin-bottom` hasta el final de su contenedor.
+   - Agrupar en tramos donde el valor cambie más de 0,5 px. Cada tramo es una regla
+     `@media (min-width: …)`, y 768 lleva la suya (`(min-width: 768px) and (max-width: 768px)`).
+   - Comprobar: con el bracket demorado (bloqueándolo o retrasándolo en DevTools), el alto del
+     esqueleto tiene que coincidir con el final a 320, 375, 768, 1024 y 1440. La tanda midió
+     una diferencia máxima de 0,02 px de 320 a 1440.
+
+**Deudas:**
+- Las alturas están en px y medidas en Chrome: falta comprobar en un iPhone real que coinciden
+  (otra rasterización de fuentes da un salto pequeño). Lo mismo para el `scrollBy` de `liberar`,
+  porque iOS Safari no tiene anclaje de scroll.
+- **Salto ajeno, en la portada:** «Transmisión en Vivo» (`Home.tsx`) mide 1193 px a 375 mientras
+  el estado del canal está en 'cargando', porque incluye la caja «Chat de Twitch» con su
+  esqueleto (`h-64 sm:h-80`). Al resolverse en 'offline', que es lo normal fuera de las
+  transmisiones, la caja se quita entera y la sección baja a 904 px (−289) hacia los 1,6 s.
+  Todo lo que está debajo sube: 0,29–0,55 de CLS en la portada con recarga a media página
+  (intermitente). No se tocó en esta tanda.
 
 ### Felicitaciones al campeón (desde el 2026-12-17)
 
@@ -1326,6 +1426,8 @@ src/
     BotonFelicitar.tsx     botón «Felicitar a {equipo}» con contador global; lo usan los dos
                            de arriba (ver «Felicitaciones al campeón»)
     BracketPlayoffs.tsx    cuadro de playoffs (/torneos)
+    Reserva.tsx            guarda el alto de lo que llega tarde (cuadro, campeón, clasificación)
+                           desde el primer pintado (ver «Altos reservados y `SE_ESPERA_CUADRO`»)
     HistorialSeries.tsx    rondas del suizo serie por serie, plegadas (/torneos)
     TarjetaSerie.tsx       tarjeta de una serie, compartida por los dos de arriba
     LogoEquipo.tsx         logo de un equipo en placa cuadrada; sin logo o si falla, monograma
