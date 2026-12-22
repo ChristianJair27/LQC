@@ -64,6 +64,19 @@ export const URL_TORNEO_ATAK = `https://atakgg.revolution505.com/tournaments/${S
    (2) cambiar esta constante. Sin la fila, el botón sigue andando con el contador local. */
 export const CLAVE_APLAUSOS = 'otono-2026'
 
+/* ¿La página tiene que GUARDAR desde el primer pintado el lugar del cuadro de playoffs y del
+   campeón? (2026-12-22, ver <Reserva>). Llegan con el bracket, que puede tardar más que la
+   clasificación, y van arriba de ella: si se insertan tarde, la tabla baja con el lector
+   encima. Hay que decidirlo ANTES de que responda nada, y lo único que hay en ese momento es el
+   build: el `phase: "complete"` de /torneo llega con la misma red que el bracket, y no hay
+   caché. Por eso es el slug del split que YA tiene final jugada, y se compara con
+   `SLUG_TORNEO`: al arrancar el split siguiente la reserva se apaga sola (no hay cuadro que
+   esperar durante el suizo), y al cerrarlo se pone acá su slug y se vuelven a medir los altos
+   de index.css («ALTOS RESERVADOS»). `string` explícito: con dos literales distintos, TS
+   rechazaría la comparación y el cambio de slug rompería el build. */
+const SPLIT_CON_CUADRO: string = 'lqc-2026'
+export const SE_ESPERA_CUADRO = SLUG_TORNEO === SPLIT_CON_CUADRO
+
 /* 5 s, deliberadamente más corto que los 15 s del insert de Supabase. Esto corre
    mientras alguien llena el formulario y ya movió el cursor al campo siguiente:
    un indicador colgado ahí estorba. El insert, en cambio, es la acción final y

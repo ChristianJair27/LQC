@@ -6,6 +6,7 @@ import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
 import type { ClasificadosPlayoffs } from '../lib/bracket'
 import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
 import LogoEquipo from './LogoEquipo'
+import Reserva from './Reserva'
 
 /* Clasificación en vivo del split, leída de la API pública de ATAK.GG.
 
@@ -509,14 +510,20 @@ function MarcaCampeon({ nombre, aparecer = false }: { nombre: string; aparecer?:
 /* Esqueletos: misma geometría que el contenido real para que al llegar los datos no
    salte el layout. Molde de `EsqueletoGaleria`: `role="status"`, el texto en
    `sr-only` y las cajas con `aria-hidden` porque no significan nada.
-   El número de filas es fijo porque antes de la respuesta no se sabe cuántos equipos
-   hay — igual que la galería, que dibuja 8 huecos siempre. */
-function EsqueletoTabla({ filas }: { filas: number }) {
+   Desde el 2026-12-22 el ALTO es el medido de la tabla y del bloque reales, ancho por ancho
+   (`.reserva-clasif-completa` / `-compacta`, index.css, «ALTOS RESERVADOS»): antes eran 10 y 6
+   filas fijas, cientos de px más bajas, y al llegar los datos empujaban todo lo de abajo. Las
+   filas de adentro son el dibujo: 28 y 19 alcanzan a llenar la reserva también en el teléfono
+   (filas de 38,5 px con la raíz de 14 px), y las que no entran se recortan. */
+function EsqueletoTabla({ completa }: { completa: boolean }) {
   return (
     <div role="status">
       <span className="sr-only">Cargando la clasificación…</span>
-      <div className="space-y-2" aria-hidden="true">
-        {Array.from({ length: filas }, (_, i) => (
+      <div
+        className={`space-y-2 overflow-hidden ${completa ? 'reserva-clasif-completa' : 'reserva-clasif-compacta'}`}
+        aria-hidden="true"
+      >
+        {Array.from({ length: completa ? 28 : 19 }, (_, i) => (
           <div
             key={i}
             className="h-11 animate-pulse rounded-lg border border-white/5 bg-white/[0.03]"
@@ -1622,37 +1629,52 @@ export default function Clasificacion({
   /* Sin datos y sin carga en curso, no se pinta NADA: ni <section>, ni encabezado, ni
      aviso. La página queda como si esta sección no existiera. Cubre los tres casos: la
      API falló, `standings` vino vacío, o el torneo no jugó todavía ninguna jornada.
-     Un <h2> sobre un contenedor vacío es peor que no tener la sección. */
-  if (!hayDatos && !cargando) return null
+     Un <h2> sobre un contenedor vacío es peor que no tener la sección.
+     Desde el 2026-12-22 eso lo resuelve <Reserva>: mientras `esperando`, el esqueleto (del alto
+     de la tabla real); con datos, la tabla en la MISMA <section> (React la conserva, y con ella
+     el <h2>); sin datos, la reserva se suelta sin mover lo que se está leyendo (ver Reserva.tsx). */
+  const esperando = hayDatos ? !pintaTabla : cargando
+  const clase = completa ? 'pb-20' : 'py-20 bg-black/20'
 
   return (
-    <section className={completa ? 'pb-20' : 'py-20 bg-black/20'}>
-      <div className="container mx-auto px-6 max-w-4xl">
-        <Encabezado />
-        {pintaTabla ? (
-          completa ? (
-            <TablaCompleta
-              standings={torneo.standings}
-              marcadas={marcadas}
-              zonas={zonas}
-              campeon={campeon}
-              respaldoVisto={respaldoVisto}
-              reservar={reservar}
-            />
-          ) : (
-            <BloqueCompacto
-              standings={torneo.standings}
-              marcadas={marcadas}
-              zonas={zonas}
-              campeon={campeon}
-              respaldoVisto={respaldoVisto}
-              reservar={reservar}
-            />
-          )
-        ) : (
-          <EsqueletoTabla filas={completa ? 10 : 6} />
-        )}
-      </div>
-    </section>
+    <Reserva
+      cargando={esperando}
+      llego={hayDatos}
+      esqueleto={
+        <section className={clase}>
+          <div className="container mx-auto px-6 max-w-4xl">
+            <Encabezado />
+            <EsqueletoTabla completa={completa} />
+          </div>
+        </section>
+      }
+    >
+      {pintaTabla && (
+        <section className={clase}>
+          <div className="container mx-auto px-6 max-w-4xl">
+            <Encabezado />
+            {completa ? (
+              <TablaCompleta
+                standings={torneo.standings}
+                marcadas={marcadas}
+                zonas={zonas}
+                campeon={campeon}
+                respaldoVisto={respaldoVisto}
+                reservar={reservar}
+              />
+            ) : (
+              <BloqueCompacto
+                standings={torneo.standings}
+                marcadas={marcadas}
+                zonas={zonas}
+                campeon={campeon}
+                respaldoVisto={respaldoVisto}
+                reservar={reservar}
+              />
+            )}
+          </div>
+        </section>
+      )}
+    </Reserva>
   )
 }

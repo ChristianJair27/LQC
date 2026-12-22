@@ -574,10 +574,46 @@ function NombreCampeon({
   )
 }
 
+/* ESQUELETOS DEL CAMPEÓN (2026-12-22). Guardan el lugar mientras llega el bracket, con el
+   alto medido del contenido real (`.reserva-campeon` y `.reserva-linea`, index.css, «ALTOS
+   RESERVADOS»), para que al llegar no baje la clasificación. Solo se pintan si la página
+   espera campeón (`SE_ESPERA_CUADRO`, lib/atak.ts): en un split sin cerrar no hay nada que
+   reservar. Molde de `EsqueletoTabla` (Clasificacion.tsx): `role="status"`, el texto en
+   `sr-only` y la caja con `aria-hidden`. Los monta <Reserva>. */
+export function EsqueletoCampeon() {
+  return (
+    <section className="py-20">
+      <div className="container mx-auto px-6 max-w-6xl">
+        <h2 className="titulo-seccion mb-8">Campeón del Split Otoño 2026</h2>
+        <div role="status">
+          <span className="sr-only">Cargando al campeón del split…</span>
+          <div
+            aria-hidden="true"
+            className="reserva-campeon animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]"
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* El de la tarjeta del split de /torneos: solo la caja del panel, con el mismo margen. */
+export function EsqueletoLineaCampeon() {
+  return (
+    <div role="status" className="mt-5 md:mt-8">
+      <span className="sr-only">Cargando al campeón del split…</span>
+      <div
+        aria-hidden="true"
+        className="reserva-linea animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
+      />
+    </div>
+  )
+}
+
 /* PORTADA. Sección completa, con su <section> y su <h2> ADENTRO por la regla de siempre:
-   sin campeón no queda un encabezado colgado. Sin esqueleto, a propósito: mientras carga
-   no se sabe si hay campeón —el 99 % del año no lo hay— y un bloque gris en cada visita
-   anunciaría algo que casi nunca llega.
+   sin campeón no queda un encabezado colgado. Hasta el 2026-12-22 no tenía esqueleto («el
+   99 % del año no hay campeón»); desde entonces la página reserva su lugar con
+   `EsqueletoCampeon` solo cuando lo espera (`SE_ESPERA_CUADRO`), ver <Reserva>.
    Desde el 2026-12-06 es una tarjeta de póster: emblema a la izquierda, nombre gigante con
    un barrido de luz (`texto-barrido`, index.css) y el marcador de la final como tablero.
    El logo del emblema y el acento salen de `datosDeEquipo` (lib/equipos.ts).

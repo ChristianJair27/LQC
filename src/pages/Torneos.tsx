@@ -3,12 +3,13 @@ import { Trophy, Calendar, Users, UserPlus, ChevronRight, Award, Lock, ArrowRigh
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
-import { URL_TORNEO_ATAK } from '../lib/atak'
+import { SE_ESPERA_CUADRO, URL_TORNEO_ATAK } from '../lib/atak'
 import Clasificacion from '../components/Clasificacion'
 import Emparejamientos from '../components/Emparejamientos'
-import BracketPlayoffs from '../components/BracketPlayoffs'
+import BracketPlayoffs, { EsqueletoPlayoffs } from '../components/BracketPlayoffs'
 import HistorialSeries from '../components/HistorialSeries'
-import { EmblemaEquipo, LineaCampeon } from '../components/Campeon'
+import { EmblemaEquipo, EsqueletoLineaCampeon, LineaCampeon } from '../components/Campeon'
+import Reserva from '../components/Reserva'
 import DecoradoPoster from '../components/DecoradoPoster'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
@@ -379,7 +380,16 @@ export default function Torneos() {
 
               <h2 className="titulo-seccion titulo-centrado mt-5 md:mt-6">LQC Split Otoño 2026</h2>
 
-              {campeonato && <LineaCampeon campeonato={campeonato} />}
+              {/* Con el split cerrado (`SE_ESPERA_CUADRO`), el lugar del campeón se guarda desde
+                  el primer pintado con el alto del panel real: el bracket puede llegar tarde y
+                  esta tarjeta está a la vista al cargar (ver <Reserva>, 2026-12-22). */}
+              <Reserva
+                cargando={SE_ESPERA_CUADRO && cargandoBracket}
+                llego={campeonato !== null}
+                esqueleto={<EsqueletoLineaCampeon />}
+              >
+                {campeonato && <LineaCampeon campeonato={campeonato} />}
+              </Reserva>
 
               {/* El conteo de equipos YA NO es el techo escrito a mano. El comentario que
                   ocupaba este lugar decía que «Hasta 32 equipos» era el TECHO y no un conteo
@@ -501,9 +511,18 @@ export default function Torneos() {
             CON PLAYOFFS (desde el 2026-12-06) se oculta EN SU LUGAR y toma su sitio el cuadro
             de arriba: «la ronda en curso» deja de tener sentido cuando lo que hay es una
             llave, y sin esto mostraba la final como «Ronda 13». Mientras el bracket carga
-            `hayPlayoffs` es false, así que el esqueleto de espera sigue siendo el suyo. */}
-        <BracketPlayoffs partidas={partidas} />
-        {!hayPlayoffs && <Emparejamientos partidas={partidas} cargando={cargandoBracket} />}
+            `hayPlayoffs` es false, así que el esqueleto de espera sigue siendo el suyo.
+            SALVO con el split cerrado (`SE_ESPERA_CUADRO`, desde el 2026-12-22): ahí lo que se
+            espera es el cuadro, y mientras carga <Reserva> guarda su alto real con
+            `EsqueletoPlayoffs`, para que la clasificación, debajo, no baje cuando llegue. */}
+        <Reserva
+          cargando={SE_ESPERA_CUADRO && cargandoBracket}
+          llego={hayPlayoffs}
+          esqueleto={<EsqueletoPlayoffs />}
+        >
+          <BracketPlayoffs partidas={partidas} />
+          {!hayPlayoffs && <Emparejamientos partidas={partidas} cargando={cargandoBracket} />}
+        </Reserva>
 
         {/* CLASIFICACIÓN EN VIVO. Va acá por la misma razón que el bloque de arriba: es
             presente. Lo que viene después —el selector, el podio, el historial— es archivo,

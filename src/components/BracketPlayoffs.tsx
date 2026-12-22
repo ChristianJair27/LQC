@@ -17,9 +17,10 @@ import SeccionConPausa from './transmision/SeccionConPausa'
 
    Misma regla de degradación que la clasificación y los emparejamientos: si la API falla,
    o si los datos no forman un cuadro reconocible (`rondasDePlayoffs` vacío), no se pinta
-   NADA, ni <section> ni <h2>. Sin esqueleto propio, a propósito: mientras carga no se sabe
-   si habrá cuadro, y el esqueleto de esa espera ya lo pone <Emparejamientos>, que la
-   página deja montado hasta que se confirman los playoffs.
+   NADA, ni <section> ni <h2>. Mientras carga, el esqueleto de la espera depende de lo que la
+   página espera: con el split cerrado (`SE_ESPERA_CUADRO`, lib/atak.ts) es `EsqueletoPlayoffs`,
+   de abajo, con el alto del cuadro real (desde el 2026-12-22, ver <Reserva>); si no, el de
+   <Emparejamientos>, que la página deja montado hasta que se confirman los playoffs.
 
    Columnas en el ORDEN de las rondas y, dentro de cada una, las series por `matchNumber`.
    Con eso alcanza para que se lea como cuadro sin dibujar conectores: en los datos del
@@ -60,6 +61,32 @@ const POR_FILA: Record<number, { md: number; lg: number }> = {
   3: { md: 3, lg: 3 },
   4: { md: 2, lg: 4 },
   5: { md: 3, lg: 5 }
+}
+
+/* El lugar del cuadro mientras llega el bracket (2026-12-22). El encabezado es el real —el <h2>
+   escala con el ancho (`.titulo-seccion`) y así el esqueleto escala igual— con una barra en el
+   lugar del resumen; el panel, una caja del alto medido del cuadro (`.reserva-playoffs`,
+   index.css, «ALTOS RESERVADOS»), con los mismos márgenes negativos desde `lg`. */
+export function EsqueletoPlayoffs() {
+  return (
+    <section className="pb-20">
+      <div className="container mx-auto px-6 max-w-4xl">
+        <div className="mb-8">
+          <h2 className="titulo-seccion">Playoffs</h2>
+          <p className="mt-3 text-sm" aria-hidden="true">
+            <span className="inline-block w-48 animate-pulse rounded bg-white/[0.06]">&nbsp;</span>
+          </p>
+        </div>
+        <div role="status">
+          <span className="sr-only">Cargando el cuadro de playoffs…</span>
+          <div
+            aria-hidden="true"
+            className="reserva-playoffs animate-pulse rounded-3xl border border-white/10 bg-white/[0.03] lg:-mx-16 xl:-mx-24"
+          />
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket[] | null }) {

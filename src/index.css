@@ -2415,3 +2415,70 @@ iframe:hover {
     display: none;
   }
 }
+
+/* =====================================================================
+   ALTOS RESERVADOS (2026-12-22, tanda CLS). El alto que guarda cada esqueleto mientras llega
+   su dato, para que al llegar no se mueva nada (ver src/components/Reserva.tsx).
+   SON MEDIDAS, NO ESTIMACIONES: el alto del contenido real con los datos del cierre del Split
+   Otoño 2026 (ATAK simulado con las respuestas reales, Google Fonts cargadas), en Chrome,
+   ancho por ancho de 320 a 1440 px de 1 en 1. Cada escalón es un cambio real: la raíz de 14 px
+   hasta 768 (por eso 768 tiene su propio valor: ya es `md:` pero todavía con la raíz chica),
+   los saltos de grilla de `sm`/`md`/`lg`/`xl`, y en el teléfono los nombres de equipo que
+   pasan a un renglón al ensancharse (por eso la clasificación tiene tantos).
+   Lo que escala con el ancho de forma continua (el <h2> de `.titulo-seccion`, con `vw`) NO
+   está acá: el esqueleto pinta el encabezado real, así que lo sigue solo.
+   DEPENDEN DE LOS DATOS: otro campeón, otro cuadro u otros nombres cambian estos altos. Al
+   cerrar el split siguiente (cuando se actualice `SPLIT_CON_CUADRO`, lib/atak.ts) se vuelven a
+   medir. Si quedan cortos o largos, lo que se ve es el salto de siempre, del tamaño del error.
+   ===================================================================== */
+
+/* Panel del campeón dentro de la tarjeta del split (/torneos): `.campeon-tarjeta` de
+   `LineaCampeon`, sin su margen (el esqueleto lleva el mismo `mt-5 md:mt-8`). */
+.reserva-linea { height: 380.09px; }
+@media (min-width: 640px) { .reserva-linea { height: 279.09px; } }
+@media (min-width: 768px) { .reserva-linea { height: 326.8px; } }
+@media (min-width: 768px) and (max-width: 768px) { .reserva-linea { height: 296.75px; } }
+@media (min-width: 1024px) { .reserva-linea { height: 200.8px; } }
+
+/* Cuadro de playoffs (/torneos): del borde de arriba del panel al final de la sección
+   (panel y, si la hay, la leyenda de resultados administrativos). */
+.reserva-playoffs { height: 1550.81px; }
+@media (max-width: 326px) { .reserva-playoffs { height: 1564.81px; } }
+@media (min-width: 768px) { .reserva-playoffs { height: 1074.94px; } }
+@media (min-width: 768px) and (max-width: 768px) { .reserva-playoffs { height: 957.94px; } }
+@media (min-width: 1024px) { .reserva-playoffs { height: 896.56px; } }
+@media (min-width: 1280px) { .reserva-playoffs { height: 831.75px; } }
+
+/* Tarjeta del campeón de la portada (`BloqueCampeon`, lo que va bajo su <h2>). */
+.reserva-campeon { height: 538.17px; }
+@media (min-width: 336px) { .reserva-campeon { height: 527.67px; } }
+@media (min-width: 640px) { .reserva-campeon { height: 541.14px; } }
+@media (min-width: 768px) { .reserva-campeon { height: 479px; } }
+@media (min-width: 768px) and (max-width: 768px) { .reserva-campeon { height: 425.13px; } }
+@media (min-width: 1024px) { .reserva-campeon { height: 277px; } }
+
+/* Clasificación completa (/torneos): todo lo que va bajo el <h2> (leyenda, tabla y notas). */
+.reserva-clasif-completa { height: 1235.69px; }
+@media (min-width: 345px) { .reserva-clasif-completa { height: 1218.19px; } }
+@media (min-width: 346px) { .reserva-clasif-completa { height: 1200.69px; } }
+@media (min-width: 349px) { .reserva-clasif-completa { height: 1183.19px; } }
+@media (min-width: 354px) { .reserva-clasif-completa { height: 1162.19px; } }
+@media (min-width: 359px) { .reserva-clasif-completa { height: 1144.69px; } }
+@media (min-width: 368px) { .reserva-clasif-completa { height: 1127.19px; } }
+@media (min-width: 386px) { .reserva-clasif-completa { height: 1109.69px; } }
+@media (min-width: 438px) { .reserva-clasif-completa { height: 1081.69px; } }
+@media (min-width: 491px) { .reserva-clasif-completa { height: 1060.69px; } }
+@media (min-width: 768px) { .reserva-clasif-completa { height: 1271.19px; } }
+@media (min-width: 768px) and (max-width: 768px) { .reserva-clasif-completa { height: 1123.69px; } }
+
+/* Bloque compacto de la portada: todo lo que va bajo el <h2>. */
+.reserva-clasif-compacta { height: 830.28px; }
+@media (min-width: 348px) { .reserva-clasif-compacta { height: 789.03px; } }
+@media (min-width: 370px) { .reserva-clasif-compacta { height: 731.03px; } }
+@media (min-width: 401px) { .reserva-clasif-compacta { height: 709.78px; } }
+@media (min-width: 470px) { .reserva-clasif-compacta { height: 651.78px; } }
+@media (min-width: 624px) { .reserva-clasif-compacta { height: 593.78px; } }
+@media (min-width: 640px) { .reserva-clasif-compacta { height: 569.03px; } }
+@media (min-width: 768px) { .reserva-clasif-compacta { height: 575.39px; } }
+@media (min-width: 768px) and (max-width: 768px) { .reserva-clasif-compacta { height: 543.39px; } }
+@media (min-width: 1024px) { .reserva-clasif-compacta { height: 577.39px; } }

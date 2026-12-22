@@ -3,7 +3,9 @@ import { ChevronRight, UserPlus, IdCard, Swords, PencilLine, ImageDown } from 'l
 import { useState, useEffect } from 'react'
 import Reveal from '../components/Reveal'
 import Clasificacion from '../components/Clasificacion'
-import { BloqueCampeon } from '../components/Campeon'
+import { BloqueCampeon, EsqueletoCampeon } from '../components/Campeon'
+import Reserva from '../components/Reserva'
+import { SE_ESPERA_CUADRO } from '../lib/atak'
 import DecoradoPoster from '../components/DecoradoPoster'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
@@ -618,9 +620,17 @@ export default function Home() {
             de fondo: el tinte lo lleva la clasificación de abajo, y dos bandas tintadas
             seguidas se leerían como una sola. Como ella, el <section> y el <h2> viven DENTRO
             del componente: sin campeón no se pinta nada y el <Reveal> queda en un <div>
-            vacío. */}
+            vacío. Con el split cerrado (`SE_ESPERA_CUADRO`, desde el 2026-12-22) su lugar se
+            guarda desde el primer pintado con el alto del bloque real: el bracket puede llegar
+            después que la clasificación, que está justo debajo (ver <Reserva>). */}
         <Reveal>
-          <BloqueCampeon campeonato={campeonato} />
+          <Reserva
+            cargando={SE_ESPERA_CUADRO && cargandoBracket}
+            llego={campeonato !== null}
+            esqueleto={<EsqueletoCampeon />}
+          >
+            <BloqueCampeon campeonato={campeonato} />
+          </Reserva>
         </Reveal>
 
         {/* STANDINGS VOLVIÓ, acá abajo y en su ubicación original. BRACKETS Y "EQUIPOS
