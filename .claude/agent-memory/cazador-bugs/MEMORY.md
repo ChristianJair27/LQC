@@ -11,3 +11,5 @@
 - [MSYS convierte rutas](msys-convierte-rutas.md) — `node x.mjs /torneos` en Git Bash navega a C:/Program Files/Git/torneos: falso negativo.
 - [Fuentes externas en el arnés](fuentes-externas-cambian-medidas.md) — abortar Google Fonts cambia anchos de texto: medidas falsas de líneas y desbordes.
 - [Ruido de raster en capturas](ruido-de-raster-en-capturas.md) — 1-2 px de 1 nivel entre pasadas del mismo build; hacer dos pasadas del después.
+- [Medir CLS en LQC](medir-cls-en-lqc.md) — la recarga no restaura el scroll (emular), ruido de fuentes/hero, cuándo cuenta la corrección de scroll.
+- [Política de Reserva: fundir](reserva-politica-fundir.md) — Oscar eligió 'fundir' el 2026-12-22; altos ligados a los datos del split; el salto de Transmisión es ajeno.
