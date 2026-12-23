@@ -25,4 +25,11 @@ Aprendido en la tanda CLS del 2026-12-22 (cuadro/campeón tardíos arriba de la 
 - Arnés reutilizable: `scratchpad/cls/cls.mjs` (modos a/b, llegadas, `caida`, `sin-cuadro`,
   `DETALLE=1` para rects). El scratchpad se borra: si hace falta, reescribirlo desde esta nota.
 
+- **Medido el 2026-12-22 (chat de Twitch):** la app monta hacia 1,5 s porque la hoja de Google
+  Fonts bloquea el pintado, así que «el estado resuelve a 0,5 s» cae en ~2,1 s de la navegación:
+  fijar la ventana de atribución con un MutationObserver y no con el reloj, y con holgura (el
+  `layout-shift` llegó hasta 145 ms después del cambio en el DOM).
+- **Queda un salto a ≤ 350 px** en «Transmisión en Vivo»: el badge de estado sin etiqueta cabe
+  junto al título y con «OFFLINE»/«EN VIVO» baja de renglón (+40 px). No es del chat.
+
 Ver [[msys-convierte-rutas]] (pasar `torneos` sin barra) y [[ruido-de-raster-en-capturas]].
