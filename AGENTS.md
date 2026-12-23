@@ -973,11 +973,16 @@ datos: el `phase: "complete"` de `/torneo` llega por la misma red que el bracket
 - Las alturas están en px y medidas en Chrome: falta comprobar en un iPhone real que coinciden
   (otra rasterización de fuentes da un salto pequeño). Lo mismo para el `scrollBy` de `liberar`,
   porque iOS Safari no tiene anclaje de scroll.
-- **«Transmisión en Vivo» a 350 px o menos:** en 'cargando' el badge de estado es solo un punto y
-  cabe junto al título; con «OFFLINE» o «EN VIVO» baja de renglón y el encabezado pasa de 44 a
-  84 px. A 320 deja hasta 0,30 de CLS con la vista en esa sección. Desde 360 no ocurre. Es del
-  badge, no del chat, y sigue pendiente. (El salto grande de esa sección, el del chat, se
-  resolvió el 2026-12-22: ver «Alineación con el visor».)
+
+**Badge de «Transmisión en Vivo» en pantallas angostas (resuelto el 2026-12-22):** hasta 357 px la
+etiqueta («OFFLINE» o «EN VIVO») no entra junto al título y baja de renglón. En 'cargando' el badge
+es solo un punto y sí entraba, así que al resolver el encabezado pasaba de 44 a 84 px (hasta 0,30
+de CLS a 320 en offline). Ahora, con `max-[358px]:*` en `Home.tsx`, el badge nace en su
+renglón y con su alto final: 0 de CLS en offline a 320 y 350. Desde 358 no cambia nada. El corte está medido en Chrome y
+sin holgura: si cambia el título, el texto del badge, su padding o la tipografía, hay que volver a
+medirlo. En vivo queda el desplazamiento del chat (ver «Alineación con el visor»). El comentario
+de la cola en `Reserva.tsx` todavía menciona este salto: quedó desactualizado, la cola sigue
+haciendo falta.
 
 ### Felicitaciones al campeón (desde el 2026-12-17)
 
