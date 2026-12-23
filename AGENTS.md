@@ -923,7 +923,7 @@ clasificación, emulada porque la SPA no restaura el scroll; 320, 375, 768 y 144
 |---|---|---|
 | `/torneos` b, el cuadro llega a 0,3, 1,5 o 3 s | 0,93–1,40 | 0 |
 | `/torneos` a, el cuadro llega | 0,02–0,20 | 0 (queda el ruido del hero y las fuentes, ≤ 0,014) |
-| Portada b, el cuadro llega | hasta 1,99 | 0 de las reservas; a 768 y 1440 queda el salto ajeno de «Transmisión en Vivo» hacia 1,6 s (0,01–0,29, ver Deudas) |
+| Portada b, el cuadro llega | hasta 1,99 | 0 de las reservas; a 768 y 1440 en esa medición quedaba el salto del chat de Twitch (0,01–0,29), resuelto después con el canal fuera de línea |
 | `/torneos` a, API caída o sin cuadro (la reserva se pliega a la vista) | 0–0,01 | 0,02–0,19 |
 | API caída con la clasificación a la vista (b) | 0, porque la tabla no aparecía | 0,65–0,93 en `/torneos`, 0,20–0,95 en la portada |
 
@@ -973,12 +973,11 @@ datos: el `phase: "complete"` de `/torneo` llega por la misma red que el bracket
 - Las alturas están en px y medidas en Chrome: falta comprobar en un iPhone real que coinciden
   (otra rasterización de fuentes da un salto pequeño). Lo mismo para el `scrollBy` de `liberar`,
   porque iOS Safari no tiene anclaje de scroll.
-- **Salto ajeno, en la portada:** «Transmisión en Vivo» (`Home.tsx`) mide 1193 px a 375 mientras
-  el estado del canal está en 'cargando', porque incluye la caja «Chat de Twitch» con su
-  esqueleto (`h-64 sm:h-80`). Al resolverse en 'offline', que es lo normal fuera de las
-  transmisiones, la caja se quita entera y la sección baja a 904 px (−289) hacia los 1,6 s.
-  Todo lo que está debajo sube: 0,29–0,55 de CLS en la portada con recarga a media página
-  (intermitente). No se tocó en esta tanda.
+- **«Transmisión en Vivo» a 350 px o menos:** en 'cargando' el badge de estado es solo un punto y
+  cabe junto al título; con «OFFLINE» o «EN VIVO» baja de renglón y el encabezado pasa de 44 a
+  84 px. A 320 deja hasta 0,30 de CLS con la vista en esa sección. Desde 360 no ocurre. Es del
+  badge, no del chat, y sigue pendiente. (El salto grande de esa sección, el del chat, se
+  resolvió el 2026-12-22: ver «Alineación con el visor».)
 
 ### Felicitaciones al campeón (desde el 2026-12-17)
 
@@ -1320,6 +1319,13 @@ con el horario vacío, que centra su texto). **Margen: 15 px.** La barra natural
 (`lg:max-xl:`) el visor va a todo el ancho y horario y botón en dos columnas debajo; debajo de
 `lg`, apilado en el orden del DOM. La sección es `pt-20 pb-12` (con el `pt-20` del campeón,
 `py-20` dejaba 160 px).
+**El chat se pinta SOLO en 'online' (desde el 2026-12-22).** Antes la caja «Chat de Twitch»
+también se pintaba en 'cargando', con un esqueleto, y al resolver en 'offline' —el estado normal
+casi siempre— se quitaba y subía todo lo de abajo: −311 px a 375 y −420 desde 1024, CLS de 0,29 a
+0,38 con la vista en la clasificación. Ahora el paso a offline no mueve nada por el chat a 375,
+768 y 1440. El costo queda en el caso raro: con el canal en vivo la caja entra con
+`animate-fade-in` (solo opacidad) y empuja lo de abajo una vez, con ese mismo CLS. **No le pongas
+esqueleto ni reserva en 'cargando': devuelve el salto a la mayoría de las visitas.**
 **El chaflán es compartido desde el 2026-12-16:** cada regla `.boton-twitch*` del bloque «BOTÓN
 DE TWITCH» (index.css) lleva en la misma lista de selectores su alias genérico (`.hud-chaflan*`,
 `.boton-hud*`). Lo usan las cajas y el botón del bloque compacto de clasificación, las tres
