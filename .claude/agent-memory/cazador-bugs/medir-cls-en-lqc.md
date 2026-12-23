@@ -29,7 +29,10 @@ Aprendido en la tanda CLS del 2026-12-22 (cuadro/campeón tardíos arriba de la 
   Fonts bloquea el pintado, así que «el estado resuelve a 0,5 s» cae en ~2,1 s de la navegación:
   fijar la ventana de atribución con un MutationObserver y no con el reloj, y con holgura (el
   `layout-shift` llegó hasta 145 ms después del cambio en el DOM).
-- **Queda un salto a ≤ 350 px** en «Transmisión en Vivo»: el badge de estado sin etiqueta cabe
-  junto al título y con «OFFLINE»/«EN VIVO» baja de renglón (+40 px). No es del chat.
+- **Resuelto el 2026-12-22:** el badge de «Transmisión en Vivo» bajaba de renglón al resolver
+  (+40 px). Barrido px a px: pasaba hasta 357 (OFFLINE) y 355 (EN VIVO), no hasta 350. Para un
+  salto por ancho, barrer todos los anchos con `setViewportSize` antes de elegir el corte.
+- **Comparar por píxeles la portada:** el mismo build da dos renders distintos a 375 (56 000 px,
+  máx 39). Hacer varias parejas y un control antes/antes antes de culpar al cambio.
 
 Ver [[msys-convierte-rutas]] (pasar `torneos` sin barra) y [[ruido-de-raster-en-capturas]].
