@@ -498,13 +498,19 @@ export default function Home() {
                   (el dueño pidió «más vida» acá). `flex-1 min-w-0` hace que la línea del
                   `::after` corra hasta el badge de estado, que queda a la derecha como lectura de
                   HUD; en teléfono la línea se oculta y el título cede renglón antes que el badge.
-                  El badge no se tocó: ni su lógica ni su aspecto. */}
+                  El badge no cambió ahí: ni su lógica ni su aspecto. */}
               {/* `flex-wrap` + `basis-[min-content]`: el título no se encoge por debajo de su
-                  palabra más larga («TRANSMISIÓN»); si no entra junto al badge (≈320 px), el
-                  badge baja a otra fila en vez de recortar la palabra. */}
+                  palabra más larga («TRANSMISIÓN»); si no entra junto al badge (hasta 357 px), el
+                  badge baja a otra fila en vez de recortar la palabra.
+                  RENGLÓN RESERVADO (2026-12-22): en 'cargando' el badge es solo el puntito y sí
+                  entraba al lado; al llegar «OFFLINE» o «EN VIVO» bajaba de fila y corría 40 px
+                  todo lo de abajo. Hasta 357 px —desde 358 las dos etiquetas entran al lado— el
+                  título ocupa la fila entera (`basis-full`) y el badge nace abajo, con el alto que
+                  tiene con etiqueta: 2rem (renglón de `text-sm` + `py-1.5`) + 2px de borde. Si
+                  cambia el texto, el padding o la tipografía, hay que volver a medir el 358. */}
               <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <h2 className="titulo-seccion min-w-0 flex-1 basis-[min-content]">Transmisión en Vivo</h2>
-                <div className={`px-4 py-1.5 text-sm rounded-full flex items-center gap-2 backdrop-blur-sm ${
+                <h2 className="titulo-seccion min-w-0 flex-1 basis-[min-content] max-[358px]:basis-full">Transmisión en Vivo</h2>
+                <div className={`px-4 py-1.5 text-sm rounded-full flex items-center gap-2 backdrop-blur-sm max-[358px]:min-h-[calc(2rem+2px)] ${
                   streamStatus === 'online' 
                     ? 'bg-green-950/50 text-green-300 border border-green-800/40' 
                     : 'bg-gray-900/50 text-gray-400 border border-gray-800/40'
