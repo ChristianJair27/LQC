@@ -490,8 +490,8 @@ export default function Home() {
         <Reveal>
           {/* `pb-12` y no `py-20` (2026-12-18): abajo viene el campeón con su propio `pt-20`, y
               la suma dejaba 160 px vacíos que se leían como un hueco. En escritorio quedan 40 px
-              bajo los marcos de esquina del visor (sobresalen 8) en offline, y 48 bajo la caja
-              del chat en vivo y cargando; en teléfono, con la raíz en 14 px, 42 bajo el botón. */}
+              bajo los marcos de esquina del visor (sobresalen 8) en offline y cargando, y 48 bajo
+              la caja del chat en vivo; en teléfono, con la raíz en 14 px, 42 bajo el botón. */}
           <SeccionConPausa className="pt-20 pb-12">
             <div className="container mx-auto px-6 max-w-6xl">
               {/* Desde el 2026-12-07 el <h2> usa el título de sección del resto de la portada
@@ -540,7 +540,8 @@ export default function Home() {
                   fija el visor y no visor + chat: la barra se estira solo hasta el borde inferior
                   de la tarjeta, el panel de horario absorbe la diferencia (`grow`) y el botón
                   queda anclado abajo, en línea con la tarjeta, en los tres estados del canal.
-                  En offline el chat no existe y la fila 2 tampoco: no queda un `gap` colgando.
+                  En offline y en cargando el chat no existe y la fila 2 tampoco: no queda un `gap`
+                  colgando.
                   Abajo de `xl` todo se apila en el orden del DOM (visor → chat → horario →
                   botón).
                   POR QUÉ `xl` Y NO `lg`: a 1024 la columna lateral mide ~299 px, el título del
@@ -561,35 +562,35 @@ export default function Home() {
                   <VisorTransmision estado={streamStatus} canal={twitchChannel} />
                 </div>
 
-                {/* El chat desaparece ENTERO en offline —marco y encabezado incluidos—, no solo
-                    el iframe: un cuadro rotulado «Chat de Twitch» con un panel vacío adentro es
-                    peor que no tener la caja, el mismo criterio con el que se fueron los embeds
-                    de Battlefy (ver el comentario más abajo).
-                    En 'cargando' sí se conserva el marco, con un esqueleto en lugar del iframe.
-                    Es a propósito: la mayoría de las visitas terminan en un estado u otro, y
-                    dejando la caja puesta la transición a 'online' cambia el contenido sin mover
-                    nada de lugar. Si termina en offline, la caja se va una sola vez. */}
-                {streamStatus !== 'offline' && (
-                  <div className="rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-lqc-accent/15 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+                {/* El chat se pinta SOLO en 'online', y entero —marco y encabezado incluidos—: un
+                    cuadro rotulado «Chat de Twitch» sin chat adentro es peor que no tener la caja,
+                    el mismo criterio con el que se fueron los embeds de Battlefy (ver el
+                    comentario más abajo).
+                    En 'cargando' TAMPOCO hay caja (2026-12-22). Antes se pintaba con un esqueleto,
+                    suponiendo que así resolver el estado no movía nada. Era falso: el canal está
+                    fuera de línea casi todo el tiempo, y en cada una de esas visitas la caja se
+                    quitaba al llegar la respuesta y subía todo lo de abajo (−311 px a 375, −420
+                    desde 1024; CLS de 0,29 a 0,38 leyendo la clasificación). Ahora, en el caso
+                    común, el chat no mueve nada, y el costo queda en el raro: con el canal en vivo
+                    la caja entra una vez y baja lo que tiene debajo, un solo desplazamiento. No le
+                    pongas una reserva ni un esqueleto: devuelve el salto.
+                    `animate-fade-in` es el mismo fundido (solo opacidad) con el que entra el
+                    reproductor: la caja ocupa su alto desde el primer fotograma, la pausa de
+                    <SeccionConPausa> no lo congela y con movimiento reducido aparece directa. */}
+                {streamStatus === 'online' && (
+                  <div className="animate-fade-in rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-lqc-accent/15 xl:col-span-2 xl:col-start-1 xl:row-start-2">
                     <div className="flex items-center gap-2.5 bg-gradient-to-r from-gray-900/60 to-gray-800/40 px-5 py-4">
                       <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" aria-hidden="true" />
                       <div className="font-medium">Chat de Twitch</div>
                     </div>
                     <div className="h-64 sm:h-80">
-                      {streamStatus === 'online' ? (
-                        <iframe
-                          src={`https://www.twitch.tv/embed/${twitchChannel}/chat?parent=${window.location.hostname}&darkpopout`}
-                          height="100%"
-                          width="100%"
-                          className="border-0"
-                          title="Twitch Chat"
-                        />
-                      ) : (
-                        <div
-                          className="h-full animate-pulse bg-gradient-to-b from-white/4 to-transparent"
-                          aria-hidden="true"
-                        />
-                      )}
+                      <iframe
+                        src={`https://www.twitch.tv/embed/${twitchChannel}/chat?parent=${window.location.hostname}&darkpopout`}
+                        height="100%"
+                        width="100%"
+                        className="border-0"
+                        title="Twitch Chat"
+                      />
                     </div>
                   </div>
                 )}

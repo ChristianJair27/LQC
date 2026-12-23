@@ -49,7 +49,8 @@ const FUNDIDO_MS = 200
      cuadro mueve su borde en la pantalla (0,43 a 375, con el cuadro sin playoffs).
    · En la portada, la transmisión pasa de «cargando» a su estado y cambia de alto en el mismo
      fotograma en que se suelta el campeón: la corrección la trae a la vista ya corrida (0,26 a
-     320).
+     320). Desde que el chat se pinta solo en 'online' (2026-12-22) eso queda para el canal en
+     vivo y para las pantallas de 350 px o menos, donde el badge de estado baja de renglón.
    Por eso cada liberación espera su turno en una cola y, en su turno, un fotograma en el que su
    propio borde de arriba no se haya movido en el documento desde el anterior (a lo sumo 11
    fotogramas: no puede quedar esperando para siempre). Si el elemento ya se desmontó (cambio de
