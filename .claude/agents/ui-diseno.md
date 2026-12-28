@@ -18,6 +18,9 @@ Recordatorios clave (el detalle está en AGENTS.md):
   acento, CTA, tarjetas) y las **`blue-*`** de Tailwind para el resto. No uses solo una.
 - **Regla "sin morado": cero clases `purple-*`.** El morado heredado YA se migró; `grep
   purple src/` debe dar 0. No "arregles" morado que ya no existe.
+- **Regla "sin gris plano":** Ningún texto visible en gris neutro y plano; todo texto
+  secundario lleva jerarquía y color de marca, en toda la sección que se toque. Las
+  equivalencias están en AGENTS.md.
 - Tipografía con los tokens `--font-heading` (Orbitron) y `--font-sans` (Inter); sombras con
   los tokens `--shadow-lqc*`. No inventes sombras nuevas.
 - Textos de UI en español, con acentos correctos.

@@ -936,10 +936,12 @@ datos: el `phase: "complete"` de `/torneo` llega por la misma red que el bracket
    `SE_ESPERA_CUADRO` queda en `false` y no se reserva nada para el cuadro ni para el campeón,
    que durante el suizo no existen. **Sí vuelve a medir `.reserva-clasif-*`** en cuanto se sepa
    cuántos equipos juegan, y cada vez que eso cambie (altas, bajas, un nombre mucho más largo).
-   La clasificación reserva siempre.
+   La clasificación reserva siempre. Y en `src/lib/horarioTransmisiones.ts`,
+   `SPLIT_TERMINADO = null` y los días y horas nuevos.
 2. **Al CERRAR el split** (final con ganador publicada en ATAK): pon en `SPLIT_CON_CUADRO` el slug
    del split y vuelve a medir `.reserva-linea`, `.reserva-playoffs` y `.reserva-campeon` con los
-   datos finales (otro campeón, otro marcador u otras rondas cambian los altos). Build y deploy.
+   datos finales (otro campeón, otro marcador u otras rondas cambian los altos). Pon el nombre
+   del split en `SPLIT_TERMINADO`. Build y deploy.
 3. **Si se olvida o se adelanta:**
    - **`true` sin cuadro** (el slug puesto antes de jugar la final, o ATAK sin bracket): cada
      visita pinta los esqueletos y, al responder el bracket sin cuadro ni campeón, la reserva
@@ -1310,7 +1312,14 @@ de la fila. El costo se midió con trazas intercaladas contra la base: mismas cu
 `dia` con la convención de `getDay()`, horas de Querétaro). Lo leen el panel
 (`HorarioTransmisiones.tsx`) y la «Próxima transmisión» del visor; la hora sale de `useHoraLocal`
 (Intl, America/Mexico_City, quieto con la pestaña oculta). **Si el horario deja de estar
-vigente, se vacía el arreglo**: el panel queda neutro y nadie promete una próxima fecha.
+vigente hay dos salidas, y ninguna promete una próxima fecha:**
+- **Terminó el split:** `SPLIT_TERMINADO = 'Split …'` (hoy, desde el 2026-12-27) y el arreglo se
+  queda. El panel muestra el chip «… terminado», los días como referencia («desde 8:30 p.m.», sin
+  «HOY» ni cuenta regresiva) y «Hora variable»; el visor, «Nos vemos en el próximo split».
+- **Pausa o días sin definir:** se vacía el arreglo y el panel queda neutro.
+
+**Al arrancar un split: `SPLIT_TERMINADO = null` y revisar días y horas.**
+
 El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
 primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
 **Alineación con el visor (2026-12-18).** Desde `xl` (1280) visor, chat y barra lateral son
@@ -1358,8 +1367,8 @@ pestaña oculta, una consulta al volver, y la consulta abortada (reemplazada o p
 Home.tsx NO usa el hook a propósito: la regla de 'offline' vive pegada a su fetch.
 **El pie se reskineó sin tocar su estructura**: la grilla `[1fr_1fr_1fr_1fr_7rem]`, la caja de
 38 px de cada botón de «Conectar» (medido a 1024 px: 38 px por botón, una sola fila), la columna
-del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos subieron de
-`gray-500` a `gray-400` (AA). El `<footer>` pasó a `relative` **sin z-index** para colgar el
+del QR con su flag y los 4 `onClick` siguen como estaban. Enlaces e íconos van en
+`lqc-200` (desde el 2026-12-27). El `<footer>` pasó a `relative` **sin z-index** para colgar el
 decorado: no crea contexto de apilamiento, así que su relación con el lienzo de `main` no cambia.
 El 2026-12-07 la caja del crédito de Revolution505 ganó presencia sin salir de su franja: logo
 en placa, separador, nombre más grande desde `sm`, el dominio en mono (el único dato del estudio
@@ -1386,18 +1395,14 @@ botonera de «Conectar»:
 - **Bloque de la marca.** «League Querétaro Championship» es un subtítulo propio y «Querétaro,
   México» una etiqueta con chaflán. Los dos van en mayúsculas con el patrón `sr-only` (forma
   normal) más visual `aria-hidden select-none`, y el árbol accesible del pie queda igual.
-- **Párrafo de la descripción.** Va justificado con guionado (`hyphens-auto`) hasta `lg` y a
-  la izquierda desde `lg`. Lo decidió una medición: hueco mayor entre palabras dividido por un
-  espacio normal; 2 o más es un río. Desde 1024 justificado daba 3,97. «League of Legends» va
-  en `<span lang="en">` para que el guionado español no lo corte. ⚠ El Chrome de Playwright
-  arranca sin diccionario de guionado (`--disable-component-update`), así que el arnés mide el
-  peor caso: 3,64 a 375 px, contra 1,77 con diccionario.
+- **Frase de la liga (lockup desde el 2026-12-27).** «La liga de / League of Legends / de
+  Querétaro», con barra cian: texto real, en `sr-only` como una sola frase y el visual
+  `aria-hidden`. Tamaños medidos: 13 px en la columna de 196 px (1024) y 17 desde 1280.
 - **Franja legal.** Los mismos tres textos, ahora en cajas con chaflán.
   - **Copyright:** placa con el año en mono cian.
   - **Aviso de Riot:** caja con `Info` y `max-w-[200px] text-balance`.
-  - **Acceso al panel:** pastilla gris con `Lock`. Es lo más tenue de la franja (gray-400 en
-    reposo y nada de cian hasta el hover con mouse o el foco). No bajarla a gray-500, que a
-    12 px no llega a AA.
+  - **Acceso al panel:** pastilla discreta con `Lock`. Es lo más tenue de la franja (`lqc-300`
+    en reposo y nada de cian hasta el hover con mouse o el foco). No bajarla a `lqc-400`.
   - **No es un CTA:** no se «normaliza» a `CLASE_CTA_SECUNDARIO` ni se sube a 44 px. Mide
     26 px, por encima de los 24 de WCAG 2.5.8.
   - **Texto a 12 px absolutos:** el `text-xs` medía 10,5 px con la raíz de 14.
@@ -1473,7 +1478,7 @@ src/
     clima.ts               temperatura de Querétaro (Open-Meteo, sin API key) + sus coordenadas
     horaQro.ts             hora local de Querétaro con Intl; sin red, nunca lanza
     horarioTransmisiones.ts HORARIO_TRANSMISIONES y su cálculo (duración, próxima, cuenta
-                           regresiva); si el horario no está vigente, vaciar el arreglo
+                           regresiva); SPLIT_TERMINADO al cerrar un split
     supabase.ts            cliente de Supabase (perezoso; devuelve null sin credenciales)
     aplausos.ts            lectura y suma del contador de felicitaciones: fetch directo al REST
                            de Supabase, SIN el cliente; se carga DIFERIDO con import()
@@ -1546,6 +1551,14 @@ autocontenido con su markup y sus clases de Tailwind inline.
   del proyecto. Ya no queda morado heredado (ver más abajo): `grep -rnE "purple-[0-9]" src/`
   debe seguir dando **0 resultados**. El grep con la palabra sola da 1, y es correcto: un
   comentario de `Header.tsx` que enuncia esta misma regla («Nada de `purple-*`»).
+- **REGLA "sin gris plano" (2026-12-27):** Ningún texto visible en gris neutro y plano; todo
+  texto secundario lleva jerarquía y color de marca, en toda la sección que se toque.
+  Equivalencias del barrido de portada, torneos, header y pie: `gray-300` → `lqc-100` (texto de
+  apoyo), `gray-400` → `lqc-200` (rótulos y enlaces), `gray-500` → `lqc-300` (lo más tenue);
+  texto legal y Reglamento, `lqc-50`/`lqc-100`: solo ganan claridad, no se redactan de nuevo.
+  `gray-100` y `gray-200` se leen blancos y quedan para el contenido principal; el `slate` del
+  segundo puesto es plateado a propósito. **Pendientes, a barrer cuando se toquen:** Acerca,
+  Carta, Contacto, Galería, Registro, admin, `ErrorBoundary` y la leyenda de `BotonFelicitar`.
 - **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
   cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
   Reglamento + Privacidad + botón = verde (`green-400`; el botón, degradado `green-800` →
@@ -1944,8 +1957,8 @@ rombos:
 
 **La hora es el dato principal**: blanca, de 15 a 18 px, con el mismo rótulo y formato que el
 panel de horarios de transmisión (`HorarioTransmisiones.tsx`); si uno cambia, el otro también.
-Las etiquetas van en cian, a 12 px como mínimo (px absolutos), y las coordenadas en gris como
-dato secundario.
+Las etiquetas van en cian, a 12 px como mínimo (px absolutos), y las coordenadas en `lqc-200`
+como dato secundario.
 
 La monta **`LayoutPublico.tsx`, como primer hijo del `<main>`**. Un solo punto de inserción
 cubre las **8** páginas públicas más el 404 en línea de `App.tsx`, y deja fuera a `/admin`
