@@ -194,46 +194,42 @@ export default function Footer() {
             
             {/* NOMBRE Y DESCRIPCIÓN (2026-12-16). Antes iban en un solo <p> partido con `<br />`;
                 ahora el nombre completo es un subtítulo propio, en mono y mayúsculas con un rombo
-                cian delante (como el que aparece en hover en las listas), y el párrafo va solo,
-                justificado hasta `lg`.
+                cian delante (como el que aparece en hover en las listas), y la frase va aparte.
                 MAYÚSCULAS SIN TOCAR EL LECTOR: Chromium expone el `text-transform` en el árbol
                 accesible, así que con `uppercase` a secas el árbol diría «LEAGUE QUERÉTARO
                 CHAMPIONSHIP» donde antes decía la forma normal. Por eso el subtítulo va dos veces:
                 en `sr-only` con su forma normal y, a la vista, en `aria-hidden` + `select-none`
                 (para que al copiar no salga duplicado). El `uppercase` va SOLO en el visual:
                 puesto en el <p> lo heredaba también el `sr-only` (medido). Lo mismo la etiqueta de
-                la ubicación, más abajo. Con eso el árbol del pie queda idéntico al de antes
-                (medido en 7 anchos).
-                Dónde va justificado y por qué: ver el comentario del párrafo. */}
+                la ubicación, más abajo. Con eso el nombre y la ubicación se leen igual que
+                antes de la caja alta (medido en 7 anchos el 2026-12-16).
+                La frase de abajo tiene su propio comentario. */}
             <div className="space-y-2">
               <p className="flex items-start gap-2 font-mono text-[12px] leading-[18px] tracking-[0.12em] text-lqc-accent">
                 <span aria-hidden="true" className="mt-[6.5px] size-[5px] shrink-0 rotate-45 bg-lqc-accent" />
                 <span className="sr-only">League Querétaro Championship</span>
                 <span aria-hidden="true" className="select-none uppercase">League Querétaro Championship</span>
               </p>
-              {/* JUSTIFICADO SOLO HASTA `lg`, medido. La métrica: en cada renglón que no es el
-                  último, el hueco más ancho entre palabras dividido por el ancho de un espacio
-                  normal; 2 o más es un «río». Con el guionado en español (`hyphens-auto` + el
-                  `lang="es"` de index.html), barrido de 320 a 1440 px cada 4 px:
-                  · <640: peor 1,77 a 375 px; solo 444–452 px pasan de 2 (2,26 como máximo).
-                  · 640–767: entra en un renglón, no hay nada que estirar.
-                  · 768–1023: 1,07.
-                  · ≥1024 (columnas de 196 y 260 px): justificado daría 3,97 a 1024 y 2,45 a
-                    1440. Antes de marcar la marca en inglés se salvaba partiendo «Lea-gue» y
-                    «Le-gends» con reglas del español; ya no. Por eso desde `lg` va a la
-                    izquierda y sin guionado (`lg:hyphens-manual`: en bandera no hace falta).
-                  «League of Legends» va en `<span lang="en">`: el lector lo pronuncia en inglés
-                  y el guionado español no lo corta (medido: abajo de `lg` solo se parte
-                  «impor-tante»).
-                  ⚠ SIN DICCIONARIO NO HAY GUIONADO, y sin guionado el justificado abre ríos
-                  también abajo de `lg` (3,64 a 375, 2,02 a 768). Chrome en Windows baja el de
-                  español por su actualizador de componentes y Android/iOS traen el del sistema;
-                  el Chrome que lanza Playwright arranca SIN él (`--disable-component-update` y
-                  perfil vacío), así que el arnés mide siempre el peor caso.
-                  `text-justify: inter-word` pide estirar solo los espacios, no las letras:
-                  Chromium y Safari no lo implementan; Firefox sí. */}
-              <p className="text-sm text-gray-400 leading-relaxed text-justify hyphens-auto [text-justify:inter-word] lg:text-left lg:hyphens-manual">
-                El torneo competitivo de <span lang="en">League of Legends</span> más importante de la región.
+              {/* LOCKUP (2026-12-27; antes era un párrafo gris justificado): una sola frase en
+                  tres renglones con barra cian. Es texto, no imagen, y va dos veces por la misma
+                  razón que el nombre de arriba: el `sr-only` la da entera y de corrido (con
+                  «League of Legends» marcado en inglés) y lo visual, partido en bloques y en caja
+                  alta, queda `aria-hidden`.
+                  Tamaños en px, medidos contra la columna: desde `lg` mide 196 px a 1024 y 260
+                  desde 1280, y «LEAGUE OF LEGENDS» tiene que entrar en un renglón. */}
+              <p className="border-l-[3px] border-lqc-accent bg-gradient-to-r from-lqc-accent/[0.12] to-transparent to-70% py-1 pl-3">
+                <span className="sr-only">
+                  La liga de <span lang="en">League of Legends</span> de Querétaro
+                </span>
+                <span aria-hidden="true" className="block select-none uppercase">
+                  <span className="block font-mono text-[12px] leading-[18px] tracking-[0.25em] text-lqc-accent">La liga de</span>
+                  <span className="block font-heading text-[19px] font-bold leading-[1.45] text-white lg:text-[13px] xl:text-[17px]">
+                    League of Legends
+                  </span>
+                  <span className="block font-heading text-[19px] font-bold leading-[1.45] text-lqc-accent lg:text-[13px] xl:text-[17px]">
+                    de Querétaro
+                  </span>
+                </span>
               </p>
             </div>
 
