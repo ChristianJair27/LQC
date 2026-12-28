@@ -1,11 +1,13 @@
-import { Calendar, CalendarOff } from 'lucide-react'
+import { Calendar, CalendarOff, Clock } from 'lucide-react'
 import { useHoraLocal } from '../../hooks/useHoraLocal'
 import {
   HORARIO_TRANSMISIONES,
   NOMBRE_DIA,
+  SPLIT_TERMINADO,
   proximaTransmision,
   textoDuracion,
-  textoFalta
+  textoFalta,
+  textoHora12
 } from '../../lib/horarioTransmisiones'
 
 /* Tira de la semana en el orden de México (lunes primero). `dia` es el de `Date.getDay()`. */
@@ -19,6 +21,90 @@ const SEMANA = [
   { dia: 0, letra: 'D' }
 ]
 
+/* LA SEMANA: los días con transmisión encendidos en cian. Con un split en juego, hoy lleva un
+   anillo y la micro-etiqueta «HOY» debajo (reserva su alto en todos los días, para que la tira no
+   cambie de alto según el día). Con el split terminado se omite `hoy`: ni anillo, ni etiqueta, ni
+   el alto que reserva. */
+function Semana({ encendidos, hoy }: { encendidos: Set<number>; hoy?: number | null }) {
+  return (
+    <ol className="grid grid-cols-7 gap-1.5" aria-hidden="true">
+      {SEMANA.map(({ dia, letra }) => {
+        const esHoy = dia === hoy
+        return (
+          <li key={dia} className="flex flex-col items-center gap-1">
+            <span
+              className={`flex h-8 w-full max-w-9 items-center justify-center rounded-lg font-heading text-xs font-bold ${
+                encendidos.has(dia)
+                  ? 'border border-lqc-accent/50 bg-lqc-accent/15 text-lqc-accent'
+                  : 'border border-lqc-500/20 bg-white/[0.02] text-lqc-300/80'
+              } ${esHoy ? 'ring-2 ring-white/70 ring-offset-2 ring-offset-black' : ''}`}
+            >
+              {letra}
+            </span>
+            {hoy !== undefined && (
+              <span
+                className={`h-3 font-mono text-[9px] leading-3 tracking-[0.15em] ${
+                  esHoy ? 'text-white' : 'invisible'
+                }`}
+              >
+                HOY
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/* CON EL SPLIT TERMINADO (2026-12-27): los días quedan como referencia de cuándo transmite la
+   liga, no como agenda. Por eso no hay «HOY», rango, duración ni cuenta regresiva: solo «desde» y
+   el aviso de que la hora varía.
+   Desde `xl` las filas crecen (`grow`) para llenar la barra estirada; en el resto, alto natural.
+   El horario completo va en el `sr-only`; el chip y el aviso son texto expuesto. */
+function SplitTerminado({ nombre, encendidos }: { nombre: string; encendidos: Set<number> }) {
+  return (
+    <div className="relative flex grow flex-col gap-2.5">
+      <p className="hud-chaflan hud-chaflan-chico relative flex min-h-[28px] w-fit max-w-full items-center gap-2 px-[10px] py-1 font-mono text-[12px] uppercase leading-[16px] tracking-[0.03em] text-lqc-50 min-[360px]:tracking-[0.12em]">
+        <span aria-hidden="true" className="hud-chaflan-borde bg-lqc-accent/50" />
+        <span aria-hidden="true" className="hud-chaflan-relleno bg-lqc-accent/10" />
+        <span aria-hidden="true" className="relative size-[6px] shrink-0 rotate-45 bg-lqc-accent" />
+        <span className="relative">{nombre} terminado</span>
+      </p>
+      <p className="sr-only">
+        Días de transmisión:{' '}
+        {HORARIO_TRANSMISIONES.map((t) => `${NOMBRE_DIA[t.dia]} desde las ${textoHora12(t.inicio)}`).join('; ')}{' '}
+        Hora de Querétaro.
+      </p>
+      <Semana encendidos={encendidos} />
+      <ul className="flex grow flex-col gap-2.5" aria-hidden="true">
+        {HORARIO_TRANSMISIONES.map((t) => (
+          <li
+            key={`${t.dia}-${t.inicio}`}
+            className="flex grow items-center justify-between gap-3 rounded-xl border border-lqc-accent/15 bg-black/40 px-3.5 py-3"
+          >
+            <span className="flex items-center gap-3 font-heading text-sm font-bold uppercase tracking-[0.12em] text-white">
+              <span className="h-2 w-2 shrink-0 rotate-45 bg-lqc-accent" />
+              {NOMBRE_DIA[t.dia]}
+            </span>
+            <span className="flex shrink-0 items-baseline gap-2.5">
+              <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-lqc-accent">Desde</span>
+              <span className="text-base font-semibold tabular-nums text-white">{textoHora12(t.inicio)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center gap-3 border-l-[3px] border-lqc-accent bg-gradient-to-r from-lqc-accent/15 to-transparent px-3.5 py-2">
+        <Clock className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
+        <p className="text-sm leading-snug text-white">
+          <span className="block font-mono text-[12px] uppercase tracking-[0.2em] text-lqc-accent">Hora variable</span>{' '}
+          Según equipos y casters
+        </p>
+      </div>
+    </div>
+  )
+}
+
 /* PANEL DE HORARIO de «Transmisión en Vivo» (desde el 2026-12-15; antes eran dos filas de texto
    suelto en Home.tsx). Todo sale de HORARIO_TRANSMISIONES y de la hora de Querétaro que da
    `useHoraLocal` —Intl con America/Mexico_City, una vez por minuto y quieto con la pestaña
@@ -29,7 +115,9 @@ const SEMANA = [
    un contenedor que no es interactivo—, y todo lo visual —la tira de la semana, las filas con sus cajitas— va `aria-hidden`: leído elemento por
    elemento sería «L, M, M, HOY…». Lo único que queda expuesto aparte es la línea de la próxima
    transmisión, que es información que cambia.
-   Con el arreglo vacío no hay tira ni filas ni «próxima»: un estado neutro, sin promesas.
+   Con el arreglo vacío no hay tira ni filas ni «próxima»: un estado neutro, sin promesas. Con
+   `SPLIT_TERMINADO`, el panel es <SplitTerminado> (arriba) y nada depende del reloj, salvo el
+   offset del encabezado.
 
    ALTO (2026-12-18): desde `xl` Home lo pone en una barra lateral estirada al alto del visor.
    La raíz y el panel llevan `grow` —solo `flex-grow`, con la base en `auto`; no `flex-1`, que
@@ -58,7 +146,7 @@ export default function HorarioTransmisiones() {
           <h3 className="text-xl font-medium">Horario de Transmisiones</h3>
           {/* El offset sale de Intl (`leerHoraQro`), no está escrito: si México vuelve a cambiar
               de horario, este texto cambia solo. Si el runtime no lo da, se omite. */}
-          <p className="mt-1 font-mono text-xs uppercase tracking-[0.2em] text-gray-400">
+          <p className="mt-1 font-mono text-xs uppercase tracking-[0.2em] text-lqc-accent">
             Hora de Querétaro{ahora?.offset ? ` (${ahora.offset})` : ''}
           </p>
         </div>
@@ -81,38 +169,12 @@ export default function HorarioTransmisiones() {
             <CalendarOff className="h-6 w-6 text-lqc-accent/60" aria-hidden="true" />
             <p className="text-sm text-gray-300">Sin transmisiones programadas por ahora.</p>
           </div>
+        ) : SPLIT_TERMINADO !== null ? (
+          <SplitTerminado nombre={SPLIT_TERMINADO} encendidos={diasConTransmision} />
         ) : (
           <div className="relative flex grow flex-col">
             <p className="sr-only">Horario de transmisiones: {textoPlano}</p>
-            {/* LA SEMANA: los días con transmisión encendidos en cian; hoy con un anillo y la
-                micro-etiqueta «HOY» debajo (reserva su alto en todos los días, para que la tira
-                no cambie de alto según el día). */}
-            <ol className="grid grid-cols-7 gap-1.5" aria-hidden="true">
-              {SEMANA.map(({ dia, letra }) => {
-                const encendido = diasConTransmision.has(dia)
-                const esHoy = dia === hoy
-                return (
-                  <li key={dia} className="flex flex-col items-center gap-1">
-                    <span
-                      className={`flex h-8 w-full max-w-9 items-center justify-center rounded-lg font-heading text-xs font-bold ${
-                        encendido
-                          ? 'border border-lqc-accent/50 bg-lqc-accent/15 text-lqc-accent'
-                          : 'border border-white/5 bg-white/[0.02] text-gray-500'
-                      } ${esHoy ? 'ring-2 ring-white/70 ring-offset-2 ring-offset-black' : ''}`}
-                    >
-                      {letra}
-                    </span>
-                    <span
-                      className={`h-3 font-mono text-[9px] leading-3 tracking-[0.15em] ${
-                        esHoy ? 'text-white' : 'invisible'
-                      }`}
-                    >
-                      HOY
-                    </span>
-                  </li>
-                )
-              })}
-            </ol>
+            <Semana encendidos={diasConTransmision} hoy={hoy} />
 
             {/* LAS FILAS: día y tipo a la izquierda; rango y duración a la derecha. La de hoy,
                 resaltada y con un puntito que late (`animate-pulse-slow`: solo opacidad). */}

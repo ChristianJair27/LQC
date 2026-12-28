@@ -1,9 +1,13 @@
 /* HORARIO DE TRANSMISIONES de la portada (desde el 2026-12-15).
 
-   ⚠ SI EL HORARIO DEJA DE ESTAR VIGENTE (fin de temporada, pausa, cambio de días), VACIAR EL
-   ARREGLO: `HORARIO_TRANSMISIONES = []`. Con el arreglo vacío el panel de Home muestra un estado
-   neutro y el visor «Fuera de línea» dice solo «Nos vemos en la próxima fecha», sin días:
-   ninguno promete una «próxima transmisión» que no va a ocurrir. Un horario viejo publicado es peor que ninguno.
+   ⚠ SI EL HORARIO DEJA DE ESTAR VIGENTE hay dos salidas, y ninguna promete una «próxima
+   transmisión» que no va a ocurrir:
+   · TERMINÓ EL SPLIT: poner su nombre en `SPLIT_TERMINADO` (abajo) y dejar el arreglo como está.
+     El panel lo dice con un chip y muestra los días como referencia («desde 8:30 p.m.», hora
+     variable), sin «HOY» ni cuenta regresiva; el visor dice «Nos vemos en el próximo split».
+   · PAUSA O DÍAS SIN DEFINIR: vaciar el arreglo, `HORARIO_TRANSMISIONES = []`. El panel queda en
+     un estado neutro y el visor dice solo «Nos vemos en la próxima fecha».
+   AL ARRANCAR UN SPLIT: `SPLIT_TERMINADO = null` y revisar días y horas del arreglo.
 
    Datos y cálculo, sin React (por eso vive en `src/lib/`). La hora de Querétaro la da
    `leerHoraQro` (src/lib/horaQro.ts), con `Intl` y la zona America/Mexico_City: acá no hay
@@ -23,12 +27,16 @@ export type Transmision = {
   tipo: string
 }
 
+/* El split que ya terminó, como se lee en el chip («{nombre} terminado»), o `null` con uno en
+   juego. Manda sobre el reloj: con un nombre acá, `proximaTransmision` no devuelve nada. */
+export const SPLIT_TERMINADO: string | null = 'Split Otoño 2026'
+
 /* ⚠ HASTA DOS FILAS. Con una tercera, desde 1280 px el botón de Twitch de la portada deja de
    quedar en línea con el visor (baja ~60 px; no se rompe nada): ver «EL MARGEN» en el
    comentario de la grilla de «Transmisión en Vivo», en src/pages/Home.tsx. */
 export const HORARIO_TRANSMISIONES: readonly Transmision[] = [
   { dia: 2, inicio: '20:30', fin: '22:00', tipo: 'Grupos' },
-  { dia: 4, inicio: '21:00', fin: '22:00', tipo: 'Grupos' },
+  { dia: 4, inicio: '20:30', fin: '22:00', tipo: 'Grupos' },
 ]
 
 /* Nombres en minúscula: van dentro de frases («Próxima transmisión: martes 20:30»). Para un
@@ -39,6 +47,12 @@ export const NOMBRE_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves',
 export function aMinutos(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number)
   return h * 60 + m
+}
+
+/* '20:30' → «8:30 p.m.», con espacio duro para que la hora no se parta en dos renglones. */
+export function textoHora12(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number)
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')}\u00a0${h % 24 < 12 ? 'a.m.' : 'p.m.'}`
 }
 
 /* «1 h 30 min», «1 h», «45 min». */
@@ -74,7 +88,7 @@ export type Proxima = {
 }
 
 /* La transmisión que toca: la que está en curso según el horario o, si no, la que empieza
-   antes. `null` con el arreglo vacío o si el reloj no se pudo leer.
+   antes. `null` con el split terminado, con el arreglo vacío o si el reloj no se pudo leer.
 
    La cuenta va en minutos de RELOJ DE PARED de Querétaro (día de la semana + minuto del día),
    no en instantes. Es exacta porque México no tiene horario de verano desde 2022: la diferencia
@@ -85,7 +99,7 @@ export function proximaTransmision(
   ahora: { dia: number | null; hora: string } | null,
   horario: readonly Transmision[] = HORARIO_TRANSMISIONES
 ): Proxima | null {
-  if (ahora === null || ahora.dia === null || horario.length === 0) return null
+  if (SPLIT_TERMINADO !== null || ahora === null || ahora.dia === null || horario.length === 0) return null
   const minutoActual = aMinutos(ahora.hora)
 
   let mejor: Proxima | null = null

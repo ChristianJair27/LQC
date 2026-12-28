@@ -1,7 +1,7 @@
 import { BadgeCheck, Languages, Twitch } from 'lucide-react'
 import { useHoraLocal } from '../../hooks/useHoraLocal'
 import { TWITCH_TEXTO } from '../../lib/enlaces'
-import { HORARIO_TRANSMISIONES, NOMBRE_DIA, proximaTransmision } from '../../lib/horarioTransmisiones'
+import { HORARIO_TRANSMISIONES, NOMBRE_DIA, SPLIT_TERMINADO, proximaTransmision } from '../../lib/horarioTransmisiones'
 
 /* El estado que decide Home con su sondeo a `twitch-status`. Este archivo solo lo LEE: la regla
    «ante la duda, offline» y el ciclo cargando → online/offline viven en Home.tsx. */
@@ -156,11 +156,16 @@ function BloqueSinTransmision({ canal }: { canal: string }) {
 
         {/* La próxima fecha SALE DEL ARREGLO (src/lib/horarioTransmisiones.ts), en hora de
             Querétaro, y se recalcula cada minuto. Con el horario marcando AHORA y el canal sin
-            señal no dice «próxima» —sería falso—, dice que está programada. Sin próxima hay
-            dos casos: arreglo vacío (horario no vigente) → solo «Nos vemos en la próxima
+            señal no dice «próxima» —sería falso—, dice que está programada. Con el split
+            terminado (SPLIT_TERMINADO) no hay fecha que dar: «próximo split». Sin próxima hay
+            otros dos casos: arreglo vacío (horario no vigente) → solo «Nos vemos en la próxima
             fecha», sin días; reloj ilegible con horario → los días del arreglo, sin hora. */}
         <p className="max-w-md text-xs text-gray-400 sm:text-sm">
-          {proxima === null ? (
+          {SPLIT_TERMINADO !== null ? (
+            <span className="text-white">
+              Nos vemos en el <span className="font-semibold text-lqc-accent">próximo split</span>
+            </span>
+          ) : proxima === null ? (
             HORARIO_TRANSMISIONES.length === 0 ? (
               'Nos vemos en la próxima fecha.'
             ) : (
