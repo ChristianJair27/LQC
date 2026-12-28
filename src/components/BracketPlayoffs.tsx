@@ -169,8 +169,8 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
             que allá. */}
         <div className="mb-8">
           <h2 className="titulo-seccion">Playoffs</h2>
-          <p className="mt-3 text-sm text-gray-400">
-            Eliminación directa · {columnas.length} rondas
+          <p className="mt-3 text-sm text-lqc-200">
+            <span className="text-lqc-accent">Eliminación directa</span> · {columnas.length} rondas
           </p>
         </div>
 

@@ -179,7 +179,7 @@ export default function Header() {
                   relative px-2.5 xl:px-4 py-2.5 text-sm lg:text-base xl:text-lg font-medium transition-all duration-300 group
                   ${isActive(item.to)
                     ? 'text-white'
-                    : 'text-gray-300 hover:text-white'
+                    : 'text-lqc-100 hover:text-white'
                   }
                 `}
               >
@@ -294,7 +294,7 @@ export default function Header() {
                     flex items-center justify-between px-6 py-4 text-xl font-medium rounded-xl transition-all duration-300 border border-transparent
                     ${isActive(item.to)
                       ? 'bg-blue-950/60 text-white border-blue-700/50 shadow-md shadow-blue-900/40'
-                      : 'text-gray-300 hover:bg-gray-900/70 hover:text-white hover:border-blue-800/40'
+                      : 'text-lqc-100 hover:bg-gray-900/70 hover:text-white hover:border-blue-800/40'
                     }
                   `}
                 >

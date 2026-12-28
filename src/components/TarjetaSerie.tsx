@@ -22,7 +22,7 @@ function IconoAdministrativo() {
       role="img"
       aria-label={TEXTO_ADMINISTRATIVO}
       title={TEXTO_ADMINISTRATIVO}
-      className="inline-flex shrink-0 self-center text-gray-400"
+      className="inline-flex shrink-0 self-center text-lqc-200"
     >
       <Info className="h-3.5 w-3.5" aria-hidden="true" />
     </span>
@@ -33,7 +33,7 @@ function IconoAdministrativo() {
    resultado administrativo: sin ninguno sería una nota sobre algo que no está. */
 export function LeyendaAdministrativo() {
   return (
-    <p className="flex items-center gap-2 text-sm text-gray-400">
+    <p className="flex items-center gap-2 text-sm text-lqc-200">
       <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
       {TEXTO_ADMINISTRATIVO}.
     </p>
@@ -51,7 +51,7 @@ export function LeyendaAdministrativo() {
    depende solo del color, y se lee a 320:
      · ganador: filo de 3 px, fondo encendido, nombre en seminegrita blanca, palomita más gruesa
        y el marcador en una caja LLENA de cian con la cifra en negro (13:1);
-     · perdedor: nombre en `gray-400` (≥ 6:1 sobre la tarjeta), logo al 55 % y el marcador en una
+     · perdedor: nombre en `lqc-200`, logo al 55 % y el marcador en una
        caja VACÍA, solo el contorno. Lleno contra vacío se distingue sin ver el color.
    El filo es una capa (`serie-filo`) y no un `box-shadow`, para poder encenderlo al entrar la
    tarjeta (ver <BracketPlayoffs>); quieto se ve igual que el de antes.
@@ -149,8 +149,8 @@ function FilaEquipo({
             : finalista
               ? 'font-medium text-gray-100'
               : apagado
-                ? 'text-gray-400'
-                : 'text-gray-300'
+                ? 'text-lqc-200'
+                : 'text-lqc-100'
         }`}
       >
         <LogoEquipo nombre={nombre} size={20} className={`-my-0.5 ${apagado ? 'opacity-55' : ''}`} />
@@ -205,8 +205,8 @@ function FilaEquipo({
                 : finalista
                   ? 'bg-slate-300/15 text-slate-100'
                   : apagado
-                    ? 'text-gray-400 ring-1 ring-inset ring-white/15'
-                    : 'bg-white/5 text-gray-400'
+                    ? 'text-lqc-200 ring-1 ring-inset ring-white/15'
+                    : 'bg-white/5 text-lqc-200'
             }`}
           >
             {marcador}
@@ -372,7 +372,7 @@ export default function TarjetaSerie({
             ~150 px. De 320 a ~370 ya iba en dos renglones a 11 px y sigue igual (medido el
             2026-12-20). */}
         <div
-          className={`relative font-mono text-[12px] uppercase text-gray-400 ${enPlayoffs ? 'tracking-[0.15em]' : 'tracking-[0.1em]'}`}
+          className={`relative font-mono text-[12px] uppercase text-lqc-200 ${enPlayoffs ? 'tracking-[0.15em]' : 'tracking-[0.1em]'}`}
         >
           {enPlayoffs ? 'Pasa directo' : 'Sin rival · cuenta como victoria'}
         </div>
@@ -382,9 +382,8 @@ export default function TarjetaSerie({
         {fila(partida.team1, partida.score1)}
         {fila(partida.team2, partida.score2)}
         {estado === 'por-jugar' && (
-          /* gray-400 y no gray-500: sobre el azul del sitio gray-500 da 3,8:1, debajo de AA
-             para texto chico (ver los contrastes del lienzo en AGENTS.md). */
-          <div className="px-3.5 py-2 font-mono text-[12px] uppercase tracking-[0.15em] text-gray-400">
+          /* `lqc-200`: el azul de marca del texto secundario; nada de grises (AGENTS.md). */
+          <div className="px-3.5 py-2 font-mono text-[12px] uppercase tracking-[0.15em] text-lqc-200">
             Por jugar
           </div>
         )}

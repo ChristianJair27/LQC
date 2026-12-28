@@ -82,7 +82,7 @@ const CLASE_CELDA_PATROCINADOR_BASE =
    foco va explícito porque index.css se lo da a <button> y no a <a>.
    Hay una tercera, y no está en ninguna de estas dos constantes: la regla `a` también
    trae `color: #66a3ff` y `font-weight: 500`, que se HEREDAN al texto de adentro. Las dos
-   las neutraliza el <span> del nombre, en `contenido`, con `text-gray-400 font-medium`.
+   las neutraliza el <span> del nombre, en `contenido`, con `text-lqc-100 font-medium`.
    Vive ahí y no acá porque tiene que aplicarse igual a las celdas que NO son <a>: es lo
    que las hace indistinguibles en reposo.
    El hover se ilumina en el marco (borde, fondo, esquinas de HUD y una línea abajo), aclara
@@ -477,7 +477,7 @@ export default function Home() {
                     Registrarme
                     <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                   </Link>
-                  <p className="text-sm text-gray-400">Inscripciones abiertas</p>
+                  <p className="text-sm text-lqc-200">Inscripciones abiertas</p>
                 </div>
               )}
             </div>
@@ -513,20 +513,20 @@ export default function Home() {
                 <div className={`px-4 py-1.5 text-sm rounded-full flex items-center gap-2 backdrop-blur-sm max-[358px]:min-h-[calc(2rem+2px)] ${
                   streamStatus === 'online' 
                     ? 'bg-green-950/50 text-green-300 border border-green-800/40' 
-                    : 'bg-gray-900/50 text-gray-400 border border-gray-800/40'
+                    : 'bg-lqc-900/60 text-lqc-200 border border-lqc-500/25'
                 }`}>
                   {/* El fondo del badge no distingue 'cargando' de 'offline' —los dos caen en la
-                      rama gris de arriba— y está bien: lo que cambia entre esos dos estados es el
+                      rama azul de arriba— y está bien: lo que cambia entre esos dos estados es el
                       puntito, que en 'cargando' late, y la etiqueta, que en 'cargando' no está.
                       El latido va con `animate-pulse-slow` (la utilidad del proyecto, 3 s) y no
                       con el `animate-pulse` de Tailwind que usa 'online': el verde tiene que
-                      llamar la atención, este gris solo indica que algo está pasando. */}
+                      llamar la atención, este azul solo indica que algo está pasando. */}
                   <div className={`w-3 h-3 rounded-full ${
                     streamStatus === 'online'
                       ? 'bg-green-400 animate-pulse'
                       : streamStatus === 'cargando'
-                        ? 'bg-gray-500 animate-pulse-slow'
-                        : 'bg-gray-500'
+                        ? 'bg-lqc-300/70 animate-pulse-slow'
+                        : 'bg-lqc-300/70'
                   }`} />
                   {/* 'cargando' va SIN etiqueta, a propósito. Cualquier palabra acá dura los
                       milisegundos del fetch y se lee como un parpadeo, que es justo lo que el
@@ -709,7 +709,7 @@ export default function Home() {
             {/* Tarjeta oscura de CTA, con el gradiente que AGENTS.md marca como canon. */}
             <div className="bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-10 md:p-12 shadow-2xl shadow-black/50">
               <h2 className="titulo-seccion titulo-centrado mb-4">¿Vas a competir?</h2>
-              <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-lg text-lqc-100 mb-8 max-w-2xl mx-auto leading-relaxed">
                 Cada jugador se registra por su cuenta y elige su equipo de la lista. Un
                 equipo compite con 5 a 7 jugadores.
               </p>
@@ -728,7 +728,7 @@ export default function Home() {
                   El texto va ANTES del QR y no después: es lo que explica para qué sirve el
                   cuadro que viene, y sin él un código pegado bajo un botón no dice nada. */}
               <div className="mt-10 flex flex-col items-center gap-3">
-                <p className="text-sm text-gray-400">o escanea para registrarte</p>
+                <p className="text-sm text-lqc-200">o escanea para registrarte</p>
                 {/* Cuadro blanco. El SVG ya trae su propio `<rect fill="white">` de fondo, así
                     que este `bg-white` no está tapando ninguna transparencia: lo que hace es
                     extender ese blanco por detrás del `p-2` para que el borde redondeado se vea
@@ -901,7 +901,7 @@ export default function Home() {
                               <Icono className="size-4 shrink-0 text-lqc-accent" aria-hidden="true" />
                               {titulo}
                             </p>
-                            <p className="mt-1 text-balance text-[13px] leading-snug text-gray-300">{detalle}</p>
+                            <p className="mt-1 text-balance text-[13px] leading-snug text-lqc-100">{detalle}</p>
                           </div>
                         </li>
                       ))}
@@ -1039,9 +1039,8 @@ export default function Home() {
                           a lado sin que nadie haya interactuado — justo lo que este cambio
                           tiene que evitar. Va en 500 y no en 400 porque es el peso que las
                           celdas ya tenían cuando todas eran enlaces.
-                          `gray-300` y no `gray-400` desde el 2026-12-06: sube de 7:1 a 12:1
-                          sobre el azul del lienzo. */}
-                      <span className="relative mt-4 text-center text-sm font-medium leading-snug text-gray-300 transition-colors duration-300 group-hover:text-white">
+                          `lqc-100` desde el 2026-12-27: ningún texto secundario va en gris. */}
+                      <span className="relative mt-4 text-center text-sm font-medium leading-snug text-lqc-100 transition-colors duration-300 group-hover:text-white">
                         {sponsor.name}
                       </span>
                     </>

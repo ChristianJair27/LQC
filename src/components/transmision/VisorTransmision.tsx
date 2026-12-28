@@ -95,18 +95,18 @@ function BloqueSinTransmision({ canal }: { canal: string }) {
           184 px de alto y chocaban con el ícono y el texto. */}
       <div className={CLASE_ESCANEO} aria-hidden="true" />
       <div
-        className="absolute left-4 top-4 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400 sm:flex"
+        className="absolute left-4 top-4 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-lqc-200 sm:flex"
         aria-hidden="true"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
+        <span className="h-1.5 w-1.5 rounded-full bg-lqc-300/70" />
         Sin señal
       </div>
       <div
-        className="absolute bottom-4 left-4 hidden items-center font-mono text-[11px] tracking-[0.18em] text-gray-400 sm:flex"
+        className="absolute bottom-4 left-4 hidden items-center font-mono text-[11px] tracking-[0.18em] text-lqc-200 sm:flex"
         aria-hidden="true"
       >
         CANAL: <span className="ml-[0.6em] text-lqc-accent/80">{canal}</span>
-        <span className="mx-[0.8em] text-gray-600">·</span>
+        <span className="mx-[0.8em] text-lqc-400">·</span>
         SEÑAL: <span className="ml-[0.6em]">—</span>
         <span className="transmision-cursor ml-1.5 inline-block h-3 w-1.5 bg-lqc-accent/70" />
       </div>
@@ -160,7 +160,7 @@ function BloqueSinTransmision({ canal }: { canal: string }) {
             terminado (SPLIT_TERMINADO) no hay fecha que dar: «próximo split». Sin próxima hay
             otros dos casos: arreglo vacío (horario no vigente) → solo «Nos vemos en la próxima
             fecha», sin días; reloj ilegible con horario → los días del arreglo, sin hora. */}
-        <p className="max-w-md text-xs text-gray-400 sm:text-sm">
+        <p className="max-w-md text-xs text-lqc-200 sm:text-sm">
           {SPLIT_TERMINADO !== null ? (
             <span className="text-white">
               Nos vemos en el <span className="font-semibold text-lqc-accent">próximo split</span>

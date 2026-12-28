@@ -13,7 +13,7 @@ type PropsHeroPagina = {
   /* La frase de abajo. Acepta nodos para poder marcar palabras con <Resalte>. */
   descripcion?: ReactNode
   /* La frase en ficha HUD (chaflán, filetes laterales, Inter semibold blanca) y no en el
-     párrafo gris de siempre. Opcional: ver «FICHA DE LA DESCRIPCIÓN» más abajo. */
+     párrafo simple de siempre. Opcional: ver «FICHA DE LA DESCRIPCIÓN» más abajo. */
   descripcionFicha?: boolean
   /* Logo + copa con el glow de <LogoBrillo>, el mismo par que la portada. Decorativos (`alt=""`):
      la marca ya la dice el kicker. */
@@ -160,7 +160,7 @@ export default function HeroPagina({
                 </p>
               </div>
             ) : (
-              <p className="max-w-2xl text-base leading-relaxed text-gray-300 md:text-lg">{descripcion}</p>
+              <p className="max-w-2xl text-base leading-relaxed text-lqc-100 md:text-lg">{descripcion}</p>
             ))}
 
           {children}

@@ -149,7 +149,7 @@ function AccionesReglamento({ clase = '' }: { clase?: string }) {
         <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
         {/* El peso es texto visible, no solo del aria-label: la decisión de gastar datos
             móviles la toma quien ve la pantalla. */}
-        Descargar PDF <span className="text-gray-400">({PESO_REGLAMENTO})</span>
+        Descargar PDF <span className="text-lqc-200">({PESO_REGLAMENTO})</span>
       </a>
     </div>
   )
@@ -186,7 +186,7 @@ function SinVisor({ variante }: { variante: 'reserva' | 'fallback' }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <FileText className="w-8 h-8 text-lqc-accent" aria-hidden="true" />
-        <p className="text-gray-300 leading-relaxed max-w-md">
+        <p className="text-lqc-50 leading-relaxed max-w-md">
           Tu navegador no pudo mostrar el PDF dentro de la página. Ábrelo en una pestaña
           nueva o descárgalo con las acciones del inicio de la página.
         </p>
@@ -207,7 +207,7 @@ function SinVisor({ variante }: { variante: 'reserva' | 'fallback' }) {
           navegador está configurado para descargar los PDF en vez de abrirlos, y en una
           ventana de escritorio angosta. Hablarle de "tu pantalla táctil" a quien está en
           una laptop corporativa es decirle algo que no es cierto. */}
-      <p className="text-gray-300 leading-relaxed max-w-xl mx-auto">
+      <p className="text-lqc-50 leading-relaxed max-w-xl mx-auto">
         En este dispositivo el visor incrustado no se comporta bien: en pantallas táctiles
         queda sin controles de zoom ni desplazamiento, y hay navegadores configurados para
         descargar los PDF en vez de mostrarlos. El reglamento completo se lee igual, en su
@@ -258,7 +258,7 @@ export default function Reglamento() {
                   <p className="text-lg md:text-xl font-medium text-white mb-1.5">
                     Reglamento LQC 2026
                   </p>
-                  <p className="text-sm text-gray-400">Documento completo, en PDF.</p>
+                  <p className="text-sm text-lqc-100">Documento completo, en PDF.</p>
                 </div>
               </div>
 
@@ -280,7 +280,7 @@ export default function Reglamento() {
                 Torneos. Conserva el `id`: lo usa el `aria-labelledby` de la sección. */}
             <h2 id="titulo-secciones" className="titulo-seccion mb-6">Qué cubre</h2>
 
-            <p className="text-gray-400 leading-relaxed mb-8 max-w-3xl">
+            <p className="text-lqc-50 leading-relaxed mb-8 max-w-3xl">
               Las secciones del documento, en el orden en que aparecen. Lo que dice cada una
               está en el PDF: es la versión que rige.
             </p>
@@ -312,7 +312,7 @@ export default function Reglamento() {
               ))}
             </ol>
 
-            <p className="mt-8 flex items-start gap-2 text-sm text-gray-400">
+            <p className="mt-8 flex items-start gap-2 text-sm text-lqc-50">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Esta lista es solo el índice de títulos, no el reglamento. El PDF es la

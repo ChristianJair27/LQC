@@ -268,7 +268,7 @@ export default function TiraHud() {
             </span>
             <span className="hidden items-center gap-1.5 lg:inline-flex">
               <span className="size-[4px] shrink-0 rotate-45 bg-lqc-accent/60" />
-              <span className="text-gray-400">{COORDENADAS}</span>
+              <span className="text-lqc-200">{COORDENADAS}</span>
             </span>
           </Caja>
 

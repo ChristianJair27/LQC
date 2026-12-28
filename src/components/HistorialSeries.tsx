@@ -38,7 +38,7 @@ export default function HistorialSeries({ partidas }: { partidas: PartidaBracket
       <div className="container mx-auto px-6 max-w-4xl">
         <div className="mb-8">
           <h2 className="titulo-seccion">Resultados por serie</h2>
-          <p className="mt-3 text-sm text-gray-400">
+          <p className="mt-3 text-sm text-lqc-200">
             {playoffs.size > 0
               ? 'Fase suiza, ronda por ronda. Los playoffs están en el cuadro de arriba.'
               : 'Rondas ya jugadas, la más reciente primero. La actual está arriba.'}
@@ -90,12 +90,12 @@ export default function HistorialSeries({ partidas }: { partidas: PartidaBracket
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-3">
-                    <span className="rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300">
+                    <span className="rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-lqc-100">
                       {series} {series === 1 ? 'serie' : 'series'}
                     </span>
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-gray-300 transition-colors duration-200 group-hover:border-lqc-accent/40 group-hover:text-white group-open:border-lqc-accent/60 group-open:text-lqc-accent"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-lqc-100 transition-colors duration-200 group-hover:border-lqc-accent/40 group-hover:text-white group-open:border-lqc-accent/60 group-open:text-lqc-accent"
                     >
                       <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
                     </span>

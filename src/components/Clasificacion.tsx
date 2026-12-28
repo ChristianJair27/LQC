@@ -546,7 +546,7 @@ function Columna({ corto, largo, clase = '' }: { corto: string; largo?: string; 
   return (
     <th
       scope="col"
-      className={`${CELDA} ${clase} font-mono text-[12px] font-medium uppercase tracking-[0.15em] text-gray-300`}
+      className={`${CELDA} ${clase} font-mono text-[12px] font-medium uppercase tracking-[0.15em] text-lqc-100`}
     >
       {largo === undefined ? (
         corto
@@ -622,14 +622,14 @@ function Leyenda({
 }
 
 function ChipsLeyenda({ zonas, campeon, capa }: { zonas: Zonas; campeon: string | null; capa: Capa }) {
-  const chip = 'inline-flex items-center gap-2 text-[12px] text-gray-300'
+  const chip = 'inline-flex items-center gap-2 text-[12px] text-lqc-100'
   const simbolo =
     'inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1 font-mono text-[12px]'
   const presentes = ORDEN_ZONAS.filter((z) => zonas.porFila.includes(z))
   return (
     <div className={`${CELDA_CAPA} flex flex-wrap items-center gap-x-5 gap-y-2 ${CAPA[capa]}`}>
       {zonas.fuente === 'posicion' && (
-        <span className="font-mono text-[12px] uppercase tracking-[0.15em] text-gray-300">Por posición</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.15em] text-lqc-100">Por posición</span>
       )}
       {zonas.fuente !== null &&
         presentes.map((z) => (
@@ -656,7 +656,7 @@ function ChipsLeyenda({ zonas, campeon, capa }: { zonas: Zonas; campeon: string 
         Puesto
       </span>
       <span className={chip}>
-        <span className={`${simbolo} border-dashed border-white/25 text-gray-300`}>=</span>
+        <span className={`${simbolo} border-dashed border-white/25 text-lqc-100`}>=</span>
         Mismo récord: comparten puesto
       </span>
       <span className={`${chip} max-md:hidden`}>
@@ -775,7 +775,7 @@ function TablaCompleta({
                           <span
                             aria-hidden="true"
                             className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-dashed font-mono text-sm md:h-8 md:w-8 ${FUNDIDO_COLOR} ${
-                              z !== null ? z.igual : 'border-white/25 text-gray-300'
+                              z !== null ? z.igual : 'border-white/25 text-lqc-100'
                             }`}
                           >
                             =
@@ -818,10 +818,10 @@ function TablaCompleta({
                       </div>
                     </div>
                   </th>
-                  <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
+                  <td className={`${CELDA} text-center text-sm tabular-nums text-lqc-100`}>
                     {fila.wins}
                   </td>
-                  <td className={`${CELDA} text-center text-sm tabular-nums text-gray-300`}>
+                  <td className={`${CELDA} text-center text-sm tabular-nums text-lqc-100`}>
                     {fila.losses}
                   </td>
                   <td className={`${CELDA} text-center font-heading text-sm font-bold tabular-nums text-white md:text-base`}>
@@ -1026,16 +1026,16 @@ function LeyendaZonas({ zonas, presentes, campeon, capa }: LeyendaDeZonas & { ca
   return (
     <p className={`${CELDA_CAPA} flex flex-wrap items-center gap-x-4 gap-y-1.5 ${CAPA[capa]}`}>
       {zonas.fuente === 'posicion' && (
-        <span className="font-mono text-[12px]/[16px] uppercase tracking-[0.15em] text-gray-300">Por posición</span>
+        <span className="font-mono text-[12px]/[16px] uppercase tracking-[0.15em] text-lqc-100">Por posición</span>
       )}
       {presentes.map((z) => (
-        <span key={z} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-gray-300">
+        <span key={z} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-lqc-100">
           <BarraZona zona={z} className="w-[24px] shrink-0" />
           {zonas.etiquetas[z]}
         </span>
       ))}
       {campeon !== null && acentoCampeon !== null && (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-gray-300">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-lqc-100">
           {/* `-my-px` SOLO en la capa de reserva (tanda N2): la reserva lleva siempre el trofeo, y
               su ficha de 18 px estiraba el renglón a 18 y dejaba la caja 2 px más alta a 320–375
               cuando la leyenda real no lo trae. Las capas reales quedan como en N1. */}
@@ -1282,7 +1282,7 @@ function LeSiguen({
                   <span className="text-[16px]/[16px] font-bold tabular-nums text-white md:text-[18px]/[18px] lg:text-[20px]/[20px]">
                     {e.puntos}
                   </span>
-                  <span className="text-[12px]/[13px] text-gray-300">pts</span>
+                  <span className="text-[12px]/[13px] text-lqc-100">pts</span>
                 </span>
               </CajaChaflan>
               <span
@@ -1405,7 +1405,7 @@ function BloqueCompacto({
               }`}
             >
               <span className="text-6xl tabular-nums md:text-7xl">{puntos}</span>
-              <span className="ml-2 text-xl text-gray-300">pts</span>
+              <span className="ml-2 text-xl text-lqc-100">pts</span>
             </p>
             <CajaPunta cantidad={punteros.length} resumir={resumir} zona={zonaPunta} />
           </div>

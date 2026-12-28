@@ -753,17 +753,17 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                     </span>
                     <span className="flex items-center gap-2 px-4 py-2 font-heading text-2xl font-black tabular-nums text-white">
                       {puntosCampeon}
-                      <span className="text-base text-gray-400">–</span>
-                      <span className="text-gray-300">{puntosRival}</span>
+                      <span className="text-base text-lqc-200">–</span>
+                      <span className="text-lqc-100">{puntosRival}</span>
                     </span>
-                    <span className="flex min-w-0 items-center border-l border-white/10 px-4 text-left text-sm text-gray-300">
+                    <span className="flex min-w-0 items-center border-l border-white/10 px-4 text-left text-sm text-lqc-100">
                       <span className="min-w-0 break-words">
                         vs <span className="font-medium text-white">{campeonato.subcampeon}</span>
                       </span>
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-4 text-gray-300" aria-hidden="true">
+                  <p className="mt-4 text-lqc-100" aria-hidden="true">
                     {fraseFinal(campeonato)}
                   </p>
                 )}

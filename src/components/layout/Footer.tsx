@@ -6,16 +6,15 @@ import IconoDiscord from '../IconoDiscord'
 
 /* Enlaces de las listas de Navegación y Recursos. Quedan en constantes para que las dos
    listas compartan el aspecto sin copiar la cadena.
-   Desde el 2026-12-06 en `gray-400` y no `gray-500`: a `text-sm` sobre negro el 500 da
-   ~4.3:1, bajo el 4.5:1 de AA; el 400 da ~7.6:1. En hover el enlace se corre 4 px y se
-   enciende un rombo cian a su izquierda.
+   En `lqc-200`, azul de marca (desde el 2026-12-27 ningún texto secundario va en
+   gris). En hover el enlace se corre 4 px y se enciende un rombo cian a su izquierda.
    Hover SOLO con mouse (`pointer-fine:`, igual que el rombo): con el `hover:` a secas, un
    táctil que declara `hover: hover` dejaba el texto blanco y corrido tras el toque, y el pie
    no se desmonta al navegar. Transición solo del desplazamiento; el blanco entra sin
    fundido. `relative` explícito porque el rombo `absolute` se ubica contra el enlace. El
    anillo de foco es el del resto del sitio. */
 const CLASE_ENLACE =
-  'relative text-sm text-gray-400 pointer-fine:hover:text-white pointer-fine:hover:translate-x-1 transition-transform duration-300 flex items-center gap-2.5 group rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+  'relative text-sm text-lqc-200 pointer-fine:hover:text-white pointer-fine:hover:translate-x-1 transition-transform duration-300 flex items-center gap-2.5 group rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
 /* EL ROMBO, DESDE QUE ESTÁN LOS EMOJIS (2026-12-16). Antes era un rombo gris fijo delante de
    cada enlace que se volvía cian en hover. Con el emoji delante, rombo + emoji eran dos
@@ -70,12 +69,12 @@ const CLASE_ENCABEZADO =
    dibuja al 100% del ancho en hover: pensada para enlaces de texto, en estos botones
    cuadrados con borde quedaba colgando 2px por debajo de la caja. Mismo parche —y misma
    razón— que `CLASE_ENLACE_COMUNIDAD` en Registro.tsx. */
-/* Reskin del 2026-12-06: borde azul, ícono en gray-400 (el 500 no llegaba a 4.5:1) y en
+/* Reskin del 2026-12-06: borde azul, ícono en `lqc-200` y en
    hover se enciende en cian con la sombra de marca y sube 2 px. ⚠ La CAJA no cambia: `p-2`,
    borde de 1 px e ícono `w-5` siguen dando los 38 px por botón de los que sale la cuenta de
    188 px de la grilla de abajo. Si tocás padding, borde o tamaño de ícono, rehacé esa cuenta. */
 const CLASE_ICONO =
-  'after:hidden p-2 border border-blue-900/60 bg-white/[0.02] text-gray-400 hover:text-lqc-accent hover:border-lqc-accent/60 hover:shadow-lqc hover:-translate-y-0.5 transition-all duration-300 rounded-lg'
+  'after:hidden p-2 border border-blue-900/60 bg-white/[0.02] text-lqc-200 hover:text-lqc-accent hover:border-lqc-accent/60 hover:shadow-lqc hover:-translate-y-0.5 transition-all duration-300 rounded-lg'
 
 /* El <ScrollToTop> global (components/ScrollToTop.tsx) ya sube al tope en cada cambio de ruta,
    Header incluido. Estos onClick cubren lo único que ese efecto no ve: el pie se renderiza en
@@ -174,7 +173,7 @@ export default function Footer() {
           {/* Logo y descripción */}
           <div className="space-y-4">
             {/* La copa real de la liga en lugar del trofeo genérico de lucide. «QUERÉTARO»
-                sube de gray-500 a gray-400: a text-xs el 500 no llega a AA. */}
+                va en `lqc-200`, azul de marca. */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-lqc-700/50 to-lqc-900/60 border border-lqc-accent/30 shadow-lqc flex items-center justify-center">
                 <img
@@ -188,7 +187,7 @@ export default function Footer() {
               </div>
               <div>
                 <div className="font-heading text-lg font-black tracking-[0.08em] text-white">LQC</div>
-                <div className="font-mono text-[11px] text-gray-400 tracking-[0.25em]">QUERÉTARO</div>
+                <div className="font-mono text-[11px] text-lqc-200 tracking-[0.25em]">QUERÉTARO</div>
               </div>
             </div>
             
@@ -432,10 +431,8 @@ export default function Footer() {
               {/* Sin `<br />`: el texto tiene que poder acomodarse solo, porque cambia de forma
                   según el tamaño —una línea al lado del cuadro en móvil y `md`, dos o tres
                   debajo en `lg`— y un salto fijo lo rompería en alguno de los dos.
-                  `text-gray-400` y no `gray-500`: a `text-xs` sobre negro, gray-500 da ~4.3:1 y
-                  queda por debajo del 4.5:1 que pide AA para texto normal. Es el mismo ajuste
-                  —y la misma razón— que el enlace de «Acceso administradores» de más abajo. */}
-              <span className="text-xs text-gray-400 leading-snug">
+                  `text-lqc-200`, el azul de marca del texto secundario del pie. */}
+              <span className="text-xs text-lqc-200 leading-snug">
                 Escanéame para registrarte
               </span>
             </div>
@@ -496,8 +493,8 @@ export default function Footer() {
             desincronizar. El logo sigue con alt vacío.
             Lo que NO cambió y no hay que perder: el enlace es el bloque entero, `after:hidden` y
             anillo de foco explícito.
-            Contraste: «Diseñado y desarrollado por» y el dominio en gray-400 (~7.6:1 sobre
-            negro); la pastilla en cian (~11:1); el nombre, blanco y cian claro. Nada en gray-500.
+            Contraste: «Diseñado y desarrollado por» y el dominio en `lqc-200` (sobre
+            negro); la pastilla en cian (~11:1); el nombre, blanco y cian claro. Nada en gris.
             En teléfono: placa, nombre y tracking más chicos y sin separador ni pastilla; a
             320 px la caja mide 285 px de los 292 útiles, con el kicker en un renglón. Medido
             en Chrome. */}
@@ -534,13 +531,13 @@ export default function Footer() {
               </span>
               <span className="relative hidden h-12 w-px shrink-0 bg-gradient-to-b from-transparent via-lqc-accent/40 to-transparent sm:block" aria-hidden="true" />
               <span className="relative min-w-0 text-left">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-gray-400 sm:tracking-[0.18em] transition-colors duration-300 group-hover:text-gray-300">
+                <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-lqc-200 sm:tracking-[0.18em] transition-colors duration-300 group-hover:text-lqc-100">
                   Diseñado y desarrollado por
                 </span>{' '}
                 <span className="texto-barrido mt-1 block font-heading text-lg font-black uppercase leading-tight tracking-[0.04em] sm:text-2xl sm:tracking-[0.08em]">
                   Revolution505
                 </span>{' '}
-                <span className="mt-1 block font-mono text-xs tracking-[0.12em] text-gray-400">
+                <span className="mt-1 block font-mono text-xs tracking-[0.12em] text-lqc-200">
                   revolution505.com
                 </span>
               </span>
@@ -572,15 +569,15 @@ export default function Footer() {
             eje) y en `md` izquierda / centro / derecha como antes. Adentro de cada caja el texto
             va a la izquierda: centrado, un renglón partido quedaba en escalera junto al ícono.
             Texto en 12 px ABSOLUTOS: el `text-xs` de antes medía 10,5 px con la raíz de 14 px
-            de abajo de `lg`. Jerarquía de color: copyright y aviso en gray-300 (texto legal,
-            para leer), el acceso al panel en gray-400 (ver ACCESO AL PANEL). */}
+            de abajo de `lg`. Jerarquía de color: copyright y aviso en `lqc-50`, casi blanco (texto
+            legal, para leer), el acceso al panel en `lqc-300` (ver ACCESO AL PANEL). */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6 md:items-center">
           {/* COPYRIGHT: placa con el año en mono cian y un filete vertical de acento que lo
               separa del nombre, como etiqueta y dato de la tira. Cada pieza es un ítem del flex,
               así que si el nombre no entra (a 768 la celda mide ~200 px) envuelve en su propia
               columna y no debajo del año. Altura mínima, nunca fija: crece si envuelve. */}
           <div className="flex justify-center md:justify-start">
-            <div className="hud-chaflan hud-chaflan-chico relative flex min-h-[30px] w-fit max-w-full items-center gap-2.5 px-[10px] py-[6px] text-left text-[12px] leading-[18px] text-gray-300">
+            <div className="hud-chaflan hud-chaflan-chico relative flex min-h-[30px] w-fit max-w-full items-center gap-2.5 px-[10px] py-[6px] text-left text-[12px] leading-[18px] text-lqc-50">
               <span aria-hidden="true" className="hud-chaflan-borde bg-lqc-accent/30" />
               <span aria-hidden="true" className="hud-chaflan-relleno bg-gradient-to-b from-lqc-500/[0.16] to-lqc-500/[0.06]" />
               <span className="relative shrink-0 font-mono tracking-[0.08em] text-lqc-accent">
@@ -599,12 +596,9 @@ export default function Footer() {
               visible para quien lo busca sin llamar la atención de quien no. En «Recursos»
               habría heredado el text-sm de CLASE_ENLACE y pesado igual que ellos, que es justo
               lo contrario de lo que se pide.
-              Sobre el color: este enlace ya estaba en gray-400 cuando el resto de la franja iba
-              en gray-600, porque ahí daba ~2.8:1 y no llegaba al mínimo AA. Ahora los otros dos
-              subieron al mismo gray-400 por esa misma razón, así que el enlace dejó de
-              distinguirse por color y se distingue por ser enlace (ver PASTILLA DISCRETA abajo).
-              Desde el 2026-12-16 los otros dos van en gray-300 y este sigue en gray-400: es lo
-              más tenue de la franja. No bajarlo de ahí: a 12 px el gray-500 no llega a AA.
+              Sobre el color: es lo más tenue de la franja, en `lqc-300` contra el `lqc-50` de los
+              otros dos (desde el 2026-12-27; antes, gray-400 contra gray-300). No bajarlo a
+              `lqc-400`: a 12 px sobre negro no le sobra contraste.
               Apunta a /admin y NO a /admin/login: RutaProtegida ya decide —panel si hay sesión,
               login si no (ver App.tsx)—, y saltar directo al login mandaría a rehacer el
               trámite a quien ya está dentro.
@@ -618,8 +612,8 @@ export default function Footer() {
               CLASE_ICONO. Lo que dice «pulsable» ahora es la propia forma de botón, el cursor y,
               con mouse, el texto a blanco y el borde que se enciende en cian (`.boton-hud`,
               index.css, que también lo enciende con el foco de teclado y le da el `:active`).
-              Discreta a propósito, para no competirle a los enlaces públicos: TODO gris en
-              reposo —borde blanco al 15 %, relleno casi nulo, candado gray-500, texto gray-400
+              Discreta a propósito, para no competirle a los enlaces públicos: sin cian en
+              reposo —borde blanco al 15 %, relleno casi nulo, candado y texto en `lqc-300`
               y peso normal (la base `a` pone 500)—, el texto más tenue de la franja y más chico
               que el `text-sm` de las listas. Ningún cian hasta que alguien la busca. 26 px de
               alto: por encima de los 24 del mínimo de WCAG 2.5.8 para tocarla.
@@ -628,13 +622,13 @@ export default function Footer() {
           <div className="flex justify-center">
             <Link
               to="/admin"
-              className="hud-chaflan hud-chaflan-chico boton-hud group relative flex h-[26px] [-webkit-tap-highlight-color:transparent] items-center gap-1.5 px-[9px] text-[12px] font-normal leading-none text-gray-400 after:hidden pointer-fine:hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="hud-chaflan hud-chaflan-chico boton-hud group relative flex h-[26px] [-webkit-tap-highlight-color:transparent] items-center gap-1.5 px-[9px] text-[12px] font-normal leading-none text-lqc-300 after:hidden pointer-fine:hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <span aria-hidden="true" className="hud-chaflan-borde bg-white/15">
                 <span className="hud-chaflan-luz bg-lqc-accent/60" />
               </span>
               <span aria-hidden="true" className="hud-chaflan-relleno bg-white/[0.03]" />
-              <Lock aria-hidden="true" className="relative size-3 shrink-0 text-gray-500 pointer-fine:group-hover:text-gray-300" />
+              <Lock aria-hidden="true" className="relative size-3 shrink-0 text-lqc-300 pointer-fine:group-hover:text-lqc-100" />
               <span className="relative">Acceso administradores</span>
             </Link>
           </div>
@@ -649,7 +643,7 @@ export default function Footer() {
               AVISO DE RIOT (2026-12-16): caja de aviso con el chaflán medio (10 px, la caja es
               más alta que las otras dos), borde cian a media luz y el ícono `Info` —no
               `ShieldAlert`: es una aclaración, no una alerta—. Texto íntegro en un solo nodo,
-              en gray-300.
+              en `lqc-50`.
               Tope de 200 px al texto + `text-balance`, medido: la frase mide 378 px de corrido y
               la caja necesita 46 más, así que en ninguna celda de `md` en adelante (200, 315 y
               400 px) entra en un renglón. Sin tope, al partirse la caja seguía midiendo la celda
@@ -657,7 +651,7 @@ export default function Footer() {
               caja abraza dos renglones parejos (tres a 768, donde la celda es más angosta), y en
               móvil queda centrada, abrazando su texto como las otras dos. */}
           <div className="flex justify-center md:justify-end">
-            <div className="hud-chaflan hud-chaflan-medio relative flex w-fit max-w-full items-start gap-2 px-3 py-2 text-left text-[12px] leading-[18px] text-gray-300">
+            <div className="hud-chaflan hud-chaflan-medio relative flex w-fit max-w-full items-start gap-2 px-3 py-2 text-left text-[12px] leading-[18px] text-lqc-50">
               <span aria-hidden="true" className="hud-chaflan-borde bg-lqc-accent/30" />
               <span aria-hidden="true" className="hud-chaflan-relleno bg-gradient-to-b from-lqc-500/[0.14] to-lqc-500/[0.05]" />
               <Info aria-hidden="true" className="relative mt-[2px] size-[14px] shrink-0 text-lqc-accent" />

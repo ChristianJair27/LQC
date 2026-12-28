@@ -50,8 +50,8 @@ const BTN_TEMPORADA_BASE =
   'transition-colors duration-300 hover:[transform:none] hover:shadow-none'
 
 const BTN_TEMPORADA =
-  `${BTN_TEMPORADA_BASE} bg-black/40 border border-blue-800/40 text-gray-400 ` +
-  'hover:bg-blue-950/30 hover:border-blue-700/60 hover:text-gray-200'
+  `${BTN_TEMPORADA_BASE} bg-black/40 border border-blue-800/40 text-lqc-200 ` +
+  'hover:bg-blue-950/30 hover:border-blue-700/60 hover:text-lqc-50'
 
 /* Desde el 2026-12-07 el activo va en el acento cian (antes azul de marca): sigue arriba del
    hover del inactivo en fondo, borde y texto, y sin glow. */
@@ -61,7 +61,7 @@ const BTN_TEMPORADA_ACTIVA =
 /* Chip de dato (fecha, equipos, premio) del archivo de temporadas. La tarjeta del split ya no lo
    usa: desde el 2026-12-18 lleva <FichaDato>. */
 const CHIP_DATO =
-  'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-gray-300'
+  'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-lqc-100'
 
 /* Tarjeta de cifra del archivo: póster en chico, con el filo cian arriba. */
 const TARJETA_CIFRA =
@@ -626,11 +626,11 @@ export default function Torneos() {
                     {String(c.valor).split(' ')[0]}
                   </div>
                   {String(c.valor).includes(' ') && (
-                    <div className="mt-1 text-sm text-gray-300">
+                    <div className="mt-1 text-sm text-lqc-100">
                       {String(c.valor).split(' ').slice(1).join(' ')}
                     </div>
                   )}
-                  <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+                  <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-200">
                     {c.etiqueta}
                   </div>
                 </div>
@@ -678,14 +678,14 @@ export default function Torneos() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-200">
                         Subcampeón
                       </div>
                       <div className="mt-1 break-words font-heading text-lg font-bold uppercase leading-tight tracking-[0.04em] text-gray-200 md:text-xl">
                         {currentTournament.finalist}
                       </div>
                     </div>
-                    <div className="shrink-0 font-heading text-2xl font-black text-gray-400 md:text-3xl">
+                    <div className="shrink-0 font-heading text-2xl font-black text-lqc-200 md:text-3xl">
                       2.º
                     </div>
                   </div>
@@ -737,7 +737,7 @@ export default function Torneos() {
                         <h3 className="font-heading text-lg font-bold uppercase tracking-[0.06em] md:text-2xl">
                           {t.name}
                         </h3>
-                        <span className="rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] text-gray-300">
+                        <span className="rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] text-lqc-100">
                           {t.status}
                         </span>
                       </div>
@@ -766,10 +766,10 @@ export default function Torneos() {
                         <div className="mt-1 break-words font-heading text-base font-bold uppercase tracking-[0.04em] text-white">
                           {t.champion}
                         </div>
-                        <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">
+                        <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-200">
                           Subcampeón
                         </div>
-                        <div className="mt-1 break-words text-gray-300">{t.finalist}</div>
+                        <div className="mt-1 break-words text-lqc-100">{t.finalist}</div>
                       </div>
                     </div>
                   </div>

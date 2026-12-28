@@ -167,7 +167,7 @@ export default function HorarioTransmisiones() {
         {horario.length === 0 ? (
           <div className="relative flex grow flex-col items-center justify-center gap-3 py-2 text-center">
             <CalendarOff className="h-6 w-6 text-lqc-accent/60" aria-hidden="true" />
-            <p className="text-sm text-gray-300">Sin transmisiones programadas por ahora.</p>
+            <p className="text-sm text-lqc-100">Sin transmisiones programadas por ahora.</p>
           </div>
         ) : SPLIT_TERMINADO !== null ? (
           <SplitTerminado nombre={SPLIT_TERMINADO} encendidos={diasConTransmision} />
@@ -201,14 +201,14 @@ export default function HorarioTransmisiones() {
                           {NOMBRE_DIA[t.dia]}
                           {esHoy && <span className="ml-2 font-mono text-[10px] tracking-[0.2em] text-lqc-accent">HOY</span>}
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">{t.tipo}</div>
+                        <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-200">{t.tipo}</div>
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="text-sm font-medium tabular-nums text-gray-100">
                         {t.inicio} – {t.fin}
                       </div>
-                      <div className="mt-0.5 text-xs tabular-nums text-gray-400">{textoDuracion(t)}</div>
+                      <div className="mt-0.5 text-xs tabular-nums text-lqc-200">{textoDuracion(t)}</div>
                     </div>
                   </li>
                 )
@@ -220,7 +220,7 @@ export default function HorarioTransmisiones() {
                 envoltorio es el mínimo entre las filas y la línea cuando no sobra nada. */}
             {proxima && (
               <div className="mt-auto pt-4">
-                <p className="border-t border-white/10 pt-4 text-sm text-gray-300">
+                <p className="border-t border-white/10 pt-4 text-sm text-lqc-100">
                   {proxima.enCurso ? (
                     <>
                       En horario ahora:{' '}
@@ -234,7 +234,7 @@ export default function HorarioTransmisiones() {
                       <span className="font-medium tabular-nums text-white">
                         {NOMBRE_DIA[proxima.transmision.dia]} {proxima.transmision.inicio}
                       </span>{' '}
-                      <span className="text-gray-500" aria-hidden="true">·</span>{' '}
+                      <span className="text-lqc-300" aria-hidden="true">·</span>{' '}
                       <span className="whitespace-nowrap tabular-nums text-lqc-accent">{textoFalta(proxima.faltan)}</span>
                     </>
                   )}

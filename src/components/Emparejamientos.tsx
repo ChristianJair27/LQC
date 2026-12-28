@@ -68,18 +68,18 @@ function contar(n: number, singular: string, plural: string): string {
    este sitio, el código de «pasando ahora» —el badge EN VIVO de la portada— y ninguna
    de estas partidas está pasando ahora. Una «Por jugar» pintada así diría que hay algo
    que mirar cuando no lo hay.
-   'jugada' es el único con color, y es azul de marca porque es el único que trae
-   información nueva (un marcador). Los otros dos van en el gris neutro que la página ya
-   usa para el badge de inscripciones cerradas. */
+   'jugada' es la única con el fondo encendido, porque es la única que trae información nueva
+   (un marcador). Las otras dos van sobre negro y con el borde más tenue; el texto es azul en
+   las tres (desde el 2026-12-27 ningún texto secundario va en gris). */
 /* Forma de ficha (mono, esquinas apenas redondeadas), la misma que la ficha «N series» de
-   HistorialSeries y el «Por jugar» de TarjetaSerie; los colores no cambiaron. */
+   HistorialSeries y el «Por jugar» de TarjetaSerie. */
 const CHIP_BASE =
   'shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.15em]'
 
 const CHIP: Record<EstadoPartida, string> = {
-  'por-jugar': `${CHIP_BASE} border-gray-700/60 bg-gray-900/70 text-gray-400`,
+  'por-jugar': `${CHIP_BASE} border-lqc-500/25 bg-black/40 text-lqc-200`,
   jugada: `${CHIP_BASE} border-blue-800/40 bg-blue-950/40 text-blue-300`,
-  descansa: `${CHIP_BASE} border-gray-700/60 bg-gray-900/70 text-gray-400`
+  descansa: `${CHIP_BASE} border-lqc-500/25 bg-black/40 text-lqc-200`
 }
 
 const ETIQUETA: Record<EstadoPartida, string> = {
@@ -116,7 +116,7 @@ function FilaEquipo({
           esto es el guardarraíl, no un arreglo. */}
       <span
         className={`flex min-w-0 items-center gap-2 break-words ${
-          ganador ? 'font-medium text-white' : 'text-gray-300'
+          ganador ? 'font-medium text-white' : 'text-lqc-100'
         }`}
       >
         {nombre}
@@ -131,7 +131,7 @@ function FilaEquipo({
       {marcador !== null && (
         <span
           className={`min-w-7 shrink-0 rounded-md px-1.5 py-0.5 text-center text-sm font-bold tabular-nums ${
-            ganador ? 'bg-lqc-accent/15 text-white' : 'bg-white/5 text-gray-400'
+            ganador ? 'bg-lqc-accent/15 text-white' : 'bg-white/5 text-lqc-200'
           }`}
         >
           {marcador}
@@ -147,7 +147,7 @@ function Tarjeta({ partida }: { partida: PartidaBracket }) {
   return (
     <li className="overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 text-sm backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3 border-b border-white/5 bg-black/30 px-3.5 py-2">
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
+        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-lqc-200">
           Partida {partida.matchNumber}
         </span>
         <span className={CHIP[estado]}>{ETIQUETA[estado]}</span>
@@ -162,7 +162,7 @@ function Tarjeta({ partida }: { partida: PartidaBracket }) {
                 ganar. Los tres equipos que descansaron aparecen en la tabla con una
                 victoria más de las que tienen en el bracket. Sin esta línea, alguien
                 que compare las dos secciones concluye que una de las dos miente. */}
-            <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-gray-400">
+            <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-lqc-200">
               Sin rival · cuenta como victoria
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function Emparejamientos({
             simplemente no está mientras se carga. */}
         <div className="mb-8">
           <h2 className="titulo-seccion">Emparejamientos</h2>
-          {deLaRonda.length > 0 && <p className="mt-3 text-sm text-gray-400">{resumen}</p>}
+          {deLaRonda.length > 0 && <p className="mt-3 text-sm text-lqc-200">{resumen}</p>}
         </div>
 
         {deLaRonda.length > 0 ? (
