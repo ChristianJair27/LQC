@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import type { CSSProperties } from 'react'
 import {
   Mail, Facebook, Twitch, ChevronRight, ChevronDown,
   Route, Radio, Globe, MonitorPlay
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
-import DecoradoPoster from '../components/DecoradoPoster'
-import HeroPagina from '../components/HeroPagina'
+import HeroPagina, { Resalte } from '../components/HeroPagina'
 import IconoDiscord from '../components/IconoDiscord'
+import { IconoHexagonal, TextoConClaves } from '../components/Marcador'
+import { MARCADOR_FILA_TEXTO, MARCADOR_FILA_TITULO, MARCADOR_TEXTO } from '../components/clasesMarcador'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
    INSCRIPCIONES_ABIERTAS.
@@ -28,7 +28,7 @@ const RESPUESTA_INSCRIPCION_ABIERTA =
 const RESPUESTA_INSCRIPCION_CERRADA =
   "Las inscripciones para el Split Otoño 2026 están cerradas. Si tu equipo ya se registró, su lugar sigue en pie y no hay nada más que hacer desde aquí. Si tienes dudas sobre un registro que ya enviaste, escríbenos a contactolqc@revolution505.com."
 
-/* Canales de contacto. Cada uno tiene destino REAL: la tarjeta entera es el enlace, así que
+/* Canales de contacto. Cada uno tiene destino REAL: la fila entera es el enlace, así que
    no hay ningún control que parezca accionable y no haga nada. Antes esta página ofrecía
    además un formulario que simulaba enviar —un setTimeout y una pantalla de "¡Mensaje
    Enviado!"— sin transmitir nada a ningún lado; se quitó, porque una consulta que el usuario
@@ -36,24 +36,8 @@ const RESPUESTA_INSCRIPCION_CERRADA =
    Las URLs se copian de Footer.tsx, que es donde viven. `externo` marca las que salen del
    sitio y necesitan target/rel; el mailto no abre pestaña.
 
-   `acento` es el color de marca de cada plataforma, en hex y no como clase de Tailwind. Tiene
-   que ser así: Tailwind compila leyendo el código como texto plano, así que una clase armada
-   en tiempo de ejecución nunca se genera y saldría sin estilo. El hex viaja a la tarjeta como
-   la custom property `--acento` en un `style` inline, y las clases la leen con `var()`, que sí
-   son estáticas y sí se compilan.
-   Dónde se usa el acento: el ícono, el filo superior, el borde y el halo del hover. NO en el
-   texto de la tarjeta — ver el comentario de la línea de acción, es una decisión de contraste.
-   TODOS LOS ACENTOS SON DE LA PALETA DE LA CASA desde el 2026-12-10. Discord (#5865F2) y
-   Twitch (#9146FF) llevaban su color de marca, y los dos se leían violetas al lado del azul
-   del sitio: la regla «sin morado» es sobre lo que se VE, no solo sobre las clases de
-   Tailwind. La plataforma se reconoce por el ícono. Quedan alternados para que dos
-   tarjetas vecinas no compartan tono: correo y Twitch en `lqc-accent` (#00d4ff), Discord en
-   `lqc-300` (#66a3ff) y Facebook en su azul de marca (#1877F2), que ya es de la familia.
-   Íconos y filos solo necesitan 3:1 contra el fondo de la tarjeta, y el más oscuro de los
-   cuatro (#1877F2) da ~4,7:1 sobre negro.
-
    `descripcion` lleva su propio `verificado`: una afirmación que nadie respaldó no se
-   publica, pero tampoco se borra. Con `false` la línea no se pinta y la tarjeta sigue
+   publica, pero tampoco se borra. Con `false` la línea no se pinta y la fila sigue
    entera; restaurarla es cambiar el booleano. */
 const canales = [
   {
@@ -64,11 +48,9 @@ const canales = [
     accion: "Enviar correo",
     href: "mailto:contactolqc@revolution505.com",
     externo: false,
-    /* El correo no tiene color de marca propio, así que lleva el cian de la casa. */
-    acento: "#00d4ff",
     /* El `aria` empieza SIEMPRE con el título visible: como pisa el nombre que saldría del
        contenido, si no lo incluyera incumpliría WCAG 2.5.3 (Label in Name) y quien navega
-       por voz no podría activar la tarjeta diciendo lo que lee en pantalla. */
+       por voz no podría activar la fila diciendo lo que lee en pantalla. */
     aria: "Correo electrónico: escribir a contactolqc@revolution505.com"
   },
   {
@@ -81,7 +63,6 @@ const canales = [
     accion: "Unirse al servidor",
     href: DISCORD_URL,
     externo: true,
-    acento: "#66a3ff",
     aria: "Discord: unirse al servidor de LQC (abre en pestaña nueva)"
   },
   {
@@ -92,7 +73,6 @@ const canales = [
     accion: "Seguir la página",
     href: "https://www.facebook.com/lolqrochampionship/",
     externo: true,
-    acento: "#1877F2",
     aria: "Facebook: ver la página de LQC (abre en pestaña nueva)"
   },
   {
@@ -103,7 +83,6 @@ const canales = [
     accion: "Ver el canal",
     href: TWITCH_URL,
     externo: true,
-    acento: "#00d4ff",
     aria: "Twitch: ver el canal de LQC (abre en pestaña nueva)"
   }
 ]
@@ -124,6 +103,8 @@ const COMO_SE_JUEGA = {
   titulo: 'Cómo se juega',
   bajada:
     'El LQC tiene su base en Querétaro. No tenemos una sede fija: la liga se juega en línea y algunas ediciones suman un evento presencial.',
+  /* Lo que va en negrita dentro de la bajada, escrito tal cual aparece en ella. */
+  claves: ['No tenemos una sede fija:'],
   tarjetas: [
     {
       icon: MonitorPlay,
@@ -192,6 +173,8 @@ export default function Contacto() {
      Qué dice hoy sobre cifras, para no inventar ni quedarse corto: inicio 25/08/2026,
      gran final 28/11/2026, «máximo de 32 equipos» y «Premiación — Por definir». O sea
      que fechas y cupo SÍ tienen fuente y los premios NO: nunca publicar un monto. */
+  /* `claves`: los tramos que van resaltados en cada respuesta, escritos tal cual aparecen en ella
+     (ver <TextoConClaves>). Si una clave contiene a otra, la larga va primero. */
   const faqs = [
     {
       /* La ÚNICA respuesta que depende del estado de la convocatoria. Se queda PRIMERA —es
@@ -201,19 +184,25 @@ export default function Contacto() {
       question: "¿Cómo nos inscribimos?",
       answer: INSCRIPCIONES_ABIERTAS
         ? RESPUESTA_INSCRIPCION_ABIERTA
-        : RESPUESTA_INSCRIPCION_CERRADA
+        : RESPUESTA_INSCRIPCION_CERRADA,
+      claves: INSCRIPCIONES_ABIERTAS
+        ? ['sección Registro', '5 a 7 jugadores']
+        : ['cerradas', 'contactolqc@revolution505.com']
     },
     {
       question: "¿Cuáles son los requisitos para participar?",
-      answer: "Tener al menos 16 años cumplidos y formar un equipo de 5 a 7 jugadores: 5 titulares y 2 suplentes opcionales. El equipo debe estar conformado por residentes del estado de Querétaro, y puede incluir hasta 2 integrantes foráneos siempre que residan en México. Qué cuenta como jugador local lo define el reglamento oficial, que está enlazado en el pie del sitio: revísalo antes de armar el equipo."
+      answer: "Tener al menos 16 años cumplidos y formar un equipo de 5 a 7 jugadores: 5 titulares y 2 suplentes opcionales. El equipo debe estar conformado por residentes del estado de Querétaro, y puede incluir hasta 2 integrantes foráneos siempre que residan en México. Qué cuenta como jugador local lo define el reglamento oficial, que está enlazado en el pie del sitio: revísalo antes de armar el equipo.",
+      claves: ['16 años cumplidos', '5 a 7 jugadores', '2 integrantes foráneos', 'reglamento oficial']
     },
     {
       question: "¿Hay algún costo de inscripción?",
-      answer: "Sí: $500 MXN por equipo, no por jugador. Es un solo pago que realiza el capitán por transferencia, con el nombre del equipo como concepto."
+      answer: "Sí: $500 MXN por equipo, no por jugador. Es un solo pago que realiza el capitán por transferencia, con el nombre del equipo como concepto.",
+      claves: ['$500 MXN por equipo']
     },
     {
       question: "¿Dónde se transmiten los partidos?",
-      answer: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.`
+      answer: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.`,
+      claves: [TWITCH_TEXTO]
     },
     /* Esta respuesta ya NO repite la regla del reglamento 2026. La sección «Restricciones y
        Modalidad de Juego» del PDF dice que el torneo es online con final PRESENCIAL
@@ -224,7 +213,8 @@ export default function Contacto() {
        y en Acerca. Si una edición fija la modalidad, esa regla vive en su reglamento, no acá. */
     {
       question: "¿El torneo es online o presencial?",
-      answer: "La fase regular y los Play Offs se juegan online. La gran final puede ser online o presencial según la edición; la modalidad y, si es presencial, la sede se anuncian en Discord."
+      answer: "La fase regular y los Play Offs se juegan online. La gran final puede ser online o presencial según la edición; la modalidad y, si es presencial, la sede se anuncian en Discord.",
+      claves: ['online o presencial', 'online', 'Discord']
     }
   ]
 
@@ -241,31 +231,29 @@ export default function Contacto() {
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Contacto"
-          descripcion="Estamos aquí para resolver tus dudas, recibir propuestas y ayudarte a formar parte de la comunidad competitiva de Querétaro."
+          entrada={
+            <>
+              Estamos aquí para <Resalte>resolver tus dudas</Resalte>,
+            </>
+          }
+          descripcion="recibir propuestas y ayudarte a formar parte de la comunidad competitiva de Querétaro."
         />
 
         {/* Canales de contacto: el camino principal de la página desde que no hay
-            formulario. La tarjeta ENTERA es el <a>, así que el área clickeable es toda la
-            caja y la línea de acción es un <span>, no un botón que no hace nada. */}
-        <section className="py-20">
+            formulario. La fila ENTERA es el <a>, así que el área clickeable es toda ella y la
+            línea de acción es un <span>, no un botón que no hace nada. */}
+        <section className="py-[30px] md:py-14">
           <div className="container mx-auto px-6 max-w-6xl">
-            {/* Encabezado de sección, mismo bloque en las tres que quedan. Antes los márgenes
-                iban sueltos y distintos (una en mb-6, otra en mb-16, Ubicación sin barra ni
-                encabezado). Ahora el `mb-12` vive en el CONTENEDOR y la bajada, cuando existe,
-                se separa con `mt-6`: así las tres arrancan su contenido a la misma altura
-                tenga o no tenga bajada. */}
-            <div className="mb-12">
-              <h2 className="titulo-seccion">Canales oficiales</h2>
-              <p className="mt-6 text-gray-300 leading-relaxed max-w-3xl">
-                Por correo y Discord respondemos normalmente en 24-48 horas. En Facebook y
-                Twitch puedes seguir a la liga.
-              </p>
-            </div>
+            <h2 className="titulo-marcador">Canales oficiales</h2>
+            <p className={`mt-[14px] max-w-3xl ${MARCADOR_TEXTO}`}>
+              Por correo y Discord respondemos normalmente en{' '}
+              <strong className="font-bold text-white">24-48 horas</strong>. En Facebook y Twitch puedes seguir a la
+              liga.
+            </p>
 
-            {/* Dos columnas como máximo, también en `lg`. Con cuatro, a 1440 cada tarjeta
-                quedaba en ~220 px de texto y el correo y «facebook.com/lolqrochampionship»
-                se partían a media palabra; con dos entran enteros. */}
-            <div className="grid sm:grid-cols-2 gap-8">
+            {/* Dos columnas como máximo, también en `lg`: con cuatro, el correo y
+                «facebook.com/lolqrochampionship» no entran en un renglón. */}
+            <div className="mt-[14px] grid sm:grid-cols-2 sm:gap-x-10 md:mt-6 lg:gap-x-16">
               {canales.map((canal) => (
                 <a
                   key={canal.titulo}
@@ -274,77 +262,48 @@ export default function Contacto() {
                     ? { target: '_blank', rel: 'noopener noreferrer' }
                     : {})}
                   aria-label={canal.aria}
-                  /* `after:hidden` mata la barra de gradiente que la regla base `a::after`
-                     de index.css dibuja al 100% del ancho en hover: acá el enlace es una
-                     tarjeta con borde y quedaría un subrayado colgando. `text-white` es
-                     obligatorio porque la regla base `a { color: #66a3ff }` pisaría el
-                     color de todo el contenido. El anillo de foco va explícito porque, sin
-                     la barra de hover, tabulando solo quedaría el outline del navegador
-                     sobre fondo negro. Mismo patrón que CLASE_ENLACE_COMUNIDAD en
-                     Registro.tsx.
-                     `min-w-0` es lo que evita el desborde: un ítem de grid tiene
-                     `min-width: auto`, o sea que la pista no encoge por debajo del
-                     min-content, y `break-words` (overflow-wrap) NO reduce ese min-content.
-                     Sin esto el correo de 29 caracteres estira las columnas más allá del
-                     contenedor y aparece scroll horizontal. */
-                  /* El hex del canal entra como custom property y de ahí lo leen las clases con
-                     `var()`. Es la única vía: una clase de Tailwind armada en runtime no existe
-                     en el CSS compilado. El `as CSSProperties` hace falta porque el tipo de
-                     React no contempla propiedades personalizadas. */
-                  style={{ '--acento': canal.acento } as CSSProperties}
-                  className="after:hidden group relative flex min-w-0 flex-col overflow-hidden bg-black/30 backdrop-blur-sm p-8 rounded-2xl border border-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[color:color-mix(in_oklab,var(--acento)_55%,transparent)] hover:shadow-[0_14px_34px_-18px_var(--acento)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  /* `after:hidden` mata la barra de gradiente que la regla base `a::after` de
+                     index.css dibuja en hover. `text-white` es obligatorio porque la regla base
+                     `a { color: #66a3ff }` pisaría el color de todo el contenido. El anillo de foco
+                     va explícito porque, sin la barra de hover, tabulando solo quedaría el outline
+                     del navegador sobre fondo oscuro.
+                     `min-w-0` evita el desborde: un ítem de grid tiene `min-width: auto` y el correo
+                     estiraría la columna.
+                     Dos filas: el icono con el texto, y la acción debajo del texto. La primera se
+                     lleva lo que sobra (`1fr`), así que en dos columnas las acciones de una misma
+                     fila quedan a la misma altura aunque Discord no tenga descripción. */
+                  className="after:hidden group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] items-center gap-x-[16px] border-b border-lqc-accent/30 py-[20px] text-white max-[359px]:gap-x-[12px] md:py-7 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  {/* Decorado de póster compartido, el de las tarjetas de /torneos: va PRIMERO
-                      para que el filo del acento y el contenido se pinten encima. Sin esquinas
-                      de HUD, como las tarjetas chicas de /torneos: con el `p-8` la de arriba a
-                      la izquierda quedaba pegada al cuadro del ícono. */}
-                  <DecoradoPoster esquinas={false} />
-                  {/* Filo superior del color de la plataforma, que se despliega de izquierda a
-                      derecha en hover. Es lo que le da vida a la tarjeta sin teñirle el fondo.
-                      Decorativo puro, de ahí el `aria-hidden`. */}
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-[color:var(--acento)] transition-transform duration-300 group-hover:scale-x-100"
-                  />
-                  {/* El contenido en un hijo `relative`, para pintarse por encima del decorado.
-                      `flex-1 flex-col` le pasa el alto de la tarjeta, así el `mt-auto` de la
-                      línea de acción la sigue mandando al pie. */}
-                  <div className="relative flex flex-1 flex-col">
-                    <div className="flex items-center gap-5 mb-6">
-                      {/* `shrink-0`: sin él el cuadro cede ancho y se deforma cuando el texto de
-                          al lado no entra, sobre todo en columnas angostas.
-                          Pasó de círculo a cuadrado redondeado —encaja mejor con el `rounded-2xl`
-                          de la tarjeta— y de un gradiente azul fijo a un tinte del acento, que se
-                          intensifica junto con su borde al pasar el mouse. Ya no crece con
-                          `scale`: el movimiento ahora lo lleva la tarjeta entera, y dos cosas
-                          moviéndose a destiempo se leían como salto. */}
-                      <div className="w-14 h-14 shrink-0 rounded-2xl border border-white/10 bg-[color:color-mix(in_oklab,var(--acento)_12%,transparent)] flex items-center justify-center transition-all duration-300 group-hover:border-[color:color-mix(in_oklab,var(--acento)_45%,transparent)] group-hover:bg-[color:color-mix(in_oklab,var(--acento)_22%,transparent)]">
-                        <canal.icon className="w-7 h-7 text-[color:var(--acento)]" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-xl font-medium text-white">{canal.titulo}</h3>
-                        {canal.descripcion.verificado && (
-                          <p className="text-sm text-gray-400">{canal.descripcion.texto}</p>
-                        )}
-                      </div>
-                    </div>
-                    {/* `break-words`: el correo mide más que la columna y no tiene punto de
-                        corte natural, así que sin esto se desborda de la tarjeta. */}
-                    <div className="text-lg font-light mb-4 break-words text-gray-200">
+                    className="grid size-[54px] place-items-center bg-gradient-to-br from-lqc-accent to-lqc-500 transition-transform duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%_-_12px),calc(100%_-_12px)_100%,0_100%,0_12px)] group-hover:scale-105 max-[359px]:size-[46px] md:size-[64px]"
+                  >
+                    <canal.icon className="size-[28px] text-white [stroke-width:2.2] md:size-[32px]" />
+                  </span>
+                  <div className="@container min-w-0">
+                    <h3 className="font-heading text-[19px] font-extrabold leading-[1.2] tracking-normal text-white md:text-[22px]">
+                      {canal.titulo}
+                    </h3>
+                    {canal.descripcion.verificado && (
+                      <p className="mt-[3px] text-[13px] font-semibold leading-[1.4] text-[#8be9ff] md:text-[15px]">
+                        {canal.descripcion.texto}
+                      </p>
+                    )}
+                    {/* La dirección va SIEMPRE en un renglón: la más larga,
+                        «facebook.com/lolqrochampionship», mide 16,9 em, así que `5.8cqi` (de la
+                        columna, que es contenedor) la achica lo justo donde no entra. A 320 queda
+                        en ~12,7 px. `break-words` es la red si una dirección nueva mide más. */}
+                    <div className="mt-[3px] break-words text-[length:min(15px,5.8cqi)] font-semibold leading-[1.35] text-white md:text-[length:min(18px,5.8cqi)]">
                       {canal.valor}
                     </div>
-                    {/* El acento NO llega a este texto, y es a propósito. Con los colores de marca
-                        de antes, Discord y Twitch daban ~4.6:1 y ~4.5:1 sobre la tarjeta: rozaban
-                        el mínimo AA para texto normal; hoy Facebook (#1877F2) sigue en esa franja.
-                        El acento se queda donde no es texto —ícono, filo, borde y halo—, que como
-                        elementos gráficos solo necesitan 3:1 y lo pasan de sobra.
-                        La flecha se corre a la derecha en hover: da la señal de «esto lleva a otro
-                        lado» sin depender del color. */}
-                    <span className="mt-auto text-gray-300 group-hover:text-white transition-colors flex items-center gap-2 text-sm font-medium">
-                      {canal.accion}
-                      <ChevronRight className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                    </span>
                   </div>
+                  <span className="col-start-2 mt-[12px] inline-flex items-center gap-[5px] justify-self-start border-b-2 border-lqc-accent pb-[5px] font-heading text-[14px] font-extrabold uppercase leading-none text-lqc-accent md:text-[16px]">
+                    {canal.accion}
+                    <ChevronRight
+                      className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </a>
               ))}
             </div>
@@ -356,18 +315,12 @@ export default function Contacto() {
             fallar a `tsc` por variable sin leer.
             También se fue su párrafo de cierre, que prometía respuesta «al siguiente día
             hábil». Ese dato ya no lo promete nadie; lo que sí queda dicho, y con fuente en la
-            propia tarjeta, es el «Respuesta en 24-48 horas» del correo.
-            Con ella se llevó su `bg-black/20`, que era el que partía la página al medio. Por
-            eso el tinte pasó a la FAQ de acá abajo: si no, Canales y FAQ quedaban las dos sin
-            fondo, una detrás de la otra, y se leían como una sola mancha de 160px. */}
+            propia fila, es el «Respuesta en 24-48 horas» del correo. */}
 
-        {/* FAQs. Toma el fondo tintado que tenía Horarios para conservar la alternancia:
-            Hero y Canales sin fondo, esta tintada, «Cómo se juega» sin fondo. */}
-        <section className="py-20 bg-black/20">
-          <div className="container mx-auto px-6 max-w-4xl">
-            <div className="mb-12">
-              <h2 className="titulo-seccion">Preguntas Frecuentes</h2>
-            </div>
+        {/* FAQs. Sin fondo tintado: las secciones las separa el título con su raya. */}
+        <section className="py-[30px] md:py-14">
+          <div className="container mx-auto px-6 max-w-6xl">
+            <h2 className="titulo-marcador">Preguntas Frecuentes</h2>
 
             {/* Acordeón de apertura única. Antes eran cuatro tarjetas siempre abiertas: la
                 primera respuesta sola mide unos 640 caracteres, así que la sección obligaba a
@@ -392,64 +345,58 @@ export default function Contacto() {
                   cerrar espera a que termine el colapso, que es el orden que uno quiere.
                 La regla global de `prefers-reduced-motion` de index.css desactiva las dos
                 transiciones sola. */}
-            <div className="space-y-4">
+            <div className="mt-[10px] max-w-4xl md:mt-6">
               {faqs.map((faq, index) => {
                 const abierta = faqAbierta === index
                 const idPanel = `faq-panel-${index}`
                 const idCabecera = `faq-cabecera-${index}`
 
                 return (
-                  <div
-                    key={index}
-                    className={`overflow-hidden rounded-2xl border backdrop-blur-sm transition-colors duration-300 ${
-                      abierta
-                        ? 'border-blue-500/30 bg-black/40'
-                        : 'border-white/5 bg-black/30 hover:border-blue-500/20'
-                    }`}
-                  >
-                    <h3>
+                  <div key={faq.question} className="relative border-b border-lqc-accent/30">
+                    {/* La barra cian y el fondo azul de la abierta: una capa que aparece por
+                        `opacity`, sin animar el fondo ni el borde de la fila. */}
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 border-l-4 border-lqc-accent bg-gradient-to-r from-lqc-500/30 to-transparent transition-opacity duration-300 ${
+                        abierta ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                    <h3 className="relative">
                       {/* Neutraliza lo que index.css le pone a todo <button>: el gradiente azul
                           de fondo (`bg-none`), el borde de 2px (`border-0`), el radio propio
-                          (`rounded-none`, que acá lo pone la tarjeta) y el salto con halo del
-                          hover. `tracking-tight` repone el espaciado que traía el <h3> y que la
-                          regla de <button> pisaba. Es la receta de BTN_BASE en
-                          ListaInscripciones.tsx.
+                          (`rounded-none`) y el salto con halo del hover. Los rellenos llevan `!`
+                          porque el `button { padding }` del `@media (max-width: 768px)` está fuera
+                          de capas y le gana a las utilidades; por lo mismo el tamaño del texto va
+                          en los <span> y no en el botón.
 
-                          EL FOCO NO PUEDE QUEDAR EN MANOS DE LA CAPA BASE, y acá está el
-                          porqué. index.css trae `button:focus, button:focus-visible { outline:
-                          3px solid rgba(0,212,255,.5) }`, o sea el cian de la casa al 50% y
-                          3px de grosor. El selector incluye `:focus` a secas, así que también
-                          se dispara al hacer CLIC con el mouse y se queda puesto hasta que el
-                          foco se va a otro lado.
-                          Eso, en esta tarjeta, no se veía como un marco sino como una línea:
-                          el outline se dibuja 2px por fuera del botón, el botón es `w-full` y
-                          está pegado al tope, y la tarjeta lleva `overflow-hidden` — así que
-                          los tramos de arriba, izquierda y derecha quedaban recortados y solo
-                          sobrevivía el de abajo, que además solo tiene lugar cuando el panel
-                          está abierto. Abrir pintaba la línea, cerrar la recortaba.
-                          El arreglo tiene dos mitades:
-                          · `focus:outline-hidden` apaga el outline de la base en los dos casos
-                            —`:focus-visible` está contenido en `:focus`—. Va `outline-hidden` y
-                            no `outline-none` porque en Tailwind 4 este último compila a
-                            `outline-style: none` a secas y dejaría sin nada al modo de alto
-                            contraste de Windows, que no pinta sombras.
-                          · `focus-visible:inset-ring-2` repone el indicador SOLO para teclado.
-                            Es un anillo INTERIOR a propósito: cualquier cosa dibujada por fuera
-                            del botón la recorta el mismo `overflow-hidden` que causaba el bug.
-                          Resultado: con el mouse no aparece nada, con Tab se ve el anillo cian
-                          por dentro del borde, y nunca hay línea colgando. */}
+                          EL FOCO: `focus:outline-hidden` apaga el outline de la base, que incluye
+                          `:focus` a secas y se quedaba puesto al hacer clic. Va `outline-hidden` y
+                          no `outline-none` porque en Tailwind 4 este último compila a
+                          `outline-style: none` a secas y dejaría sin nada al modo de alto contraste
+                          de Windows. `focus-visible:inset-ring-2` repone el indicador SOLO para
+                          teclado, por dentro de la fila. */}
                       <button
                         type="button"
                         id={idCabecera}
                         aria-expanded={abierta}
                         aria-controls={idPanel}
                         onClick={() => setFaqAbierta(abierta ? null : index)}
-                        className="flex w-full items-center justify-between gap-4 bg-none border-0 rounded-none px-6 py-5 text-left text-lg md:text-xl font-medium tracking-tight text-white transition-colors duration-300 hover:[transform:none] hover:shadow-none hover:text-blue-200 focus:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-lqc-accent/70"
+                        className={`flex w-full items-center gap-[12px] rounded-none border-0 bg-none py-[17px]! pr-[4px]! text-left tracking-normal text-white hover:[transform:none] hover:shadow-none focus:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-lqc-accent/70 md:gap-5 md:py-[22px]! ${
+                          abierta ? 'pl-[16px]! md:pl-[24px]!' : 'pl-0!'
+                        }`}
                       >
-                        <span className="min-w-0">{faq.question}</span>
+                        <span
+                          aria-hidden="true"
+                          className="w-[26px] shrink-0 text-[24px] font-black leading-none text-lqc-accent md:w-[36px] md:text-[32px]"
+                        >
+                          {index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1 text-[16px] font-bold leading-[1.35] md:text-[20px]">
+                          {faq.question}
+                        </span>
                         <ChevronDown
                           aria-hidden="true"
-                          className={`w-5 h-5 shrink-0 text-blue-400 transition-transform duration-300 ${
+                          className={`size-[22px] shrink-0 text-lqc-accent transition-transform duration-300 ${
                             abierta ? 'rotate-180' : ''
                           }`}
                         />
@@ -460,12 +407,18 @@ export default function Contacto() {
                       id={idPanel}
                       role="region"
                       aria-labelledby={idCabecera}
-                      className={`grid transition-all duration-300 ease-out ${
+                      className={`relative grid transition-all duration-300 ease-out ${
                         abierta ? 'grid-rows-[1fr] visible' : 'grid-rows-[0fr] invisible'
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <p className="px-6 pb-6 text-gray-300 leading-relaxed">{faq.answer}</p>
+                        <p className="pb-[17px] pl-[16px] pr-[4px] text-[15.5px] leading-[1.6] text-lqc-50 md:pb-[24px] md:pl-[80px] md:pr-12 md:text-[17px]">
+                          <TextoConClaves
+                            texto={faq.answer}
+                            claves={faq.claves}
+                            clase="font-bold text-[#5fe6ff]"
+                          />
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -479,35 +432,32 @@ export default function Contacto() {
             un PLACEHOLDER DE MAPA —una caja 4:3 vacía con un pin gigante— y un «Centro de
             operaciones LQC», que se fueron porque sugerían un lugar que no existe: la liga NO
             tiene sede fija. Ahora la sección dice cómo se juega —en línea, y a veces en sede—
-            en dos tarjetas, sin dirección, sede ni mapa.
+            en dos filas con hexágono, sin dirección, sede ni mapa.
             Todo el texto vive en `COMO_SE_JUEGA`, arriba del componente, para editarlo sin
-            tocar el JSX. Las tarjetas comparten la caja estándar de la página —la misma de las
-            tarjetas de canales—, el ícono va `aria-hidden` porque el título de al lado dice lo
-            mismo, y la grilla toma tantas columnas como tarjetas verificadas queden.
-            El encabezado es `.titulo-seccion` sin ícono, como todo título de sección del canon. */}
-        <section className="py-20">
+            tocar el JSX. La grilla toma tantas columnas como tarjetas verificadas queden. */}
+        <section className="py-[30px] md:pt-14 md:pb-20">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="mb-12">
-              <h2 className="titulo-seccion">{COMO_SE_JUEGA.titulo}</h2>
-              <p className="mt-6 text-gray-300 leading-relaxed text-lg max-w-3xl">
-                {COMO_SE_JUEGA.bajada}
-              </p>
-            </div>
+            <h2 className="titulo-marcador">{COMO_SE_JUEGA.titulo}</h2>
+            <p className={`mt-[14px] max-w-3xl ${MARCADOR_TEXTO}`}>
+              <TextoConClaves
+                texto={COMO_SE_JUEGA.bajada}
+                claves={COMO_SE_JUEGA.claves}
+                clase="font-bold text-white"
+              />
+            </p>
 
             {tarjetasComoSeJuega.length > 0 && (
-              <div className={`grid gap-6 ${COLUMNAS_COMO_SE_JUEGA[Math.min(tarjetasComoSeJuega.length, 3) as 1 | 2 | 3]}`}>
-                {tarjetasComoSeJuega.map(({ icon: Icono, titulo, texto }) => (
+              <div className={`mt-[10px] grid sm:mt-8 sm:gap-x-10 lg:gap-x-16 ${COLUMNAS_COMO_SE_JUEGA[Math.min(tarjetasComoSeJuega.length, 3) as 1 | 2 | 3]}`}>
+                {tarjetasComoSeJuega.map(({ icon, titulo, texto }) => (
                   <div
                     key={titulo}
-                    className="flex flex-col gap-4 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-colors duration-300"
+                    className="flex items-center gap-[16px] border-b border-lqc-accent/30 py-[16px] last:border-b-0 sm:items-start sm:border-b-0 sm:py-0"
                   >
-                    <div className="flex items-center gap-4">
-                      <span className="w-12 h-12 shrink-0 rounded-2xl border border-blue-800/40 bg-blue-950/40 flex items-center justify-center">
-                        <Icono className="w-6 h-6 text-blue-400" aria-hidden="true" />
-                      </span>
-                      <h3 className="text-xl font-medium text-white">{titulo}</h3>
+                    <IconoHexagonal icono={icon} />
+                    <div className="min-w-0">
+                      <h3 className={MARCADOR_FILA_TITULO}>{titulo}</h3>
+                      <p className={MARCADOR_FILA_TEXTO}>{texto}</p>
                     </div>
-                    <p className="text-gray-300 leading-relaxed">{texto}</p>
                   </div>
                 ))}
               </div>

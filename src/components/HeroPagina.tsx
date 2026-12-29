@@ -15,6 +15,9 @@ type PropsHeroPagina = {
   /* La frase en ficha HUD (chaflán, filetes laterales, Inter semibold blanca) y no en el
      párrafo simple de siempre. Opcional: ver «FICHA DE LA DESCRIPCIÓN» más abajo. */
   descripcionFicha?: boolean
+  /* La primera parte de la frase, en grande: activa el hero «Marcador» (ver abajo) y
+     `descripcion` pasa a ser lo que la sigue. */
+  entrada?: ReactNode
   /* Logo + copa con el glow de <LogoBrillo>, el mismo par que la portada. Decorativos (`alt=""`):
      la marca ya la dice el kicker. */
   logos?: boolean
@@ -67,20 +70,41 @@ export function Resalte({ children }: { children: ReactNode }) {
    son `compacto` para no empujar la herramienta, la caja sumaba ~42 px a 375.
    `text-balance` reparte los renglones (a 768 dejaba «de ATAK.GG.» solo). La frase de Torneos
    entra en tres renglones a 320 y en dos desde 340, contados letra por letra con
-   `Range.getClientRects` (alto ÷ line-height engaña: suma el padding). */
+   `Range.getClientRects` (alto ÷ line-height engaña: suma el padding).
+   HERO «MARCADOR» (`entrada`, 2026-12-28; Acerca y Contacto). Título más grande, `entrada` en
+   Orbitron 800 con las palabras clave en <Resalte>, y `descripcion` debajo en texto normal. Las dos
+   van en UN <p>: es una sola oración. Sin `entrada` el componente queda como siempre.
+   El título mide `clamp(40px, 13vw, 112px)`. «Contacto» ocupa 6,7 em, así que entra a 320 (41,6 px,
+   278 útiles) y a 375 (48,75 px, 333 útiles); una palabra más ancha pide volver a medir. El
+   kicker va en 12 px fijos (con la raíz de 14 px, `text-xs` da 10,5) y aprieta el tracking bajo
+   360 para seguir en un renglón. No pensado para usarse junto con `largo` ni `descripcionFicha`. */
 export default function HeroPagina({
   kicker,
   titulo,
   subtitulo,
   descripcion,
   descripcionFicha = false,
+  entrada,
   logos,
   largo,
   compacto,
   children,
 }: PropsHeroPagina) {
+  const marcador = entrada !== undefined
+  const relleno = marcador
+    ? 'pt-[44px] pb-[14px] md:pt-24 md:pb-10'
+    : compacto
+      ? 'pt-12 pb-8 md:pt-16 md:pb-12'
+      : 'pt-20 pb-12 md:py-28'
+  const tamanoTitulo = marcador
+    ? 'text-[length:clamp(40px,13vw,112px)] tracking-[0.03em]'
+    : `tracking-[0.06em] ${largo ? 'text-4xl sm:text-7xl lg:text-8xl' : 'text-5xl sm:text-7xl md:text-8xl'}`
+  const rayaKicker = marcador
+    ? 'h-[2px] w-[14px] shrink-0 bg-lqc-accent min-[360px]:w-[18px] sm:w-12'
+    : 'h-px w-5 shrink-0 from-transparent to-lqc-accent/70 sm:w-12'
+
   return (
-    <section className={compacto ? 'pt-12 pb-8 md:pt-16 md:pb-12' : 'pt-20 pb-12 md:py-28'}>
+    <section className={relleno}>
       <div className="container mx-auto max-w-5xl px-6 text-center">
         <div className="flex flex-col items-center gap-6">
           {logos && (
@@ -99,24 +123,42 @@ export default function HeroPagina({
           )}
 
           <h1 className="flex flex-col items-center bg-none [text-shadow:none]">
-            <span className="flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-lqc-accent sm:gap-4 sm:text-sm sm:tracking-[0.4em]">
-              <span className="h-px w-5 shrink-0 bg-gradient-to-r from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
-              <span className="-mr-[0.2em] sm:-mr-[0.4em]">{kicker}</span>
-              <span className="h-px w-5 shrink-0 bg-gradient-to-l from-transparent to-lqc-accent/70 sm:w-12" aria-hidden="true" />
+            <span
+              className={`flex items-center font-mono font-medium uppercase text-lqc-accent sm:gap-4 sm:text-sm sm:tracking-[0.4em] ${
+                marcador
+                  ? 'gap-[8px] whitespace-nowrap text-[12px] tracking-[0.06em] min-[360px]:tracking-[0.14em]'
+                  : 'gap-2.5 text-xs tracking-[0.2em]'
+              }`}
+            >
+              <span className={`${rayaKicker} ${marcador ? '' : 'bg-gradient-to-r'}`} aria-hidden="true" />
+              <span
+                className={`sm:-mr-[0.4em] ${marcador ? '-mr-[0.06em] min-[360px]:-mr-[0.14em]' : '-mr-[0.2em]'}`}
+              >
+                {kicker}
+              </span>
+              <span className={`${rayaKicker} ${marcador ? '' : 'bg-gradient-to-l'}`} aria-hidden="true" />
             </span>{' '}
             {/* Eco en contorno azul, corrido abajo a la derecha: es una copia, va `aria-hidden`. */}
             <span
-              className={`relative mt-3 block font-heading font-black uppercase leading-[0.95] tracking-[0.06em] sm:mt-4 ${
-                largo ? 'text-4xl sm:text-7xl lg:text-8xl' : 'text-5xl sm:text-7xl md:text-8xl'
-              }`}
+              className={`relative mt-3 block font-heading font-black uppercase leading-[0.95] sm:mt-4 ${tamanoTitulo}`}
             >
               <span
-                className="absolute inset-0 translate-x-[0.045em] translate-y-[0.045em] select-none text-transparent [-webkit-text-stroke:2px_rgba(0,102,255,0.6)]"
+                className={`absolute inset-0 select-none text-transparent ${
+                  marcador
+                    ? 'translate-x-[3px] translate-y-[3px] [-webkit-text-stroke:2px_#0066ff] md:translate-x-[4px] md:translate-y-[4px]'
+                    : 'translate-x-[0.045em] translate-y-[0.045em] [-webkit-text-stroke:2px_rgba(0,102,255,0.6)]'
+                }`}
                 aria-hidden="true"
               >
                 {titulo}
               </span>
-              <span className="relative -mr-[0.06em] block bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent [filter:drop-shadow(0_0_24px_rgba(0,212,255,0.4))]">
+              <span
+                className={`relative block bg-gradient-to-b from-white via-blue-100 to-[#8be9ff] bg-clip-text text-transparent ${
+                  marcador
+                    ? '-mr-[0.03em] [filter:drop-shadow(0_0_22px_rgba(0,212,255,0.55))]'
+                    : '-mr-[0.06em] [filter:drop-shadow(0_0_24px_rgba(0,212,255,0.4))]'
+                }`}
+              >
                 {titulo}
               </span>
             </span>
@@ -136,7 +178,21 @@ export default function HeroPagina({
             )}
           </h1>
 
-          {descripcion &&
+          {marcador && (
+            <p className="text-balance">
+              <span className="mx-auto block max-w-3xl font-heading text-[20px] font-extrabold leading-[1.32] text-white md:text-[30px]">
+                {entrada}
+              </span>{' '}
+              {descripcion && (
+                <span className="mx-auto mt-[12px] block max-w-2xl text-[15px] leading-[1.55] text-lqc-50 md:mt-4 md:text-[18px]">
+                  {descripcion}
+                </span>
+              )}
+            </p>
+          )}
+
+          {!marcador &&
+            descripcion &&
             (descripcionFicha ? (
               <div className="hud-chaflan hud-chaflan-medio relative max-w-2xl">
                 <span

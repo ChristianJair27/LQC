@@ -1557,8 +1557,8 @@ autocontenido con su markup y sus clases de Tailwind inline.
   apoyo), `gray-400` → `lqc-200` (rótulos y enlaces), `gray-500` → `lqc-300` (lo más tenue);
   texto legal y Reglamento, `lqc-50`/`lqc-100`: solo ganan claridad, no se redactan de nuevo.
   `gray-100` y `gray-200` se leen blancos y quedan para el contenido principal; el `slate` del
-  segundo puesto es plateado a propósito. **Pendientes, a barrer cuando se toquen:** Acerca,
-  Carta, Contacto, Galería, Registro, admin, `ErrorBoundary` y la leyenda de `BotonFelicitar`.
+  segundo puesto es plateado a propósito. **Pendientes, a barrer cuando se toquen:**
+  Carta, Galería, Registro, admin, `ErrorBoundary` y la leyenda de `BotonFelicitar`.
 - **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
   cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
   Reglamento + Privacidad + botón = verde (`green-400`; el botón, degradado `green-800` →
@@ -1705,8 +1705,8 @@ autocontenido con su markup y sus clases de Tailwind inline.
   (`::before`) y línea que se apaga a la derecha (`::after`, oculta por debajo de 640 px).
   Variante `titulo-centrado` para tarjetas centradas. Reemplaza al encabezado viejo «barrita
   vertical + `<h2 className="text-3xl font-light">`», que ya no queda en ninguna página: Home,
-  Torneos, Acerca, Contacto, Reglamento, Carta y Registro usan el canon en todos sus `<h2>` de
-  sección, y Galería no tiene títulos de sección. **No la uses como clase de un `<h1>`**: el
+  Torneos, Reglamento, Carta y Registro usan el canon en todos sus `<h2>` de sección, Galería no
+  tiene títulos de sección, y Acerca y Contacto usan `.titulo-marcador` (viñeta siguiente). **No la uses como clase de un `<h1>`**: el
   hero de Home tiene su propia composición de portada (ver «Canon del título de hero») y no
   puede ser una sola línea. «Transmisión en Vivo» de Home la usa desde el 2026-12-07 con
   `min-w-0 flex-1`, para que la línea corra hasta el badge de estado.
@@ -1721,6 +1721,17 @@ autocontenido con su markup y sus clases de Tailwind inline.
   que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo
   `<h2>` **no hace nada**. Los pesos 800/900 de Orbitron se cargan en las dos líneas de Google
   Fonts de `index.html`; sin ellos el 900 se pinta en 700 (`font-synthesis: none`).
+- **Estilo «Marcador» (2026-12-28), solo en Acerca y Contacto.** Jerarquía por tamaño y no por
+  tono: frase inicial grande en Orbitron 800 con palabras clave en cian, texto de apoyo en
+  `lqc-50`, filas separadas por líneas y nada de tarjetas (salvo el cierre de Acerca). Piezas:
+  - `.titulo-marcador` (`index.css`): el `<h2>` de sección, blanco, 25–40 px, con una raya de tres
+    tramos en su `::after`. Fuera de toda capa, como `.titulo-seccion`: un `text-*` en el `<h2>` no
+    hace nada. Con `titulo-centrado`, la raya es simétrica (cierre de Acerca).
+  - `entrada` de `<HeroPagina>`: ver esa viñeta.
+  - `src/components/clasesMarcador.ts` (clases de texto) y `src/components/Marcador.tsx`
+    (`<IconoHexagonal>` y `<TextoConClaves>`, que resalta tramos de una cadena sin partirla en JSX;
+    las claves van escritas tal cual aparecen en el texto).
+  Sus tamaños van en **px**: la raíz de 14 px del teléfono dejaría rótulos por debajo de 12.
 - **Sombras:** usar los tokens `--shadow-lqc`, `--shadow-lqc-lg`, `--shadow-lqc-xl`.
   No inventar sombras nuevas.
 - **Todos los textos de la UI van en español**, con acentos correctos.
@@ -2048,7 +2059,7 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   mono, palabra central en Orbitron 900 con eco en contorno, piso opcional entre marcas «//»—,
   con padding `pt-20 pb-12 md:py-28`. Props que cambian el resultado:
   - `logos`: logo + copa con `<LogoBrillo>` (glow `.brillo-hero`), decorativos (`alt=""`, la marca ya la dice el
-    kicker): `h-16 md:h-24` el logo y `h-14 md:h-20` la copa. Solo Torneos y Acerca.
+    kicker): `h-16 md:h-24` el logo y `h-14 md:h-20` la copa. Solo Torneos.
   - `largo`: escala menor de la palabra central (`text-4xl sm:text-7xl lg:text-8xl` en vez de
     `text-5xl sm:text-7xl md:text-8xl`). Solo Reglamento: «Reglamento» no entra en la escala
     normal a 360 px. Las medidas por palabra están en el comentario del componente; una palabra
@@ -2066,6 +2077,10 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
     largas (Acerca, Contacto, Reglamento, Registro) se volvía un bloque que le peleaba al
     título, y en las compactas (Carta, Registro) sumaba ~42 px a 375. Sirve para una frase
     corta que nombra cosas.
+  - `entrada` (2026-12-28): la primera parte de la frase, en grande; `descripcion` pasa a ser lo que
+    la sigue, en el mismo `<p>`. Activa el hero «Marcador»: título de `clamp(40px, 13vw, 112px)`,
+    kicker de 12 px y menos aire. **Solo Acerca y Contacto.** «Contacto» es la palabra más ancha
+    medida a 320 px. Sin `entrada`, el hero no cambia.
   **Una página nueva usa `<HeroPagina>`**, no una copia del `<h1>` de Home ni el canon viejo
   (nota al final de esta viñeta). Las clases de las marcas «//» (`MARCA_HUD*`) viven en
   `src/components/marcaHud.ts`, compartidas con Home.
@@ -2367,8 +2382,8 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   La pastilla «Acceso administradores» del pie (2026-12-16) también es `.boton-hud`, pero no
   es un CTA: es discreta a propósito y no entra en este canon.
 - **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
-  2026-12-11). Lo usan las siete páginas interiores: Torneos y Acerca (con `logos`), Galería,
-  Contacto, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;
+  2026-12-11). Lo usan las siete páginas interiores: Torneos (con `logos`), Acerca y
+  Contacto (las dos con `entrada`), Galería, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;
   Registro además con el aviso de cierre como `children`). Props y medidas en la viñeta de
   `<HeroPagina>` de «Morado heredado — ya migrado». **Una página nueva usa el componente.**
   *Nota histórica:* el canon anterior —`font-heading font-bold uppercase text-4xl sm:text-5xl

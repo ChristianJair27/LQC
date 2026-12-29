@@ -2272,6 +2272,66 @@
   clip-path: polygon(0 0, 55% 0, 100% 100%, 45% 100%);
 }
 
+/* TÍTULO DE SECCIÓN «MARCADOR» (2026-12-28). SOLO en Acerca y Contacto; el canon del resto del
+   sitio sigue siendo `.titulo-seccion`. Orbitron 900 blanco, grande y sin degradado, con una raya
+   de tres tramos debajo (cian, azul y una que se apaga), que es su ::after:
+
+     <h2 className="titulo-marcador">Nuestra Historia</h2>
+
+   FUERA DE TODA CAPA por lo mismo que `.titulo-seccion`: la regla `h2` del `@media (max-width:
+   768px)` de abajo también lo está y le ganaría a una clase en capa. El precio es el mismo: un
+   `text-*`, `font-*` o `tracking-*` en el <h2> no hace nada.
+   TAMAÑO: la palabra más ancha es «FUNDAMENTALES», 10,5 em. `8vw` la hace entrar en teléfono
+   (25,6 px a 320, con 278 útiles; 30 a 375, con 333) y el tope de 40 px, en la media columna de
+   Acerca a 1024 (456 px). Una palabra más ancha pide volver a medir. */
+.titulo-marcador {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(25px, 8vw, 40px);
+  line-height: 1.08;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.titulo-marcador::after {
+  content: '';
+  display: block;
+  height: 4px;
+  margin-top: 12px;
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 212 255) 0 56px,
+    transparent 56px 62px,
+    rgb(0 102 255) 62px 84px,
+    transparent 84px 90px,
+    rgb(0 212 255 / 0.35) 90px,
+    transparent
+  );
+}
+
+/* Centrado, para la tarjeta de cierre de Acerca: la misma raya, simétrica. */
+.titulo-marcador.titulo-centrado {
+  text-align: center;
+}
+
+.titulo-marcador.titulo-centrado::after {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 212 255 / 0.35) calc(50% - 56px),
+    transparent calc(50% - 56px) calc(50% - 50px),
+    rgb(0 102 255) calc(50% - 50px) calc(50% - 34px),
+    transparent calc(50% - 34px) calc(50% - 28px),
+    rgb(0 212 255) calc(50% - 28px) calc(50% + 28px),
+    transparent calc(50% + 28px) calc(50% + 34px),
+    rgb(0 102 255) calc(50% + 34px) calc(50% + 50px),
+    transparent calc(50% + 50px) calc(50% + 56px),
+    rgb(0 212 255 / 0.35) calc(50% + 56px),
+    transparent
+  );
+}
+
 /* Estilos para iframes integrados */
 iframe {
   border-radius: 12px;

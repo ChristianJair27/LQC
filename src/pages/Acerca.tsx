@@ -3,15 +3,26 @@
    el avatar de las tarjetas y el segundo el chevron del botón «Contactar al equipo», y
    ninguno de los dos se usaba en otra parte del archivo. Con `noUnusedLocals` en
    tsconfig.app.json, dejarlos importados no es un detalle de prolijidad: rompe el build. */
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart, Shuffle, Swords } from 'lucide-react'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
-import HeroPagina from '../components/HeroPagina'
+import HeroPagina, { Resalte } from '../components/HeroPagina'
+import { IconoHexagonal } from '../components/Marcador'
+import {
+  MARCADOR_FILA_TEXTO,
+  MARCADOR_FILA_TITULO,
+  MARCADOR_FRASE,
+  MARCADOR_ROTULO,
+  MARCADOR_SUBTITULO,
+  MARCADOR_TEXTO
+} from '../components/clasesMarcador'
 import { DISCORD_URL, TWITCH_CANAL, TWITCH_URL } from '../lib/enlaces'
 import { temporadasVerificadas } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
+import { datosDeEquipo } from '../lib/equipos'
 import type { Campeonato } from '../lib/bracket'
 import { useTorneoAtak } from '../hooks/useTorneoAtak'
 import { useBracketAtak } from '../hooks/useBracketAtak'
@@ -70,58 +81,48 @@ const pasosFormato = [
   { titulo: 'Gran final', detalle: 'Online o presencial', icono: Trophy },
 ]
 
-/* Tarjeta de cifra y chip de dato: las MISMAS clases que TARJETA_CIFRA y CHIP_DATO de
-   Torneos.tsx (el archivo de temporadas). Copiadas y no importadas porque allá son
-   constantes locales de la página; si se retoca una, mirar la otra. */
-const TARJETA_CIFRA =
-  'relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-5 text-center backdrop-blur-sm md:p-6'
-
-const CHIP_DATO =
-  'inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-sm text-gray-300'
-
-/* Ancho de cada tarjeta de cifra. LA TARJETA MIDE LO MISMO HAYA UNA, DOS O TRES: la fila es
-   un flex centrado y lo que sobra queda repartido a los costados. Antes era una grilla con
-   columnas según la cantidad, y con una sola cifra (una de las dos APIs caída) la grilla
-   seguía en dos columnas desde md: la tarjeta ocupaba media fila pegada a la izquierda.
-   Cómo se arma, con `flex-1` más un tope en vez de un ancho fijo:
-   · Teléfono, dos por renglón: `basis-[40%]` hace que entren dos (80% + hueco) y no tres
-     (120%), y el `flex-1` las estira hasta el tope de media fila menos medio hueco
-     (`gap-4`). La impar que queda sola NO se estira a todo el ancho: llega al mismo tope
-     que las de arriba y se centra.
-   · Desde md, tres por renglón: `basis-[25%]` entra tres veces (75% + dos huecos) y el tope
-     es un tercio menos los dos huecos de `gap-6`.
-   La base va por debajo del tope a propósito: con un ancho exacto (`w-1/3` menos huecos) el
-   redondeo de subpíxeles puede mandar la tercera tarjeta al renglón siguiente.
-   Los dos grupos (manuales y vivas) usan las mismas tarjetas, así que miden igual. */
-const ANCHO_CIFRA =
-  'min-w-0 flex-1 basis-[40%] max-w-[calc(50%_-_0.5rem)] md:basis-[25%] md:max-w-[calc((100%_-_3rem)/3)]'
-
 /* Una cifra de la fila. `valor: null` es el esqueleto de la PRIMERA carga, y solo existe
    mientras el sondeo correspondiente dice `cargando`. */
 type Cifra = { clave: string; etiqueta: string; valor: string | null }
 
-/* Un grupo de cifras. Lo usan los dos grupos de la sección (las manuales de `stats` y las
-   vivas de ATAK); quien lo llama decide si se pinta, así que nunca recibe una lista vacía. */
+/* Un grupo de cifras en UNA franja, sin tarjetas y con diagonales entre números. Lo usan los dos
+   grupos de la sección (las manuales de `stats` y las vivas de ATAK); quien lo llama decide si se
+   pinta, así que nunca recibe una lista vacía. Con una o dos cifras (una API caída) la franja
+   sigue a todo el ancho en teléfono y desde `sm` se angosta, para que no queden números sueltos
+   en un renglón enorme. Clases ENTERAS: Tailwind solo genera las que encuentra escritas. */
+const ANCHO_FRANJA: Record<number, string> = {
+  1: 'grid-cols-1 sm:max-w-xs',
+  2: 'grid-cols-2 sm:max-w-xl',
+  3: 'grid-cols-3 sm:max-w-4xl'
+}
+
 function FilaCifras({ cifras }: { cifras: Cifra[] }) {
   return (
-    <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-4 md:gap-6">
-      {cifras.map((c) => (
-        <div key={c.clave} className={`${TARJETA_CIFRA} ${ANCHO_CIFRA}`}>
-          <div
-            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent"
-            aria-hidden="true"
-          />
+    <div
+      className={`mx-auto grid border-y-2 border-lqc-accent/45 bg-gradient-to-r from-transparent via-lqc-500/[0.28] to-transparent py-[18px] md:py-7 ${
+        ANCHO_FRANJA[Math.min(cifras.length, 3)]
+      }`}
+    >
+      {cifras.map((c, i) => (
+        <div key={c.clave} className="relative text-center">
+          {i % 3 !== 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -left-px top-0 h-[40px] w-[3px] -skew-x-[14deg] bg-gradient-to-b from-lqc-accent to-lqc-500 md:h-[64px] md:w-[4px]"
+            />
+          )}
           {c.valor === null ? (
             <div
-              className="mx-auto h-8 w-16 animate-pulse rounded-lg bg-white/[0.06] md:h-10 md:w-20"
+              className="mx-auto h-[37px] w-[64px] animate-pulse rounded-lg bg-lqc-accent/15 md:h-[60px] md:w-[110px]"
               aria-hidden="true"
             />
           ) : (
-            <div className="font-heading text-2xl font-black text-white [filter:drop-shadow(0_0_12px_rgba(0,212,255,0.35))] md:text-4xl">
+            <div className="bg-gradient-to-b from-white from-40% to-[#6fe0ff] bg-clip-text font-heading text-[37px] font-black max-[359px]:text-[30px] leading-none text-transparent [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.5))] md:text-[60px]">
               {c.valor}
             </div>
           )}
-          <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-gray-400">
+          {/* «PARTICIPANTES» mide 94 px y a 320 cada columna tiene 92,7: abajo de 360 se aprieta. */}
+          <div className="mt-[9px] font-mono text-[12px] font-medium uppercase leading-[1.35] text-lqc-accent max-[359px]:tracking-[-0.04em] md:mt-3 md:text-[14px] md:tracking-[0.1em]">
             {c.etiqueta}
           </div>
         </div>
@@ -130,10 +131,19 @@ function FilaCifras({ cifras }: { cifras: Cifra[] }) {
   )
 }
 
-/* Una ficha de la línea de tiempo, con el canon de las tarjetas del historial de /torneos.
-   `actual` es la ficha del split de ATAK, el último (su chip dice «Último split» desde que
-   tiene campeón): borde y marca en cian, y su emblema gira (en el archivo de
-   /torneos el que gira es el del split, y los del historial van quietos). */
+/* Tamaño del nombre del campeón: 36 px (52 desde md) o lo que haga entrar a su palabra más larga
+   en la columna, que es contenedor (`@container`). El nombre llega de ATAK y no tiene tope de
+   largo; 0,92 em por letra es Orbitron 900 redondeado hacia arriba. */
+function tamanoNombre(nombre: string): CSSProperties {
+  const letras = Math.max(1, ...nombre.split(/\s+/).map((palabra) => palabra.length))
+  return { fontSize: `min(var(--nombre-tope), ${(100 / (letras * 0.92)).toFixed(2)}cqi)` }
+}
+
+/* Una temporada de la línea de tiempo, sin tarjeta: chip y nombre, y debajo el campeón en grande
+   con su emblema, el subcampeón y el marcador. `actual` es la del split de ATAK, el último: chip
+   lleno, y su emblema gira (en el archivo de /torneos el que gira es el del split, y los del
+   historial van quietos). El logo sale de `datosDeEquipo`; sin logo, `EmblemaEquipo` pone el
+   monograma. */
 function FichaTemporada({
   nombre,
   estado,
@@ -151,94 +161,93 @@ function FichaTemporada({
   final?: string | null
   actual?: boolean
 }) {
+  const { logo, fondoOpaco } = datosDeEquipo(campeon ?? '')
   return (
-    <li className="relative">
-      {/* El nodo de la línea: un rombo sobre el filo del <ol>. `-left-6`/`md:-left-10` es el
-          mismo valor que el padding del <ol>, así cae justo sobre su borde. */}
-      <span
-        aria-hidden="true"
-        className={`absolute -left-6 top-8 h-3 w-3 -translate-x-1/2 rotate-45 border md:-left-10 md:top-10 ${
-          actual
-            ? 'border-lqc-accent bg-lqc-accent shadow-lqc'
-            : 'border-lqc-accent/60 bg-lqc-900'
-        }`}
-      />
-      <article
-        className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br from-lqc-900/50 to-black/60 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-lqc-accent/40 md:p-8 ${
-          actual ? 'border-lqc-accent/30' : 'border-white/10'
-        }`}
-      >
-        <div
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/50 to-transparent"
-          aria-hidden="true"
-        />
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <h4 className="font-heading text-lg font-bold uppercase tracking-[0.06em] md:text-2xl">
-                {nombre}
-              </h4>
-              <span
-                className={`rounded-md border px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.15em] ${
-                  actual
-                    ? 'border-lqc-accent/40 bg-lqc-accent/10 text-lqc-accent'
-                    : 'border-white/10 bg-black/40 text-gray-300'
-                }`}
-              >
-                {estado}
-              </span>
-            </div>
-            {datos.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {datos.map(({ icono: Icono, texto }) => (
-                  <span key={texto} className={CHIP_DATO}>
-                    <Icono className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
-                    {texto}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+    <li className="border-t border-lqc-accent/30 pt-8 first:border-t-0 first:pt-0">
+      <div className="flex flex-col items-start gap-[9px]">
+        <span
+          className={`px-[10px] py-[6px] font-mono text-[12px] font-medium uppercase leading-none tracking-[0.1em] [clip-path:polygon(7px_0,100%_0,100%_calc(100%_-_7px),calc(100%_-_7px)_100%,0_100%,0_7px)] ${
+            actual ? 'bg-lqc-accent text-lqc-900' : 'bg-lqc-700 text-white'
+          }`}
+        >
+          {estado}
+        </span>
+        <h4 className="font-heading text-[17px] font-extrabold uppercase leading-[1.2] tracking-normal text-white md:text-[22px]">
+          {nombre}
+        </h4>
+      </div>
 
-          {campeon && (
-            <div className="flex shrink-0 items-center gap-4 border-t border-white/10 pt-5 lg:w-[22rem] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <EmblemaEquipo nombre={campeon} tamano="chico" quieto={!actual} />
-              <div className="min-w-0 flex-1 text-sm">
-                <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
-                  Campeón
-                </div>
-                <div className="mt-1 break-words font-heading text-base font-bold uppercase tracking-[0.04em] text-white">
-                  {campeon}
-                </div>
-                {subcampeon && (
-                  <>
-                    <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-gray-400">
-                      Subcampeón
-                    </div>
-                    <div className="mt-1 break-words text-gray-300">
-                      {subcampeon}
-                      {final && ` · Final ${final}`}
-                    </div>
-                  </>
-                )}
+      {datos.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          {datos.map(({ icono: Icono, texto }) => (
+            <span key={texto} className="inline-flex items-center gap-2 text-[15px] text-lqc-50">
+              <Icono className="size-[18px] shrink-0 text-lqc-accent" aria-hidden="true" />
+              {texto}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {campeon && (
+        <div className="mt-[18px] lg:flex lg:items-center lg:gap-14">
+          <div className="flex items-center gap-[18px] md:gap-7 lg:min-w-0 lg:flex-1">
+            <div className="shrink-0">
+              <EmblemaEquipo
+                nombre={campeon}
+                logoUrl={logo}
+                fondoOpaco={fondoOpaco}
+                tamano="medio"
+                conTrofeo={false}
+                quieto={!actual}
+              />
+            </div>
+            <div className="@container min-w-0 flex-1">
+              <div className="flex items-center gap-[7px] font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.16em] text-lqc-accent md:text-[14px]">
+                <Trophy className="size-[16px] shrink-0" aria-hidden="true" />
+                Campeón
               </div>
+              <div
+                className="mt-[6px] break-words font-heading font-black leading-[1.05] text-white [--nombre-tope:36px] max-[359px]:[--nombre-tope:32px] [text-shadow:0_0_22px_rgba(0,212,255,0.6)] md:[--nombre-tope:52px]"
+                style={tamanoNombre(campeon)}
+              >
+                {campeon}
+              </div>
+            </div>
+          </div>
+          {subcampeon && (
+            <div className="mt-[18px] flex items-center justify-between gap-4 border-t-2 border-lqc-accent/35 pt-[14px] lg:mt-0 lg:gap-12 lg:border-l-2 lg:border-t-0 lg:py-3 lg:pl-10">
+              <div className="min-w-0">
+                <div className={MARCADOR_ROTULO}>Subcampeón</div>
+                <div className="mt-[5px] break-words font-heading text-[17px] font-bold leading-[1.2] text-white md:text-[20px]">
+                  {subcampeon}
+                </div>
+              </div>
+              {final && (
+                <div className="shrink-0 text-right">
+                  <div className={MARCADOR_ROTULO}>Final</div>
+                  <div className="font-heading text-[30px] font-black leading-[1.1] tabular-nums text-lqc-accent md:text-[36px]">
+                    {final}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
-      </article>
+      )}
     </li>
   )
 }
 
 /* Los datos del split en curso para su ficha. `null` si ATAK no trajo NADA que contar: una
-   ficha con solo el nombre sería una tarjeta vacía. */
+   ficha con solo el nombre estaría vacía. Con campeón la ficha no repite los equipos, que ya
+   están en la franja de cifras; sin él, son lo único que tiene para decir. */
 function fichaDelSplit(
   equipos: number | null,
   campeonato: Campeonato | null
 ): { datos: { icono: typeof Calendar; texto: string }[] } | null {
-  const datos = equipos !== null ? [{ icono: Users, texto: `${equipos} equipos participantes` }] : []
-  if (datos.length === 0 && campeonato === null) return null
-  return { datos }
+  if (campeonato !== null) return { datos: [] }
+  if (equipos === null) return null
+  return { datos: [{ icono: Users, texto: `${equipos} equipos participantes` }] }
 }
 
 export default function Acerca() {
@@ -308,17 +317,18 @@ export default function Acerca() {
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Acerca"
-          descripcion="El torneo más competitivo y prestigioso de League of Legends en Querétaro, donde la pasión por los esports se encuentra con la excelencia competitiva."
-          logos
+          entrada={
+            <>
+              El torneo más <Resalte>competitivo</Resalte> y <Resalte>prestigioso</Resalte> de League of Legends en
+              Querétaro,
+            </>
+          }
+          descripcion="donde la pasión por los esports se encuentra con la excelencia competitiva."
         />
 
         {/* Estadísticas, en dos grupos que se pintan cada uno por su cuenta. Si no queda
             ninguna cifra —las manuales filtradas y la API caída— la sección entera no se
-            pinta: no tiene encabezado, pero un `pb-14` vacío también es un hueco. Las
-            tarjetas son las de las cifras del archivo de /torneos.
-            SIN PADDING ARRIBA (solo `pb-14`): la sección sigue pegada al hero, y el `pb-12
-            md:py-28` de <HeroPagina> ya separa la descripción de las cifras. Con el `py-20`
-            de antes se sumaban los dos y quedaban 192 px de nada a 1440 (112 a 375).
+            pinta: no tiene encabezado, pero un relleno vacío también es un hueco.
             · Las MANUALES van primero y sin rótulo: «12+ Temporadas» o «1000+ Partidos» son
               de toda la liga, no del split.
             · Las VIVAS van después, debajo de su rótulo, que dice de dónde salen: sin él,
@@ -326,12 +336,12 @@ export default function Acerca() {
             En ese orden el rótulo queda ENTRE los dos grupos, encabezando el de abajo; al
             revés, las manuales quedarían colgando debajo de «datos de ATAK». */}
         {(manuales.length > 0 || vivas.length > 0) && (
-          <section className="pb-14">
-            <div className="container mx-auto px-6 max-w-6xl space-y-12">
+          <section className="py-[30px] md:pb-14">
+            <div className="container mx-auto px-6 max-w-6xl space-y-10">
               {manuales.length > 0 && <FilaCifras cifras={manuales} />}
               {vivas.length > 0 && (
                 <div>
-                  <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-lqc-accent">
+                  <p className="mb-[14px] text-center font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.1em] text-lqc-accent max-[359px]:tracking-[0.04em] md:text-[14px] md:tracking-[0.2em]">
                     Split Otoño 2026 · datos de ATAK
                   </p>
                   <FilaCifras cifras={vivas} />
@@ -342,15 +352,17 @@ export default function Acerca() {
         )}
 
         {/* Nuestra Historia */}
-        <section className="py-14 bg-black/20">
+        <section className="py-[30px] md:py-14">
           <div className="container mx-auto px-6 max-w-6xl">
-            <h2 className="titulo-seccion mb-16">Nuestra Historia</h2>
+            <h2 className="titulo-marcador">Nuestra Historia</h2>
 
-            <div className="grid md:grid-cols-2 gap-12 mb-16">
-              <div className="space-y-6">
-                <h3 className="text-2xl font-light">Qué es el LQC</h3>
-                <p className="text-gray-300 leading-relaxed text-lg">
-                  El LQC (League Querétaro Championship) es una liga de League of Legends en Querétaro, organizada por Revolution505. Síguelo en Twitch, en el canal{' '}
+            <div className="mt-5 grid gap-9 md:mt-10 md:grid-cols-2 md:gap-12">
+              <div>
+                <p className={MARCADOR_FRASE}>
+                  Una liga de <Resalte>League of Legends</Resalte> en <Resalte>Querétaro</Resalte>
+                </p>
+                <p className={`mt-[14px] ${MARCADOR_TEXTO}`}>
+                  Organizada por <strong className="font-bold text-white">Revolution505</strong>. Síguelo en Twitch, en el canal{' '}
                   {/* El canal va como enlace, como en Contacto y en el pie: un nombre de canal
                       en texto plano hay que buscarlo a mano. Clases de los enlaces de texto de
                       /registro (`after:hidden` apaga la barra de hover de `a::after`, pensada
@@ -360,60 +372,61 @@ export default function Acerca() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${TWITCH_CANAL}, canal del LQC en Twitch (abre en pestaña nueva)`}
-                    className="after:hidden rounded-sm font-medium text-lqc-accent underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className="after:hidden rounded-sm font-bold text-lqc-accent underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                   >
                     {TWITCH_CANAL}
                   </a>
                   .
                 </p>
               </div>
-              
-              {/* Los pasos de `pasosFormato`. Apilados en filas (icono a la izquierda) hasta lg,
-                  y desde lg en tres columnas con el icono arriba: apilados, a 1440, los tres
-                  pasos medirían unos 215 px contra 88 del párrafo de «Qué es el LQC» (cuenta
-                  a mano, no medido) y el hueco se mudaría a la otra columna. En columnas
-                  miden 130 (medido) y el desfase queda en 42. A 1024 «Pareo suizo» parte en
-                  dos renglones: es esperable, no desborda. El filo entre pasos es un `after:` decorativo: vertical bajo el
-                  icono en la pila (`left-9` = `p-4` + medio `w-10`, en rem para que siga al
-                  root de 14 px) y horizontal sobre el hueco `gap-3` en lg. */}
-              <div className="space-y-6">
-                <h3 className="text-2xl font-light">Cómo se juega</h3>
-                <ol className="grid gap-3 lg:grid-cols-3">
+
+              {/* Los pasos de `pasosFormato`, como recorrido: círculo lleno, línea al siguiente y
+                  el número en contorno. Apilados hasta lg (la línea baja por el centro de los
+                  círculos, 26 px) y desde lg en tres columnas, con el número pegado al círculo y la
+                  línea desde ahí hasta el paso siguiente. El anillo oscuro del círculo es una
+                  sombra: despega la línea. El número es decorativo; el orden lo dice el <ol>. */}
+              <div>
+                <h3 className={MARCADOR_SUBTITULO}>Cómo se juega</h3>
+                <ol className="mt-4 grid lg:mt-6 lg:grid-cols-3">
                   {pasosFormato.map(({ titulo, detalle, icono: Icono }, i) => (
                     <li
                       key={titulo}
-                      className={`relative flex items-center gap-4 rounded-xl border border-white/10 bg-black/30 p-4 backdrop-blur-sm lg:flex-col lg:items-start lg:gap-3 ${
-                        i < pasosFormato.length - 1
-                          ? 'after:absolute after:left-9 after:top-full after:h-3 after:w-px after:bg-lqc-accent/40 lg:after:left-full lg:after:top-1/2 lg:after:h-px lg:after:w-3'
-                          : ''
-                      }`}
+                      className="relative flex items-center gap-[16px] py-[9px] lg:flex-col lg:items-start lg:gap-[14px] lg:py-0 lg:pr-3"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-lqc-accent/30 bg-lqc-accent/10">
-                        <Icono className="h-5 w-5 text-lqc-accent" aria-hidden="true" />
+                      {i < pasosFormato.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-[25px] top-1/2 h-full w-[3px] bg-gradient-to-b from-lqc-accent to-lqc-500 lg:left-[106px] lg:right-[12px] lg:top-[25px] lg:h-[3px] lg:w-auto lg:bg-gradient-to-r"
+                        />
+                      )}
+                      <span className="relative grid size-[52px] shrink-0 place-items-center rounded-full bg-lqc-accent shadow-[0_0_0_5px_#001433,0_0_22px_rgba(0,212,255,0.55)]">
+                        <Icono className="size-[25px] text-lqc-900 [stroke-width:2.6]" aria-hidden="true" />
                       </span>
-                      <div className="min-w-0">
-                        <div className="font-heading text-sm font-bold uppercase tracking-[0.06em] text-white">
+                      <div className="min-w-0 pr-[48px] lg:pr-0">
+                        <div className="font-heading text-[19px] font-extrabold uppercase leading-[1.15] text-white lg:text-[17px]">
                           {titulo}
                         </div>
-                        <div className="mt-1 text-sm text-gray-400">{detalle}</div>
+                        <div className="mt-[4px] text-[16px] font-semibold leading-[1.4] text-[#8be9ff]">{detalle}</div>
                       </div>
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 select-none font-heading text-[60px] font-black leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(0,212,255,0.42)] lg:left-[64px] lg:right-auto lg:top-[4px] lg:translate-y-0 lg:text-[44px] lg:[-webkit-text-stroke-color:rgba(0,212,255,0.7)]"
+                      >
+                        {i + 1}
+                      </span>
                     </li>
                   ))}
                 </ol>
               </div>
             </div>
 
-            {/* Línea de tiempo: un <ol> con un filo a la izquierda y un rombo por ficha. Las
-                fichas son las del historial de /torneos. Si se filtra todo, no queda ni el
-                encabezado. */}
+            {/* Línea de tiempo, sin tarjetas: una ficha debajo de otra, separadas por una línea.
+                Si se filtra todo, no queda ni el encabezado. */}
             {hayLineaDeTiempo && (
-              <div>
-                <div className="flex items-center gap-4 mb-8">
-                  <Calendar className="w-6 h-6 text-blue-400" aria-hidden="true" />
-                  <h3 className="text-2xl font-light">Hitos Importantes</h3>
-                </div>
+              <div className="mt-9 md:mt-16">
+                <h3 className={MARCADOR_SUBTITULO}>Hitos Importantes</h3>
 
-                <ol className="space-y-5 border-l border-lqc-accent/20 pl-6 md:pl-10">
+                <ol className="mt-4 space-y-8 md:mt-6">
                   {hitos.map((h) => (
                     <FichaTemporada
                       key={h.year + h.event}
@@ -461,64 +474,62 @@ export default function Acerca() {
             contenido en la 2, la fila 1 mide lo que el título más alto y los dos contenidos
             arrancan a la misma altura, mida lo que mida cada título. `self-end` apoya el título
             de un renglón sobre el mismo piso que el último renglón del otro.
-            El tamaño del título NO se puede tocar desde acá: `.titulo-seccion` vive fuera de
+            El tamaño del título NO se puede tocar desde acá: `.titulo-marcador` vive fuera de
             capas y le gana a cualquier `text-*` del <h2> (ver index.css).
             El orden del DOM es título, contenido, título, contenido: en teléfono se apila igual
             que antes y el lector de pantalla lee cada título con lo suyo. La ubicación en lg+
-            va con `col-start`/`row-start` explícitos. `gap-y-10` es el `space-y-10` de antes
-            entre título y contenido; el `mt-6` del segundo título repone, apilado, el `gap-16`
-            que separaba las dos columnas (2,5 + 1,5 = 4 rem).
+            va con `col-start`/`row-start` explícitos.
             DOS COLUMNAS DESDE lg Y NO DESDE md: entre 768 y 1023 px la palabra «FUNDAMENTALES»
-            mide más que media columna (386 px contra 335 a 768, medido) y, como no se puede
-            partir, estiraba la grilla y abría ~30 px de scroll horizontal en toda la página.
-            VALORES EN 2×2 DESDE sm: en una sola columna los cuatro medían 661 px a 1440 contra
-            385 de la misión, y quedaban 276 px muertos bajo las tarjetas de la izquierda. En la
-            grilla de dos cada tarjeta va con el icono arriba (mide ~250 px de ancho y, con el
-            icono al costado, al texto le quedarían ~125); en teléfono, una columna y en fila,
-            como antes. Con 2×2 la derecha mide 441 y el desfase baja a 55 px (medido a 1440). */}
-        <section className="py-14">
+            mide más que media columna y, como no se puede partir, estiraba la grilla y abría
+            scroll horizontal en toda la página.
+            VALORES EN 2×2 DESDE sm: en una sola columna los cuatro medían mucho más que la misión.
+            En la grilla de dos cada valor va con el icono arriba (con el icono al costado al texto
+            le quedaría muy poco ancho); en teléfono, una lista con líneas entre valores. */}
+        <section className="py-[30px] md:py-14">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="grid gap-y-10 lg:grid-cols-2 lg:gap-x-16">
-              <h2 className="titulo-seccion lg:col-start-1 lg:row-start-1 lg:self-end">Nuestra Misión</h2>
-              <div className="space-y-10 lg:col-start-1 lg:row-start-2">
-                <p className="text-gray-300 leading-relaxed text-lg">
-                  Crear y mantener el ecosistema competitivo de esports más sólido en Querétaro, proporcionando a jugadores de todos los niveles una plataforma profesional para demostrar su talento, mientras construimos una comunidad unida alrededor de la pasión por League of Legends.
+            <div className="grid gap-y-5 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
+              <h2 className="titulo-marcador lg:col-start-1 lg:row-start-1 lg:self-end">Nuestra Misión</h2>
+              <div className="lg:col-start-1 lg:row-start-2">
+                {/* Una sola oración en un solo <p>: la primera parte en grande y el resto normal. */}
+                <p>
+                  <span className={`block ${MARCADOR_FRASE}`}>
+                    Crear y mantener el ecosistema competitivo de esports <Resalte>más sólido en Querétaro</Resalte>,
+                  </span>{' '}
+                  <span className={`mt-[14px] block ${MARCADOR_TEXTO}`}>
+                    proporcionando a jugadores de todos los niveles una plataforma profesional para demostrar su talento, mientras construimos una comunidad unida alrededor de la pasión por League of Legends.
+                  </span>
                 </p>
 
-                <div className="space-y-6 mt-10">
-                  <div className="flex items-center gap-4 bg-black/30 backdrop-blur-sm p-5 rounded-xl border border-white/5">
-                    <MapPin className="w-6 h-6 text-blue-400 flex-shrink-0" />
-                    <div>
-                      <div className="font-medium">Ubicación</div>
-                      <div className="text-gray-400 text-sm">Querétaro, México</div>
+                <div className="mt-[22px] grid gap-[16px] md:mt-8">
+                  {[
+                    { icono: MapPin, rotulo: 'Ubicación', texto: 'Querétaro, México' },
+                    { icono: Globe, rotulo: 'Alcance', texto: 'Comunidad regional y transmisiones en vivo' }
+                  ].map(({ icono: Icono, rotulo, texto }) => (
+                    <div key={rotulo} className="flex items-center gap-[14px] border-l-4 border-lqc-accent py-[3px] pl-[14px]">
+                      <Icono className="size-[27px] shrink-0 text-lqc-accent" aria-hidden="true" />
+                      <div>
+                        <div className={MARCADOR_ROTULO}>{rotulo}</div>
+                        <div className="mt-[3px] text-[16px] font-bold leading-[1.35] text-white md:text-[18px]">{texto}</div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4 bg-black/30 backdrop-blur-sm p-5 rounded-xl border border-white/5">
-                    <Globe className="w-6 h-6 text-blue-400 flex-shrink-0" />
-                    <div>
-                      <div className="font-medium">Alcance</div>
-                      <div className="text-gray-400 text-sm">Comunidad regional y transmisiones en vivo</div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              <h2 className="titulo-seccion mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:self-end">
+              <h2 className="titulo-marcador mt-10 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:self-end">
                 Valores Fundamentales
               </h2>
               <div className="lg:col-start-2 lg:row-start-2">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {values.map((value, index) => (
+                <div className="-mt-2.5 grid sm:mt-0 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-9">
+                  {values.map((value) => (
                     <div
-                      key={index}
-                      className="flex items-start gap-5 bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:border-blue-500/30 transition-all duration-300 group sm:flex-col sm:gap-4 sm:p-5"
+                      key={value.title}
+                      className="flex items-center gap-[16px] border-b border-lqc-accent/30 py-[16px] last:border-b-0 sm:flex-col sm:items-start sm:border-b-0 sm:py-0"
                     >
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-900/40 to-blue-800/30 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                        <value.icon className="w-6 h-6 text-blue-300" />
-                      </div>
+                      <IconoHexagonal icono={value.icon} />
                       <div className="min-w-0">
-                        <h3 className="text-lg font-medium mb-2">{value.title}</h3>
-                        <p className="text-sm leading-relaxed text-gray-400">{value.description}</p>
+                        <h3 className={MARCADOR_FILA_TITULO}>{value.title}</h3>
+                        <p className={MARCADOR_FILA_TEXTO}>{value.description}</p>
                       </div>
                     </div>
                   ))}
@@ -552,9 +563,14 @@ export default function Acerca() {
             <div className="relative overflow-hidden bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-12 shadow-2xl shadow-black/50">
               <DecoradoPoster />
               <div className="relative">
-                <h2 className="titulo-seccion titulo-centrado mb-6">Forma Parte de la Historia</h2>
-                <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                  Ya sea como jugador, espectador o patrocinador, hay un lugar para ti en la comunidad del LQC. Entérate del siguiente split en nuestro Discord.
+                <h2 className="titulo-marcador titulo-centrado mb-6">Forma Parte de la Historia</h2>
+                <p className="mx-auto mb-10 max-w-2xl text-balance">
+                  <span className="block font-heading text-[17px] font-extrabold leading-[1.4] text-white md:text-[24px]">
+                    Ya sea como jugador, espectador o patrocinador, hay <Resalte>un lugar para ti</Resalte> en la comunidad del LQC.
+                  </span>{' '}
+                  <span className={`mt-[12px] block ${MARCADOR_TEXTO}`}>
+                    Entérate del siguiente split en nuestro Discord.
+                  </span>
                 </p>
 
                 <div className="flex flex-wrap justify-center gap-6">
