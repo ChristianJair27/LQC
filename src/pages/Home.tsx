@@ -13,6 +13,8 @@ import { campeonDe, clasificadosDePlayoffs } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
+import { MARCADOR_LEVANTA } from '../components/clasesMarcador'
+import '../components/placa.css'
 import LogoBrillo from '../components/LogoBrillo'
 import SeccionConPausa from '../components/transmision/SeccionConPausa'
 import VisorTransmision from '../components/transmision/VisorTransmision'
@@ -60,53 +62,16 @@ function tieneSitioReal(url: string): boolean {
   }
 }
 
-/* Celda del muro de patrocinadores, en dos capas.
-   BASE es todo lo que define cómo se ve la celda EN REPOSO, y la comparten las dos formas
-   —la que navega y la que no— para que sean indistinguibles hasta que alguien interactúe.
-   Sin `group`: esa clase es lo que engancha el `group-hover:` del nombre, que vive en el
-   contenido compartido y no acá. Dejarla afuera de la base es lo que hace que una celda
-   sin sitio no reaccione al pasar el mouse. No alcanza con quitarle las clases `hover:` a
-   este contenedor: mientras siga siendo `.group`, el nombre se aclara igual. */
-const CLASE_CELDA_PATROCINADOR_BASE =
-  'relative flex flex-col items-center overflow-hidden rounded-2xl border border-white/10 ' +
-  'bg-gradient-to-b from-white/[0.05] to-white/[0.01] p-5 md:p-6 transition-colors duration-300'
-
-/* ENLACE agrega lo que solo tiene sentido si la celda navega: el `group` que enciende el
-   hover del nombre, el hover del propio marco y el anillo de foco.
-   El <a> ES la celda entera —no un enlace chico dentro de una tarjeta—: es lo que se
-   espera de un muro de logos y de paso da un área de toque cómoda en móvil, donde cada
-   celda mide media pantalla de ancho.
-   Dos cosas que la capa base de index.css obliga a desactivar o reponer en cualquier <a>
-   que no sea un enlace de texto: `after:hidden` mata la barra de gradiente que `a::after`
-   dibuja al 100% del ancho en hover —acá cruzaría la tarjeta por debajo— y el anillo de
-   foco va explícito porque index.css se lo da a <button> y no a <a>.
-   Hay una tercera, y no está en ninguna de estas dos constantes: la regla `a` también
-   trae `color: #66a3ff` y `font-weight: 500`, que se HEREDAN al texto de adentro. Las dos
-   las neutraliza el <span> del nombre, en `contenido`, con `text-lqc-100 font-medium`.
-   Vive ahí y no acá porque tiene que aplicarse igual a las celdas que NO son <a>: es lo
-   que las hace indistinguibles en reposo.
-   El hover se ilumina en el marco (borde, fondo, esquinas de HUD y una línea abajo), aclara
-   el nombre y sube el logo 4 px. Nada de `scale` ni de saltos grandes: son marcas, no
-   llamados a la acción, y con 10 o 20 celdas cualquier movimiento grande convierte la
-   sección en un tembladeral. Nada de atenuar el logo en reposo —ver `LogoPatrocinador`—. */
+/* Celda del muro de patrocinadores: una placa (placa.css) con el logo en una vitrina oscura y el
+   nombre debajo. La que navega y la que no son IDÉNTICAS en reposo; el `group`, que engancha todo el
+   hover, va solo en la que navega. El <a> es la celda entera, dentro de la placa y no sobre ella (la
+   base usa `a::after`, que acá se apaga con `after:hidden`). El nombre fija su color y su peso porque
+   la regla base `a` trae los suyos, que se heredan. Nada de `scale` en el hover: son marcas. */
+const CLASE_PLACA_PATROCINADOR = 'placa placa-chica min-w-0 [filter:none]!'
+const CLASE_CELDA_PATROCINADOR = 'relative flex h-full flex-col p-[10px] pb-[8px] lg:p-[12px] lg:pb-[10px]'
 const CLASE_CELDA_PATROCINADOR_ENLACE =
-  `group after:hidden ${CLASE_CELDA_PATROCINADOR_BASE} ` +
-  'hover:border-lqc-accent/40 hover:bg-lqc-900/40 ' +
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
-
-/* Los logos vienen en proporciones muy distintas —hoy 7 de 9 son cuadrados y los otros dos
-   apaisados, hasta 3.5:1—, así que se normalizan por ALTURA: caja de alto fijo +
-   `object-contain`. Con eso ninguno se deforma, ninguno pasa de la franja vertical y todas
-   las filas alinean. Sin el alto fijo pasaría lo contrario de lo que uno teme: los que se
-   comerían la celda serían los CUADRADOS, que al escalar por ancho crecerían hasta el alto
-   de la columna, mientras el apaisado quedaría como el más chico.
-   Lo que la altura fija NO hace es igualar el área: un logo 3.5:1 llega al ancho completo
-   y el cuadrado no, así que sigue habiendo alguno más presente. Igualar eso de verdad
-   pediría recortar o normalizar los archivos, que es trabajo de diseño y no de layout.
-   La caja mantiene su alto aunque la <img> se oculte, que es lo que pasa cuando el archivo
-   no carga: así la fila no se desalinea y el nombre no salta hacia arriba. */
-const ALTO_LOGO_PATROCINADOR = 'h-14 md:h-16'
+  `group after:hidden ${CLASE_CELDA_PATROCINADOR} ` +
+  'focus-visible:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-white'
 
 /* LOGO DE UNA CELDA, con su esqueleto de carga (desde el 2026-12-06). Los logos son
    estáticos de /public, así que no hay fetch que esperar: lo que se espera es la IMAGEN, y
@@ -126,12 +91,18 @@ const ALTO_LOGO_PATROCINADOR = 'h-14 md:h-16'
    solo se levantaba en hover, y como solo las celdas con sitio real son `.group`, los logos
    sin sitio se quedaban apagados para siempre. Lo único que hace en hover es subir 4 px, y
    solo en las celdas que enlazan: en reposo todas son idénticas.
-   La caja mantiene su alto aunque la <img> se vaya, así la fila no se desalinea. */
-function LogoPatrocinador({ src }: { src: string }) {
+   La caja mantiene su alto aunque la <img> se vaya, así la fila no se desalinea.
+   TAMAÑO (2026-12-30): los originales de /sponsors traían hasta un 90 % de lienzo vacío y por eso se
+   veían diminutos. Los `-recorte.webp` son esos mismos archivos recortados a lo visible, sin tocar
+   proporción ni color (167 KB los nueve contra 1,9 MB). `fondo` es para el logo que trae el suyo. */
+function LogoPatrocinador({ src, fondo }: { src: string; fondo?: string }) {
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando')
 
   return (
-    <span className={`relative flex w-full items-center justify-center px-2 ${ALTO_LOGO_PATROCINADOR}`}>
+    <span
+      className="hueco relative flex h-[104px] w-full items-center justify-center overflow-hidden p-[12px] lg:h-[128px] lg:p-[16px]"
+      style={fondo ? { backgroundColor: fondo } : undefined}
+    >
       {estado === 'cargando' && (
         <span
           className="absolute inset-y-1 left-1/2 w-3/4 max-w-36 -translate-x-1/2 animate-pulse rounded-lg bg-gradient-to-r from-white/[0.05] via-white/[0.1] to-white/[0.05]"
@@ -154,44 +125,32 @@ function LogoPatrocinador({ src }: { src: string }) {
   )
 }
 
-/* Esquina de HUD de cada celda: una «L» que en hover se alarga y se enciende. */
-const ESQUINA_PATROCINADOR =
-  'pointer-events-none absolute h-3 w-3 border-lqc-accent/35 transition-all duration-300 ' +
-  'group-hover:h-5 group-hover:w-5 group-hover:border-lqc-accent'
-
-const sponsors = [
+const sponsors: { id: number; name: string; logo: string; url: string; fondo?: string }[] = [
   /* Las redes sociales van sin parámetros de sesión: el `?hl=es` que Instagram agrega a
      los perfiles es el idioma de QUIEN copió el enlace, no parte de la dirección. */
-  { id: 1, name: 'Yuri Japonesa', logo: '/sponsors/YuriJaponesa.png', url: 'https://www.instagram.com/yurijaponesa/' },
-  { id: 2, name: 'TableTop', logo: '/sponsors/5 Tabletop.png', url: 'https://www.facebook.com/tabletop.academy.tcg/' },
-  { id: 3, name: 'Los Arcos CQ', logo: '/sponsors/6 Los Arcos CQ.png', url: 'https://cqarcos.com/' },
-  { id: 4, name: 'Ser Sejuve', logo: '/sponsors/10 Ser Sejuve.png', url: 'https://queretaro.gob.mx/web/sejuve' },
-  { id: 5, name: 'La Forja', logo: '/sponsors/8 La Forja.png', url: 'https://www.facebook.com/p/La-Forja-100087039951910/' },
-  { id: 6, name: 'Queretaro Con Futuro', logo: '/sponsors/9 Queretaro Con Futuro.png', url: 'https://www.queretaro.gob.mx/' },
+  { id: 1, name: 'Yuri Japonesa', logo: '/sponsors/yuri-japonesa-recorte.webp', url: 'https://www.instagram.com/yurijaponesa/' },
+  { id: 2, name: 'TableTop', logo: '/sponsors/tabletop-recorte.webp', url: 'https://www.facebook.com/tabletop.academy.tcg/' },
+  { id: 3, name: 'Los Arcos CQ', logo: '/sponsors/los-arcos-cq-recorte.webp', url: 'https://cqarcos.com/' },
+  { id: 4, name: 'Ser Sejuve', logo: '/sponsors/ser-sejuve-recorte.webp', url: 'https://queretaro.gob.mx/web/sejuve' },
+  { id: 5, name: 'La Forja', logo: '/sponsors/la-forja-recorte.webp', url: 'https://www.facebook.com/p/La-Forja-100087039951910/' },
+  { id: 6, name: 'Querétaro Con Futuro', logo: '/sponsors/queretaro-con-futuro-recorte.webp', url: 'https://www.queretaro.gob.mx/' },
   /* El ÚNICO que sigue en el placeholder: Space Riders todavía no tiene sitio. Su celda se
      renderiza como <div> y no como <a> — ver `tieneSitioReal`. No la borres ni le pongas
      una url de relleno "que se parezca": el placeholder es la señal de que falta el dato. */
-  { id: 7, name: 'Space Riders', logo: '/sponsors/7 Space Riders.png', url: 'https://example.com' },
-  { id: 8, name: 'Revolution 505', logo: '/sponsors/LOGONUEVOREV.png', url: 'https://revolution505.com' },
+  { id: 7, name: 'Space Riders', logo: '/sponsors/space-riders-recorte.webp', url: 'https://example.com' },
+  { id: 8, name: 'Revolution 505', logo: '/sponsors/revolution505-recorte.webp', url: 'https://revolution505.com' },
   /* La url va con la ñ y NO en punycode (`xn--lapeadesantiago-1qb.com`). Son la misma
      dirección —el navegador codifica el hostname al navegar— pero esta es la que alguien
      puede leer y verificar de un vistazo. Ojo si algún día se toca: `new URL()` normaliza
      el hostname a punycode al parsear, así que `tieneSitioReal` compara contra la forma
      codificada. Da `true` igual: lo que se compara contra el placeholder es el hostname, y
      `xn--lapeadesantiago-1qb.com` tampoco lo es. */
-  { id: 10, name: 'La Peña de Santiago', logo: '/sponsors/penaLogoNaran.jpeg', url: 'https://lapeñadesantiago.com/' },
+  { id: 10, name: 'La Peña de Santiago', logo: '/sponsors/la-pena-de-santiago-recorte.webp', fondo: '#000', url: 'https://lapeñadesantiago.com/' },
   /* Va último y con `id: 9`, que era el único hueco de la secuencia —el array salta del 8 al
      10— así que no hace falta estrenar un 11. El id solo es la `key` de React; el orden lo da
      la posición en el array, no el número.
-     Su logo es el ÚNICO que no vive en `/sponsors/`: es el mismo archivo que ya usa el botón
-     del header, y duplicarlo en la otra carpeta dejaría dos copias que el día que alguien
-     reemplace la daga se actualizarían en un lado y en el otro no. La ruta absoluta desde
-     `public/` funciona igual desde cualquier carpeta; lo que se pierde es la convención, y a
-     cambio hay una sola fuente para el mismo logo.
-     Sin tratamiento especial de ningún tipo: mismo objeto de cuatro campos que los otros
-     nueve, así que hereda la misma tarjeta, la misma altura de logo y la misma decisión de
-     `tieneSitioReal` —su url es https y no es el placeholder, así que la celda enlaza—. */
-  { id: 9, name: 'ATAK.GG', logo: '/assets/logo-atak-header.webp', url: 'https://atakgg.revolution505.com/' },
+     Su logo sale de `assets/logo-atakkgg.png`, el original grande: el del header mide 79 px de ancho. */
+  { id: 9, name: 'ATAK.GG', logo: '/sponsors/atak-recorte.webp', url: 'https://atakgg.revolution505.com/' },
 ]
 
 /* Estado real del stream: lo responde la Edge Function `twitch-status`, que consulta la API
@@ -966,7 +925,7 @@ export default function Home() {
                   Las columnas suben de 2 a 5 y la última fila queda alineada a la izquierda
                   cuando no completa: es lo normal en un muro de marcas y evita que agregar
                   un patrocinador reacomode toda la sección. */}
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-x-[12px] gap-y-[14px] md:grid-cols-5 md:gap-x-[10px] lg:gap-[18px]">
                 {sponsors.map((sponsor, indice) => {
                   /* Quién apunta al placeholder se mueve cada vez que un patrocinador
                      consigue o pierde su sitio —ver el comentario de DOMINIO_PLACEHOLDER, que
@@ -987,38 +946,16 @@ export default function Home() {
                      justo lo que este cambio tiene que garantizar. */
                   const contenido = (
                     <>
-                      {/* Decorado de la celda, igual en reposo para las que enlazan y las
-                          que no: cuatro esquinas de HUD, una línea que crece desde el centro
-                          en hover y un brillo diagonal que cruza la celda cada 9 s.
-                          El brillo lleva un retraso por posición, así que en vez de
-                          encenderse todas a la vez se ve una ola que recorre el muro. Ver
-                          `.patro-brillo` en index.css. */}
-                      <span aria-hidden="true">
-                        <span className={`${ESQUINA_PATROCINADOR} left-2 top-2 border-l border-t`} />
-                        <span className={`${ESQUINA_PATROCINADOR} right-2 top-2 border-r border-t`} />
-                        <span className={`${ESQUINA_PATROCINADOR} bottom-2 left-2 border-b border-l`} />
-                        <span className={`${ESQUINA_PATROCINADOR} bottom-2 right-2 border-b border-r`} />
-                        <span className="absolute bottom-0 left-1/2 h-px w-0 -translate-x-1/2 bg-gradient-to-r from-transparent via-lqc-accent to-transparent transition-all duration-500 group-hover:w-3/4" />
+                      {/* El brillo cruza la vitrina cada 9 s, con un retraso por posición: se ve una ola
+                          que recorre el muro (`.patro-brillo`, index.css). */}
+                      <span className="placa-recorte" aria-hidden="true">
                         <span
-                          className="patro-brillo absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-lqc-accent/10 to-transparent"
+                          className="patro-brillo absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-lqc-accent/20 to-transparent"
                           style={{ animationDelay: `${indice * 0.3}s` }}
                         />
                       </span>
-                      <LogoPatrocinador src={sponsor.logo} />
-                      {/* `text-sm` y no `text-xs`: index.css baja la raíz a 14px por debajo
-                          de 768px, así que ahí `text-xs` rinde 10.5px reales. Es el único
-                          texto de la celda y el que identifica a la marca cuando el logo no
-                          carga — y, en las celdas sin sitio, todo lo que la celda comunica.
-                          `font-medium` NO es decorativo: sin él, este texto HEREDA el peso
-                          de su contenedor, y la regla base `a { font-weight: 500 }` de
-                          index.css hace que las celdas enlazadas lo pinten en 500 y las que
-                          no, en el 400 de `:root`. Con `font-synthesis: none` no hay nada que
-                          lo disimule, y en una fila mezclada se ven dos pesos distintos lado
-                          a lado sin que nadie haya interactuado — justo lo que este cambio
-                          tiene que evitar. Va en 500 y no en 400 porque es el peso que las
-                          celdas ya tenían cuando todas eran enlaces.
-                          `lqc-100` desde el 2026-12-27: ningún texto secundario va en gris. */}
-                      <span className="relative mt-4 text-center text-sm font-medium leading-snug text-lqc-100 transition-colors duration-300 group-hover:text-white">
+                      <LogoPatrocinador src={sponsor.logo} fondo={sponsor.fondo} />
+                      <span className="relative flex flex-1 items-center justify-center pt-[8px] text-center text-[14px]/[18px] font-bold text-white transition-colors duration-300 group-hover:text-lqc-accent md:text-[15px]/[19px]">
                         {sponsor.name}
                       </span>
                     </>
@@ -1026,27 +963,26 @@ export default function Home() {
 
                   if (!navega) {
                     return (
-                      <div key={sponsor.id} className={CLASE_CELDA_PATROCINADOR_BASE}>
-                        {contenido}
+                      <div key={sponsor.id} className={CLASE_PLACA_PATROCINADOR}>
+                        <div className={CLASE_CELDA_PATROCINADOR}>{contenido}</div>
                       </div>
                     )
                   }
 
                   return (
-                    <a
-                      key={sponsor.id}
-                      href={sponsor.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      /* Arranca con el texto visible EXACTO —el nombre, que está en el <span>
-                         de abajo— para no romper el control por voz (WCAG 2.5.3, "Label in
-                         Name") y recién después avisa lo que el texto no dice. Misma fórmula
-                         que los enlaces de comunidad de /registro. */
-                      aria-label={`${sponsor.name} (abre en pestaña nueva)`}
-                      className={CLASE_CELDA_PATROCINADOR_ENLACE}
-                    >
-                      {contenido}
-                    </a>
+                    <div key={sponsor.id} className={`${CLASE_PLACA_PATROCINADOR} ${MARCADOR_LEVANTA}`}>
+                      {/* El aria-label arranca con el texto visible EXACTO (WCAG 2.5.3, «Label in
+                          Name») y recién después avisa lo que el texto no dice. */}
+                      <a
+                        href={sponsor.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${sponsor.name} (abre en pestaña nueva)`}
+                        className={CLASE_CELDA_PATROCINADOR_ENLACE}
+                      >
+                        {contenido}
+                      </a>
+                    </div>
                   )
                 })}
               </div>
