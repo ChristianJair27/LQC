@@ -4,6 +4,8 @@ import { obtenerCampeones, obtenerVersion, splashUrl, squareUrl, VERSION_FALLBAC
 import type { Campeon } from '../lib/datadragon'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import {
+  MARCADOR_BOTON_PLACA,
+  MARCADOR_LEVANTA,
   MARCADOR_BUSCADOR,
   MARCADOR_BUSCADOR_ICONO,
   MARCADOR_BUSCADOR_OK,
@@ -59,15 +61,6 @@ const AVISO_RIOT =
    inputs se remontarían y el foco se perdería al escribir (ver Registro.tsx). */
 const CLASE_INPUT = `${MARCADOR_CAMPO} ${MARCADOR_CAMPO_OK} px-4`
 const CLASE_INPUT_BUSCADOR = `${MARCADOR_BUSCADOR} ${MARCADOR_BUSCADOR_OK} pr-4`
-
-/* `bg-none` NO va en la base: es una utilidad de `background-image` igual que
-   `bg-gradient-to-r`, y entre dos del mismo grupo gana el orden del CSS generado, no el
-   del atributo. Cada variante la lleva o no según le corresponda. Mismo criterio que
-   BTN_BASE en ListaInscripciones.tsx. */
-const BTN_BASE =
-  'inline-flex items-center justify-center gap-[10px] rounded-xl font-heading tracking-normal transition-colors duration-200 hover:[transform:none] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
-const BTN_DESCARGAR =
-  `${BTN_BASE} h-[62px] w-full border-0 px-6 !text-[18px] !font-extrabold bg-gradient-to-r from-lqc-600 to-lqc-500 text-white hover:from-lqc-500 hover:to-lqc-500 shadow-lqc`
 
 /* Las dos variantes se escriben COMPLETAS en vez de apilar la activa sobre la base: dos
    utilidades del mismo grupo no se pisan por orden de escritura. */
@@ -387,12 +380,12 @@ export default function Carta() {
 
         <section className="pt-[30px] pb-20 md:pt-14">
           <div className="container mx-auto px-6 max-w-6xl">
-            <div className="grid gap-12 lg:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
               {/* Controles */}
-              <div>
+              <div className="flex flex-col">
                 <h2 className="titulo-marcador mb-[22px] md:mb-8">Tu carta</h2>
 
-                <div className="space-y-6">
+                <div data-tono="cian" className="placa flex-1 space-y-6 p-[18px] md:p-8">
                   <div>
                     <label htmlFor="nick" className={MARCADOR_ETIQUETA}>Nick</label>
                     <input
@@ -456,7 +449,7 @@ export default function Carta() {
                         <p className={`mt-4 ${MARCADOR_ROTULO}`}>
                           {filtrados.length} {filtrados.length === 1 ? 'campeón' : 'campeones'}
                         </p>
-                        <div className="mt-2 max-h-[304px] overflow-y-auto border-y-2 border-lqc-500/60 py-3 pr-1">
+                        <div className="mt-2 hueco max-h-[304px] overflow-y-auto p-[8px]">
                           {filtrados.length === 0 ? (
                             <p className="px-3 py-4 text-[15px] text-lqc-50">Ningún campeón con ese nombre.</p>
                           ) : (
@@ -488,7 +481,7 @@ export default function Carta() {
 
                   <div>
                     <span className={MARCADOR_ETIQUETA}>Formato</span>
-                    <div className="grid grid-cols-2">
+                    <div className="canto-panel grid grid-cols-2">
                       <button
                         type="button"
                         onClick={() => setModo('vertical')}
@@ -511,10 +504,12 @@ export default function Carta() {
                   </div>
 
                   <div className="pt-2">
-                    <button type="button" onClick={descargar} className={BTN_DESCARGAR}>
-                      <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      Descargar PNG
-                    </button>
+                    <div data-tono="cian" className={`placa placa-solida ${MARCADOR_LEVANTA}`}>
+                      <button type="button" onClick={descargar} className={MARCADOR_BOTON_PLACA}>
+                        <Download className="size-[22px] shrink-0" aria-hidden="true" />
+                        Descargar PNG
+                      </button>
+                    </div>
 
                     {aviso ? (
                       <div
@@ -529,21 +524,27 @@ export default function Carta() {
                 </div>
               </div>
 
-              {/* Vista previa */}
-              <div>
+              {/* Vista previa. La placa mide lo que la de controles y la carta queda al centro. */}
+              <div className="flex flex-col">
                 <h2 className="titulo-marcador mb-[22px] md:mb-8">Vista previa</h2>
 
-                <div className={modo === 'vertical' ? 'mx-auto w-full max-w-[300px]' : 'mx-auto w-full max-w-[560px]'}>
+                <div data-tono="azul" className="placa flex flex-1 flex-col items-center justify-center px-[18px] py-[28px] md:p-8">
+                <span
+                  className="absolute inset-x-[2px] top-1/2 -z-1 h-[80%] -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(0,212,255,0.38),transparent)]"
+                  aria-hidden="true"
+                />
+                <div className={modo === 'vertical' ? 'w-full max-w-[340px]' : 'w-full max-w-[560px]'}>
                   <canvas
                     ref={canvasRef}
                     aria-label="Vista previa de tu carta de jugador"
-                    className="h-auto w-full border-2 border-lqc-accent/70 shadow-lqc-xl"
+                    className="h-auto w-full border-2 border-lqc-accent/70 shadow-[0_8px_0_#001026,0_26px_30px_rgba(0,0,0,0.65)]"
                   />
                 </div>
 
-                <p className={`mt-4 text-center ${MARCADOR_ROTULO}`}>
+                <p className={`mt-[26px] text-center ${MARCADOR_ROTULO}`}>
                   {MEDIDAS[modo].ancho} × {MEDIDAS[modo].alto} px
                 </p>
+                </div>
               </div>
             </div>
           </div>

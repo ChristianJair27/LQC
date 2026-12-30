@@ -2294,6 +2294,12 @@
   letter-spacing: normal;
   text-transform: uppercase;
   color: #ffffff;
+  /* Espesor, en el color de la raya. */
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--marcador-raya-2, #0066ff) 58%, #ffffff),
+    0 2px 0 var(--marcador-raya-2, #0066ff),
+    0 3px 0 color-mix(in srgb, var(--marcador-raya-2, #0066ff) 58%, #000000),
+    0 10px 14px rgb(0 0 0 / 0.7);
 }
 
 .titulo-marcador::after {

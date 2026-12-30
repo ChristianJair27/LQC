@@ -5,10 +5,12 @@ import {
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
-import HeroPagina, { Resalte } from '../components/HeroPagina'
+import HeroPagina from '../components/HeroPagina'
 import IconoDiscord from '../components/IconoDiscord'
-import { IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
+import { IconoFondo, IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
 import { TONOS, type Tono } from '../components/tonos'
+import CopaMascota from '../components/chat/CopaMascota'
+import { ABRIR_CHAT } from '../components/chat/respuestas'
 import { MARCADOR_FILA_TEXTO, MARCADOR_FILA_TITULO, MARCADOR_TEXTO } from '../components/clasesMarcador'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
@@ -257,12 +259,21 @@ export default function Contacto() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
+        {/* La promesa, en una placa (ver placa.css). */}
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Contacto"
           entrada={
             <>
-              Estamos aquí para <Resalte>resolver tus dudas</Resalte>,
+              <span className="block [text-shadow:0_2px_0_#0057db,0_8px_12px_rgba(0,0,0,0.7)]">
+                Estamos aquí para
+              </span>{' '}
+              <span
+                data-tono="cian"
+                className="placa placa-solida mt-[12px] inline-block px-[14px] py-[12px] text-[length:clamp(17px,5.4vw,34px)] font-black uppercase leading-[1.1] text-white md:mt-[16px] md:px-[34px] md:py-[16px]"
+              >
+                resolver tus dudas<span className="sr-only">,</span>
+              </span>
             </>
           }
           descripcion="recibir propuestas y ayudarte a formar parte de la comunidad competitiva de Querétaro."
@@ -282,10 +293,20 @@ export default function Contacto() {
 
             {/* Dos columnas como máximo, también en `lg`: con cuatro, el correo y
                 «facebook.com/lolqrochampionship» no entran en un renglón. */}
-            <div className="mt-[14px] grid sm:grid-cols-2 sm:gap-x-10 md:mt-6 lg:gap-x-16">
+            <div className="mt-[22px] grid gap-[18px] md:mt-8 md:grid-cols-2 md:gap-7">
               {canales.map((canal) => (
-                <a
+                <div
                   key={canal.titulo}
+                  data-tono={canal.tono}
+                  className="placa group min-w-0 transition-transform duration-200 pointer-fine:hover:-translate-y-[5px]"
+                >
+                {/* El mismo icono, enorme y apenas visible: llena el ancho de la placa. */}
+                <span className="placa-recorte" aria-hidden="true">
+                  <canal.icon
+                    className={`absolute -right-[18px] top-1/2 size-[150px] -translate-y-1/2 -rotate-12 opacity-[0.13] md:right-[4px] md:size-[210px] ${TONOS[canal.tono].texto}`}
+                  />
+                </span>
+                <a
                   href={canal.href}
                   {...(canal.externo
                     ? { target: '_blank', rel: 'noopener noreferrer' }
@@ -301,16 +322,17 @@ export default function Contacto() {
                      Dos filas: el icono con el texto, y la acción debajo del texto. La primera se
                      lleva lo que sobra (`1fr`), así que en dos columnas las acciones de una misma
                      fila quedan a la misma altura aunque Discord no tenga descripción. */
-                  className={`after:hidden group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] items-center gap-x-[16px] border-b ${TONOS[canal.tono].linea} py-[20px] text-white max-[359px]:gap-x-[12px] md:py-7 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black`}
+                  className="after:hidden grid h-full min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] items-center gap-x-[16px] p-[16px] text-white max-[359px]:gap-x-[12px] max-[359px]:p-[13px] md:gap-x-[22px] md:p-[26px] focus-visible:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-white"
                 >
                   <span
                     aria-hidden="true"
-                    className={`grid size-[54px] place-items-center bg-gradient-to-br ${TONOS[canal.tono].bloque} transition-transform duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%_-_12px),calc(100%_-_12px)_100%,0_100%,0_12px)] group-hover:scale-105 max-[359px]:size-[46px] md:size-[64px]`}
+                    data-tono={canal.tono}
+                    className="placa placa-solida grid size-[56px] place-items-center max-[359px]:size-[46px] md:size-[78px]"
                   >
-                    <canal.icon className="size-[28px] text-white [stroke-width:2.2] md:size-[32px]" />
+                    <canal.icon className="size-[29px] text-white [stroke-width:2.2] drop-shadow-[0_2px_1px_rgba(0,0,0,0.4)] max-[359px]:size-[25px] md:size-[40px]" />
                   </span>
                   <div className="@container min-w-0">
-                    <h3 className="font-heading text-[19px] font-extrabold leading-[1.2] tracking-normal text-white md:text-[22px]">
+                    <h3 className="font-heading text-[19px] font-extrabold leading-[1.2] tracking-normal text-white md:text-[25px]">
                       {canal.titulo}
                     </h3>
                     {canal.descripcion.verificado && (
@@ -326,7 +348,8 @@ export default function Contacto() {
                       {canal.valor}
                     </div>
                   </div>
-                  <span className={`col-start-2 mt-[12px] inline-flex items-center gap-[5px] justify-self-start border-b-2 pb-[5px] font-heading text-[14px] font-extrabold uppercase leading-none md:text-[16px] ${TONOS[canal.tono].borde} ${TONOS[canal.tono].texto}`}>
+                  <span data-tono={canal.tono}
+                    className="placa placa-solida col-span-2 mt-[16px] inline-flex min-h-[46px] items-center justify-between gap-[6px] px-[16px] md:col-span-1 md:col-start-2 md:justify-self-start font-heading text-[14px] font-extrabold uppercase leading-none text-white md:mt-[18px] md:px-[20px] md:text-[16px]">
                     {canal.accion}
                     <ChevronRight
                       className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-1"
@@ -334,6 +357,7 @@ export default function Contacto() {
                     />
                   </span>
                 </a>
+                </div>
               ))}
             </div>
           </div>
@@ -374,22 +398,29 @@ export default function Contacto() {
                   cerrar espera a que termine el colapso, que es el orden que uno quiere.
                 La regla global de `prefers-reduced-motion` de index.css desactiva las dos
                 transiciones sola. */}
-            <div className="mt-[10px] max-w-4xl md:mt-6">
+            <div className="mt-[22px] md:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+            <div className="grid content-start gap-[13px] md:gap-4">
               {faqs.map((faq, index) => {
                 const abierta = faqAbierta === index
                 const idPanel = `faq-panel-${index}`
                 const idCabecera = `faq-cabecera-${index}`
 
                 return (
-                  <div key={faq.question} className="relative border-b border-lqc-accent/30">
-                    {/* La barra y el fondo de la abierta, en su color: una capa que aparece por
-                        `opacity`, sin animar el fondo ni el borde de la fila. */}
+                  <div key={faq.question} data-tono={faq.tono} className="placa min-w-0">
+                    {/* La abierta se enciende en su color, con su número enorme de fondo: una capa que
+                        aparece por `opacity`. */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 border-l-4 bg-gradient-to-r to-transparent transition-opacity duration-300 ${TONOS[faq.tono].borde} ${TONOS[faq.tono].fondo} ${
+                      className={`placa-recorte bg-gradient-to-r to-transparent transition-opacity duration-300 ${TONOS[faq.tono].fondo} ${
                         abierta ? 'opacity-100' : 'opacity-0'
                       }`}
-                    />
+                    >
+                      <span
+                        className={`absolute -bottom-[22px] right-[14px] font-heading text-[150px] font-black leading-none opacity-[0.09] md:text-[190px] ${TONOS[faq.tono].texto}`}
+                      >
+                        {index + 1}
+                      </span>
+                    </span>
                     <h3 className="relative">
                       {/* Neutraliza lo que index.css le pone a todo <button>: el gradiente azul
                           de fondo (`bg-none`), el borde de 2px (`border-0`), el radio propio
@@ -410,13 +441,11 @@ export default function Contacto() {
                         aria-expanded={abierta}
                         aria-controls={idPanel}
                         onClick={() => setFaqAbierta(abierta ? null : index)}
-                        className={`flex w-full items-center gap-[12px] rounded-none border-0 bg-none py-[17px]! pr-[4px]! text-left tracking-normal text-white hover:[transform:none] hover:shadow-none focus:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-lqc-accent/70 md:gap-5 md:py-[22px]! ${
-                          abierta ? 'pl-[16px]! md:pl-[24px]!' : 'pl-0!'
-                        }`}
+                        className={`flex w-full items-center gap-[12px] rounded-none border-0 bg-none py-[14px]! pl-[14px]! pr-[14px]! text-left tracking-normal text-white hover:[transform:none] hover:shadow-none focus:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-lqc-accent/70 md:gap-5 md:px-[20px]! md:py-[18px]!`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`w-[26px] shrink-0 text-[24px] font-black leading-none md:w-[36px] md:text-[32px] ${TONOS[faq.tono].texto}`}
+                          className={`hueco grid size-[42px] shrink-0 place-items-center text-[22px] font-black leading-none md:size-[52px] md:text-[28px] ${TONOS[faq.tono].texto}`}
                         >
                           {index + 1}
                         </span>
@@ -441,7 +470,7 @@ export default function Contacto() {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <p className="pb-[17px] pl-[16px] pr-[4px] text-[15.5px] leading-[1.6] text-lqc-50 md:pb-[24px] md:pl-[80px] md:pr-12 md:text-[17px]">
+                        <p className="px-[16px] pb-[18px] text-[16px] leading-[1.6] text-white md:pb-[26px] md:pl-[92px] md:pr-12 md:text-[17px]">
                           <TextoConClaves
                             texto={faq.answer}
                             claves={faq.claves}
@@ -453,6 +482,35 @@ export default function Contacto() {
                   </div>
                 )
               })}
+            </div>
+
+              {/* Solo desde `lg`, donde el acordeón dejaba un tercio vacío: abre el mismo chat que el
+                  botón flotante. En teléfono sobra, el botón ya está en pantalla. */}
+              <div
+                data-tono="azul"
+                className="placa hidden flex-col items-center justify-center px-[24px] pb-[28px] pt-[30px] text-center lg:flex"
+              >
+                <span
+                  className="absolute inset-x-[10px] top-1/2 -z-1 h-[280px] -translate-y-[72%] rounded-full bg-[radial-gradient(closest-side,rgba(0,212,255,0.45),transparent)]"
+                  aria-hidden="true"
+                />
+                <CopaMascota className="h-[160px] w-[150px] drop-shadow-[0_14px_12px_rgba(0,0,0,0.55)]" />
+                <p className="mt-[20px] font-heading text-[21px] font-extrabold leading-[1.25] text-white">
+                  ¿No está tu duda?
+                </p>
+                <p className="mt-[8px] text-[16px] leading-[1.5] text-lqc-50">
+                  La Copa contesta más preguntas de la liga y del reglamento.
+                </p>
+                <span data-tono="cian" className="placa placa-solida mt-[18px] block w-full">
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event(ABRIR_CHAT))}
+                    className="min-h-[50px] w-full rounded-none border-0 bg-none px-[12px]! py-[8px]! text-[15px] font-extrabold text-white hover:[transform:none] hover:shadow-none focus:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-white"
+                  >
+                    Preguntarle
+                  </button>
+                </span>
+              </div>
             </div>
           </div>
         </section>
@@ -476,13 +534,15 @@ export default function Contacto() {
             </p>
 
             {tarjetasComoSeJuega.length > 0 && (
-              <div className={`mt-[10px] grid sm:mt-8 sm:gap-x-10 lg:gap-x-16 ${COLUMNAS_COMO_SE_JUEGA[Math.min(tarjetasComoSeJuega.length, 3) as 1 | 2 | 3]}`}>
-                {tarjetasComoSeJuega.map(({ icon, titulo, texto, tono }) => (
+              <div className={`mt-[22px] grid gap-[18px] md:mt-8 md:gap-7 ${COLUMNAS_COMO_SE_JUEGA[Math.min(tarjetasComoSeJuega.length, 3) as 1 | 2 | 3]}`}>
+                {tarjetasComoSeJuega.map(({ icon: Icono, titulo, texto, tono }) => (
                   <div
                     key={titulo}
-                    className={`flex items-center gap-[16px] border-b py-[16px] last:border-b-0 sm:items-start sm:border-b-0 sm:py-0 ${TONOS[tono].linea}`}
+                    data-tono={tono}
+                    className="placa flex items-center gap-[16px] p-[18px] md:gap-[24px] md:p-[30px]"
                   >
-                    <IconoHexagonal icono={icon} tono={tono} />
+                    <IconoFondo icono={Icono} tono={tono} />
+                    <IconoHexagonal icono={Icono} tono={tono} relieve />
                     <div className="min-w-0">
                       <h3 className={MARCADOR_FILA_TITULO}>{titulo}</h3>
                       <p className={MARCADOR_FILA_TEXTO}>{texto}</p>

@@ -7,7 +7,7 @@ import { TextoConClaves } from '../Marcador'
 import { TONOS } from '../tonos'
 import { DISCORD_URL } from '../../lib/enlaces'
 import CopaMascota from './CopaMascota'
-import { CORREO, PREGUNTAS } from './respuestas'
+import { ABRIR_CHAT, CORREO, PREGUNTAS } from './respuestas'
 import type { Enlace, Pregunta } from './respuestas'
 import './copa.css'
 
@@ -134,6 +134,12 @@ export default function ChatCopa() {
       window.clearTimeout(vuelta)
     }
   }, [abierto, pathname])
+
+  useEffect(() => {
+    const abrirYa = () => setAbierto(true)
+    window.addEventListener(ABRIR_CHAT, abrirYa)
+    return () => window.removeEventListener(ABRIR_CHAT, abrirYa)
+  }, [])
 
   /* Escape se escucha en la ventana: al tocar un texto del chat el foco se va al <body>. */
   useEffect(() => {

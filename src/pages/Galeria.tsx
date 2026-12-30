@@ -388,8 +388,8 @@ function ErrorGaleria() {
    recién creada y todavía sin filas. Mismo molde que `VacioEquipos()`. */
 function VacioGaleria() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-      <IconoHexagonal icono={ImageOff} />
+    <div data-tono="cian" className="placa mx-auto flex max-w-2xl flex-col items-center px-[20px] py-[34px] text-center md:p-12">
+      <IconoHexagonal icono={ImageOff} relieve />
       <p className={`mt-[16px] ${MARCADOR_FRASE}`}>
         Todavía no hay nada publicado en la galería.
       </p>
@@ -567,7 +567,7 @@ export default function Galeria() {
         {estado === 'listo' && hayVariosTipos && (
           <section className="pt-[20px]">
             <div className="container mx-auto px-6 max-w-2xl">
-              <div className="grid auto-cols-fr grid-flow-col">
+              <div className="canto-panel grid auto-cols-fr grid-flow-col">
                 {['todos', ...tipos].map((id) => {
                   const cantidad = id === 'todos' ? items.length : items.filter((i) => i.tipo === id).length
                   const { texto, icono: Icono } = ETIQUETAS_FILTRO[id] ?? { texto: id, icono: ImageIcon }
@@ -614,7 +614,8 @@ export default function Galeria() {
 
         {/* Con un solo tipo no hay nada que filtrar: queda el total, en el mismo formato. */}
         {estado === 'listo' && !hayVariosTipos && items.length > 0 && (
-          <p className="flex items-center justify-center gap-[12px] pt-4 md:pt-2">
+          <div className="flex justify-center px-6 pt-[18px] md:pt-4">
+          <p data-tono="cian" className="placa flex items-center justify-center gap-[16px] px-[30px] py-[16px] md:px-12 md:py-[20px]">
             <span className="font-heading text-[52px] font-black leading-none text-lqc-accent md:text-[72px]">
               {items.length}
             </span>{' '}
@@ -622,6 +623,7 @@ export default function Galeria() {
               {ETIQUETAS_FILTRO[items[0].tipo]?.texto ?? items[0].tipo}
             </span>
           </p>
+          </div>
         )}
 
         {/* Grilla masonry */}
@@ -639,8 +641,10 @@ export default function Galeria() {
                     className="group break-inside-avoid cursor-pointer"
                     onClick={() => setSeleccionado(item.id)}
                   >
-                    {/* Marco de 2 px: la capa de afuera asoma por detrás, con el mismo recorte. */}
-                    <div className={`bg-gradient-to-br from-lqc-accent via-lqc-500 to-lqc-700 p-[2px] transition-transform duration-500 group-hover:scale-[1.03] ${ESQUINAS}`}>
+                    {/* Marco de 2 px con canto grueso abajo, como una placa: la capa de afuera asoma
+                        por detrás, con el mismo recorte. Sin la sombra de `.placa`: un `filter` por
+                        foto, con 62 fotos, cuesta en teléfono. */}
+                    <div className={`bg-gradient-to-b from-lqc-accent via-lqc-500 to-[#0044b3] p-[2px] pb-[9px] transition-transform duration-300 pointer-fine:group-hover:-translate-y-[6px] ${ESQUINAS}`}>
                     <div className={`relative overflow-hidden bg-[#04204a] ${ESQUINAS}`}>
                       {/* El hueco reserva su alto con la proporción real de la fila, así la
                           grilla no se rearma a medida que cargan las imágenes. Antes el alto

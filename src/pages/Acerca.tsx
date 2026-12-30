@@ -6,15 +6,16 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart, Shuffle, Swords } from 'lucide-react'
-import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCta'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
-import { IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
+import { IconoFondo, IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
 import {
+  MARCADOR_ENLACE_PLACA,
   MARCADOR_FILA_TEXTO,
   MARCADOR_FILA_TITULO,
   MARCADOR_FRASE,
+  MARCADOR_LEVANTA,
   MARCADOR_ROTULO,
   MARCADOR_SUBTITULO,
   MARCADOR_TEXTO
@@ -86,19 +87,16 @@ const pasosFormato = [
    tramo que sale de ese paso hacia el siguiente. */
 const COLOR_PASO = {
   cian: {
-    circulo: 'bg-lqc-accent text-lqc-900 shadow-[0_0_0_5px_#001433,0_0_22px_rgba(0,212,255,0.55)]',
-    linea: 'from-lqc-accent to-lqc-500',
-    numero: '[-webkit-text-stroke:1.5px_rgba(0,212,255,0.55)]'
+    circulo: 'bg-lqc-accent text-lqc-900',
+    linea: 'from-lqc-accent to-lqc-500'
   },
   azul: {
-    circulo: 'bg-lqc-500 text-white shadow-[0_0_0_5px_#001433,0_0_22px_rgba(0,102,255,0.7)]',
-    linea: 'from-lqc-500 to-amber-300',
-    numero: '[-webkit-text-stroke:1.5px_rgba(102,163,255,0.65)]'
+    circulo: 'bg-lqc-500 text-white',
+    linea: 'from-lqc-500 to-amber-300'
   },
   ambar: {
-    circulo: 'bg-amber-300 text-lqc-900 shadow-[0_0_0_5px_#001433,0_0_22px_rgba(252,211,77,0.5)]',
-    linea: '',
-    numero: '[-webkit-text-stroke:1.5px_rgba(252,211,77,0.65)]'
+    circulo: 'bg-amber-300 text-lqc-900',
+    linea: ''
   }
 } as const
 
@@ -106,7 +104,7 @@ const COLOR_PASO = {
    mientras el sondeo correspondiente dice `cargando`. */
 type Cifra = { clave: string; etiqueta: string; valor: string | null; tono?: Tono }
 
-/* Un grupo de cifras en UNA franja, sin tarjetas y con diagonales entre números. Lo usan los dos
+/* Un grupo de cifras en UNA placa, como un tablero, con diagonales entre números. Lo usan los dos
    grupos de la sección (las manuales de `stats` y las vivas de ATAK); quien lo llama decide si se
    pinta, así que nunca recibe una lista vacía. Con una o dos cifras (una API caída) la franja
    sigue a todo el ancho en teléfono y desde `sm` se angosta, para que no queden números sueltos
@@ -114,13 +112,14 @@ type Cifra = { clave: string; etiqueta: string; valor: string | null; tono?: Ton
 const ANCHO_FRANJA: Record<number, string> = {
   1: 'grid-cols-1 sm:max-w-xs',
   2: 'grid-cols-2 sm:max-w-xl',
-  3: 'grid-cols-3 sm:max-w-4xl'
+  3: 'grid-cols-3 px-[6px] max-[359px]:grid-cols-[1.4fr_1fr_1fr] sm:max-w-4xl'
 }
 
 function FilaCifras({ cifras }: { cifras: Cifra[] }) {
   return (
     <div
-      className={`mx-auto grid border-y-2 border-lqc-accent/45 bg-gradient-to-r from-transparent via-lqc-500/[0.28] to-transparent py-[18px] md:py-7 ${
+      data-tono="cian"
+      className={`placa mx-auto grid py-[24px] md:py-10 ${
         ANCHO_FRANJA[Math.min(cifras.length, 3)]
       }`}
     >
@@ -129,7 +128,7 @@ function FilaCifras({ cifras }: { cifras: Cifra[] }) {
           {i % 3 !== 0 && (
             <span
               aria-hidden="true"
-              className="absolute -left-px top-0 h-[40px] w-[3px] -skew-x-[14deg] bg-gradient-to-b from-lqc-accent to-lqc-500 md:h-[64px] md:w-[4px]"
+              className="absolute -left-px top-0 h-[40px] w-[3px] -skew-x-[14deg] bg-gradient-to-b from-lqc-accent to-lqc-500 md:h-[78px] md:w-[4px]"
             />
           )}
           {c.valor === null ? (
@@ -138,7 +137,7 @@ function FilaCifras({ cifras }: { cifras: Cifra[] }) {
               aria-hidden="true"
             />
           ) : (
-            <div className={`bg-gradient-to-b from-white from-40% bg-clip-text font-heading text-[37px] font-black max-[359px]:text-[30px] leading-none text-transparent md:text-[60px] ${
+            <div className={`bg-gradient-to-b from-white from-40% bg-clip-text font-heading text-[37px] font-black max-[359px]:text-[30px] leading-none text-transparent md:text-[76px] ${
                 c.tono === 'verde'
                   ? 'to-green-400 [filter:drop-shadow(0_0_14px_rgba(74,222,128,0.45))]'
                   : 'to-[#6fe0ff] [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.5))]'
@@ -146,7 +145,8 @@ function FilaCifras({ cifras }: { cifras: Cifra[] }) {
               {c.valor}
             </div>
           )}
-          {/* «PARTICIPANTES» mide 94 px y a 320 cada columna tiene 92,7: abajo de 360 se aprieta. */}
+          {/* «PARTICIPANTES» mide 94 px y a 320 cada columna tiene 92,7: abajo de 360 se
+              aprieta y su columna es más ancha (ANCHO_FRANJA). */}
           <div className={`mt-[9px] font-mono text-[12px] font-medium uppercase leading-[1.35] max-[359px]:tracking-[-0.04em] md:mt-3 md:text-[14px] md:tracking-[0.1em] ${TONOS[c.tono ?? 'cian'].texto}`}>
             {c.etiqueta}
           </div>
@@ -164,7 +164,7 @@ function tamanoNombre(nombre: string): CSSProperties {
   return { fontSize: `min(var(--nombre-tope), ${(100 / (letras * 0.92)).toFixed(2)}cqi)` }
 }
 
-/* Una temporada de la línea de tiempo, sin tarjeta: chip y nombre, y debajo el campeón en grande
+/* Una temporada de la línea de tiempo, en su placa (ámbar si tiene campeón): chip y nombre, y debajo el campeón en grande
    con su emblema, el subcampeón y el marcador. `actual` es la del split de ATAK, el último: chip
    lleno, y su emblema gira (en el archivo de /torneos el que gira es el del split, y los del
    historial van quietos). El logo sale de `datosDeEquipo`; sin logo, `EmblemaEquipo` pone el
@@ -188,7 +188,8 @@ function FichaTemporada({
 }) {
   const { logo, fondoOpaco } = datosDeEquipo(campeon ?? '')
   return (
-    <li className="border-t border-lqc-accent/30 pt-8 first:border-t-0 first:pt-0">
+    <li data-tono={campeon ? 'ambar' : 'azul'} className="placa p-[20px] md:p-9">
+      {campeon && <IconoFondo icono={Trophy} tono="ambar" />}
       <div className="flex flex-col items-start gap-[9px]">
         <span
           className={`px-[10px] py-[6px] font-mono text-[12px] font-medium uppercase leading-none tracking-[0.1em] [clip-path:polygon(7px_0,100%_0,100%_calc(100%_-_7px),calc(100%_-_7px)_100%,0_100%,0_7px)] ${
@@ -382,12 +383,12 @@ export default function Acerca() {
           <div className="container mx-auto px-6 max-w-6xl">
             <h2 className="titulo-marcador">Nuestra Historia</h2>
 
-            <div className="mt-5 grid gap-9 md:mt-10 md:grid-cols-2 md:gap-12">
-              <div>
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-9 md:mt-10 md:gap-12">
+              <div className="md:grid md:grid-cols-2 md:items-center md:gap-12">
                 <p className={MARCADOR_FRASE}>
                   Una liga de <Resalte>League of Legends</Resalte> en <Resalte>Querétaro</Resalte>
                 </p>
-                <p className={`mt-[14px] ${MARCADOR_TEXTO}`}>
+                <p className={`mt-[14px] md:mt-0 ${MARCADOR_TEXTO}`}>
                   Organizada por <strong className="font-bold text-white">Revolution505</strong>. Síguelo en Twitch, en el canal{' '}
                   {/* El canal va como enlace, como en Contacto y en el pie: un nombre de canal
                       en texto plano hay que buscarlo a mano. Clases de los enlaces de texto de
@@ -406,53 +407,53 @@ export default function Acerca() {
                 </p>
               </div>
 
-              {/* Los pasos de `pasosFormato`, como recorrido: círculo lleno, línea al siguiente y
-                  el número en contorno. Apilados hasta lg (la línea baja por el centro de los
-                  círculos, 26 px) y desde lg en tres columnas, con el número pegado al círculo y la
-                  línea desde ahí hasta el paso siguiente. El anillo oscuro del círculo es una
-                  sombra: despega la línea. El número es decorativo; el orden lo dice el <ol>. */}
+              {/* Los pasos de `pasosFormato`, como recorrido: una placa por paso y una línea que la
+                  une con la siguiente, apiladas en teléfono y en tres columnas desde md. El número
+                  gigante es decorativo; el orden lo dice el <ol>. */}
               <div>
                 <h3 className={MARCADOR_SUBTITULO}>Cómo se juega</h3>
-                <ol className="mt-4 grid lg:mt-6 lg:grid-cols-3">
+                <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-[20px] md:mt-6 md:grid-cols-3 md:gap-9">
                   {pasosFormato.map(({ titulo, detalle, icono: Icono, tono }, i) => (
                     <li
                       key={titulo}
-                      className="relative flex items-center gap-[16px] py-[9px] lg:flex-col lg:items-start lg:gap-[14px] lg:py-0 lg:pr-3"
+                      data-tono={tono}
+                      className="placa flex items-center gap-[16px] p-[18px] md:flex-col md:items-start md:gap-[18px] md:p-[24px]"
                     >
                       {i < pasosFormato.length - 1 && (
                         <span
                           aria-hidden="true"
-                          className={`absolute left-[25px] top-1/2 h-full w-[3px] bg-gradient-to-b lg:left-[106px] lg:right-[12px] lg:top-[25px] lg:h-[3px] lg:w-auto lg:bg-gradient-to-r ${COLOR_PASO[tono].linea}`}
+                          className={`absolute left-[44px] top-full -z-3 h-[20px] w-[5px] bg-gradient-to-b md:left-full md:top-1/2 md:h-[5px] md:w-9 md:bg-gradient-to-r ${COLOR_PASO[tono].linea}`}
                         />
                       )}
-                      <span className={`relative grid size-[52px] shrink-0 place-items-center rounded-full ${COLOR_PASO[tono].circulo}`}>
-                        <Icono className="size-[25px] [stroke-width:2.6]" aria-hidden="true" />
+                      <span className="placa-recorte" aria-hidden="true">
+                        <span
+                          className={`absolute -bottom-[14px] right-[12px] select-none font-heading text-[104px] font-black leading-none opacity-[0.16] md:-bottom-[18px] md:text-[150px] ${TONOS[tono].texto}`}
+                        >
+                          {i + 1}
+                        </span>
                       </span>
-                      <div className="min-w-0 pr-[48px] lg:pr-0">
-                        <div className="font-heading text-[19px] font-extrabold uppercase leading-[1.15] text-white lg:text-[17px]">
+                      <span className={`grid size-[56px] shrink-0 place-items-center rounded-full shadow-[0_5px_0_#001026,0_12px_12px_rgba(0,0,0,0.5)] md:size-[68px] ${COLOR_PASO[tono].circulo}`}>
+                        <Icono className="size-[27px] [stroke-width:2.6] md:size-[33px]" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-heading text-[19px] font-extrabold uppercase leading-[1.15] text-white md:text-[21px]">
                           {titulo}
                         </div>
                         <div className={`mt-[4px] text-[16px] font-semibold leading-[1.4] ${TONOS[tono].suave}`}>{detalle}</div>
                       </div>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute right-0 top-1/2 -translate-y-1/2 select-none font-heading text-[60px] font-black leading-none text-transparent lg:left-[64px] lg:right-auto lg:top-[4px] lg:translate-y-0 lg:text-[44px] ${COLOR_PASO[tono].numero}`}
-                      >
-                        {i + 1}
-                      </span>
                     </li>
                   ))}
                 </ol>
               </div>
             </div>
 
-            {/* Línea de tiempo, sin tarjetas: una ficha debajo de otra, separadas por una línea.
+            {/* Línea de tiempo: una ficha debajo de otra, cada una en su placa.
                 Si se filtra todo, no queda ni el encabezado. */}
             {hayLineaDeTiempo && (
               <div className="mt-9 md:mt-16">
                 <h3 className={MARCADOR_SUBTITULO}>Hitos Importantes</h3>
 
-                <ol className="mt-4 space-y-8 md:mt-6">
+                <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-[18px] md:mt-6">
                   {hitos.map((h) => (
                     <FichaTemporada
                       key={h.year + h.event}
@@ -510,7 +511,7 @@ export default function Acerca() {
             scroll horizontal en toda la página.
             VALORES EN 2×2 DESDE sm: en una sola columna los cuatro medían mucho más que la misión.
             En la grilla de dos cada valor va con el icono arriba (con el icono al costado al texto
-            le quedaría muy poco ancho); en teléfono, una lista con líneas entre valores. */}
+            le quedaría muy poco ancho); en teléfono, una placa debajo de otra. */}
         <section className="py-[30px] md:py-14">
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="grid gap-y-5 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
@@ -535,8 +536,10 @@ export default function Acerca() {
                     { icono: MapPin, rotulo: 'Ubicación', texto: 'Querétaro, México', tono: 'cian' as const },
                     { icono: Globe, rotulo: 'Alcance', texto: 'Comunidad regional y transmisiones en vivo', tono: 'verde' as const }
                   ].map(({ icono: Icono, rotulo, texto, tono }) => (
-                    <div key={rotulo} className={`flex items-center gap-[14px] border-l-4 py-[3px] pl-[14px] ${TONOS[tono].borde}`}>
-                      <Icono className={`size-[27px] shrink-0 ${TONOS[tono].texto}`} aria-hidden="true" />
+                    <div key={rotulo} data-tono={tono} className="placa flex items-center gap-[16px] p-[16px] md:gap-[20px] md:p-[20px]">
+                      <span className="hueco grid size-[52px] shrink-0 place-items-center" aria-hidden="true">
+                        <Icono className={`size-[27px] ${TONOS[tono].texto}`} />
+                      </span>
                       <div>
                         <div className={MARCADOR_ROTULO}>{rotulo}</div>
                         <div className="mt-[3px] text-[16px] font-bold leading-[1.35] text-white md:text-[18px]">{texto}</div>
@@ -550,13 +553,15 @@ export default function Acerca() {
                 Valores Fundamentales
               </h2>
               <div className="lg:col-start-2 lg:row-start-2">
-                <div className="-mt-2.5 grid sm:mt-0 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-9">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-[16px] sm:grid-cols-2 sm:gap-5">
                   {values.map((value) => (
                     <div
                       key={value.title}
-                      className={`flex items-center gap-[16px] border-b py-[16px] last:border-b-0 sm:flex-col sm:items-start sm:border-b-0 sm:py-0 ${TONOS[value.tono].linea}`}
+                      data-tono={value.tono}
+                      className={`placa flex items-center gap-[16px] p-[18px] sm:flex-col sm:items-start md:p-[22px] ${MARCADOR_LEVANTA}`}
                     >
-                      <IconoHexagonal icono={value.icon} tono={value.tono} />
+                      <IconoFondo icono={value.icon} tono={value.tono} />
+                      <IconoHexagonal icono={value.icon} tono={value.tono} relieve />
                       <div className="min-w-0">
                         <h3 className={MARCADOR_FILA_TITULO}>{value.title}</h3>
                         <p className={MARCADOR_FILA_TEXTO}>
@@ -593,11 +598,13 @@ export default function Acerca() {
 
         {/* CTA final. Tarjeta de póster, con el patrón de /torneos y de Contacto: el decorado
             en <DecoradoPoster> y el contenido en un hijo `relative` para pintarse encima. El
-            fondo es el de las tarjetas oscuras de CTA del canon; los botones no cambian. */}
+            fondo es una placa verde: es la invitación a entrar. */}
         <section className="py-20">
           <div className="container mx-auto px-6 max-w-4xl text-center">
-            <div className="relative overflow-hidden bg-gradient-to-br from-blue-950/30 to-lqc-900/20 backdrop-blur-md border border-blue-800/20 rounded-3xl p-12 shadow-2xl shadow-black/50">
-              <DecoradoPoster />
+            <div data-tono="verde" className="placa px-[20px] py-[40px] md:p-14">
+              <div className="placa-recorte">
+                <DecoradoPoster esquinas={false} />
+              </div>
               <div className="relative">
                 <h2 className="titulo-marcador titulo-centrado mb-6">Forma Parte de la Historia</h2>
                 <p className="mx-auto mb-10 max-w-2xl text-balance">
@@ -609,23 +616,27 @@ export default function Acerca() {
                   </span>
                 </p>
 
-                <div className="flex flex-wrap justify-center gap-6">
+                <div className="mx-auto grid max-w-xl gap-[16px] sm:grid-cols-2 sm:gap-6">
                   {/* Antes eran dos <button> sin destino: no hacían nada al hacer clic, y el
                       primero salía pintado como primario por el gradiente que index.css le pone
-                      a todo <button>. Ahora son enlaces con las clases del canon
-                      (components/clasesCta.ts). */}
-                  <Link to="/torneos" className={CLASE_CTA_SECUNDARIO}>
-                    Ver el último split
-                  </Link>
+                      a todo <button>. Ahora son enlaces,
+                      cada uno dentro de su placa; Discord va en verde, como en Contacto. */}
+                  <span data-tono="azul" className={`placa placa-chica ${MARCADOR_LEVANTA}`}>
+                    <Link to="/torneos" className={MARCADOR_ENLACE_PLACA}>
+                      Ver el último split
+                    </Link>
+                  </span>
+                  <span data-tono="verde" className={`placa placa-solida ${MARCADOR_LEVANTA}`}>
                   <a
                     href={DISCORD_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Unirse a Discord (abre en pestaña nueva)"
-                    className={CLASE_CTA_PRIMARIO}
+                    className={MARCADOR_ENLACE_PLACA}
                   >
                     Unirse a Discord
                   </a>
+                  </span>
                 </div>
               </div>
             </div>

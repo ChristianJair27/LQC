@@ -37,6 +37,9 @@ export type Pregunta = {
   enlaces: readonly Enlace[]
 }
 
+/* Evento de `window` que abre el chat desde cualquier página (lo usa Contacto). */
+export const ABRIR_CHAT = 'lqc:abrir-chat'
+
 export const CORREO = 'contactolqc@revolution505.com'
 
 const DIAS = [...new Set(HORARIO_TRANSMISIONES.map((t) => NOMBRE_DIA[t.dia]))].join(' o ')

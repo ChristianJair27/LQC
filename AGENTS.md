@@ -1570,6 +1570,15 @@ autocontenido con su markup y sus clases de Tailwind inline.
 - **Estado de inscripciones: rojo cerradas, verde abiertas, en todo el sitio.** Lo decide
   `INSCRIPCIONES_ABIERTAS`: letrero del hero de Registro, primera pregunta de Contacto, insignia de
   Torneos y rótulo de Home (este solo se pinta abiertas).
+- **Placas con volumen (2026-12-29, pedido del dueño: «que no se vea tan plano»)**, en Acerca, Carta,
+  Contacto, Galería y Registro. `src/components/placa.css`, que carga `HeroPagina`: `.placa`
+  (superficie con luz arriba, canto abajo y sombra, del color de su `data-tono`), `.placa-solida`
+  (la acción y los iconos), `.placa-chica` (botón secundario), `.hueco` (campo o dato hundido) y
+  `.piso-hud` (el piso del hero). Con JSX: `IconoFondo` e `IconoHexagonal relieve` (Marcador.tsx).
+  Los colores significan lo mismo que en `tonos.ts`. `.placa` no va en un `<a>`: la base usa su
+  `::after`; el enlace va adentro, con `MARCADOR_ENLACE_PLACA`. Las fotos de Galería llevan el canto
+  pero no la sombra: un `filter` por foto cuesta en teléfono. En Contacto, desde `lg`, el panel junto
+  a las preguntas abre el chat de la Copa.
 - **Chat de la Copa (2026-12-29, pedido del dueño).** Botón flotante en las páginas públicas
   (`src/components/chat/`, montado en LayoutPublico) con un personaje propio en SVG que brinca al
   tocarlo y abre 11 preguntas con respuesta FIJA: sin IA, sin red y sin llaves, por decisión suya.

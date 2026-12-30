@@ -1,0 +1,142 @@
+/* PLACAS CON VOLUMEN (2026-12-29, pedido del dueño: «que no se vea tan plano»). Una pieza cortada en
+   dos esquinas, con luz arriba, canto grueso abajo y sombra. En las páginas interiores «Marcador»:
+   Acerca, Carta, Contacto, Galería y Registro. La carga HeroPagina.tsx, que está en todas.
+     .placa          superficie azul, con el borde y la luz del color de su `data-tono`
+     .placa-solida   rellena de su color: iconos y botones
+   Ámbar y rojo llevan su propia cara (`--cara`): sobre el azul se mezclaban en gris y en morado. Verde y
+   esmeralda, menos luz (`--luz`): con más, el texto de color no llega a 4.5:1.
+   Se dibuja con ::before (borde y canto) y ::after (cara), detrás del contenido. NO va en un <a>: la
+   base usa su ::after para la raya de hover; el enlace va adentro. `--canto` es el grosor y la pieza
+   se lo suma como margen, así que lo que siga no la pisa. El relieve no se anima: al pasar el mouse
+   solo se mueve la pieza (`transform`). */
+.placa {
+  --corte: 16px;
+  --canto: 7px;
+  --t: 0 212 255;
+  --luz: 0.26;
+  --cara: #0b3474, #05204a 50%, #03142f;
+  position: relative;
+  isolation: isolate;
+  margin-bottom: var(--canto);
+  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.5));
+}
+.placa[data-tono='azul'] { --t: 51 133 255; }
+.placa[data-tono='verde'] { --t: 74 222 128; --luz: 0.15; }
+.placa[data-tono='esmeralda'] { --t: 110 231 183; --luz: 0.15; }
+.placa[data-tono='ambar'] { --t: 252 211 77; --cara: #4d3300, #0b1c3a 58%, #03142f; }
+.placa[data-tono='rojo'] { --t: 248 113 113; --cara: #470a10, #12193a 58%, #03142f; }
+
+.placa::before,
+.placa::after,
+.placa-recorte {
+  position: absolute;
+  clip-path: polygon(
+    var(--corte) 0,
+    100% 0,
+    100% calc(100% - var(--corte)),
+    calc(100% - var(--corte)) 100%,
+    0 100%,
+    0 var(--corte)
+  );
+}
+.placa::before,
+.placa::after {
+  content: '';
+  z-index: -2;
+}
+.placa::before {
+  inset: 0 0 calc(var(--canto) * -1);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--t)),
+    color-mix(in srgb, rgb(var(--t)) 45%, #00143a) 45%,
+    color-mix(in srgb, rgb(var(--t)) 45%, #00143a) calc(100% - var(--canto)),
+    color-mix(in srgb, rgb(var(--t)) 26%, #000a1f)
+  );
+}
+.placa::after {
+  inset: 2px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 3px),
+    radial-gradient(130% 120% at 0 0, rgb(var(--t) / var(--luz)), transparent 58%),
+    linear-gradient(165deg, var(--cara));
+}
+/* Adorno recortado a la misma forma (el icono gigante de fondo). */
+.placa-recorte {
+  inset: 2px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Relleno con contraste de 4.5:1 o más para texto blanco. */
+.placa-solida {
+  --corte: 10px;
+  --canto: 5px;
+  --claro: #1270e8;
+  --medio: #0057db;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.45));
+}
+.placa-solida[data-tono='verde'] {
+  --claro: #15803d;
+  --medio: #0c6b31;
+}
+.placa-solida[data-tono='rojo'] {
+  --claro: #c81e1e;
+  --medio: #a01212;
+}
+.placa-solida::after {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 3px),
+    linear-gradient(170deg, var(--claro), var(--medio) 75%);
+}
+
+/* Pieza chica de superficie oscura: botones secundarios y barras. */
+.placa-chica {
+  --corte: 10px;
+  --canto: 5px;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.45));
+}
+
+/* Espesor para las piezas que ya traen su propio recorte (MARCADOR_PANEL): va en el contenedor. */
+.canto-panel {
+  filter: drop-shadow(0 5px 0 #00215c) drop-shadow(0 10px 8px rgb(0 0 0 / 0.45));
+}
+
+/* Hueco hundido en una placa: números, CLABE, datos. */
+.hueco {
+  border-radius: 10px;
+  background: #010d22;
+  box-shadow:
+    inset 0 4px 6px rgb(0 0 0 / 0.75),
+    inset 0 -1px 0 rgb(255 255 255 / 0.18);
+}
+
+/* Piso en perspectiva detrás del hero: líneas que se pierden en el horizonte. */
+.piso-hud {
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 260px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14% 30%, transparent 92%);
+  mask-image: linear-gradient(180deg, transparent, #000 14% 30%, transparent 92%);
+}
+.piso-hud::before {
+  content: '';
+  position: absolute;
+  inset: 0 -60% -60%;
+  transform: rotateX(62deg);
+  transform-origin: 50% 0;
+  background:
+    linear-gradient(90deg, rgb(0 140 255 / 0.42) 1px, transparent 1px) 50% 0 / 34px 34px,
+    linear-gradient(180deg, rgb(0 140 255 / 0.42) 1px, transparent 1px) 50% 0 / 34px 34px;
+}
+.piso-hud::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 60px;
+  background: radial-gradient(50% 100% at 50% 0, rgb(0 212 255 / 0.4), transparent);
+}

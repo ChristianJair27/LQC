@@ -10,12 +10,15 @@ const HEXAGONO = '[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25
 
 export function IconoHexagonal({
   icono: Icono,
-  tono = 'cian'
+  tono = 'cian',
+  relieve = false
 }: {
   icono: ComponentType<{ className?: string }>
   tono?: Tono
+  /* Más grande y con sombra, para ir sobre una placa (placa.css). */
+  relieve?: boolean
 }) {
-  return (
+  const hexagono = (
     <span
       aria-hidden="true"
       className={`grid h-[58px] w-[52px] shrink-0 place-items-center bg-gradient-to-b ${TONOS[tono].hexagono} ${HEXAGONO}`}
@@ -23,6 +26,23 @@ export function IconoHexagonal({
       <span className={`grid h-[54px] w-[48px] place-items-center bg-[#04204a] ${HEXAGONO}`}>
         <Icono className={`size-[24px] ${TONOS[tono].suave}`} />
       </span>
+    </span>
+  )
+  if (!relieve) return hexagono
+  return (
+    <span className="shrink-0 [filter:drop-shadow(0_5px_0_#001026)_drop-shadow(0_12px_10px_rgba(0,0,0,0.5))] md:m-[10px] md:scale-[1.35]">
+      {hexagono}
+    </span>
+  )
+}
+
+/* El icono enorme y apenas visible que llena el fondo de una `.placa`. */
+export function IconoFondo({ icono: Icono, tono = 'cian' }: { icono: ComponentType<{ className?: string }>; tono?: Tono }) {
+  return (
+    <span className="placa-recorte" aria-hidden="true">
+      <Icono
+        className={`absolute -right-[14px] top-1/2 size-[130px] -translate-y-1/2 -rotate-12 opacity-[0.11] md:right-[4px] md:size-[170px] ${TONOS[tono].texto}`}
+      />
     </span>
   )
 }

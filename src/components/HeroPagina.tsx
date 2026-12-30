@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import LogoBrillo from './LogoBrillo'
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from './marcaHud'
 import { TONOS, type Tono } from './tonos'
+import './placa.css'
 
 type PropsHeroPagina = {
   /* Línea chica de arriba, en mono con rayas a los lados. Se escribe en caja normal: el
@@ -69,7 +70,8 @@ export function Resalte({ children, tono = 'cian' }: { children: ReactNode; tono
    `text-balance` reparte los renglones (a 768 dejaba «de ATAK.GG.» solo). La frase de Torneos
    entra en tres renglones a 320 y en dos desde 340, contados letra por letra con
    `Range.getClientRects` (alto ÷ line-height engaña: suma el padding).
-   HERO «MARCADOR» (`entrada`, 2026-12-28; todas menos Torneos y Reglamento). Título más grande, `entrada` en
+   HERO «MARCADOR» (`entrada`, 2026-12-28; todas menos Torneos y Reglamento). Con un piso en
+   perspectiva detrás (`.piso-hud`, placa.css). Título más grande, `entrada` en
    Orbitron 800 con las palabras clave en <Resalte>, y `descripcion` debajo en texto normal. Las dos
    van en UN <p>: es una sola oración. Sin `entrada` el componente queda como siempre.
    El título mide `clamp(40px, 13vw, 112px)`. «Contacto» ocupa 6,7 em, así que entra a 320 (41,6 px,
@@ -99,8 +101,9 @@ export default function HeroPagina({
     : 'h-px w-5 shrink-0 from-transparent to-lqc-accent/70 sm:w-12'
 
   return (
-    <section className={relleno}>
-      <div className="container mx-auto max-w-5xl px-6 text-center">
+    <section className={`relative ${relleno}`}>
+      {marcador && <div className="piso-hud" aria-hidden="true" />}
+      <div className="container relative mx-auto max-w-5xl px-6 text-center">
         <div className="flex flex-col items-center gap-6">
           {logos && (
             <div className="flex flex-wrap items-center justify-center gap-5">
