@@ -11,7 +11,9 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { obtenerSupabase } from '../lib/supabase'
-import HeroPagina from '../components/HeroPagina'
+import HeroPagina, { Resalte } from '../components/HeroPagina'
+import { IconoHexagonal } from '../components/Marcador'
+import { MARCADOR_FRASE, MARCADOR_PANEL, MARCADOR_TEXTO } from '../components/clasesMarcador'
 
 /* ------------------------------------------------------------------ */
 /*  Datos                                                              */
@@ -300,7 +302,7 @@ function FotoGaleria({
   return (
     <>
       {!cargada && (
-        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-white/[0.04]" />
+        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-lqc-500/15" />
       )}
       <img
         /* Al crear el `<img>`, React 19 asigna `srcSet` y `src` al final, después de
@@ -331,6 +333,10 @@ function FotoGaleria({
 /*  Estados de carga                                                   */
 /* ------------------------------------------------------------------ */
 
+/* Esquinas cortadas de las fotos, arriba a la izquierda y abajo a la derecha. */
+const ESQUINAS =
+  '[clip-path:polygon(18px_0,100%_0,100%_calc(100%_-_18px),calc(100%_-_18px)_100%,0_100%,0_18px)]'
+
 /* Esqueleto con la misma grilla masonry que el contenido real, para que al llegar los
    datos no salte de una disposición a otra. Molde tomado de `Esqueleto()` en
    ListaInscripciones.tsx: `role="status"`, el texto para lector de pantalla en `sr-only`
@@ -348,7 +354,7 @@ function EsqueletoGaleria() {
             <div
               key={i}
               style={{ aspectRatio: ratio }}
-              className="animate-pulse break-inside-avoid rounded-2xl border border-white/5 bg-white/[0.03]"
+              className={`animate-pulse break-inside-avoid bg-lqc-500/15 ${ESQUINAS}`}
             />
           )
         )}
@@ -363,14 +369,14 @@ function ErrorGaleria() {
   return (
     <div
       role="alert"
-      className="mx-auto flex max-w-2xl items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-950/30 p-5"
+      className="mx-auto flex max-w-2xl items-start gap-3 border-l-4 border-rose-400 bg-rose-950/60 p-5"
     >
-      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" />
+      <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-rose-300" />
       <div>
-        <p className="font-sans text-sm text-rose-200 md:text-base">
+        <p className="font-heading text-[18px] font-extrabold leading-[1.3] text-white md:text-[22px]">
           No pudimos cargar la galería.
         </p>
-        <p className="mt-1 font-sans text-sm text-rose-300/80">
+        <p className="mt-[6px] text-[15px] text-rose-100 md:text-[16px]">
           Recarga la página e inténtalo de nuevo en unos minutos.
         </p>
       </div>
@@ -382,14 +388,12 @@ function ErrorGaleria() {
    recién creada y todavía sin filas. Mismo molde que `VacioEquipos()`. */
 function VacioGaleria() {
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-white/15 bg-black/30 p-10 text-center md:p-14">
-      <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-lqc-accent/20 bg-blue-950/40 shadow-lqc">
-        <ImageOff className="h-8 w-8 text-lqc-accent" />
-      </div>
-      <p className="font-sans text-lg text-white md:text-xl">
+    <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+      <IconoHexagonal icono={ImageOff} />
+      <p className={`mt-[16px] ${MARCADOR_FRASE}`}>
         Todavía no hay nada publicado en la galería.
       </p>
-      <p className="mx-auto mt-2 max-w-md font-sans leading-relaxed text-lqc-200">
+      <p className={`mt-[10px] max-w-md ${MARCADOR_TEXTO}`}>
         En cuanto subamos las fotos y los videos de la temporada, aparecerán aquí.
       </p>
     </div>
@@ -397,20 +401,16 @@ function VacioGaleria() {
 }
 
 /* Flechas de navegación del modal. Misma receta que los filtros y que el botón de cerrar:
-   `bg-none` para que `bg-black/60` no quede debajo del gradiente que index.css:159 le pone
+   `bg-none` para que `bg-black/70` no quede debajo del gradiente que index.css:159 le pone
    a TODO <button>, y `hover:[transform:none]` para matar el salto de -2px de index.css:167
    —en una flecha pegada al borde ese brinco se lee como un glitch—.
-   El «se ilumina» del hover es el mismo azul del resto del sitio: borde y chevron en
-   `lqc-accent` con el halo `shadow-blue-900/40` que ya usa el filtro activo. Los estados de
-   hover van bajo `enabled:` para que la flecha del extremo, ya atenuada, no reaccione;
-   `disabled:hover:shadow-none` le quita además el halo de la capa base. */
+   El azul sólido y el hover van bajo `enabled:` para que la flecha del extremo, ya atenuada, no
+   reaccione. */
 const BTN_FLECHA = `
-  pointer-events-auto p-3 md:p-4 rounded-full border backdrop-blur-md transition-all duration-300
-  bg-none bg-black/60 border-white/10 text-white
-  hover:[transform:none]
-  enabled:hover:bg-black/80 enabled:hover:border-lqc-accent/60 enabled:hover:text-lqc-accent
-  enabled:hover:shadow-lg enabled:hover:shadow-blue-900/40
-  disabled:opacity-25 disabled:cursor-default disabled:hover:shadow-none
+  pointer-events-auto rounded-none border-2 !p-[10px] md:!p-[14px] transition-colors duration-200
+  bg-none bg-black/70 border-lqc-500 text-white hover:[transform:none] hover:shadow-none
+  enabled:hover:bg-lqc-500 enabled:hover:border-lqc-accent
+  disabled:opacity-25 disabled:cursor-default
 `
 
 /* ------------------------------------------------------------------ */
@@ -554,13 +554,18 @@ export default function Galeria() {
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Galería"
-          descripcion="Momentos legendarios, jugadas inolvidables y celebraciones que definieron nuestras temporadas."
+          entrada={
+            <>
+              <Resalte>Momentos legendarios</Resalte>, jugadas inolvidables y celebraciones
+            </>
+          }
+          descripcion="que definieron nuestras temporadas."
         />
 
         {/* Filtros. Solo se montan si hay más de un tipo que filtrar — ver el comentario de
             `hayVariosTipos`. Con la tabla vacía o con solo fotos, esta banda no existe. */}
         {estado === 'listo' && hayVariosTipos && (
-          <section className="pt-2 pb-4">
+          <section className="pt-[20px]">
             <div className="container mx-auto px-6 max-w-2xl">
               <div className="grid auto-cols-fr grid-flow-col">
                 {['todos', ...tipos].map((id) => {
@@ -582,9 +587,9 @@ export default function Galeria() {
                          pintaban idénticos y el activo no se distinguía del inactivo.
                          Misma receta que BTN_TEMPORADA en Torneos.tsx. */
                       className={`
-                        flex flex-col-reverse items-center gap-[8px] rounded-none border-0 border-b-4 !px-[4px] !pt-[16px] !pb-[12px]
+                        flex flex-col-reverse items-center gap-[8px] rounded-none border-0 !px-[4px] !pt-[16px] !pb-[12px]
                         tracking-normal transition-colors duration-200 bg-none hover:[transform:none] hover:shadow-none
-                        [clip-path:polygon(12px_0,100%_0,calc(100%_-_12px)_100%,0_100%)]
+                        ${MARCADOR_PANEL}
                         focus-visible:!outline-offset-[-6px]
                         ${activo
                           ? 'bg-lqc-500 border-b-lqc-accent'
@@ -607,8 +612,20 @@ export default function Galeria() {
           </section>
         )}
 
+        {/* Con un solo tipo no hay nada que filtrar: queda el total, en el mismo formato. */}
+        {estado === 'listo' && !hayVariosTipos && items.length > 0 && (
+          <p className="flex items-center justify-center gap-[12px] pt-4 md:pt-2">
+            <span className="font-heading text-[52px] font-black leading-none text-lqc-accent md:text-[72px]">
+              {items.length}
+            </span>{' '}
+            <span className="border-l-4 border-lqc-500 py-[4px] pl-[12px] font-heading text-[20px] font-extrabold uppercase leading-none text-white md:text-[28px]">
+              {ETIQUETAS_FILTRO[items[0].tipo]?.texto ?? items[0].tipo}
+            </span>
+          </p>
+        )}
+
         {/* Grilla masonry */}
-        <section className="py-16 pb-24">
+        <section className="pt-[30px] pb-20 md:pt-12">
           <div className="container mx-auto px-6 max-w-7xl">
             {estado === 'cargando' && <EsqueletoGaleria />}
             {estado === 'error' && <ErrorGaleria />}
@@ -622,7 +639,9 @@ export default function Galeria() {
                     className="group break-inside-avoid cursor-pointer"
                     onClick={() => setSeleccionado(item.id)}
                   >
-                    <div className="relative overflow-hidden rounded-2xl bg-black/40 backdrop-blur-md border border-white/5 shadow-xl shadow-black/40 transition-all duration-500 group-hover:scale-[1.03] group-hover:shadow-blue-900/40 group-hover:border-blue-500/30">
+                    {/* Marco de 2 px: la capa de afuera asoma por detrás, con el mismo recorte. */}
+                    <div className={`bg-gradient-to-br from-lqc-accent via-lqc-500 to-lqc-700 p-[2px] transition-transform duration-500 group-hover:scale-[1.03] ${ESQUINAS}`}>
+                    <div className={`relative overflow-hidden bg-[#04204a] ${ESQUINAS}`}>
                       {/* El hueco reserva su alto con la proporción real de la fila, así la
                           grilla no se rearma a medida que cargan las imágenes. Antes el alto
                           salía de clases fijas y `es_vertical` era `Math.random() > 0.6`, o
@@ -661,18 +680,19 @@ export default function Galeria() {
                           al pasar el mouse no aporta nada. */}
                       {item.titulo && (
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex flex-col justify-end p-6">
-                          <h3 className="text-lg font-medium truncate">{item.titulo}</h3>
+                          <h3 className="font-heading text-[18px] font-extrabold tracking-normal text-white truncate">{item.titulo}</h3>
                         </div>
                       )}
 
                       {/* El badge de tipo solo tiene sentido si hay más de uno: con pura foto,
                           repetir "foto" en cada tarjeta es ruido. */}
                       {hayVariosTipos && (
-                        <div className="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-xs font-medium flex items-center gap-2">
+                        <div className="absolute top-0 right-0 flex items-center gap-[6px] bg-lqc-500 py-[7px] pl-[20px] pr-[14px] font-mono text-[13px] font-bold uppercase leading-none text-white [clip-path:polygon(0_0,100%_0,100%_100%,10px_100%)]">
                           {item.tipo === 'video' ? <VideoIcon className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
                           {item.tipo}
                         </div>
                       )}
+                    </div>
                     </div>
                   </div>
                 ))}
@@ -682,21 +702,23 @@ export default function Galeria() {
         </section>
 
         {/* Modal */}
+        {/* `pt` = alto del header + 12 px. El modal vive dentro del `relative z-10` de la
+            página, así que el header (`z-50`) se pinta encima: sin ese margen, en una foto
+            vertical tapaba el botón de cerrar. */}
         {itemAbierto && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl px-4 pb-[12px] pt-[calc(4.5rem+12px)] md:pt-[calc(5rem+12px)]"
             onClick={() => setSeleccionado(null)}
           >
             <div
-              className="relative max-w-6xl w-full max-h-[95vh] overflow-hidden rounded-2xl shadow-2xl shadow-black/80"
+              className="relative max-w-6xl w-full max-h-full overflow-hidden border-2 border-lqc-500 shadow-lqc-xl"
               onClick={e => e.stopPropagation()}
             >
               {/* Mismo parche que los filtros: sin `bg-none` este botón se pintaba con el
-                  gradiente azul de la capa base en vez de con su `bg-black/60`, o sea un
-                  círculo azul eléctrico sobre la foto. Los dos `hover:` matan el salto y el
-                  halo que index.css le da a todo <button> al pasar el mouse. */}
+                  gradiente de la capa base en vez de con su `bg-lqc-500`. Los dos `hover:`
+                  matan el salto y el halo que index.css le da a todo <button> al pasar el mouse. */}
               <button
-                className="absolute top-4 right-4 z-20 p-4 bg-none bg-black/60 rounded-full hover:bg-black/80 hover:[transform:none] hover:shadow-none transition-all backdrop-blur-md"
+                className="absolute top-0 right-0 z-20 !p-[12px] rounded-none border-0 bg-none bg-lqc-500 text-white hover:bg-lqc-600 hover:[transform:none] hover:shadow-none transition-colors focus-visible:!outline-offset-[-5px]"
                 onClick={() => setSeleccionado(null)}
                 aria-label="Cerrar"
               >
@@ -757,14 +779,14 @@ export default function Galeria() {
                     ancho={itemAbierto.ancho}
                     alto={itemAbierto.alto}
                     prioritaria
-                    className="w-full h-auto max-h-[90vh] object-contain"
+                    className="w-full h-auto max-h-[calc(100dvh-4.5rem-28px)] object-contain md:max-h-[calc(100dvh-5rem-28px)]"
                   />
                 </div>
               )}
 
               {itemAbierto.titulo && (
                 <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/90 to-transparent">
-                  <h3 className="text-2xl md:text-4xl font-light">{itemAbierto.titulo}</h3>
+                  <h3 className="font-heading text-[22px] font-extrabold tracking-normal text-white md:text-[32px]">{itemAbierto.titulo}</h3>
                 </div>
               )}
             </div>

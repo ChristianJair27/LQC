@@ -4,17 +4,25 @@ import {
   Users, Gamepad2, User, Calendar, Phone, GraduationCap,
   MapPin, Mail, UserCircle, ShieldCheck, CreditCard, Crown,
   Send, CheckCircle, AlertCircle, Check, Facebook,
-  Loader2, FileText, ExternalLink, Download, Lock, ChevronDown,
+  Loader2, ExternalLink, Download, Lock, ChevronDown,
   ClipboardList, Target, Building2
 } from 'lucide-react'
 import Reveal from '../components/Reveal'
-import HeroPagina from '../components/HeroPagina'
+import HeroPagina, { Resalte } from '../components/HeroPagina'
+import { IconoHexagonal } from '../components/Marcador'
 import {
   MARCADOR_BUSCADOR,
   MARCADOR_BUSCADOR_ICONO,
   MARCADOR_BUSCADOR_OK,
+  MARCADOR_CAMPO,
+  MARCADOR_CAMPO_OK,
+  MARCADOR_ETIQUETA,
+  MARCADOR_FILA_TEXTO,
   MARCADOR_FILA_TITULO,
-  MARCADOR_ROTULO
+  MARCADOR_FRASE,
+  MARCADOR_PANEL,
+  MARCADOR_ROTULO,
+  MARCADOR_TEXTO
 } from '../components/clasesMarcador'
 import IconoDiscord from '../components/IconoDiscord'
 import { obtenerSupabase } from '../lib/supabase'
@@ -475,16 +483,13 @@ const MIN_TERMINO_BUSQUEDA = 2
 /* ------------------------------------------------------------------ */
 
 /* Sin padding derecho: lo pone CampoTexto según haya o no adorno a la derecha. */
-const CLASE_INPUT_BASE =
-  'w-full pl-12 py-3.5 bg-black/40 backdrop-blur-sm border rounded-xl text-white placeholder-lqc-300 focus:outline-none focus:ring-1 transition-all'
-const CLASE_INPUT_OK = 'border-white/10 focus:border-blue-500 focus:ring-blue-500/30'
-const CLASE_INPUT_ERROR = 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/30'
-const CLASE_BUSCADOR_ERROR = 'border-rose-500 focus:border-rose-400 focus:ring-rose-500/30'
+const CLASE_INPUT_BASE = `${MARCADOR_CAMPO} pl-[50px]`
+const CLASE_INPUT_ERROR = 'border-rose-500 focus:border-rose-400 focus:ring-rose-500/30'
 
 function MensajeError({ id, texto }: { id: string; texto: string }) {
   return (
-    <p id={id} className="mt-2 flex items-start gap-2 text-sm text-rose-300">
-      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+    <p id={id} className="mt-2 flex items-start gap-2 text-[15px] font-semibold leading-[1.4] text-rose-300">
+      <AlertCircle className="mt-[2px] size-[17px] shrink-0" />
       <span>{texto}</span>
     </p>
   )
@@ -522,13 +527,11 @@ function CampoTexto({
   const idError = `${id}-error`
   return (
     <div className={claseContenedor}>
-      <label htmlFor={id} className="block text-sm text-lqc-200 mb-2">
+      <label htmlFor={id} className={MARCADOR_ETIQUETA}>
         {label} <span className="text-lqc-accent" aria-hidden="true">*</span>
       </label>
       <div className="relative">
-        {/* `z-10`: el `backdrop-blur-sm` del input crea un contexto de apilamiento y, al ir
-            después en el DOM, se pintaba encima del icono. */}
-        <Icono className={`absolute left-4 top-1/2 z-10 -translate-y-1/2 w-5 h-5 pointer-events-none ${error ? 'text-rose-400' : 'text-lqc-accent'}`} />
+        <Icono className={`absolute left-[16px] top-1/2 -translate-y-1/2 size-[22px] pointer-events-none ${error ? 'text-rose-400' : 'text-lqc-accent'}`} />
         <input
           id={id}
           name={id}
@@ -545,7 +548,7 @@ function CampoTexto({
           aria-describedby={
             [describedById, error ? idError : null].filter(Boolean).join(' ') || undefined
           }
-          className={`${CLASE_INPUT_BASE} ${sufijo ? 'pr-12' : 'pr-4'} ${error ? CLASE_INPUT_ERROR : CLASE_INPUT_OK} ${claseInput}`}
+          className={`${CLASE_INPUT_BASE} ${sufijo ? 'pr-12' : 'pr-4'} ${error ? CLASE_INPUT_ERROR : MARCADOR_CAMPO_OK} ${claseInput}`}
         />
         {sufijo && (
           <span
@@ -564,8 +567,7 @@ function CampoTexto({
 /* Píldora de radio: evita <select>, cuyos <option> nativos se pintan con los
    colores del sistema y rompen el tema oscuro. Compacta y en 2 columnas desde el
    teléfono (2026-12-15): una por renglón, Escolaridad y Género eran 7 renglones y
-   «Tus Datos» medía ~1155 px a 375. `py-3.5` y no menos: con el root de 14 px del
-   teléfono (index.css) son 24,5 + 17,5 de línea + 2 de borde = 44 px de blanco táctil. */
+   «Tus Datos» medía ~1155 px a 375. */
 function OpcionPill({
   id, name, valor, seleccionado, onSelect, error
 }: {
@@ -592,23 +594,23 @@ function OpcionPill({
           anillo no llegaría a dibujarse. */}
       <span
         className={`
-          flex items-center gap-2.5 px-3 py-3.5 rounded-xl border text-sm md:text-base transition-all duration-300
+          flex min-h-[50px] items-center gap-[10px] rounded-xl border-2 px-[12px] text-[15px] font-semibold text-white transition-colors duration-200 md:text-[16px]
           peer-focus:ring-2 peer-focus:ring-lqc-accent/60 peer-focus:ring-offset-2 peer-focus:ring-offset-black
           ${seleccionado
             /* Esmeralda: las píldoras solo viven en «Tus Datos» (ver TONO_PASO). */
-            ? 'bg-emerald-950/50 border-emerald-300/50 text-white'
+            ? 'bg-emerald-700 border-emerald-300'
             : error
-              ? 'bg-black/40 border-rose-500/50 text-lqc-100 hover:border-rose-400/70'
-              : 'bg-black/40 border-white/10 text-lqc-100 hover:border-emerald-300/40 hover:text-white'
+              ? 'bg-[#031a3d] border-rose-500 hover:border-rose-400'
+              : 'bg-[#031a3d] border-lqc-500/55 hover:border-emerald-300'
           }
         `}
       >
         <span
           className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${
-            seleccionado ? 'border-emerald-300' : 'border-white/25'
+            seleccionado ? 'border-white' : 'border-lqc-200'
           }`}
         >
-          {seleccionado && <span className="w-2 h-2 rounded-full bg-emerald-300" />}
+          {seleccionado && <span className="size-[8px] rounded-full bg-white" />}
         </span>
         {valor}
       </span>
@@ -629,8 +631,9 @@ function OpcionPill({
    cada paso lleva también número, icono y etiqueta.
    Estos tokens son el ÚNICO lugar donde se elige el color de un paso. Las clases van
    enteras y literales porque Tailwind las detecta leyendo el código: una clase armada
-   concatenando trozos no se generaría. Contraste de `texto` medido sobre el fondo real
-   de su tarjeta (≥ 4,5:1; ver AGENTS.md).
+   concatenando trozos no se generaría. `raya` es la de `.titulo-marcador`; `panel` y
+   `panelActivo`, los de la cinta de pasos. Contraste de `texto` medido sobre el fondo real
+   de la página (≥ 4,5:1; ver AGENTS.md).
    Esmeralda (Datos) y verde (Enviar) son vecinos en el círculo cromático: por eso Datos
    va en el 300, más claro y frío, y Enviar en el 400, más saturado. La diferencia de
    verdad la hacen el número y la etiqueta, no el tono. */
@@ -638,35 +641,31 @@ type ClavePaso = 'equipo' | 'datos' | 'pago' | 'enviar'
 
 const TONO_PASO: Record<
   ClavePaso,
-  { texto: string; borde: string; fondo: string; tarjeta: string; icono: string }
+  { texto: string; raya: string; panel: string; panelActivo: string }
 > = {
   equipo: {
     texto: 'text-lqc-accent',
-    borde: 'border-lqc-accent/40',
-    fondo: 'bg-lqc-accent/10',
-    tarjeta: 'border-lqc-accent/20',
-    icono: 'text-lqc-accent'
+    raya: '',
+    panel: 'border-b-lqc-accent',
+    panelActivo: 'bg-lqc-700'
   },
   datos: {
     texto: 'text-emerald-300',
-    borde: 'border-emerald-300/40',
-    fondo: 'bg-emerald-300/10',
-    tarjeta: 'border-emerald-300/20',
-    icono: 'text-emerald-300'
+    raya: '[--marcador-raya:#6ee7b7] [--marcador-raya-2:#047857]',
+    panel: 'border-b-emerald-300',
+    panelActivo: 'bg-emerald-800'
   },
   pago: {
     texto: 'text-amber-300',
-    borde: 'border-amber-300/40',
-    fondo: 'bg-amber-300/10',
-    tarjeta: 'border-amber-300/25',
-    icono: 'text-amber-300'
+    raya: '[--marcador-raya:#fcd34d] [--marcador-raya-2:#b45309]',
+    panel: 'border-b-amber-300',
+    panelActivo: 'bg-amber-800'
   },
   enviar: {
     texto: 'text-green-400',
-    borde: 'border-green-400/40',
-    fondo: 'bg-green-400/10',
-    tarjeta: 'border-green-400/25',
-    icono: 'text-green-400'
+    raya: '[--marcador-raya:#4ade80] [--marcador-raya-2:#15803d]',
+    panel: 'border-b-green-400',
+    panelActivo: 'bg-green-800'
   }
 }
 
@@ -706,51 +705,40 @@ const PASO_POR_CLAVE = Object.fromEntries(PASOS.map((p) => [p.clave, p])) as Rec
   (typeof PASOS)[number]
 >
 
-/* Encabezado de sección: el título del canon (`.titulo-seccion`, index.css, desde el
-   2026-12-10) y, debajo, `instruccion`: UNA línea en imperativo (≈12 palabras como
-   máximo), lo único que hay que leer para completar la sección. Lo largo va en un
-   <details> dentro de la tarjeta, no acá.
-   Con la convocatoria abierta, la marca «//» del canon cede su lugar a la insignia del
-   paso: el número en su color, en el mismo renglón del título. Primero hubo un rótulo
-   «Paso N · Etiqueta» encima del título, y se sacó: sumado a la instrucción, cada
-   encabezado crecía tres renglones y «Registrarme» terminaba MÁS abajo que antes del
-   rediseño. El lector de pantalla oye «Paso 1 de 4: Tu Equipo» por el `aria-label` del
-   <h2> (el número visible va `aria-hidden`). NO como un `sr-only` dentro del <h2>: el
-   degradado de `.titulo-seccion` es `background-clip: text`, que pinta el fondo del <h2>
-   sobre TODOS los glifos de adentro, ocultos incluidos, y el «PASO 1 DE 4» aparecía
-   encimado al título. Cerrada la convocatoria no hay insignia y vuelve la «//»: la página
-   arranca en Pago, y un «3» sin el 1 ni el 2 se leería como si faltara algo. El color
-   de la tarjeta, en cambio, queda siempre. */
+/* Encabezado de sección: `.titulo-marcador` (index.css) con la raya en el color del paso y,
+   debajo, `instruccion`: UNA línea en imperativo (≈12 palabras como máximo), lo único que
+   hay que leer para completar la sección. Lo largo va en un <details>, no acá.
+   Con la convocatoria abierta, el número del paso va en su color antes del título. El lector
+   de pantalla oye «Paso 1 de 4: Tu Equipo» por el `aria-label` del <h2> (el número visible va
+   `aria-hidden`). Cerrada, la página arranca en Pago y no hay número: un «3» sin el 1 ni el
+   2 se leería como si faltara algo. El color de la raya, en cambio, queda siempre. */
 function EncabezadoPaso({
   paso,
   instruccion,
   titulo
 }: {
   paso: ClavePaso
-  instruccion: string
+  instruccion: React.ReactNode
   titulo: string
 }) {
   const { numero } = PASO_POR_CLAVE[paso]
   const tono = TONO_PASO[paso]
   return (
-    <div className="mb-5">
-      <div className="flex items-center gap-3">
+    <div className="mb-[22px] md:mb-7">
+      <h2
+        className={`titulo-marcador ${tono.raya}`}
+        aria-label={INSCRIPCIONES_ABIERTAS ? `Paso ${numero} de ${PASOS.length}: ${titulo}` : undefined}
+      >
         {INSCRIPCIONES_ABIERTAS && (
-          <span
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-heading text-sm font-bold ${tono.borde} ${tono.fondo} ${tono.texto}`}
-            aria-hidden="true"
-          >
+          <span className={`mr-[0.4em] ${tono.texto}`} aria-hidden="true">
             {numero}
           </span>
         )}
-        <h2
-          className={`titulo-seccion min-w-0 flex-1 ${INSCRIPCIONES_ABIERTAS ? 'before:hidden' : ''}`}
-          aria-label={INSCRIPCIONES_ABIERTAS ? `Paso ${numero} de ${PASOS.length}: ${titulo}` : undefined}
-        >
-          {titulo}
-        </h2>
-      </div>
-      <p className="mt-2 text-sm md:text-base text-lqc-100">{instruccion}</p>
+        {titulo}
+      </h2>
+      <p className="mt-[14px] text-balance font-heading text-[17px] font-extrabold leading-[1.35] text-white md:text-[22px]">
+        {instruccion}
+      </p>
     </div>
   )
 }
@@ -761,20 +749,14 @@ function EncabezadoPaso({
 function MasInformacion({ children }: { children: React.ReactNode }) {
   return (
     <details className="group mt-3">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-lqc-100 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-[15px] font-bold text-lqc-accent hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
         <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
         Más información
       </summary>
-      <div className="mt-2 text-sm text-lqc-200 leading-relaxed">{children}</div>
+      <div className="mt-2 text-[15px] leading-[1.6] text-lqc-50">{children}</div>
     </details>
   )
 }
-
-/* Sin color de borde: lo pone cada sección con el `tarjeta` de su paso. OJO: en Tailwind 4
-   un `border` sin color usa `currentColor`, así que esta clase SOLA pinta el borde del color
-   del texto. Siempre va acompañada de un `TONO_PASO[…].tarjeta`. */
-const CLASE_TARJETA =
-  'bg-black/30 backdrop-blur-sm border rounded-2xl p-6 md:p-8'
 
 /* Enlace secundario de la página, relleno fantasma: las pastillas de comunidad del
    estado de éxito y la descarga del PDF en la tarjeta del reglamento. (Se llama
@@ -783,9 +765,9 @@ const CLASE_TARJETA =
    señalar el mismo patrón.) `after:hidden` desactiva la barra de gradiente que la regla
    base `a::after` de index.css dibuja en hover. */
 const CLASE_ENLACE_COMUNIDAD =
-  'after:hidden inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl ' +
-  'bg-black/40 border border-white/10 text-blue-300 ' +
-  'hover:text-white hover:bg-blue-950/40 hover:border-blue-500/50 transition-all duration-300 ' +
+  'after:hidden inline-flex min-h-[56px] items-center justify-center gap-3 px-5 py-3 rounded-xl ' +
+  'bg-[#04204a] border-2 border-lqc-500 text-[16px] font-bold text-white ' +
+  'hover:text-white hover:bg-lqc-700 hover:border-lqc-accent transition-colors duration-200 ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
@@ -807,9 +789,9 @@ const CLASE_ENLACE_COMUNIDAD =
    segundo es `outline-style: none`, que en modo de contraste forzado deja el foco sin
    ningún indicador, porque el `ring` es un box-shadow y ahí se descarta. */
 const CLASE_VER_REGLAMENTO =
-  'after:hidden inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl ' +
-  'bg-green-950/40 border border-green-400/40 text-green-400 font-semibold ' +
-  'hover:bg-green-950/70 hover:border-green-400 hover:text-white transition-all duration-300 ' +
+  'after:hidden inline-flex min-h-[56px] items-center justify-center gap-3 px-5 py-3 rounded-xl ' +
+  'bg-green-950 border-2 border-green-400 text-[17px] text-green-300 font-extrabold ' +
+  'hover:bg-green-800 hover:text-white transition-colors duration-200 ' +
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
@@ -820,9 +802,9 @@ const CLASE_VER_REGLAMENTO =
    `hover:[transform:none]` y `hover:shadow-none` matan el salto de -2px y el glow,
    que dentro de una tarjeta de datos se leen como jank. */
 const CLASE_BOTON_SECUNDARIO =
-  'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-sans font-medium tracking-normal ' +
-  'bg-none bg-black/50 border border-blue-800/40 text-gray-200 ' +
-  'hover:bg-blue-950/40 hover:border-blue-600/60 hover:text-white ' +
+  'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 !text-[15px] font-sans font-bold tracking-normal ' +
+  'bg-none bg-[#04204a] border-2 border-lqc-accent text-white ' +
+  'hover:bg-lqc-700 ' +
   'transition-colors duration-200 hover:[transform:none] hover:shadow-none ' +
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
@@ -1122,19 +1104,19 @@ function ComboboxEquipo({
       <div>
         {/* El <label> no envuelve a nada enfocable en este estado, así que es un
             <p>: un label sin control asociado es ruido para un lector de pantalla. */}
-        <p className="block text-sm text-lqc-200 mb-2">
+        <p className={MARCADOR_ETIQUETA}>
           Tu equipo <span className="text-lqc-accent" aria-hidden="true">*</span>
         </p>
         <div
-          className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3.5 ${
-            error ? 'border-rose-500/60 bg-rose-950/20' : 'border-lqc-accent/40 bg-lqc-900/30'
+          className={`flex items-center justify-between gap-3 border-l-4 py-[16px] pl-[14px] pr-[12px] ${
+            error ? 'border-rose-400 bg-rose-950/60' : 'border-lqc-accent bg-gradient-to-r from-lqc-500/60 to-lqc-500/20'
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <Check className="w-5 h-5 text-lqc-accent shrink-0" aria-hidden="true" />
+            <Check className="size-[26px] shrink-0 text-lqc-accent" strokeWidth={3} aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-white font-medium truncate">{elegido.nombre}</p>
-              <p className="text-sm text-lqc-200">{textoJugadores(elegido.jugadores)}</p>
+              <p className={`break-words ${MARCADOR_FILA_TITULO}`}>{elegido.nombre}</p>
+              <p className="mt-[3px] text-[15px] font-semibold text-lqc-50">{textoJugadores(elegido.jugadores)}</p>
             </div>
           </div>
           {/* Lleva `id="equipo"` porque en este estado ÉSTE es el control del campo
@@ -1171,7 +1153,7 @@ function ComboboxEquipo({
           </button>
         </div>
         {error && <MensajeError id={idError} texto={error} />}
-        <p className="mt-2 text-sm text-lqc-200">
+        <p className="mt-[10px] text-[15px] leading-[1.5] text-lqc-50">
           Te vas a registrar en este equipo. Si no es el tuyo, pulsa «Cambiar».
         </p>
       </div>
@@ -1185,7 +1167,7 @@ function ComboboxEquipo({
 
   return (
     <div>
-      <label htmlFor="equipo" className="block text-sm text-lqc-200 mb-2">
+      <label htmlFor="equipo" className={MARCADOR_ETIQUETA}>
         Tu equipo <span className="text-lqc-accent" aria-hidden="true">*</span>
       </label>
 
@@ -1227,7 +1209,7 @@ function ComboboxEquipo({
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={`${idAyuda}${error ? ` ${idError}` : ''}`}
-          className={`${MARCADOR_BUSCADOR} pr-[36px] ${error ? CLASE_BUSCADOR_ERROR : MARCADOR_BUSCADOR_OK}`}
+          className={`${MARCADOR_BUSCADOR} pr-[36px] ${error ? CLASE_INPUT_ERROR : MARCADOR_BUSCADOR_OK}`}
         />
         {estado === 'buscando' && (
           <span
@@ -1343,7 +1325,7 @@ function ComboboxEquipo({
           larga vive junto al botón de envío, a una pantalla o más de distancia. Por eso
           acá va lo accionable completo cuando la creación está bloqueada, en vez de
           confiar en que alguien baje a leer el banner. */}
-      <p id={idAyuda} className="mt-2 text-sm text-lqc-200">
+      <p id={idAyuda} className="mt-[10px] text-[15px] leading-[1.5] text-lqc-50">
         {creacionBloqueada ? (
           <>
             El torneo llegó a su máximo de {MAX_EQUIPOS} equipos, así que por ahora no se
@@ -1390,14 +1372,14 @@ function ComboboxEquipo({
           válida y completa. El de «sin resultados» sí cambia de sentido con la liga
           llena, porque ahí esa salida dejó de existir. */}
       {sinResultados && (
-        <p className="mt-2 text-sm text-lqc-200">
+        <p className="mt-[10px] text-[15px] leading-[1.5] text-lqc-50">
           {creacionBloqueada
             ? 'No hay ningún equipo con ese nombre, y con el torneo completo no se puede crear uno nuevo. Revisa cómo se escribe el nombre de tu equipo.'
             : 'No hay ningún equipo con ese nombre. Se creará al enviar tu registro.'}
         </p>
       )}
       {estado === 'fallida' && (
-        <p className="mt-2 text-sm text-amber-200/80">
+        <p className="mt-[10px] text-[15px] leading-[1.5] text-amber-200">
           No pudimos cargar las sugerencias. Puedes escribir el nombre completo de tu
           equipo y continuar: tu registro se envía igual.
         </p>
@@ -1878,8 +1860,9 @@ export default function Registro() {
   const faltanParaMinimo = Math.max(0, MIN_JUGADORES - jugadoresEnEquipo)
   const rolAsignado = jugadoresEnEquipo <= TITULARES ? 'titular' : 'suplente'
 
-  /* La CLABE y el nombre de la cuenta se muestran aparte, con más jerarquía. */
+  /* La CLABE se muestra aparte, con más jerarquía. */
   const datosPago = [
+    { etiqueta: 'Cuenta bancaria', valor: 'LQC' },
     { etiqueta: 'Titular', valor: 'ALBERTO ISITA' },
     { etiqueta: 'Banco', valor: 'CITIBANAMEX' },
     { etiqueta: 'Concepto', valor: 'Nombre del Equipo' }
@@ -1904,64 +1887,51 @@ export default function Registro() {
   return (
     <div className="min-h-screen text-white">
       <div className="relative z-10">
-        {/* La bajada de la convocatoria abierta va como `descripcion`; cerrada, el aviso va
-            como children, centrado bajo el hero. */}
+        {/* Abierta, el hero dice cómo registrarse; cerrada, el aviso de cierre (2026-08-25).
+            El aviso es azul a propósito: ni el rose de los banners de error —que en esta
+            página significa «revisá lo que escribiste»— ni el verde de «abiertas». Que la
+            convocatoria esté cerrada no es un error de quien llegó hasta acá.
+            El <h1> NO cambia con el estado: sigue diciendo «Registro» + «Otoño 2026». */}
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Registro"
           subtitulo="Otoño 2026"
+          entrada={
+            INSCRIPCIONES_ABIERTAS ? (
+              <>
+                Cada jugador se registra <Resalte>por su cuenta</Resalte>.
+              </>
+            ) : (
+              <span className="inline-flex max-w-full items-center gap-[12px] border-b-4 border-lqc-accent bg-lqc-500 py-[14px] pl-[24px] pr-[28px] text-left text-[length:clamp(19px,5.9vw,34px)] font-black uppercase leading-[1.1] [clip-path:polygon(14px_0,100%_0,calc(100%_-_14px)_100%,0_100%)]">
+                <Lock className="size-[1.5em] shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                Inscripciones cerradas
+              </span>
+            )
+          }
           descripcion={
             INSCRIPCIONES_ABIERTAS
-              ? 'Cada jugador se registra por su cuenta. Si tu equipo ya está inscrito, elígelo de las sugerencias para no crear uno repetido.'
-              : undefined
+              ? 'Si tu equipo ya está inscrito, elígelo de las sugerencias para no crear uno repetido.'
+              : 'Las inscripciones para el Split Otoño 2026 están cerradas. Si tu equipo ya se registró, su lugar sigue en pie.'
           }
-          compacto
         >
           {!INSCRIPCIONES_ABIERTAS && (
-            /* Aviso de cierre (2026-08-25). Neutro a propósito: ni el rose de los
-               banners de error —que en esta página significa «revisá lo que
-               escribiste»— ni el verde que significaba «abiertas». Que la convocatoria
-               esté cerrada no es un error de quien llegó hasta acá, y pintarlo de rojo
-               lo leería como si algo le hubiera fallado.
-               El <h1> del hero NO cambia con el estado: sigue diciendo «Registro» +
-               «Otoño 2026». El estado de la convocatoria es un dato de la página, no su
-               título.
-               `w-full text-left`: el hero centra todo (`items-center text-center`); la caja
-               se centra, pero su contenido sigue alineado como antes. */
-            <div className="w-full max-w-2xl text-left rounded-2xl border border-white/15 bg-black/40 backdrop-blur-sm p-6 md:p-8 shadow-lqc">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/15 flex items-center justify-center shrink-0">
-                  <Lock className="w-6 h-6 text-lqc-100" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-lg md:text-xl font-medium text-white mb-2">
-                    Inscripciones cerradas
-                  </p>
-                  <p className="text-base md:text-lg text-lqc-100 leading-relaxed">
-                    Las inscripciones para el Split Otoño 2026 están cerradas. Si tu
-                    equipo ya se registró, su lugar sigue en pie.
-                  </p>
-                  {/* El correo va como enlace y no dentro de la cadena: mismo criterio
-                      que los avisos de rechazo de abajo — en un teléfono, un correo en
-                      texto plano hay que transcribirlo a mano. */}
-                  <p className="mt-4 text-sm md:text-base text-lqc-200 leading-relaxed">
-                    ¿Dudas sobre tu registro? Escríbenos a{' '}
-                    <a
-                      href="mailto:contactolqc@revolution505.com"
-                      className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
-                    >
-                      contactolqc@revolution505.com
-                    </a>
-                    .
-                  </p>
-                </div>
-              </div>
-            </div>
+            /* El correo va como enlace: en un teléfono, uno en texto plano hay que
+               transcribirlo a mano. */
+            <p className="text-[15px] font-semibold leading-[1.6] text-white md:text-[17px]">
+              ¿Dudas sobre tu registro? Escríbenos a{' '}
+              <a
+                href="mailto:contactolqc@revolution505.com"
+                className="after:hidden whitespace-nowrap font-bold text-lqc-accent underline underline-offset-4 decoration-2 decoration-lqc-accent/50 hover:decoration-lqc-accent"
+              >
+                contactolqc@revolution505.com
+              </a>
+              .
+            </p>
           )}
         </HeroPagina>
 
         {/* Formulario */}
-        <section className="pb-28">
+        <section className="pt-[30px] pb-20 md:pt-14">
           <div className="container mx-auto px-6 max-w-4xl">
             {resultado ? (
               /* ---------- Estado de éxito ----------
@@ -1971,25 +1941,22 @@ export default function Registro() {
                  es determinista. */
               <div
                 ref={tarjetaExitoRef}
-                className="scroll-mt-28 bg-black/40 backdrop-blur-md border border-lqc-accent/20 rounded-2xl p-10 md:p-16 text-center shadow-lqc-lg"
+                className="scroll-mt-28 text-center"
               >
-                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-lqc-800/60 to-lqc-600/40 flex items-center justify-center mx-auto mb-8">
-                  <CheckCircle className="w-10 h-10 text-lqc-accent" />
-                </div>
+                <CheckCircle className="mx-auto mb-[16px] size-[64px] text-green-400" strokeWidth={2.5} aria-hidden="true" />
                 {/* tabIndex -1: destino de foco programático, no tabulable.
                     outline-none es seguro acá porque es un encabezado, no un control. */}
                 <h2
                   ref={tituloExitoRef}
                   tabIndex={-1}
-                  className="text-2xl md:text-3xl font-light mb-4 focus:outline-none"
+                  className="titulo-marcador titulo-centrado mb-[18px] focus:outline-none"
                 >
                   ¡Listo, ya estás registrado!
                 </h2>
 
-                <p className="text-lqc-100 mb-8 max-w-lg mx-auto leading-relaxed">
-                  Te uniste a{' '}
-                  <span className="text-white font-medium">{equipoRegistrado}</span> como{' '}
-                  <span className="text-white font-medium">{rolAsignado}</span>.
+                <p className={`mx-auto mb-[26px] max-w-2xl break-words ${MARCADOR_FRASE}`}>
+                  Te uniste a <Resalte>{equipoRegistrado}</Resalte> como{' '}
+                  <Resalte>{rolAsignado}</Resalte>.
                 </p>
 
                 {/* El contador del equipo. Es la razón de ser de esta pantalla: sin
@@ -1997,21 +1964,25 @@ export default function Registro() {
                     sale del `orden` que devolvió la RPC —la base, no el cliente—, y
                     el mínimo va explícito porque «3 jugadores» a secas no dice si eso
                     alcanza o no. */}
-                <div className="mb-8 mx-auto max-w-md rounded-2xl border border-blue-800/30 bg-blue-950/20 p-6">
+                <div className="mx-auto mb-[26px] max-w-xl border-y-2 border-lqc-500 py-[24px]">
                   {/* La referencia cambia al llegar al mínimo. Con el piso fijo, un
                       equipo de 6 o 7 —casos normales, no raros— mostraba «6 de 5», que
                       se lee como un error de la página. Pasado el mínimo, el número que
                       informa es el techo: cuántos más caben. */}
-                  <p className="font-heading text-2xl md:text-3xl text-white mb-2">
-                    {jugadoresEnEquipo} de {faltanParaMinimo > 0 ? MIN_JUGADORES : MAX_JUGADORES}
+                  <p className="mb-[12px] font-heading text-[72px] font-black leading-none text-lqc-accent md:text-[96px]">
+                    {jugadoresEnEquipo}
+                    <span className="text-[0.4em] text-white">
+                      {' '}
+                      de {faltanParaMinimo > 0 ? MIN_JUGADORES : MAX_JUGADORES}
+                    </span>
                   </p>
-                  <p className="text-sm text-lqc-200 mb-4">
+                  <p className="mb-[14px] text-[16px] font-bold text-white md:text-[18px]">
                     {faltanParaMinimo > 0
                       ? `jugadores registrados, de los ${MIN_JUGADORES} mínimos para competir`
                       : `jugadores registrados, de los ${MAX_JUGADORES} que caben en un equipo`}
                   </p>
                   {faltanParaMinimo > 0 ? (
-                    <p className="text-lqc-100 leading-relaxed">
+                    <p className={MARCADOR_TEXTO}>
                       {faltanParaMinimo === 1
                         ? 'Falta 1 compañero por registrarse.'
                         : `Faltan ${faltanParaMinimo} compañeros por registrarse.`}{' '}
@@ -2020,19 +1991,19 @@ export default function Registro() {
                       las sugerencias.
                     </p>
                   ) : (
-                    <p className="text-lqc-100 leading-relaxed">
+                    <p className={MARCADOR_TEXTO}>
                       Tu equipo ya llegó al mínimo para competir. Todavía pueden sumarse
                       hasta {MAX_JUGADORES} jugadores en total.
                     </p>
                   )}
                 </div>
 
-                <p className="text-lqc-100 mb-10 max-w-lg mx-auto leading-relaxed">
+                <p className={`mx-auto mb-[30px] max-w-lg ${MARCADOR_TEXTO}`}>
                   Te contactaremos para confirmar la inscripción y el pago.
                 </p>
 
                 <div className="mb-10">
-                  <p className="text-sm text-lqc-200 mb-4">Síguenos para novedades:</p>
+                  <p className="mb-[14px] font-heading text-[17px] font-extrabold text-white md:text-[20px]">Síguenos para novedades:</p>
                   <div className="flex flex-col sm:flex-row gap-3 sm:justify-center">
                     <a
                       href="https://www.facebook.com/lolqrochampionship/"
@@ -2092,7 +2063,7 @@ export default function Registro() {
               <form
                 onSubmit={INSCRIPCIONES_ABIERTAS ? handleSubmit : undefined}
                 noValidate
-                className="space-y-10"
+                className="space-y-[52px] md:space-y-20"
               >
                 {INSCRIPCIONES_ABIERTAS && (
                   <>
@@ -2106,7 +2077,7 @@ export default function Registro() {
                     número queda siempre a la vista; completado, se le suma el ✓, y el
                     lector de pantalla oye «Paso 1: Equipo, completado». */}
                 <nav aria-label="Pasos del registro">
-                  <ol className="grid grid-cols-4 gap-2 sm:gap-3">
+                  <ol className="grid grid-cols-4">
                     {PASOS.map((paso) => {
                       const tono = TONO_PASO[paso.clave]
                       const completo = pasoCompleto(paso)
@@ -2116,23 +2087,23 @@ export default function Registro() {
                           <a
                             href={`#${paso.ancla}`}
                             aria-current={activo ? 'step' : undefined}
-                            className={`after:hidden flex h-full flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
-                              activo ? `${tono.borde} ${tono.fondo}` : 'border-white/10 bg-black/30 hover:border-white/25'
+                            className={`after:hidden flex h-full flex-col items-center gap-[8px] px-[2px] pt-[14px] pb-[11px] text-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:inset-ring-3 focus-visible:inset-ring-white ${MARCADOR_PANEL} ${tono.panel} ${
+                              activo ? tono.panelActivo : 'bg-[#04204a] hover:bg-lqc-700'
                             }`}
                           >
                             <span
-                              className={`relative flex h-8 w-8 items-center justify-center rounded-full border font-heading text-sm font-bold ${tono.borde} ${tono.texto}`}
+                              className={`relative font-heading text-[30px] font-black leading-none md:text-[40px] ${activo ? 'text-white' : tono.texto}`}
                               aria-hidden="true"
                             >
                               {paso.numero}
                               {completo && (
-                                <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-green-400 text-black">
-                                  <Check className="h-3 w-3" strokeWidth={3} />
+                                <span className="absolute -right-[21px] -top-[5px] grid size-[18px] place-items-center rounded-full bg-green-400 text-black">
+                                  <Check className="size-[13px]" strokeWidth={4} />
                                 </span>
                               )}
                             </span>
-                            <span className={`flex items-center gap-1 text-xs font-medium sm:text-sm ${tono.texto}`}>
-                              <paso.icono className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span className="flex items-center gap-[4px] text-[13px] font-bold leading-none text-white md:text-[16px]">
+                              <paso.icono className="hidden size-[15px] shrink-0 min-[400px]:block" aria-hidden="true" />
                               <span className="sr-only">Paso {paso.numero}: </span>
                               {paso.etiqueta}
                               {completo && <span className="sr-only">, completado</span>}
@@ -2145,14 +2116,11 @@ export default function Registro() {
                 </nav>
 
                 {/* Equipo.
-                    `relative z-20` en la SECCIÓN, no en la lista: `CLASE_TARJETA` lleva
-                    `backdrop-blur-sm`, y un backdrop-filter crea contexto de apilamiento,
-                    así que el `z-20` del desplegable solo vale dentro de su tarjeta. Sin
-                    esto, la tarjeta de «Tus Datos» —otro contexto, posterior en el DOM—
-                    se pinta encima de las sugerencias desplegadas. */}
+                    `relative z-20`: la lista desplegada tiene que quedar encima de las
+                    secciones que siguen en el DOM. */}
                 <div id="paso-equipo" className="relative z-20 scroll-mt-28">
                   <EncabezadoPaso paso="equipo" instruccion="Busca tu equipo y elígelo de la lista." titulo="Tu Equipo" />
-                  <div className={`${CLASE_TARJETA} ${TONO_PASO.equipo.tarjeta}`}>
+                  <div>
                     <ComboboxEquipo
                       valor={form.equipo}
                       elegido={equipoElegido}
@@ -2168,7 +2136,7 @@ export default function Registro() {
                         justo lo que esta tarjeta trata.
                         Sin `required`, sin validación y sin advertencia si nadie la
                         marca: ver el comentario de `validar()`. */}
-                    <div className="mt-6 pt-5 border-t border-white/5">
+                    <div className="mt-[22px] border-t-2 border-lqc-accent/30 pt-[20px]">
                       <label className="flex items-start gap-4 cursor-pointer group">
                         <input
                           id="es_capitan"
@@ -2180,30 +2148,30 @@ export default function Registro() {
                         />
                         <span
                           className={`
-                            mt-0.5 w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center transition-all duration-300
+                            size-[28px] shrink-0 rounded-md border-2 flex items-center justify-center transition-colors duration-200
                             peer-focus:ring-2 peer-focus:ring-lqc-accent/60 peer-focus:ring-offset-2 peer-focus:ring-offset-black
                             ${esCapitan
-                              ? 'bg-gradient-to-br from-lqc-700 to-lqc-500 border-lqc-500'
-                              : 'bg-black/40 border-white/20 group-hover:border-blue-500/60'
+                              ? 'bg-lqc-500 border-lqc-accent'
+                              : 'bg-[#031a3d] border-lqc-200 group-hover:border-lqc-accent'
                             }
                           `}
                         >
-                          {esCapitan && <Check className="w-4 h-4 text-white" />}
+                          {esCapitan && <Check className="size-[18px] text-white" strokeWidth={3.5} />}
                         </span>
-                        <span className="text-sm md:text-base text-gray-200 leading-relaxed">
-                          <span className="flex items-center gap-2 text-white font-medium mb-1">
-                            <Crown className="w-4 h-4 text-lqc-accent" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className={`flex items-center gap-2 ${MARCADOR_FILA_TITULO}`}>
+                            <Crown className="size-[22px] shrink-0 text-lqc-accent" aria-hidden="true" />
                             Soy el capitán del equipo
                           </span>
-                          <span className="text-lqc-200">
+                          <span className={`block ${MARCADOR_FILA_TEXTO}`}>
                             Es el contacto del equipo con la organización.
                           </span>
                         </span>
                       </label>
                       {/* Fuera del <label> a propósito: un <summary> dentro marcaría y
-                          desmarcaría la casilla con cada clic. `pl-10` lo alinea con el
-                          texto (casilla `w-6` + `gap-4`). */}
-                      <div className="pl-10">
+                          desmarcaría la casilla con cada clic. El `pl` lo alinea con el
+                          texto (casilla de 28 px + `gap-4`). */}
+                      <div className="pl-[calc(28px+1rem)]">
                         <MasInformacion>
                           El capitán recibe los avisos y representa al equipo en las
                           decisiones. Si nadie de tu equipo marca esta casilla, tomamos al
@@ -2217,7 +2185,7 @@ export default function Registro() {
                 {/* Datos del jugador */}
                 <div id="paso-datos" className="scroll-mt-28">
                   <EncabezadoPaso paso="datos" instruccion="Escribe tus datos; todos los campos son obligatorios." titulo="Tus Datos" />
-                  <div className={`${CLASE_TARJETA} ${TONO_PASO.datos.tarjeta}`}>
+                  <div>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="md:col-span-2">
                         <CampoTexto
@@ -2253,7 +2221,7 @@ export default function Registro() {
                             ) : null
                           }
                         />
-                        <p id="gamertag-ayuda" className="mt-2 text-sm text-lqc-200">
+                        <p id="gamertag-ayuda" className="mt-[8px] text-[14px] leading-[1.5] text-lqc-50">
                           Riot ID completo: nombre, luego #, luego tag (por ejemplo,
                           Jugador#MX1).
                         </p>
@@ -2336,9 +2304,9 @@ export default function Registro() {
                       >
                         <legend
                           id="escolaridad-label"
-                          className="flex items-center gap-2 text-sm text-lqc-200 mb-3"
+                          className="mb-[10px] flex items-center gap-2 text-[15px] font-bold text-white md:text-[16px]"
                         >
-                          <GraduationCap className={`w-4 h-4 ${TONO_PASO.datos.icono}`} />
+                          <GraduationCap className={`size-[20px] ${TONO_PASO.datos.texto}`} />
                           Escolaridad <span className="text-lqc-accent" aria-hidden="true">*</span>
                         </legend>
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -2387,9 +2355,9 @@ export default function Registro() {
                       >
                         <legend
                           id="genero-label"
-                          className="flex items-center gap-2 text-sm text-lqc-200 mb-3"
+                          className="mb-[10px] flex items-center gap-2 text-[15px] font-bold text-white md:text-[16px]"
                         >
-                          <UserCircle className={`w-4 h-4 ${TONO_PASO.datos.icono}`} />
+                          <UserCircle className={`size-[20px] ${TONO_PASO.datos.texto}`} />
                           Género <span className="text-lqc-accent" aria-hidden="true">*</span>
                         </legend>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
@@ -2434,31 +2402,15 @@ export default function Registro() {
                     registró sigue necesitando la CLABE y el monto para pagar. */}
                 <Reveal>
                   <div id="paso-pago" className="scroll-mt-28">
-                    <EncabezadoPaso paso="pago" instruccion="Solo paga el capitán, una vez por equipo." titulo="Pago de Inscripción" />
+                    <EncabezadoPaso paso="pago" instruccion={<>Solo paga <span className="text-amber-300">el capitán</span>, una vez por equipo.</>} titulo="Pago de Inscripción" />
                     {/* Ámbar: el paso del dinero (ver TONO_PASO). */}
-                    <div className={`bg-gradient-to-br from-amber-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.pago.tarjeta} rounded-2xl p-6 md:p-8`}>
-                      {/* Encabezado: de qué cuenta se trata + cuánto se transfiere. */}
-                      <div className="flex flex-wrap items-center justify-between gap-5 pb-6 mb-6 border-b border-white/5">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-black/40 border border-amber-300/30 flex items-center justify-center shrink-0">
-                            <CreditCard className={`w-6 h-6 ${TONO_PASO.pago.icono}`} />
-                          </div>
-                          <div>
-                            <p className="text-xs uppercase tracking-[0.2em] text-lqc-200">
-                              Cuenta bancaria
-                            </p>
-                            <p className="text-lg md:text-xl font-medium text-white">LQC</p>
-                          </div>
-                        </div>
-
-                        <div className="rounded-xl bg-black/40 border border-amber-300/30 px-5 py-3">
-                          <p className="text-xs uppercase tracking-[0.2em] text-lqc-200 mb-1">
-                            Inscripción por equipo
-                          </p>
-                          <p className="font-heading text-2xl md:text-3xl text-white leading-none whitespace-nowrap">
-                            $500 <span className="text-base text-lqc-200">MXN</span>
-                          </p>
-                        </div>
+                    <div className="grid gap-[26px] md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-12">
+                      <div>
+                        <p className="whitespace-nowrap font-heading text-[length:clamp(58px,19vw,96px)] font-black leading-[0.9] text-amber-300">
+                          $500
+                          <span className="text-[0.32em] text-white"> MXN</span>
+                        </p>
+                        <p className={`mt-[12px] ${MARCADOR_ROTULO} !text-[14px] !text-white`}>Inscripción por equipo</p>
                       </div>
 
                       {/* Los pasos, con lo que decía el párrafo de antes y nada más: un pago
@@ -2467,53 +2419,57 @@ export default function Registro() {
                           importa MÁS con el registro individual, no menos: cada quien manda
                           su formulario por separado, así que sin decirlo siete personas
                           podrían pagar $500 cada una. */}
-                      <ol className="mb-6 space-y-3 text-sm md:text-base text-lqc-100">
+                      <ol>
                         {[
                           <>
-                            Transfiere <span className="text-white font-medium">$500 MXN</span>:{' '}
-                            <span className="text-white font-medium">un solo pago por equipo</span>, no
+                            Transfiere <strong className="font-bold text-amber-300">$500 MXN</strong>:{' '}
+                            <strong className="font-bold text-amber-300">un solo pago por equipo</strong>, no
                             por jugador.
                           </>,
                           <>Usa la CLABE y los datos de la cuenta de abajo.</>,
                           <>
-                            Escribe el <span className="text-white font-medium">nombre del equipo</span>{' '}
+                            Escribe el <strong className="font-bold text-amber-300">nombre del equipo</strong>{' '}
                             como concepto.
                           </>
                         ].map((texto, i) => (
-                          <li key={i} className="flex items-start gap-3">
+                          <li
+                            key={i}
+                            className="flex items-center gap-[16px] border-b border-amber-300/30 py-[14px] first:pt-0 last:border-b-0 last:pb-0"
+                          >
                             <span
-                              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${TONO_PASO.pago.borde} ${TONO_PASO.pago.texto}`}
+                              className="w-[24px] shrink-0 font-heading text-[28px] font-black leading-none text-amber-300 md:text-[32px]"
                               aria-hidden="true"
                             >
                               {i + 1}
                             </span>
-                            <span className="leading-relaxed">{texto}</span>
+                            <span className="text-[16px] font-semibold leading-[1.5] text-white md:text-[18px]">{texto}</span>
                           </li>
                         ))}
                       </ol>
-
-                      {/* Dato protagonista */}
-                      <div className="rounded-xl bg-black/40 border border-amber-300/25 p-5 md:p-6">
-                        <p className="text-xs uppercase tracking-[0.2em] text-lqc-200 mb-3">
-                          CLABE interbancaria
-                        </p>
-                        <p className="font-mono text-amber-300 text-lg sm:text-2xl md:text-3xl tracking-wide break-all select-all leading-snug">
-                          002680003802575132
-                        </p>
-                      </div>
-
-                      {/* Datos subordinados */}
-                      <dl className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3">
-                        {datosPago.map((dato) => (
-                          <div key={dato.etiqueta}>
-                            <dt className="text-xs uppercase tracking-[0.2em] text-lqc-200 mb-1.5">
-                              {dato.etiqueta}
-                            </dt>
-                            <dd className="text-white font-medium break-words">{dato.valor}</dd>
-                          </div>
-                        ))}
-                      </dl>
                     </div>
+
+                    {/* Dato protagonista. `cqi`: los 18 dígitos (10,8 em en mono) en un renglón. */}
+                    <div className="@container mt-[26px] border-l-4 border-amber-300 bg-gradient-to-r from-amber-500/30 to-amber-500/5 px-[14px] py-[18px] md:px-6 md:py-6">
+                      <p className={`mb-[8px] ${MARCADOR_ROTULO} !text-white`}>CLABE interbancaria</p>
+                      <p className="select-all break-all font-mono text-[length:min(9cqi,40px)] font-bold leading-[1.2] text-amber-300">
+                        002680003802575132
+                      </p>
+                    </div>
+
+                    {/* Datos subordinados, en renglones */}
+                    <dl className="mt-[6px] md:grid md:grid-cols-2 md:gap-x-12">
+                      {datosPago.map((dato) => (
+                        <div
+                          key={dato.etiqueta}
+                          className="flex items-baseline justify-between gap-4 border-b border-amber-300/30 py-[13px]"
+                        >
+                          <dt className={`shrink-0 ${MARCADOR_ROTULO} !text-white`}>{dato.etiqueta}</dt>
+                          <dd className="min-w-0 break-words text-right text-[17px] font-bold text-white md:text-[19px]">
+                            {dato.valor}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 </Reveal>
 
@@ -2522,9 +2478,7 @@ export default function Registro() {
                     formulario: en este punto la persona ya llenó sus datos y está a un
                     paso de enviar, que es cuando de verdad le sirve saber si su equipo
                     es elegible.
-                    No es un enlace suelto sino una tarjeta con las dos formas de leerlo,
-                    con el mismo esqueleto que la tarjeta de pago (gradiente suave y azulejo
-                    de icono), cada una en el color de su paso: ámbar el pago, verde esta. */}
+                    No es un enlace suelto sino las dos formas de leerlo. */}
                 <Reveal>
                   <div id="paso-enviar" className="scroll-mt-28">
                     {/* «registrarte» y no «enviar»: es la acción que nombra el botón de abajo,
@@ -2539,23 +2493,14 @@ export default function Registro() {
                       titulo="Reglamento"
                     />
                     {/* Verde: Reglamento, Privacidad y el botón son el paso «Enviar». */}
-                    <div className={`bg-gradient-to-br from-green-950/25 to-black/30 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
-                      {/* El resumen, en una frase: lo que antes era título de la tarjeta
-                          («Léelo antes de registrarte») subió a la instrucción del paso. */}
-                      <div className="flex items-center gap-4 mb-6">
-                        <div className="w-12 h-12 rounded-xl bg-black/40 border border-green-400/30 flex items-center justify-center shrink-0">
-                          <FileText className={`w-6 h-6 ${TONO_PASO.enviar.icono}`} aria-hidden="true" />
-                        </div>
-                        <div>
-                          <p className="text-sm md:text-base text-lqc-100 leading-relaxed">
-                            El reglamento oficial define{' '}
-                            <span className="text-white font-medium">quién puede jugar</span>, el{' '}
-                            <span className="text-white font-medium">formato de la competencia</span>{' '}
-                            y las{' '}
-                            <span className="text-white font-medium">sanciones</span>.
-                          </p>
-                        </div>
-                      </div>
+                    <div>
+                      <p className={`mb-[20px] max-w-3xl md:mb-7 ${MARCADOR_TEXTO}`}>
+                        El reglamento oficial define{' '}
+                        <strong className="font-bold text-green-400">quién puede jugar</strong>, el{' '}
+                        <strong className="font-bold text-green-400">formato de la competencia</strong>{' '}
+                        y las{' '}
+                        <strong className="font-bold text-green-400">sanciones</strong>.
+                      </p>
 
                       <div className="flex flex-col sm:flex-row gap-4">
                         {/* Se abre en pestaña nueva por una razón que pesa más que cualquier
@@ -2646,7 +2591,7 @@ export default function Registro() {
                 <Reveal>
                   <div>
                     <EncabezadoPaso paso="enviar" instruccion="Lee cómo usamos tus datos." titulo="Aviso de Privacidad" />
-                    <div className={`bg-black/40 backdrop-blur-sm border ${TONO_PASO.enviar.tarjeta} rounded-2xl p-6 md:p-8`}>
+                    <div>
                       {/* AVISO EN DOS CAPAS (2026-12-15). Arriba, el resumen que se lee de un
                           vistazo; debajo, «Ver aviso completo» con el texto integral.
                           SOLO HECHOS VERIFICADOS. Lo que sale del código: los campos (los del
@@ -2667,7 +2612,7 @@ export default function Registro() {
                           domicilio del responsable, el plazo de conservación, el tratamiento
                           de menores de 16 y 17 años y un apartado de cambios al aviso. Cada
                           uno tiene su marca «PENDIENTE» donde iría. */}
-                      <dl className="grid gap-4 text-sm md:text-base sm:grid-cols-2">
+                      <dl className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 md:gap-x-10">
                         {[
                           {
                             icono: ClipboardList,
@@ -2708,7 +2653,7 @@ export default function Registro() {
                                 Para acceder, rectificar, cancelar u oponerte, escribe a{' '}
                                 <a
                                   href="mailto:contactolqc@revolution505.com"
-                                  className="after:hidden text-lqc-accent font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
+                                  className="after:hidden text-lqc-accent max-[359px]:text-[13px] font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
                                 >
                                   contactolqc@revolution505.com
                                 </a>
@@ -2720,17 +2665,17 @@ export default function Registro() {
                           /* `dt` y `dd` hijos DIRECTOS del <div>: es lo único que un <div>
                              dentro de un <dl> puede contener. El icono va dentro del <dt>,
                              posicionado a la izquierda, en vez de en un hermano. */
-                          <div key={titulo} className="relative pl-11">
-                            <dt className="font-medium text-white">
-                              <span
-                                className="absolute left-0 top-0.5 flex h-8 w-8 items-center justify-center rounded-lg border border-green-400/30 bg-black/40"
-                                aria-hidden="true"
-                              >
-                                <Icono className={`h-4 w-4 ${TONO_PASO.enviar.icono}`} />
+                          <div
+                            key={titulo}
+                            className="relative min-h-[90px] border-b border-green-400/30 py-[16px] pl-[68px] first:pt-0 md:first:pt-[16px]"
+                          >
+                            <dt className={MARCADOR_FILA_TITULO}>
+                              <span className="absolute left-0">
+                                <IconoHexagonal icono={Icono} verde />
                               </span>
                               {titulo}
                             </dt>
-                            <dd className="mt-0.5 text-lqc-100 leading-relaxed">{texto}</dd>
+                            <dd className={MARCADOR_FILA_TEXTO}>{texto}</dd>
                           </div>
                         ))}
                       </dl>
@@ -2744,14 +2689,14 @@ export default function Registro() {
                           esto los párrafos salían más grandes que las listas. Los <h3> van en
                           Inter y no en Orbitron (la base de h1–h6): a este tamaño, Orbitron se
                           lee mal. */}
-                      <details className="group mt-5">
-                        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm md:text-base font-medium text-green-400 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
-                          <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                      <details className="group mt-[18px]">
+                        <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-[10px] border-l-4 border-green-400 bg-gradient-to-r from-green-500/30 to-transparent px-[14px] text-[17px] font-extrabold text-white hover:from-green-500/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black [&::-webkit-details-marker]:hidden">
+                          <ChevronDown className="size-[22px] text-green-400 transition-transform group-open:rotate-180" aria-hidden="true" />
                           Ver aviso completo
                         </summary>
-                        <div className="mt-5 space-y-5 text-sm md:text-base text-lqc-100 leading-relaxed [&_p]:text-sm md:[&_p]:text-base [&_p]:leading-relaxed">
+                        <div className="mt-[22px] space-y-[22px] text-[15px] leading-[1.6] text-lqc-50 md:text-[16px] [&_p]:text-[15px] md:[&_p]:text-[16px] [&_p]:leading-[1.6]">
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Responsable</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Responsable</h3>
                             {/* La relación con Revolution505 va explícita porque el correo ARCO
                                 es @revolution505.com: si no, el titular no sabe si le escribe
                                 al responsable o a un tercero. */}
@@ -2771,7 +2716,7 @@ export default function Registro() {
                           </div>
 
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Datos que recabamos</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Datos que recabamos</h3>
                             <p>Los que escribes en este formulario:</p>
                             <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2 list-disc pl-5 marker:text-green-400">
                               <li>Tu equipo (el que eliges de la lista o el nombre que escribes)</li>
@@ -2790,7 +2735,7 @@ export default function Registro() {
                           </div>
 
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Para qué los usamos</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Para qué los usamos</h3>
                             <p>
                               Para la organización, logística y comunicación del torneo LQC Split
                               Otoño 2026: registrarte en tu equipo, darte de alta en ATAK.GG y
@@ -2799,13 +2744,13 @@ export default function Registro() {
                           </div>
 
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Dónde se guardan</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Dónde se guardan</h3>
                             <p>En una base de datos (Supabase) alojada en servidores de Revolution505.</p>
                             {/* PENDIENTE (organización): plazo de conservación. Va acá. */}
                           </div>
 
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">A quién se comunican</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">A quién se comunican</h3>
                             <ul className="space-y-3 list-disc pl-5 marker:text-green-400">
                               <li>
                                 <span className="font-medium text-white">ATAK.GG</span>,
@@ -2824,7 +2769,7 @@ export default function Registro() {
                           </div>
 
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Tus derechos ARCO</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Tus derechos ARCO</h3>
                             <p>
                               Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a
                               su uso escribiendo a{' '}
@@ -2839,7 +2784,7 @@ export default function Registro() {
                           </div>
 
                           <div>
-                            <h3 className="mb-1.5 font-sans text-base font-semibold tracking-normal text-white">Marco legal</h3>
+                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Marco legal</h3>
                             <p>
                               Tus datos se tratan conforme a la Ley Federal de Protección de
                               Datos Personales en Posesión de los Particulares.
@@ -2857,7 +2802,7 @@ export default function Registro() {
                           para los datos que ya se entregaron, y los derechos ARCO no
                           caducan porque se cierre la convocatoria. */}
                       {INSCRIPCIONES_ABIERTAS && (
-                      <div className="mt-8 pt-6 border-t border-white/5">
+                      <div className="mt-[26px] border-t-2 border-green-400/40 pt-[22px]">
                         <label className="flex items-start gap-4 cursor-pointer group">
                           <input
                             id="privacidad"
@@ -2875,19 +2820,19 @@ export default function Registro() {
                           />
                           <span
                             className={`
-                              mt-0.5 w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center transition-all duration-300
+                              size-[28px] shrink-0 rounded-md border-2 flex items-center justify-center transition-colors duration-200
                               peer-focus:ring-2 peer-focus:ring-lqc-accent/60 peer-focus:ring-offset-2 peer-focus:ring-offset-black
                               ${aceptaPrivacidad
-                                ? 'bg-gradient-to-br from-lqc-700 to-lqc-500 border-lqc-500'
+                                ? 'bg-green-700 border-green-400'
                                 : errores.privacidad
-                                  ? 'bg-black/40 border-rose-500/70'
-                                  : 'bg-black/40 border-white/20 group-hover:border-blue-500/60'
+                                  ? 'bg-[#031a3d] border-rose-500'
+                                  : 'bg-[#031a3d] border-lqc-200 group-hover:border-green-400'
                               }
                             `}
                           >
-                            {aceptaPrivacidad && <Check className="w-4 h-4 text-white" />}
+                            {aceptaPrivacidad && <Check className="size-[18px] text-white" strokeWidth={3.5} />}
                           </span>
-                          <span className="text-sm md:text-base text-gray-200 leading-relaxed">
+                          <span className="text-[16px] font-semibold leading-[1.5] text-white md:text-[18px]">
                             Acepto que mis datos se traten conforme al aviso de privacidad.{' '}
                             <span className="text-lqc-accent" aria-hidden="true">*</span>
                           </span>
@@ -2907,10 +2852,10 @@ export default function Registro() {
                   {hayErrores && (
                     <div
                       role="alert"
-                      className="flex items-start gap-3 bg-rose-950/30 border border-rose-500/40 rounded-xl p-5"
+                      className="flex items-start gap-3 border-l-4 border-rose-400 bg-rose-950/60 p-[16px]"
                     >
-                      <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" />
-                      <p className="text-sm md:text-base text-rose-200">
+                      <AlertCircle className="mt-[1px] size-[22px] shrink-0 text-rose-300" />
+                      <p className="text-[16px] font-semibold leading-[1.5] text-rose-100">
                         No pudimos enviar tu registro: falta información o hay datos que
                         revisar. Los campos con problemas tienen un mensaje debajo.
                       </p>
@@ -2922,10 +2867,10 @@ export default function Registro() {
                   {rechazo && (
                     <div
                       role="alert"
-                      className="flex items-start gap-3 bg-rose-950/30 border border-rose-500/40 rounded-xl p-5"
+                      className="flex items-start gap-3 border-l-4 border-rose-400 bg-rose-950/60 p-[16px]"
                     >
-                      <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" />
-                      <p className="text-sm md:text-base text-rose-200">
+                      <AlertCircle className="mt-[1px] size-[22px] shrink-0 text-rose-300" />
+                      <p className="text-[16px] font-semibold leading-[1.5] text-rose-100">
                         {MENSAJE_RECHAZO[rechazo]}
                         {/* El correo va como enlace y no dentro de la cadena: en un
                             teléfono, un correo en texto plano hay que transcribirlo
@@ -2966,10 +2911,10 @@ export default function Registro() {
                   {errorEnvio && (
                     <div
                       role="alert"
-                      className="flex items-start gap-3 bg-rose-950/30 border border-rose-500/40 rounded-xl p-5"
+                      className="flex items-start gap-3 border-l-4 border-rose-400 bg-rose-950/60 p-[16px]"
                     >
-                      <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" />
-                      <p className="text-sm md:text-base text-rose-200">
+                      <AlertCircle className="mt-[1px] size-[22px] shrink-0 text-rose-300" />
+                      <p className="text-[16px] font-semibold leading-[1.5] text-rose-100">
                         No pudimos enviar tu registro. Revisa tu conexión e inténtalo de
                         nuevo en unos minutos. Los datos siguen escritos en el formulario.
                       </p>
@@ -2986,7 +2931,7 @@ export default function Registro() {
                     type="submit"
                     disabled={enviando}
                     aria-busy={enviando}
-                    className={`w-full py-4 bg-gradient-to-r from-green-800 to-green-700 rounded-xl font-medium transition-all duration-200 shadow-lg shadow-green-950/40 flex items-center justify-center gap-3 ${
+                    className={`h-[66px] w-full rounded-xl border-2 border-green-400 bg-gradient-to-r from-green-800 to-green-700 !text-[21px] !font-black tracking-normal transition-all duration-200 shadow-lg shadow-green-950/40 flex items-center justify-center gap-3 ${
                       enviando
                         ? 'opacity-60 cursor-not-allowed'
                         : 'hover:from-green-700 hover:to-green-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-400/20 active:translate-y-0'
@@ -2994,18 +2939,18 @@ export default function Registro() {
                   >
                     {enviando ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Loader2 className="size-[24px] animate-spin" />
                         Enviando…
                       </>
                     ) : (
                       <>
-                        <Send className="w-5 h-5" />
+                        <Send className="size-[24px]" />
                         Registrarme
                       </>
                     )}
                   </button>
 
-                  <p className="text-center text-sm text-lqc-200">
+                  <p className="text-center text-[15px] text-lqc-50">
                     Los campos marcados con{' '}
                     <span className="text-lqc-accent">*</span> son obligatorios.
                   </p>

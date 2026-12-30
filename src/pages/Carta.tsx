@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, Download, Loader2, Search } from 'lucide-react'
+import { AlertCircle, Download, Loader2, RectangleHorizontal, RectangleVertical, Search } from 'lucide-react'
 import { obtenerCampeones, obtenerVersion, splashUrl, squareUrl, VERSION_FALLBACK } from '../lib/datadragon'
 import type { Campeon } from '../lib/datadragon'
-import HeroPagina from '../components/HeroPagina'
+import HeroPagina, { Resalte } from '../components/HeroPagina'
 import {
   MARCADOR_BUSCADOR,
   MARCADOR_BUSCADOR_ICONO,
   MARCADOR_BUSCADOR_OK,
+  MARCADOR_CAMPO,
+  MARCADOR_CAMPO_OK,
+  MARCADOR_ETIQUETA,
+  MARCADOR_PANEL,
   MARCADOR_ROTULO
 } from '../components/clasesMarcador'
 
@@ -53,26 +57,23 @@ const AVISO_RIOT =
 
 /* Clases a nivel de módulo: adentro del componente se recrearían en cada render, los
    inputs se remontarían y el foco se perdería al escribir (ver Registro.tsx). */
-const CLASE_INPUT =
-  'w-full px-4 py-3.5 bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl text-white placeholder-lqc-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all'
+const CLASE_INPUT = `${MARCADOR_CAMPO} ${MARCADOR_CAMPO_OK} px-4`
 const CLASE_INPUT_BUSCADOR = `${MARCADOR_BUSCADOR} ${MARCADOR_BUSCADOR_OK} pr-4`
-const CLASE_ETIQUETA = 'block text-sm font-medium text-lqc-100 mb-2'
 
 /* `bg-none` NO va en la base: es una utilidad de `background-image` igual que
    `bg-gradient-to-r`, y entre dos del mismo grupo gana el orden del CSS generado, no el
    del atributo. Cada variante la lleva o no según le corresponda. Mismo criterio que
    BTN_BASE en ListaInscripciones.tsx. */
 const BTN_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-sans font-medium tracking-normal transition-colors duration-200 hover:[transform:none] hover:shadow-none disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+  'inline-flex items-center justify-center gap-[10px] rounded-xl font-heading tracking-normal transition-colors duration-200 hover:[transform:none] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 const BTN_DESCARGAR =
-  `${BTN_BASE} w-full border-0 px-8 py-4 text-base bg-gradient-to-r from-lqc-700 to-lqc-500 text-white hover:from-lqc-600 hover:to-lqc-400 shadow-lg shadow-blue-900/30`
+  `${BTN_BASE} h-[62px] w-full border-0 px-6 !text-[18px] !font-extrabold bg-gradient-to-r from-lqc-600 to-lqc-500 text-white hover:from-lqc-500 hover:to-lqc-500 shadow-lqc`
 
 /* Las dos variantes se escriben COMPLETAS en vez de apilar la activa sobre la base: dos
    utilidades del mismo grupo no se pisan por orden de escritura. */
-const BTN_MODO_BASE =
-  'flex-1 inline-flex items-center justify-center rounded-xl border px-4 py-3 text-sm font-sans font-medium tracking-normal transition-colors duration-200 hover:[transform:none] hover:shadow-none'
-const BTN_MODO_ACTIVO = `${BTN_MODO_BASE} bg-none bg-blue-950/60 border-blue-600/70 text-white`
-const BTN_MODO_INACTIVO = `${BTN_MODO_BASE} bg-none bg-black/40 border-blue-900/30 text-lqc-200 hover:border-blue-700/50 hover:text-lqc-50`
+const BTN_MODO_BASE = `flex flex-col items-center gap-[8px] rounded-none border-0 bg-none !px-[8px] !pt-[14px] !pb-[12px] !text-[16px] font-heading !font-extrabold leading-none tracking-normal text-white transition-colors duration-200 hover:[transform:none] hover:shadow-none focus-visible:!outline-offset-[-6px] ${MARCADOR_PANEL}`
+const BTN_MODO_ACTIVO = `${BTN_MODO_BASE} bg-lqc-500 border-b-lqc-accent`
+const BTN_MODO_INACTIVO = `${BTN_MODO_BASE} bg-[#04204a] border-b-lqc-500 hover:bg-lqc-700`
 
 /* Retrato grande con el nombre debajo, como la selección de campeón del juego. Los `!` del padding:
    la regla `button` del `@media (max-width: 768px)` de index.css está fuera de capas y les gana. */
@@ -376,20 +377,24 @@ export default function Carta() {
           kicker="League Querétaro Championship"
           titulo="Carta"
           subtitulo="de jugador"
-          descripcion="Arma tu carta con tu nick y tu campeón, y descárgala para compartirla."
-          compacto
+          entrada={
+            <>
+              Arma tu carta con tu <Resalte>nick</Resalte> y tu <Resalte>campeón</Resalte>,
+            </>
+          }
+          descripcion="y descárgala para compartirla."
         />
 
-        <section className="pb-24">
+        <section className="pt-[30px] pb-20 md:pt-14">
           <div className="container mx-auto px-6 max-w-6xl">
             <div className="grid gap-12 lg:grid-cols-2">
               {/* Controles */}
               <div>
-                <h2 className="titulo-seccion mb-10">Tu carta</h2>
+                <h2 className="titulo-marcador mb-[22px] md:mb-8">Tu carta</h2>
 
                 <div className="space-y-6">
                   <div>
-                    <label htmlFor="nick" className={CLASE_ETIQUETA}>Nick</label>
+                    <label htmlFor="nick" className={MARCADOR_ETIQUETA}>Nick</label>
                     <input
                       id="nick"
                       type="text"
@@ -402,8 +407,8 @@ export default function Carta() {
                   </div>
 
                   <div>
-                    <label htmlFor="frase" className={CLASE_ETIQUETA}>
-                      Equipo o frase <span className="text-lqc-300">(opcional)</span>
+                    <label htmlFor="frase" className={MARCADOR_ETIQUETA}>
+                      Equipo o frase <span className="font-medium text-lqc-200">(opcional)</span>
                     </label>
                     <input
                       id="frase"
@@ -417,17 +422,17 @@ export default function Carta() {
                   </div>
 
                   <div>
-                    <label htmlFor="campeon" className={CLASE_ETIQUETA}>
+                    <label htmlFor="campeon" className={MARCADOR_ETIQUETA}>
                       Campeón{elegido ? <span className="font-bold text-lqc-accent"> — {elegido.name}</span> : null}
                     </label>
 
                     {cargando ? (
-                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3.5 text-lqc-200">
+                      <div className="flex items-center gap-3 rounded-xl border-2 border-lqc-500/55 bg-[#031a3d] px-4 py-3.5 text-[16px] font-semibold text-lqc-50">
                         <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                         Cargando campeones…
                       </div>
                     ) : campeones.length === 0 ? (
-                      <div className="flex items-start gap-3 rounded-xl border border-rose-800/40 bg-rose-950/20 px-4 py-3.5 text-sm text-rose-200">
+                      <div className="flex items-start gap-3 border-l-4 border-rose-400 bg-rose-950/60 px-4 py-3.5 text-[15px] font-medium text-rose-100">
                         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                         <span>{AVISO_CATALOGO}</span>
                       </div>
@@ -482,14 +487,15 @@ export default function Carta() {
                   </div>
 
                   <div>
-                    <span className={CLASE_ETIQUETA}>Formato</span>
-                    <div className="flex gap-3">
+                    <span className={MARCADOR_ETIQUETA}>Formato</span>
+                    <div className="grid grid-cols-2">
                       <button
                         type="button"
                         onClick={() => setModo('vertical')}
                         aria-pressed={modo === 'vertical'}
                         className={modo === 'vertical' ? BTN_MODO_ACTIVO : BTN_MODO_INACTIVO}
                       >
+                        <RectangleVertical className={`size-[30px] ${modo === 'vertical' ? 'text-white' : 'text-lqc-accent'}`} strokeWidth={2.5} aria-hidden="true" />
                         Vertical
                       </button>
                       <button
@@ -498,6 +504,7 @@ export default function Carta() {
                         aria-pressed={modo === 'horizontal'}
                         className={modo === 'horizontal' ? BTN_MODO_ACTIVO : BTN_MODO_INACTIVO}
                       >
+                        <RectangleHorizontal className={`size-[30px] ${modo === 'horizontal' ? 'text-white' : 'text-lqc-accent'}`} strokeWidth={2.5} aria-hidden="true" />
                         Horizontal
                       </button>
                     </div>
@@ -512,7 +519,7 @@ export default function Carta() {
                     {aviso ? (
                       <div
                         role="status"
-                        className="mt-4 flex items-start gap-3 rounded-xl border border-rose-800/40 bg-rose-950/20 px-4 py-3 text-sm text-rose-200"
+                        className="mt-4 flex items-start gap-3 border-l-4 border-rose-400 bg-rose-950/60 px-4 py-3 text-[15px] font-medium text-rose-100"
                       >
                         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                         <span>{aviso}</span>
@@ -524,17 +531,17 @@ export default function Carta() {
 
               {/* Vista previa */}
               <div>
-                <h2 className="titulo-seccion mb-10">Vista previa</h2>
+                <h2 className="titulo-marcador mb-[22px] md:mb-8">Vista previa</h2>
 
                 <div className={modo === 'vertical' ? 'mx-auto w-full max-w-[300px]' : 'mx-auto w-full max-w-[560px]'}>
                   <canvas
                     ref={canvasRef}
                     aria-label="Vista previa de tu carta de jugador"
-                    className="h-auto w-full rounded-xl border border-white/10 shadow-2xl shadow-black/60"
+                    className="h-auto w-full border-2 border-lqc-accent/70 shadow-lqc-xl"
                   />
                 </div>
 
-                <p className="mt-4 text-center text-sm text-lqc-200">
+                <p className={`mt-4 text-center ${MARCADOR_ROTULO}`}>
                   {MEDIDAS[modo].ancho} × {MEDIDAS[modo].alto} px
                 </p>
               </div>
@@ -542,12 +549,12 @@ export default function Carta() {
           </div>
         </section>
 
-        {/* Descargo de Riot. Letra chica pero clara (`lqc-100`, texto legal), y separado por un filo: tiene que
+        {/* Descargo de Riot. Letra chica pero clara (13 px, `lqc-50`), y separado por un filo: tiene que
             leerse como pie legal de la página y no como una línea más del generador.
             No compite con la feature, pero tampoco se esconde — es un requisito. */}
-        <section className="border-t border-white/5 py-12">
+        <section className="border-t-2 border-lqc-500/40 py-10">
           <div className="container mx-auto px-6 max-w-3xl">
-            <p className="text-center text-xs leading-relaxed text-lqc-100">
+            <p className="text-center text-[13px] leading-[1.6] text-lqc-50 md:text-[14px]">
               {AVISO_RIOT}
             </p>
           </div>

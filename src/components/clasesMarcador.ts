@@ -1,4 +1,5 @@
-/* ESTILO «MARCADOR» (2026-12-28): las clases que comparten Acerca y Contacto y, al final, el campo de búsqueda. La idea es
+/* ESTILO «MARCADOR» (2026-12-28): las clases que comparten las páginas interiores (Acerca,
+   Contacto, Carta, Galería y Registro) y, al final, los campos de formulario. La idea es
    que la jerarquía se note a primera vista: frase grande en Orbitron 800 con las palabras clave en
    cian, texto de apoyo casi blanco y rótulos en mono cian; sin tarjetas alrededor. El título de
    sección es `.titulo-marcador` (index.css) y las piezas con JSX, Marcador.tsx.
@@ -26,9 +27,22 @@ export const MARCADOR_FILA_TITULO =
   'font-heading text-[18px] font-extrabold leading-[1.2] tracking-normal text-white md:text-[20px]'
 export const MARCADOR_FILA_TEXTO = 'mt-[5px] text-[15px] leading-normal text-lqc-50 md:text-[16px]'
 
+/* Campo de formulario (Carta y Registro). El `pl-*`, el `pr-*` y el borde los pone cada uno: dos
+   utilidades del mismo grupo no se pisan por orden de escritura. Sin `backdrop-blur`, que crearía
+   un contexto de apilamiento y taparía el icono, que va antes en el DOM. */
+export const MARCADOR_CAMPO =
+  'h-[54px] w-full rounded-xl border-2 bg-[#031a3d] text-[16px] font-semibold text-white ' +
+  'placeholder:font-medium placeholder:text-lqc-200 transition-colors focus:outline-none focus:ring-4'
+export const MARCADOR_CAMPO_OK = 'border-lqc-500/55 focus:border-lqc-accent focus:ring-lqc-accent/25'
+export const MARCADOR_ETIQUETA = 'mb-[8px] block text-[15px] font-bold leading-[1.3] text-white md:text-[16px]'
+
+/* Panel cortado en diagonal y con el borde de abajo marcado (filtros de Galería, pasos de Registro,
+   formato de Carta). El recorte se come lo que sale de la caja: el foco va por dentro. */
+export const MARCADOR_PANEL =
+  '[clip-path:polygon(12px_0,100%_0,calc(100%_-_12px)_100%,0_100%)] border-b-4'
+
 /* Campo de BÚSQUEDA (el campeón en Carta, el equipo en Registro): más alto y más claro que un campo
-   normal, con el icono en un bloque azul de canto diagonal. El borde y el `pr-*` los pone cada uno.
-   Sin `backdrop-blur`, que crearía un contexto de apilamiento y taparía el bloque. */
+   normal, con el icono en un bloque azul de canto diagonal. */
 export const MARCADOR_BUSCADOR =
   'h-[58px] w-full rounded-xl border-2 bg-[#04204a] pl-[68px] text-[16px] font-semibold text-white ' +
   'placeholder:font-medium placeholder:text-lqc-100 transition-colors focus:outline-none focus:ring-4'

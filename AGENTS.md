@@ -1568,10 +1568,11 @@ autocontenido con su markup y sus clases de Tailwind inline.
   colores a otra**. Los tokens viven en un solo lugar, `TONO_PASO` de
   `src/pages/Registro.tsx`, junto con `PASOS` (la cinta de pasos). La cinta tiene **4
   pasos y el formulario 5 secciones**: «Enviar» agrupa Reglamento, Aviso de Privacidad y
-  el botón, a propósito. Contraste medido con Playwright sobre el fondo real (la caja de
-  cada texto, con el texto ocultado): el mínimo es «Registrarme», blanco sobre `green-700`,
-  con **4,95:1**; los textos de color van de 8,1:1 a 13,7:1. El color nunca va solo: cada
-  paso lleva número, icono y etiqueta.
+  el botón, a propósito. El contraste se midió con Playwright el 2026-12-15, sobre las tarjetas
+  de entonces (mínimo 4,95:1, «Registrarme» en blanco sobre `green-700`); **con el estilo
+  «Marcador» (2026-12-28) no se volvió a medir**. El color nunca va solo: cada paso lleva número
+  y etiqueta (y el icono desde 400 px). La raya de cada título toma el color del paso por
+  `--marcador-raya` y `--marcador-raya-2`.
 - **EXCEPCIÓN de paleta, solo en `/torneos`: la tarjeta del split y el subtítulo del hero (2026-12-18/20).**
   - **Botón «Ver en ATAK.GG»: el carmesí de ATAK.GG, marca de un tercero.** La paleta se
     midió en su sitio (`--td-red #e8323c`, `--td-red-hover #ff4b57`, `--td-red-deep
@@ -1705,8 +1706,8 @@ autocontenido con su markup y sus clases de Tailwind inline.
   (`::before`) y línea que se apaga a la derecha (`::after`, oculta por debajo de 640 px).
   Variante `titulo-centrado` para tarjetas centradas. Reemplaza al encabezado viejo «barrita
   vertical + `<h2 className="text-3xl font-light">`», que ya no queda en ninguna página: Home,
-  Torneos, Reglamento, Carta y Registro usan el canon en todos sus `<h2>` de sección, Galería no
-  tiene títulos de sección, y Acerca y Contacto usan `.titulo-marcador` (viñeta siguiente). **No la uses como clase de un `<h1>`**: el
+  Torneos y Reglamento usan el canon en todos sus `<h2>` de sección, Galería no tiene títulos de
+  sección, y Acerca, Contacto, Carta y Registro usan `.titulo-marcador` (viñeta siguiente). **No la uses como clase de un `<h1>`**: el
   hero de Home tiene su propia composición de portada (ver «Canon del título de hero») y no
   puede ser una sola línea. «Transmisión en Vivo» de Home la usa desde el 2026-12-07 con
   `min-w-0 flex-1`, para que la línea corra hasta el badge de estado.
@@ -1721,19 +1722,23 @@ autocontenido con su markup y sus clases de Tailwind inline.
   que también está fuera), así que un `text-*`, `tracking-*` o `font-*` puesto en el mismo
   `<h2>` **no hace nada**. Los pesos 800/900 de Orbitron se cargan en las dos líneas de Google
   Fonts de `index.html`; sin ellos el 900 se pinta en 700 (`font-synthesis: none`).
-- **Estilo «Marcador» (2026-12-28), solo en Acerca y Contacto.** Jerarquía por tamaño y no por
+- **Estilo «Marcador» (2026-12-28): Acerca, Contacto, Carta, Galería y Registro.** Jerarquía por tamaño y no por
   tono: frase inicial grande en Orbitron 800 con palabras clave en cian, texto de apoyo en
   `lqc-50`, filas separadas por líneas y nada de tarjetas (salvo el cierre de Acerca). Piezas:
   - `.titulo-marcador` (`index.css`): el `<h2>` de sección, blanco, 25–40 px, con una raya de tres
     tramos en su `::after`. Fuera de toda capa, como `.titulo-seccion`: un `text-*` en el `<h2>` no
-    hace nada. Con `titulo-centrado`, la raya es simétrica (cierre de Acerca).
+    hace nada. Con `titulo-centrado`, la raya es simétrica (cierre de Acerca, éxito de Registro).
+    La raya cambia de color con `--marcador-raya` y `--marcador-raya-2`; solo lo usa Registro.
   - `entrada` de `<HeroPagina>`: ver esa viñeta.
   - `src/components/clasesMarcador.ts` (clases de texto) y `src/components/Marcador.tsx`
-    (`<IconoHexagonal>` y `<TextoConClaves>`, que resalta tramos de una cadena sin partirla en JSX;
+    (`<IconoHexagonal>`, con `verde` para Registro, y `<TextoConClaves>`, que resalta tramos de una cadena sin partirla en JSX;
     las claves van escritas tal cual aparecen en el texto).
   Sus tamaños van en **px**: la raíz de 14 px del teléfono dejaría rótulos por debajo de 12.
-- **Piezas «Marcador» en Carta, Registro y Galería (2026-12-28).** Solo estas tres; el resto de esas
-  páginas sigue en el estilo anterior.
+- **Piezas «Marcador» de Carta, Registro y Galería (2026-12-28).**
+  - Campos (`MARCADOR_CAMPO*`, `MARCADOR_ETIQUETA`): 54 px de alto, borde de 2 px y fondo sólido. Sin
+    `backdrop-blur`, así que el icono de adentro no necesita `z-10`.
+  - Panel de canto diagonal (`MARCADOR_PANEL`): formato de Carta, filtros de Galería y cinta de pasos
+    de Registro. El `clip-path` recorta un anillo de foco exterior: el foco va por dentro.
   - Campo de búsqueda (`MARCADOR_BUSCADOR*` en `clasesMarcador.ts`): el campeón en Carta y el equipo
     en Registro. 58 px de alto y el icono en un bloque azul de canto diagonal. En Registro el
     `pr-[36px]` está medido: a 320 px «Busca tu equipo» entra por 3 px.
@@ -1742,10 +1747,9 @@ autocontenido con su markup y sus clases de Tailwind inline.
   - Lista de equipos de Registro: lugares ocupados como marcador («3 de 7» y siete tramos). El número
     y los tramos van `aria-hidden`; lo que se anuncia es «3 jugadores».
   - Filtros de Galería: número grande y nombre de `ETIQUETAS_FILTRO`. **Solo se montan si hay más de
-    un tipo en `galeria_media`**; con pura foto no aparecen.
-- **Icono dentro de un campo: `z-10`.** Los inputs llevan `backdrop-blur-sm`, que crea contexto de
-  apilamiento; un icono `absolute` que va ANTES en el DOM queda tapado sin él (pasaba en Carta y
-  Registro).
+    un tipo en `galeria_media`**; con pura foto va el total («62 fotos»), que sale de los datos.
+  - Modal de Galería: deja libre el alto del header, que se pinta encima (`z-50` contra el `z-10` de
+    la página) y tapaba el botón de cerrar en las fotos verticales.
 - **Sombras:** usar los tokens `--shadow-lqc`, `--shadow-lqc-lg`, `--shadow-lqc-xl`.
   No inventar sombras nuevas.
 - **Todos los textos de la UI van en español**, con acentos correctos.
@@ -2078,12 +2082,10 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
     `text-5xl sm:text-7xl md:text-8xl`). Solo Reglamento: «Reglamento» no entra en la escala
     normal a 360 px. Las medidas por palabra están en el comentario del componente; una palabra
     más ancha que «Contacto» sin `largo`, o que «Reglamento» con él, pide volver a medir.
-  - `compacto`: padding `pt-12 pb-8 md:pt-16 md:pb-12`, para no empujar la herramienta o el
-    formulario fuera del primer pantallazo. Carta y Registro.
   - `subtitulo`: el piso entre «//». Carta («Carta» + «de jugador») y Registro («Registro» +
     «Otoño 2026»).
-  - `children`: lo que va debajo de la descripción. Registro pasa ahí el aviso de cierre de
-    inscripciones (y no pasa `descripcion` mientras estén cerradas).
+  - `children`: lo que va debajo de la descripción. Registro cerrado pasa ahí el correo
+    de dudas; el aviso de cierre va en `entrada`.
   - `descripcionFicha` (2026-12-18): la descripción en ficha HUD (`.hud-chaflan-medio`,
     filetes laterales, Inter semibold blanca) en vez del párrafo gris, con las palabras
     clave envueltas en `<Resalte>` (exportado del mismo archivo; por eso `descripcion`
@@ -2093,7 +2095,7 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
     corta que nombra cosas.
   - `entrada` (2026-12-28): la primera parte de la frase, en grande; `descripcion` pasa a ser lo que
     la sigue, en el mismo `<p>`. Activa el hero «Marcador»: título de `clamp(40px, 13vw, 112px)`,
-    kicker de 12 px y menos aire. **Solo Acerca y Contacto.** «Contacto» es la palabra más ancha
+    kicker de 12 px y menos aire. **Todas menos Torneos y Reglamento.** «Contacto» es la palabra más ancha
     medida a 320 px. Sin `entrada`, el hero no cambia.
   **Una página nueva usa `<HeroPagina>`**, no una copia del `<h1>` de Home ni el canon viejo
   (nota al final de esta viñeta). Las clases de las marcas «//» (`MARCA_HUD*`) viven en
@@ -2396,9 +2398,9 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   La pastilla «Acceso administradores» del pie (2026-12-16) también es `.boton-hud`, pero no
   es un CTA: es discreta a propósito y no entra en este canon.
 - **Canon del título de hero: `<HeroPagina>`** (`src/components/HeroPagina.tsx`, desde el
-  2026-12-11). Lo usan las siete páginas interiores: Torneos (con `logos`), Acerca y
-  Contacto (las dos con `entrada`), Galería, Reglamento (con `largo`), Carta y Registro (las dos con `compacto` y `subtitulo`;
-  Registro además con el aviso de cierre como `children`). Props y medidas en la viñeta de
+  2026-12-11). Lo usan las siete páginas interiores: Torneos (con `logos`), Reglamento (con
+  `largo`) y, con `entrada`, Acerca, Contacto, Galería, Carta y Registro (estas dos, también con
+  `subtitulo`). Props y medidas en la viñeta de
   `<HeroPagina>` de «Morado heredado — ya migrado». **Una página nueva usa el componente.**
   *Nota histórica:* el canon anterior —`font-heading font-bold uppercase text-4xl sm:text-5xl
   md:text-7xl`, degradado `from-blue-400 via-blue-300 to-lqc-accent`, glow por `text-shadow` y

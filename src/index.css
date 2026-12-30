@@ -2272,8 +2272,8 @@
   clip-path: polygon(0 0, 55% 0, 100% 100%, 45% 100%);
 }
 
-/* TÍTULO DE SECCIÓN «MARCADOR» (2026-12-28). SOLO en Acerca y Contacto; el canon del resto del
-   sitio sigue siendo `.titulo-seccion`. Orbitron 900 blanco, grande y sin degradado, con una raya
+/* TÍTULO DE SECCIÓN «MARCADOR» (2026-12-28). En Acerca, Contacto, Carta y Registro; el canon del
+   resto del sitio sigue siendo `.titulo-seccion`. Orbitron 900 blanco, grande y sin degradado, con una raya
    de tres tramos debajo (cian, azul y una que se apaga), que es su ::after:
 
      <h2 className="titulo-marcador">Nuestra Historia</h2>
@@ -2283,7 +2283,9 @@
    `text-*`, `font-*` o `tracking-*` en el <h2> no hace nada.
    TAMAÑO: la palabra más ancha es «FUNDAMENTALES», 10,5 em. `8vw` la hace entrar en teléfono
    (25,6 px a 320, con 278 útiles; 30 a 375, con 333) y el tope de 40 px, en la media columna de
-   Acerca a 1024 (456 px). Una palabra más ancha pide volver a medir. */
+   Acerca a 1024 (456 px). Una palabra más ancha pide volver a medir.
+   COLOR DE LA RAYA: `--marcador-raya` y `--marcador-raya-2`, cian y azul si no se definen. Solo
+   Registro las cambia, por el color de cada paso. */
 .titulo-marcador {
   font-family: var(--font-heading);
   font-weight: 900;
@@ -2301,11 +2303,11 @@
   margin-top: 12px;
   background-image: linear-gradient(
     90deg,
-    rgb(0 212 255) 0 56px,
+    var(--marcador-raya, rgb(0 212 255)) 0 56px,
     transparent 56px 62px,
-    rgb(0 102 255) 62px 84px,
+    var(--marcador-raya-2, rgb(0 102 255)) 62px 84px,
     transparent 84px 90px,
-    rgb(0 212 255 / 0.35) 90px,
+    color-mix(in srgb, var(--marcador-raya, rgb(0 212 255)) 35%, transparent) 90px,
     transparent
   );
 }

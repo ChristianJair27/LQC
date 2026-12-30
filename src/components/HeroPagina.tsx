@@ -23,9 +23,6 @@ type PropsHeroPagina = {
   logos?: boolean
   /* Palabra central que no entra en la escala normal. Hoy solo «Reglamento»; ver medidas abajo. */
   largo?: boolean
-  /* Menos aire arriba y abajo, para páginas cuyo contenido es una herramienta o un formulario
-     que no conviene empujar fuera del primer pantallazo (pensado para Carta y Registro). */
-  compacto?: boolean
   /* Lo que vaya debajo: CTA, avisos. */
   children?: ReactNode
 }
@@ -66,12 +63,12 @@ export function Resalte({ children }: { children: ReactNode }) {
    (capturas a 320–1440) y solo funciona con una frase corta que nombra cosas: en Acerca,
    Contacto, Reglamento y Registro la descripción es una oración de 2 a 5 renglones sin
    palabras que resaltar, y en blanco semibold dentro de la caja se volvía un bloque que le
-   peleaba al título (Acerca, 5 renglones a 375; +41 px de hero); en Carta y Registro, que
-   son `compacto` para no empujar la herramienta, la caja sumaba ~42 px a 375.
+   peleaba al título (Acerca, 5 renglones a 375; +41 px de hero); en Carta y Registro
+   la caja sumaba ~42 px a 375 y empujaba la herramienta.
    `text-balance` reparte los renglones (a 768 dejaba «de ATAK.GG.» solo). La frase de Torneos
    entra en tres renglones a 320 y en dos desde 340, contados letra por letra con
    `Range.getClientRects` (alto ÷ line-height engaña: suma el padding).
-   HERO «MARCADOR» (`entrada`, 2026-12-28; Acerca y Contacto). Título más grande, `entrada` en
+   HERO «MARCADOR» (`entrada`, 2026-12-28; todas menos Torneos y Reglamento). Título más grande, `entrada` en
    Orbitron 800 con las palabras clave en <Resalte>, y `descripcion` debajo en texto normal. Las dos
    van en UN <p>: es una sola oración. Sin `entrada` el componente queda como siempre.
    El título mide `clamp(40px, 13vw, 112px)`. «Contacto» ocupa 6,7 em, así que entra a 320 (41,6 px,
@@ -87,15 +84,12 @@ export default function HeroPagina({
   entrada,
   logos,
   largo,
-  compacto,
   children,
 }: PropsHeroPagina) {
   const marcador = entrada !== undefined
   const relleno = marcador
     ? 'pt-[44px] pb-[14px] md:pt-24 md:pb-10'
-    : compacto
-      ? 'pt-12 pb-8 md:pt-16 md:pb-12'
-      : 'pt-20 pb-12 md:py-28'
+    : 'pt-20 pb-12 md:py-28'
   const tamanoTitulo = marcador
     ? 'text-[length:clamp(40px,13vw,112px)] tracking-[0.03em]'
     : `tracking-[0.06em] ${largo ? 'text-4xl sm:text-7xl lg:text-8xl' : 'text-5xl sm:text-7xl md:text-8xl'}`
