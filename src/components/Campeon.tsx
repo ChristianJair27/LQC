@@ -7,6 +7,9 @@ import { marcadorDelCampeon } from '../lib/bracket'
 import { acentoLegible, datosDeEquipo, esAcentoPorDefecto, fondoConVelo, iniciales } from '../lib/equipos'
 import BotonFelicitar from './BotonFelicitar'
 import DecoradoPoster from './DecoradoPoster'
+import LogoEquipo from './LogoEquipo'
+import { MARCADOR_ENLACE_PLACA, MARCADOR_LEVANTA } from './clasesMarcador'
+import './placa.css'
 
 /* El campeón del split, en dos formas. SOLO presentación: el campeonato lo deriva la
    página con `campeonDe(partidas)` (lib/bracket.ts) a partir de la FINAL del bracket, no
@@ -59,14 +62,14 @@ const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%
    elementos: la caja en la capa que funde y el desenfoque en la que late. */
 const TAMANOS_EMBLEMA = {
   grande: {
-    caja: 'h-36 w-36 md:h-44 md:w-44',
+    caja: 'size-[164px] md:size-[208px] lg:size-[236px]',
     cajaHalo: 'inset-2',
     blurHalo: 'blur-2xl',
-    marco: 'inset-[5px]',
-    monograma: 'text-5xl md:text-6xl',
-    trofeoSolo: 'h-14 w-14',
-    medalla: '-bottom-2 h-10 w-10',
-    trofeoMedalla: 'h-5 w-5'
+    marco: 'inset-[7px]',
+    monograma: 'text-[64px] md:text-[76px]',
+    trofeoSolo: 'size-[76px]',
+    medalla: '-bottom-[24px] size-[48px] md:-bottom-[22px] md:size-[56px]',
+    trofeoMedalla: 'size-[24px] md:size-[28px]'
   },
   chico: {
     caja: 'h-20 w-20',
@@ -185,21 +188,6 @@ export function EmblemaEquipo({
     </div>
   )
 }
-
-/* Clase del enlace al cuadro: secundario, no CTA. Desde el 2026-12-17 es un botón HUD
-   secundario (`boton-hud` + `hud-chaflan`, index.css; las capas van en el JSX), el mismo de
-   «Ver clasificación completa» (Clasificacion.tsx), a lo ancho de la zona de acciones y debajo
-   del botón de felicitar. Su chaflán es el mediano (10 px) y el del botón de felicitar, el
-   normal (14 px): cada uno a la escala de su alto (44 y ~114 px); apilados se leen como la
-   misma familia. Es un <a>, así que lleva
-   `text-gray-100` para pisar el `a { color: #66a3ff }` de la base, `after:hidden` para la barra
-   de `a::after` y el anillo de foco, que la base solo da a <button>. `min-h-[44px]` en px: con
-   la raíz de 14 px del teléfono, `min-h-11` daría 38,5. */
-const CLASE_ENLACE_CUADRO =
-  'boton-hud hud-chaflan hud-chaflan-medio relative flex min-h-[44px] w-full items-center justify-center gap-2 ' +
-  'px-5 py-2.5 text-sm font-medium text-gray-100 [-webkit-tap-highlight-color:transparent] after:hidden ' +
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 ' +
-  'focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
 /* ── El hover del campeón (2026-12-16). Mecánica y capas en index.css, «HOVER DEL CAMPEÓN». ── */
 
@@ -422,7 +410,8 @@ function medirKerning(base: HTMLElement, onda: HTMLElement, nombre: string): num
    `glow`, que lo pasa quien lo usa: el de la portada es el del equipo y el de /torneos sigue
    siendo el cian de siempre. */
 const TAMANOS_NOMBRE = {
-  grande: 'mt-3 text-4xl leading-[0.95] sm:text-5xl md:text-6xl',
+  /* Desde el 2026-12-30, con tope en px como «medio». */
+  grande: 'leading-[0.98] [--nombre-tope:56px] md:[--nombre-tope:64px] lg:[--nombre-tope:80px]',
   chico: 'mt-1 text-2xl leading-tight md:text-3xl',
   /* «medio» (2026-12-20): /torneos desde el rediseño de la tarjeta del split. El TOPE es 1,5
      veces el «chico» que llevaba: 21 → 32 px en el teléfono, 26,25 → 40 a 768 (la raíz sigue en
@@ -452,8 +441,10 @@ function anchoPalabraEm(palabra: string): number {
    JavaScript que mida ni cambio de tamaño al cargar la fuente: sale del texto. «2 DOPE» se
    queda en el tope; una palabra de 13 letras baja lo que haga falta. `break-words` sigue
    de red por si un nombre trae algo que esta cuenta no prevé. */
-function estiloNombreMedio(nombre: string): CSSProperties {
-  const em = Math.max(1, ...nombre.split(/\s+/).filter((p) => p !== '').map(anchoPalabraEm))
+/* `entero`: un nombre corto («2 DOPE») se achica para entrar en UN renglón en vez de partirse. */
+function estiloNombreMedio(nombre: string, entero = false): CSSProperties {
+  const partes = entero && nombre.length <= 8 ? [nombre.replace(/\s+/g, '.')] : nombre.split(/\s+/)
+  const em = Math.max(1, ...partes.filter((p) => p !== '').map(anchoPalabraEm))
   /* Piso de 12 px (la regla de texto mínimo): solo lo toca un nombre absurdo (24 «M» seguidas);
      ahí `break-words` vuelve a hacer de red. */
   return { fontSize: `clamp(12px, ${Math.floor((100 / em) * 100) / 100}cqi, var(--nombre-tope))` }
@@ -497,7 +488,7 @@ function NombreCampeon({
   return (
     <p
       className={`relative break-words font-heading font-black uppercase tracking-[0.04em] ${TAMANOS_NOMBRE[tamano]}`}
-      style={tamano === 'medio' ? estiloNombreMedio(nombre) : undefined}
+      style={tamano === 'chico' ? undefined : estiloNombreMedio(nombre, tamano === 'grande')}
     >
       <span className="campeon-plano block">
         <span ref={refBase} className="texto-barrido block" style={{ filter: glow }}>
@@ -653,66 +644,46 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
       <div className="container mx-auto px-6 max-w-6xl">
         <h2 className="titulo-seccion mb-8">Campeón del Split Otoño 2026</h2>
 
-        {/* `campeon-tarjeta` es el que recibe el hover y el foco. Envuelve a la tarjeta para
-            que el borde de acento del hover pueda ir ENCIMA del borde real: dentro de la
-            tarjeta, el `overflow-hidden` lo recortaría (recorta por dentro del borde). */}
+        {/* LA PLACA DEL CAMPEÓN (2026-12-30, pedido del dueño: «una mejorada a esto»). El ORO es del
+            título —marco, rayos, borde del emblema, medalla y los puntos del ganador, el mismo ámbar
+            de la final en el cuadro— y el acento del equipo es del equipo: su luz, el nombre y el
+            botón de felicitar. El rótulo «Campeón del split» se fue: lo dice el título de arriba. */}
         <div className={hover.clase} style={hover.estilo}>
+          {/* Resplandor detrás de la placa: el `drop-shadow` de `.placa` va apagado, porque adentro
+              hay animaciones infinitas y se recalcularía en cada cuadro. */}
           <div
-            className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 shadow-lqc-xl backdrop-blur-md"
-            style={{ borderColor: conAlfa(acento, 0.25) }}
-          >
-            {/* Decorado de póster compartido (franjas, halo, filo superior y esquinas de HUD). */}
-            <DecoradoPoster halo="izquierda" />
-            {/* HOVER: las franjas del decorado en el acento. Misma geometría que las de
-                `DecoradoPoster` (115°, una raya de 2 px cada 30), encima de ellas: el componente
-                compartido no se toca. */}
-            {conAcento && (
-              <CapaAcento clase="absolute inset-0" claseVaiven="absolute inset-0" estiloVaiven={franjasAcento(acento, 28)} />
-            )}
-            {/* Filo del equipo: una franja vertical en su color, del lado del emblema, que se
-                apaga hacia las puntas. */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-1"
-              style={{ backgroundImage: `linear-gradient(to bottom, transparent, ${acento}, transparent)` }}
-            />
-            {/* El monograma gigante va en CONTORNO al 12 %: textura, no texto. Del lado derecho y
-                cortado por el borde, como las letras de fondo del sitio. Es propio del campeón,
-                no del decorado compartido.
-                En HOVER se desliza 12 px y el contorno sube a ~25 %. El color del contorno no se
-                anima: encima va una copia con contorno al 15 % que aparece por opacidad
-                (12 % + 15 % de lo que queda ≈ 25 %). El envoltorio es el que se mueve, así las
-                dos copias van juntas. */}
-            <span
-              aria-hidden="true"
-              className="campeon-monograma absolute -bottom-10 -right-4 select-none font-heading text-[11rem] font-black leading-none text-transparent [-webkit-text-stroke-width:2px] md:text-[16rem]"
-            >
-              <span style={{ WebkitTextStrokeColor: conAlfa(acento, 0.12) }}>{monograma}</span>
-              <span className="campeon-monograma-fuerte absolute inset-0" style={{ WebkitTextStrokeColor: conAlfa(acento, 0.15) }}>
-                {monograma}
+            aria-hidden="true"
+            className="absolute inset-x-[6%] -bottom-[14px] top-[20%] rounded-full opacity-60 blur-3xl"
+            style={{ backgroundImage: `linear-gradient(90deg, ${conAlfa(acento, 0.55)}, rgb(252 211 77 / 0.35))` }}
+          />
+          <div className="placa placa-campeon [filter:none]!">
+            <div className="placa-recorte" aria-hidden="true">
+              <DecoradoPoster halo="izquierda" esquinas={false} />
+              <div className="campeon-rayos absolute left-1/2 top-[103px] md:left-[152px] md:top-1/2 lg:left-[166px]" />
+              {/* HOVER: las franjas del decorado en el acento, con la misma geometría (115°, una raya
+                  de 2 px cada 30). */}
+              {conAcento && (
+                <CapaAcento clase="absolute inset-0" claseVaiven="absolute inset-0" estiloVaiven={franjasAcento(acento, 28)} />
+              )}
+              {/* El monograma gigante en CONTORNO: textura, no texto. En hover se desliza 12 px y
+                  sube a ~25 % con una copia encima que aparece por opacidad. */}
+              <span className="campeon-monograma absolute -bottom-10 -right-4 select-none font-heading text-[11rem] font-black leading-none text-transparent [-webkit-text-stroke-width:2px] md:text-[17rem]">
+                <span style={{ WebkitTextStrokeColor: conAlfa(acento, 0.16) }}>{monograma}</span>
+                <span className="campeon-monograma-fuerte absolute inset-0" style={{ WebkitTextStrokeColor: conAlfa(acento, 0.15) }}>
+                  {monograma}
+                </span>
               </span>
-            </span>
+            </div>
 
-            {/* TRES ZONAS (2026-12-17): emblema | nombre y marcador | acciones. Hasta ese día
-                eran dos columnas y todo el texto, con el botón y el enlace, iba en la segunda:
-                a 1440 la mitad derecha de la tarjeta quedaba vacía. Se probó con capturas
-                (a) el botón ancho con el enlace al lado en una fila, (b) un panel vertical de
-                felicitaciones a la derecha y (c) esto. (a) seguía cargada a la izquierda y el
-                enlace, estirado al alto del botón, parecía una caja vacía; (b) llenaba el lado
-                pero el panel era el bloque de color más grande de la portada, por encima del
-                botón de Twitch, y apretaba el marcador a 1024. (c) reparte el ancho y deja al
-                botón del tamaño del de Twitch.
-                Con la grilla, sin duplicar nodos: en `md` el emblema ocupa dos filas y las
-                acciones bajan a la segunda fila de la columna del texto; desde `lg` suben a una
-                tercera columna de ancho fijo. En el teléfono, una columna centrada. */}
-            <div className="relative grid items-center gap-8 p-8 text-center md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-12 md:gap-y-8 md:p-12 md:text-left lg:grid-cols-[auto_minmax(0,1fr)_17.5rem] lg:gap-x-10">
-              {/* Halo del equipo detrás del emblema. El emblema no se toca: el color va en un
-                  envoltorio, como luz que le llega de atrás. */}
+            {/* TRES ZONAS: emblema | nombre y marcador | acciones. En `md` el emblema ocupa dos filas
+                y las acciones bajan a la segunda fila del texto; desde `lg`, tercera columna. En el
+                teléfono, una columna centrada. */}
+            <div className="relative grid items-center gap-[34px] px-[18px] pb-[22px] pt-[24px] text-center md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-[44px] md:gap-y-[28px] md:p-[48px] md:text-left lg:grid-cols-[auto_minmax(0,1fr)_17.5rem] lg:gap-x-[40px]">
               <div className="relative md:row-span-2 lg:row-span-1">
                 <div
                   aria-hidden="true"
                   className="absolute left-1/2 top-1/2 aspect-square h-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-                  style={{ backgroundImage: `radial-gradient(circle, ${conAlfa(acento, 0.5)}, transparent 65%)` }}
+                  style={{ backgroundImage: `radial-gradient(circle, ${conAlfa(acento, 0.6)}, transparent 65%)` }}
                 />
                 {/* El emblema escala en hover y su halo pasa al acento: ver `EmblemaConHover`. */}
                 <EmblemaConHover
@@ -726,79 +697,64 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                 />
               </div>
 
-              <div className="min-w-0">
-                <p className="font-mono text-xs uppercase tracking-[0.3em]" style={{ color: acento }}>
-                  Campeón del split
-                </p>
-                {/* `break-words`: el nombre viene de una API ajena y no tiene tope de largo. */}
+              <div className="min-w-0 @container">
                 <NombreCampeon nombre={campeonato.campeon} conAcento={conAcento} conOnda={conOnda} glow={glow} tamano="grande" />
-                {/* La barra del equipo bajo el nombre: el acento en su forma más directa. */}
                 <div
                   aria-hidden="true"
-                  className="mx-auto mt-4 h-1 w-20 rounded-full md:mx-0"
-                  style={{ backgroundColor: acento, boxShadow: `0 0 14px ${conAlfa(acento, 0.6)}` }}
+                  className="mx-auto mt-[14px] h-[6px] w-[110px] [clip-path:polygon(6px_0,100%_0,calc(100%_-_6px)_100%,0_100%)] md:mx-0"
+                  style={{ backgroundColor: acento }}
                 />
 
-                {/* El marcador como tablero. La frase completa va en `sr-only`: el tablero son
-                    tres cajas sueltas que leídas en voz alta no dicen quién ganó a quién.
+                {/* EL MARCADOR DE LA FINAL: los puntos del campeón en un bloque de oro, los del rival
+                    en un hueco, y quién era el rival con su logo. La frase completa va en `sr-only`.
                     Sin marcador (algún score en null) no hay tablero: queda la frase visible. */}
                 <p className="sr-only">{fraseFinal(campeonato)}</p>
                 {marcador ? (
                   <div
-                    className="mt-6 inline-flex max-w-full items-stretch overflow-hidden rounded-xl border border-white/10 bg-black/50"
+                    className="mt-[22px] flex flex-wrap items-center justify-center gap-x-[18px] gap-y-[14px] md:justify-start"
                     aria-hidden="true"
                   >
-                    <span className="flex items-center bg-lqc-accent/10 px-3 font-mono text-[11px] uppercase tracking-[0.2em] text-lqc-accent">
-                      Final
+                    <span className="flex items-center gap-[10px] font-heading font-black leading-none tabular-nums">
+                      <span
+                        data-tono="ambar"
+                        className="placa placa-solida grid h-[66px] min-w-[66px] place-items-center px-[14px] text-[42px] text-black"
+                      >
+                        {puntosCampeon}
+                      </span>
+                      <span className="text-[24px] text-white">–</span>
+                      <span className="hueco grid h-[58px] min-w-[58px] place-items-center px-[12px] text-[32px] text-lqc-100">
+                        {puntosRival}
+                      </span>
                     </span>
-                    <span className="flex items-center gap-2 px-4 py-2 font-heading text-2xl font-black tabular-nums text-white">
-                      {puntosCampeon}
-                      <span className="text-base text-lqc-200">–</span>
-                      <span className="text-lqc-100">{puntosRival}</span>
-                    </span>
-                    <span className="flex min-w-0 items-center border-l border-white/10 px-4 text-left text-sm text-lqc-100">
-                      <span className="min-w-0 break-words">
-                        vs <span className="font-medium text-white">{campeonato.subcampeon}</span>
+                    <span className="flex min-w-0 items-center gap-[10px] text-left">
+                      <LogoEquipo nombre={campeonato.subcampeon} size={46} />
+                      <span className="min-w-0">
+                        <span className="block text-[14px]/[18px] font-bold text-amber-300">En la final contra</span>
+                        <span className="block break-words text-[17px]/[22px] font-bold text-white">{campeonato.subcampeon}</span>
                       </span>
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-4 text-lqc-100" aria-hidden="true">
+                  <p className="mt-4 text-[16px] text-lqc-50" aria-hidden="true">
                     {fraseFinal(campeonato)}
                   </p>
                 )}
               </div>
 
-              {/* LAS ACCIONES, en su zona: el botón de felicitaciones (BotonFelicitar.tsx) es la
-                  acción de la tarjeta y va arriba; el enlace al cuadro es la salida y va abajo,
-                  como botón HUD SECUNDARIO del mismo ancho (relleno oscuro y solo el borde en
-                  color, el de «Ver clasificación completa» de Clasificacion.tsx). */}
-              <div className="flex min-w-0 flex-col gap-3 md:col-start-2 lg:col-start-3 lg:row-start-1">
-                <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
-                <Link to="/torneos" className={CLASE_ENLACE_CUADRO}>
-                  <span className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 to-lqc-500/50" aria-hidden="true">
-                    <span className="hud-chaflan-luz bg-lqc-accent" />
-                  </span>
-                  <span
-                    className="hud-chaflan-relleno bg-gradient-to-r from-lqc-800/60 via-lqc-900/60 to-black/40"
-                    aria-hidden="true"
-                  />
-                  <span className="relative">Ver el cuadro de playoffs</span>
-                  <ChevronRight className="boton-hud-flecha relative h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
-                </Link>
+              {/* LAS ACCIONES: felicitar es la de la tarjeta y va arriba; el cuadro es la salida. */}
+              <div className="-mt-[10px] flex min-w-0 flex-col gap-[16px] md:mt-0 md:col-start-2 lg:col-start-3 lg:row-start-1">
+                <div style={{ filter: `drop-shadow(0 6px 0 color-mix(in srgb, ${acento} 40%, #000a1f))` }}>
+                  <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
+                </div>
+                <span data-tono="azul" className={`placa placa-solida ${MARCADOR_LEVANTA}`}>
+                  <Link to="/torneos" className={`${MARCADOR_ENLACE_PLACA} px-[10px]! text-[14px]! sm:text-[16px]! lg:text-[14px]!`}>
+                    Ver el cuadro de playoffs
+                    <ChevronRight className="size-[20px] shrink-0" strokeWidth={3} aria-hidden="true" />
+                  </Link>
+                </span>
               </div>
             </div>
           </div>
-          {/* HOVER: el borde en el acento al 60 %, ENCIMA del borde real (25 %). Misma caja y
-              mismo radio que la tarjeta; fuera de ella para que su `overflow-hidden` no lo
-              recorte. */}
-          {conAcento && (
-            <CapaAcento
-              clase="pointer-events-none absolute inset-0"
-              claseVaiven="h-full w-full rounded-3xl border"
-              estiloVaiven={{ borderColor: conAlfa(acento, 0.6) }}
-            />
-          )}
         </div>
       </div>
     </section>

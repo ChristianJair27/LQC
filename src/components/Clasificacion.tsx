@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
 import { ChevronRight, ChevronsUp, Info, Minus, Trophy } from 'lucide-react'
 import type { FilaClasificacion, TorneoAtak } from '../lib/atak'
 import type { ClasificadosPlayoffs } from '../lib/bracket'
 import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
 import LogoEquipo from './LogoEquipo'
+import { MARCADOR_ENLACE_PLACA, MARCADOR_LEVANTA, MARCADOR_SUBTITULO } from './clasesMarcador'
+import { IconoFondo } from './Marcador'
+import './placa.css'
 import Reserva from './Reserva'
 
 /* Clasificación en vivo del split, leída de la API pública de ATAK.GG.
@@ -54,8 +56,7 @@ const TOPE_GRUPO_PUNTERO = 8
    dice («Por posición»). Ver `zonasDeFilas`.
    NO SOLO COLOR: cada zona lleva además una marca propia —chevrones dobles, rombo, guion— en una
    ficha: en la tabla, sobre la esquina de la insignia de posición (`FichaZona`); en la portada,
-   `MarcaZona`, sobre la barra de color bajo cada logo de «Le siguen» o sobre la franja lateral de
-   las filas de la punta, nunca encima de un logo. El lector de pantalla oye la zona en cada fila. */
+   junto a la palabra de la zona (`EtiquetaZona`). El lector de pantalla oye la zona en cada fila. */
 type Zona = 'alta' | 'media' | 'baja'
 const ORDEN_ZONAS: Zona[] = ['alta', 'media', 'baja']
 
@@ -67,54 +68,12 @@ type Zonas = {
   etiquetas: Record<Zona, string>
 }
 
-/* Clases ENTERAS por zona (Tailwind solo genera las que encuentra escritas). */
-const ZONA: Record<
-  Zona,
-  {
-    franjaLista: string
-    tinteLista: string
-    ficha: string
-    texto: string
-    fondo: string
-    borde: string
-    relleno: string
-    linea: string
-    brillo: string
-  }
-> = {
-  alta: {
-    franjaLista: 'shadow-[inset_3px_0_0_0_var(--color-zona-alta)]',
-    tinteLista: 'bg-gradient-to-r from-zona-alta/[0.09] to-white/[0.03]',
-    ficha: 'border-zona-alta/60 text-zona-alta',
-    texto: 'text-zona-alta',
-    fondo: 'bg-zona-alta',
-    borde: 'bg-gradient-to-b from-zona-alta/70 to-zona-alta/15',
-    relleno: 'bg-zona-alta/[0.08]',
-    linea: 'border-zona-alta/25',
-    brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-alta)_35%,transparent))]'
-  },
-  media: {
-    franjaLista: 'shadow-[inset_3px_0_0_0_var(--color-zona-media)]',
-    tinteLista: 'bg-gradient-to-r from-zona-media/[0.08] to-white/[0.03]',
-    ficha: 'border-zona-media/60 text-zona-media',
-    texto: 'text-zona-media',
-    fondo: 'bg-zona-media',
-    borde: 'bg-gradient-to-b from-zona-media/70 to-zona-media/15',
-    relleno: 'bg-zona-media/[0.08]',
-    linea: 'border-zona-media/25',
-    brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-media)_35%,transparent))]'
-  },
-  baja: {
-    franjaLista: 'shadow-[inset_3px_0_0_0_var(--color-zona-baja)]',
-    tinteLista: 'bg-gradient-to-r from-zona-baja/[0.08] to-white/[0.03]',
-    ficha: 'border-zona-baja/60 text-zona-baja',
-    texto: 'text-zona-baja',
-    fondo: 'bg-zona-baja',
-    borde: 'bg-gradient-to-b from-zona-baja/70 to-zona-baja/15',
-    relleno: 'bg-zona-baja/[0.08]',
-    linea: 'border-zona-baja/25',
-    brillo: '[filter:drop-shadow(0_0_18px_color-mix(in_oklab,var(--color-zona-baja)_35%,transparent))]'
-  }
+/* El aro y el ícono de la ficha de zona. Clases ENTERAS: Tailwind solo genera las que encuentra
+   escritas. */
+const FICHA_ZONA: Record<Zona, string> = {
+  alta: 'border-zona-alta/60 text-zona-alta',
+  media: 'border-zona-media/60 text-zona-media',
+  baja: 'border-zona-baja/60 text-zona-baja'
 }
 
 /* EL CUADRO QUE LLEGA TARDE (2026-12-21, tanda N2). La tabla espera al cuadro como mucho
@@ -125,9 +84,9 @@ const ZONA: Record<
      `--tw-gradient-from/to`, que Tailwind registra como `<color>`—, así que nunca hay un
      fotograma «sin color»: el verde va al ámbar directamente;
    · las marcas (chevrones, rombo, guion) no se pueden interpolar: van las TRES apiladas en la
-     misma celda y solo cambia la opacidad (`FichaZona`, `MarcaZona`);
-   · las leyendas cambian de TEXTO, así que se cruzan dos capas en la misma caja (ver `Leyenda`
-     y `CapasLeyendaZonas`), que mide lo que la más alta: no salta nada de lugar;
+     misma celda y solo cambia la opacidad (`FichaZona`);
+   · las leyendas cambian de TEXTO, así que se cruzan dos capas en la misma caja (ver `Leyenda`),
+     que mide lo que la más alta: no salta nada de lugar;
    · lo que aparece con el cuadro (el trofeo del campeón) entra con `@starting-style`.
    Nada de esto cambia la geometría: son colores y opacidades. Con `prefers-reduced-motion` el
    cambio es instantáneo (`motion-reduce:transition-none`, además de la manta de index.css,
@@ -320,8 +279,7 @@ function IconoZona({
 }
 
 /* La ficha redonda con la marca, montada sobre la esquina de arriba a la izquierda de la
-   insignia de posición. SOLO la tabla de /torneos (la portada usa `MarcaZona`, debajo del logo o
-   sobre la franja). Va ENCIMA de la esquina, no al lado: a 320 la columna del puesto mide lo que
+   insignia de posición. SOLO la tabla de /torneos. Va ENCIMA de la esquina, no al lado: a 320 la columna del puesto mide lo que
    la insignia y no cabe nada más. En px: la raíz baja a 14 px bajo 768.
    Desde la tanda N2 (2026-12-21) las tres marcas van APILADAS en la misma celda de la grilla, cada
    una con su aro, y solo se ve la de `zona`: así el cambio de zona —el cuadro que llega tarde, o
@@ -339,78 +297,13 @@ function FichaZona({ zona }: { zona: Zona | null }) {
       {ORDEN_ZONAS.map((z) => (
         <span
           key={z}
-          className={`col-start-1 row-start-1 grid place-items-center rounded-full border ${ZONA[z].ficha} ${FUNDIDO_OPACIDAD} ${
+          className={`col-start-1 row-start-1 grid place-items-center rounded-full border ${FICHA_ZONA[z]} ${FUNDIDO_OPACIDAD} ${
             z === zona ? '' : 'opacity-0'
           }`}
         >
           <IconoZona zona={z} className="size-[12px]" />
         </span>
       ))}
-    </span>
-  )
-}
-
-/* LA MARCA DE ZONA DE LA PORTADA (2026-12-21, tanda N1). La misma ficha redonda con el ícono que
-   `FichaZona`, pero más grande y SIN posición propia: la ubica quien la usa. Oscar la veía
-   diminuta y montada sobre la esquina del logo, así que en la portada ya no va encima de ningún
-   logo: en «Le siguen», centrada sobre la barra de color de debajo de cada logo (`BarraZona`,
-   ver `LogoEscalon`); en la lista de la punta, sobre la franja lateral de la fila, a la izquierda
-   del logo. 16 px con ícono de 12 (18 y 13 desde lg), contra los 14 y 12 de la tabla, y con el
-   aro en el color PLENO de la zona (`border-current`), no al 60 % como en la tabla: medido, el aro
-   al 60 % daba 2,5:1 contra el fondo oscuro, y pleno pasa de 3:1 contra el fondo y contra la placa.
-   `FichaZona` no cambia: es la de la tabla de /torneos. En px: la raíz baja a 14 px bajo 768.
-   Desde la tanda N2, como `FichaZona`: las tres marcas apiladas y solo se ve la de `zona`. */
-function MarcaZona({ zona, className = '' }: { zona: Zona | null; className?: string }) {
-  return (
-    <span
-      className={`pointer-events-none grid size-[16px] shrink-0 rounded-full bg-[#060a14] lg:size-[18px] ${FUNDIDO_OPACIDAD} ${
-        zona === null ? 'opacity-0' : ''
-      } ${className}`}
-      aria-hidden="true"
-    >
-      {ORDEN_ZONAS.map((z) => (
-        <span
-          key={z}
-          className={`col-start-1 row-start-1 grid place-items-center rounded-full border border-current ${ZONA[z].texto} ${FUNDIDO_OPACIDAD} ${
-            z === zona ? '' : 'opacity-0'
-          }`}
-        >
-          <IconoZona zona={z} className="size-[12px] lg:size-[13px]" rombo="size-[6px] lg:size-[7px]" />
-        </span>
-      ))}
-    </span>
-  )
-}
-
-/* La seña de zona de «Le siguen» y de la leyenda del pie: una BARRA de 4 px en el color de la zona
-   con `MarcaZona` centrada encima (la ficha sobresale 6 px arriba y abajo de la barra: la centra
-   `items-center` aunque no quepa). El ancho lo pone quien la usa. `extra`: otra ficha al lado (el
-   trofeo del campeón). Sin zona, solo `extra`. */
-/* `vacia` (tanda N2): con el respaldo a la vista, la barra y la ficha van aunque no haya zona,
-   transparentes, para que el cuadro que llega las encienda con fundido y no de golpe. */
-function BarraZona({
-  zona,
-  extra,
-  vacia = false,
-  className = ''
-}: {
-  zona: Zona | null
-  extra?: ReactNode
-  vacia?: boolean
-  className?: string
-}) {
-  const conBarra = zona !== null || vacia
-  return (
-    <span className={`relative flex h-[4px] items-center justify-center gap-[2px] ${className}`} aria-hidden="true">
-      {conBarra && (
-        <span
-          className={`absolute inset-0 rounded-full transition-[background-color,opacity] ${FUNDIDO} ${
-            zona !== null ? ZONA[zona].fondo : 'opacity-0'
-          }`}
-        />
-      )}
-      {conBarra && <MarcaZona zona={zona} className="relative" />}
-      {extra}
     </span>
   )
 }
@@ -434,21 +327,6 @@ function contar(n: number, singular: string, plural: string): string {
    variantes, así que también cambia en /torneos. */
 function Encabezado() {
   return <h2 className="titulo-seccion mb-12">Clasificación</h2>
-}
-
-/* El marcador V-D, con la lectura larga para quien no ve la abreviatura. */
-function Marcador({ fila }: { fila: FilaClasificacion }) {
-  return (
-    <>
-      <span className="sr-only">
-        {contar(fila.wins, 'victoria', 'victorias')},{' '}
-        {contar(fila.losses, 'derrota', 'derrotas')}
-      </span>
-      <span aria-hidden="true">
-        {fila.wins}-{fila.losses}
-      </span>
-    </>
-  )
 }
 
 /* LA MARCA DEL CAMPEÓN DEL SPLIT (2026-12-20): el trofeo al lado del nombre del equipo que ganó
@@ -846,491 +724,173 @@ function TablaCompleta({
 /*  Variante compacta (Home)                                           */
 /* ------------------------------------------------------------------ */
 
-/* PIEZAS HUD DEL BLOQUE COMPACTO (2026-12-16). Hasta esa fecha el bloque decía varias cosas a
-   texto suelto —«4 equipos en la punta», los «18 pts · 4 equipos», la leyenda del pie— y su
-   enlace era una pastilla genérica. (Desde el 2026-12-21 esos escalones ya no son cifras sino
-   los LOGOS de cada puntaje, y el pie es la leyenda de zonas: ver `LeSiguen` y `LeyendaZonas`.) Ahora habla el idioma de «Transmisión en Vivo» y de la
-   tira de datos: rótulos en mono con el rombo de la marca, cajas con dos esquinas en chaflán
-   (la MISMA pieza que el botón de Twitch: `.hud-chaflan*` en index.css, bloque «BOTÓN DE
-   TWITCH») y un botón HUD. Solo presentación: los datos y su orden salen de la lógica de
-   arriba, intacta. Sin animaciones continuas: lo único que se mueve es el botón, al pasar el
-   mouse, con el foco o al apretarlo. */
+/* EL BLOQUE DE LA PORTADA EN PLACAS (2026-12-30, pedido del dueño). Dos partes: LA PUNTA, una placa
+   en el color de su zona con el puntaje enorme y una barra por equipo, y «LE SIGUEN», un renglón
+   por puntaje. El color dice lo mismo que en la tabla de /torneos (tonos.ts): verde pasa directo,
+   ámbar jugó los playoffs, rojo quedó fuera; siempre con su palabra al lado, así que el bloque ya
+   no lleva leyenda. Sin números de puesto: pondrían un «1» junto a otro equipo justo debajo del
+   bloque del campeón. */
+const TONO_ZONA: Record<Zona, 'verde' | 'ambar' | 'rojo'> = { alta: 'verde', media: 'ambar', baja: 'rojo' }
+const TEXTO_ZONA: Record<Zona, string> = { alta: 'text-green-300', media: 'text-amber-200', baja: 'text-red-200' }
 
-/* Rótulo de sección dentro del bloque: el rombo de la marca y el texto en mono, caja alta.
-   El rombo va `aria-hidden`; el texto se lee como antes. */
-/* Desde el 2026-12-20, con `zona` para el rótulo de la punta («Puntaje más alto»: el color de la
-   zona de esos equipos, si comparten una), y en 12 px reales (antes `text-[11px]`, que en el
-   teléfono queda igual: es px). */
-function Rotulo({
-  children,
-  className = '',
-  zona = null
-}: {
-  children: ReactNode
-  className?: string
-  zona?: Zona | null
-}) {
+/* La zona con su palabra y su marca. */
+function EtiquetaZona({ zona, texto }: { zona: Zona; texto: string }) {
   return (
-    <p
-      className={`flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.2em] ${FUNDIDO_COLOR} ${
-        zona !== null ? ZONA[zona].texto : 'text-lqc-accent'
-      } ${className}`}
+    <span
+      className={`flex items-center gap-[5px] text-[13px]/[16px] font-bold md:text-[14px]/[18px] ${TEXTO_ZONA[zona]}`}
     >
-      <span
-        className={`h-1.5 w-1.5 shrink-0 rotate-45 ${FUNDIDO_COLOR} ${zona !== null ? ZONA[zona].fondo : 'bg-lqc-accent'}`}
-        aria-hidden="true"
-      />
-      {children}
-    </p>
+      <IconoZona zona={zona} className="size-[14px] shrink-0" rombo="size-[8px]" />
+      {texto}
+    </span>
   )
 }
 
-/* Caja con dos esquinas en chaflán: el anillo del borde, el relleno —con lo decorativo que
-   vaya recortado por el mismo chaflán— y el contenido encima. Los fondos van en clases
-   ENTERAS que pasa quien la usa (Tailwind solo genera las que encuentra escritas). */
-function CajaChaflan({
-  tamano,
-  borde,
-  relleno,
-  decorado,
-  className = '',
-  children
-}: {
-  tamano: 'chico' | 'medio'
-  borde: string
-  relleno: string
-  decorado?: ReactNode
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div className={`hud-chaflan ${tamano === 'chico' ? 'hud-chaflan-chico' : 'hud-chaflan-medio'} relative ${className}`}>
-      <span className={`hud-chaflan-borde ${borde}`} aria-hidden="true" />
-      <span className={`hud-chaflan-relleno ${relleno}`} aria-hidden="true">
-        {decorado}
-      </span>
-      <div className="relative">{children}</div>
-    </div>
-  )
-}
-
-/* LA CAJA «EN LA PUNTA», junto al marcador grande y dentro de su mismo panel —al lado en el
-   teléfono, debajo desde md—: es la segunda mitad de ese dato (cuántos tienen ese puntaje),
-   así que comparte panel y cian, y no flota aparte. Baja a propósito (2026-12-16): el bloque
-   no debe crecer más del 15 % contra el de texto suelto. Fondo tintado de cian, borde que se
-   apaga hacia abajo y un tic de acento arriba a la izquierda, pegado al chaflán.
-   · 2 o más: el número grande y «EN LA PUNTA», en todos los anchos (desde el 2026-12-21, tanda
-     N1: hasta entonces desde md decía «EQUIPOS EN LA PUNTA», que en la columna de 15rem se
-     partía en dos renglones a 1024–1440; el «equipos» lo dice el número). Con 8 o menos, un
-     rombo por equipo
-     (`aria-hidden`: el número ya lo dice). Con más de 8 —el modo `resumir`— sin rombos: doce
-     rombos serían otra vez la lista que ese modo existe para no mostrar.
-   · 1: «LÍDER» solo, SIN el «1». El número no suma nada que la palabra no diga —un líder es
-     uno—, y un «1» suelto debajo de «27 pts» se lee como un puesto («1.º») o como otro
-     puntaje. La palabra va en la tipografía del número para que la caja pese lo mismo.
-   La lectura es LITERALMENTE la de antes —«4 equipos en la punta» o «Líder»— porque va en
-   un `sr-only` aparte y lo visual es `aria-hidden`: Chromium expone el texto con su
-   `text-transform`, y sin esto el lector recibía «EQUIPOS EN LA PUNTA» partido del «4». */
-/* Desde el 2026-12-20 va en el color de la ZONA de la punta (`zona`: la que comparten todos sus
-   equipos; ver BloqueCompacto): borde, tinte, tic, rótulo y rombos. «en la punta» pasó de 11 a
-   12 px; para que siga en un renglón la caja del teléfono pasó de 10 a 11rem. Sin zona común
-   (`null`) va en el cian de antes. */
-function CajaPunta({ cantidad, resumir, zona }: { cantidad: number; resumir: boolean; zona: Zona | null }) {
-  const z = zona === null ? null : ZONA[zona]
-  return (
-    <CajaChaflan
-      tamano="medio"
-      borde={`${FUNDIDO_COLOR} ${z !== null ? z.borde : 'bg-gradient-to-b from-lqc-accent/70 to-lqc-accent/15'}`}
-      relleno={`${FUNDIDO_COLOR} ${z !== null ? z.relleno : 'bg-lqc-accent/[0.08]'}`}
-      decorado={
-        <span className={`absolute left-0 top-0 h-0.5 w-12 ${FUNDIDO_COLOR} ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />
-      }
-      className="max-w-[11rem] text-left md:mt-3 md:max-w-none"
-    >
-      <p className="sr-only">
-        {cantidad === 1 ? 'Líder' : `${contar(cantidad, 'equipo', 'equipos')} en la punta`}
-      </p>
-      {cantidad === 1 ? (
-        <p
-          className="px-3.5 py-2 font-heading text-lg font-black uppercase leading-none tracking-[0.12em] text-white"
-          aria-hidden="true"
-        >
-          Líder
-        </p>
-      ) : (
-        <p className="flex items-center gap-2.5 px-3 py-1.5" aria-hidden="true">
-          <span className="font-heading text-2xl font-black leading-none tabular-nums text-white">
-            {cantidad}
-          </span>{' '}
-          <span className="flex min-w-0 flex-col gap-1">
-            {/* «EN LA PUNTA» y nada más, en UN renglón (`whitespace-nowrap`): el «equipos» lo
-                dice el número grande. Es solo lo visual: la lectura es el `sr-only` de arriba. */}
-            <span
-              className={`whitespace-nowrap font-mono text-[12px] uppercase leading-tight tracking-[0.12em] ${FUNDIDO_COLOR} ${z !== null ? z.texto : 'text-lqc-accent'}`}
-            >
-              en la punta
-            </span>
-            {!resumir && (
-              <span className="flex flex-wrap gap-1.5">
-                {Array.from({ length: cantidad }, (_, i) => (
-                  <span key={i} className={`h-1.5 w-1.5 rotate-45 ${FUNDIDO_COLOR} ${z !== null ? z.fondo : 'bg-lqc-accent'}`} />
-                ))}
-              </span>
-            )}
-          </span>
-        </p>
-      )}
-    </CajaChaflan>
-  )
-}
-
-/* LA LEYENDA DE ZONAS DEL PIE (2026-12-21; reemplaza a las etiquetas «V-D victorias y derrotas»
-   y «PTS puntos»). La portada pintaba las zonas sin explicarlas. Muestra SOLO las zonas que se
-   ven en el bloque (`presentes`: las de la punta, si se nombra, y las de «Le siguen»), con la
-   MISMA marca que llevan los logos —desde la tanda N1 (2026-12-21), la barra de color con la
-   ficha encima (`BarraZona`), no la muestra con franja de la tabla— y la misma etiqueta que la
-   tabla. Sin cuadro arranca
-   con «Por posición», como la tabla. Las siglas salieron porque ya no hacen falta: la cabecera
-   de la punta dice «Victorias–derrotas» con todas las letras y «pts» va junto a cada cifra.
-   `campeon`: SOLO si el campeón cae en «Le siguen», donde su marca es un trofeo sin palabra; en
-   la lista de la punta la marca dice «Campeón» desde sm y no hace falta explicarla.
-   `aria-hidden` entera, como la de la tabla: el lector oye la zona junto a cada equipo.
-   12 px en px (la raíz baja a 14 px bajo 768) con interlineado fijo de 16: un `text-[12px]`
-   suelto hereda 1,5 y cada renglón crece 2 px. `min-w-0`: cuando no cabe junto al botón, es la
-   leyenda la que baja de renglón (entrada por entrada, cada una `whitespace-nowrap`), no el botón
-   el que se parte. */
-/* Desde la tanda N2 (2026-12-21) es UNA CAPA de `CapasLeyendaZonas`, que las apila: el
-   `aria-hidden` y el `min-w-0` pasaron a esa caja. */
-type LeyendaDeZonas = { zonas: Zonas; presentes: Zona[]; campeon: string | null }
-
-function LeyendaZonas({ zonas, presentes, campeon, capa }: LeyendaDeZonas & { capa: Capa }) {
-  const acentoCampeon = campeon === null ? null : datosDeEquipo(campeon).acento
-  return (
-    <p className={`${CELDA_CAPA} flex flex-wrap items-center gap-x-4 gap-y-1.5 ${CAPA[capa]}`}>
-      {zonas.fuente === 'posicion' && (
-        <span className="font-mono text-[12px]/[16px] uppercase tracking-[0.15em] text-lqc-100">Por posición</span>
-      )}
-      {presentes.map((z) => (
-        <span key={z} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-lqc-100">
-          <BarraZona zona={z} className="w-[24px] shrink-0" />
-          {zonas.etiquetas[z]}
-        </span>
-      ))}
-      {campeon !== null && acentoCampeon !== null && (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]/[16px] text-lqc-100">
-          {/* `-my-px` SOLO en la capa de reserva (tanda N2): la reserva lleva siempre el trofeo, y
-              su ficha de 18 px estiraba el renglón a 18 y dejaba la caja 2 px más alta a 320–375
-              cuando la leyenda real no lo trae. Las capas reales quedan como en N1. */}
-          <span
-            className={`grid size-[18px] shrink-0 place-items-center rounded-full border bg-[#060a14] ${
-              capa === 'reserva' ? '-my-px' : ''
-            }`}
-            style={{ color: acentoCampeon, borderColor: acentoCampeon }}
-          >
-            <Trophy className="size-[11px]" />
-          </span>
-          Campeón del split
-        </span>
-      )}
-    </p>
-  )
-}
-
-/* La caja de la leyenda del pie con sus capas apiladas (ver `Leyenda` de la tabla: es el mismo
-   cruce). `actual` es la que se ve; `respaldo`, la del respaldo que se vio antes, si `actual` ya
-   es del cuadro; `reservar`, la más ancha posible mientras se espera el cuadro. Una grilla de una
-   celda de `minmax(0,1fr)`: mide lo que la capa más alta, y como ítem del pie se encoge
-   (`min-w-0`) igual que lo hacía la leyenda sola. Sin ninguna capa con contenido no se pinta. */
-function CapasLeyendaZonas({
-  actual,
-  respaldo,
-  reservar
-}: {
-  actual: LeyendaDeZonas
-  respaldo: LeyendaDeZonas | null
-  reservar: boolean
-}) {
-  const tiene = (l: LeyendaDeZonas) => l.presentes.length > 0 || l.campeon !== null
-  if (!tiene(actual) && (respaldo === null || !tiene(respaldo)) && !reservar) return null
-  return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)]" aria-hidden="true">
-      {respaldo !== null && <LeyendaZonas key="respaldo" {...respaldo} campeon={null} capa="sale" />}
-      <LeyendaZonas
-        key={actual.zonas.fuente === 'cuadro' ? 'real' : 'respaldo'}
-        {...actual}
-        capa={respaldo !== null ? 'entra' : 'fija'}
-      />
-      {reservar && (
-        <LeyendaZonas key="reserva" zonas={ZONAS_RESERVA} presentes={ORDEN_ZONAS} campeon="" capa="reserva" />
-      )}
-    </div>
-  )
-}
-
-/* UN LOGO DE «LE SIGUEN» (2026-12-21; tamaño, placa y marca de zona de la tanda N1, el mismo
-   día: Oscar no distinguía los logos de 36 y 40 px, algunos se perdían en la placa oscura y la
-   ficha de zona le tapaba la esquina).
-   TAMAÑO: 44 px en el teléfono y 56 desde md. `LogoEquipo` fija lado, relleno y radio EN LÍNEA
-   según `size`: se le pasa 56 y el teléfono lo pisa con `!` (una clase con !important le gana al
-   estilo en línea). El relleno de 44 (4 px) solo se pisa en los transparentes: los de fondo opaco
-   van a sangre, sin relleno. Se probó 64 desde lg: con un solo líder (seis escalones) «Le siguen»
-   pasaba de dos a tres renglones a 1024–1440 y el bloque crecía +36 %; con 56 entran en dos.
-   PLACA CLARA, IGUAL PARA TODOS (`PLACA_ESCALON`). Sobre el azul casi negro de `LogoEquipo`,
-   Heralds Of Cthulhu (morado oscuro), Requiem y REV505 (rojos oscuros) se perdían. Acá la placa es
-   un pizarra azulado de luminosidad media, más claro arriba al centro, con un borde fino claro
-   encima (≥ 3:1 contra el fondo del bloque). Ver el porqué de los tonos en `PLACA_ESCALON`. Va en
-   `LogoEscalon` y NO en `LogoEquipo`: esa placa la comparten la tabla, el cuadro y las series.
-   LA ZONA VA DEBAJO, NO ENCIMA: una BARRA de 4 px del color de la zona bajo el logo, de su mismo
-   ancho, con la ficha del ícono (16 px; 18 desde lg) centrada encima (`BarraZona`). La barra lleva
-   el color, mucho más visible que el aro de 14 px de antes; el ícono es la marca no cromática.
-   La ficha se monta 3–4 px sobre el borde de abajo de la placa, que es su relleno (4 px a 44, 6 a
-   56): no tapa dibujo de ningún logo transparente; a los tres a sangre les cubre un gajo al
-   centro del borde de abajo. Por debajo cae 6–7 px bajo la barra, dentro del hueco entre
-   renglones (8, 10 y 12 px). Ni barra ni ficha salen del ancho del logo: no invaden al vecino.
-   Barra + ficha y no una ficha al costado: al costado cada logo pedía ~20 px más de ancho, y a
-   375 los escalones de dos equipos dejaban de compartir renglón (un renglón más rompía el tope
-   de alto del bloque).
-   CÓMO SE CONOCE EL NOMBRE. Con mouse, el `title` (el tooltip del navegador). En táctil no hay
-   hover: el logo es un ENLACE a la clasificación completa, donde el mismo logo va con su nombre
-   escrito. Se eligió esto y no nombres cortos debajo porque los nombres de ATAK no tienen
-   versión corta («Heralds Of Cthulhu», «False Promise Gaming»: inventarla es inventar datos) y
-   un renglón de 12 px bajo cada fila de logos sumaba ~16 px por escalón, cuando el bloque no
-   puede crecer más del ~10 % a 375.
-   ES UN ENLACE REDUNDANTE: va al mismo destino que el botón «Ver clasificación completa». Por
-   eso `tabIndex={-1}` y el grupo entero `aria-hidden` (lo pone quien lo usa): con teclado no
-   suma catorce paradas de Tab antes del botón, y el lector de pantalla no oye catorce enlaces
-   que dicen lo mismo, sino UNA frase por escalón con los nombres y sus zonas (`sr-only`, en el
-   <li>). El `alt` lleva el nombre igual (`soloLogo`), por si la imagen se lee fuera del árbol.
-   Es un <a>: `after:hidden` apaga la barra de `a::after`. El hover, solo con mouse.
-   EL CAMPEÓN, si cae acá (la punta es por puntos y el campeón sale del cuadro), lleva su trofeo
-   en su acento, como `MarcaCampeon` en la lista de arriba: una ficha más sobre la barra, al lado
-   de la de su zona (16 + 2 + 16 px entran en los 44 del logo), con el aro pleno como `MarcaZona`
-   (también en la leyenda). La frase del lector y el `title`
-   dicen «(campeón del split)», y la leyenda suma la entrada. */
-/* La placa clara de «Le siguen». Base radial #50617b → #2a3548 (matiz ~215°, el azul de la casa
-   apagado) MÁS la luz central que `LogoEquipo` ya pone encima a los transparentes, que la aclara
-   ~16 % al centro. Se midió (OKLab, píxel por píxel, las 13 imágenes transparentes a 56 px) contra
-   cuatro candidatas: una placa más clara separaba un poco más a Heralds y Requiem, pero bajaba el
-   blanco del monograma (BR, CT, LF) por debajo de 4,5:1 y empastaba al azul de Hive. Hex literal
-   y no token: es un tono propio de esta placa, no de la paleta. */
-/* `aSangre` repite el criterio de `LogoEquipo` salvo una cosa: no sabe si la imagen FALLÓ (eso es
-   estado interno de `LogoEquipo`). Si un logo a sangre no carga, se ve el monograma con el relleno
-   de 6 px de la talla 56 también en el teléfono, en vez de 4: el monograma va centrado y no cambia
-   nada visible, así que no vale la pena subir ese estado. */
+/* La placa clara de los logos de «Le siguen»: sobre el azul casi negro de `LogoEquipo` se perdían
+   Heralds Of Cthulhu, Requiem y REV505, y una más clara apaga a los logos blancos y al monograma
+   (medido el 2026-12-21). */
 const PLACA_ESCALON = 'bg-[radial-gradient(circle_at_50%_40%,#50617b,#2a3548)]!'
 
-function LogoEscalon({
-  nombre,
-  zona,
-  esCampeon,
-  aparecer,
-  respaldoVisto
-}: {
-  nombre: string
-  zona: Zona | null
-  esCampeon: boolean
-  aparecer: boolean
-  respaldoVisto: boolean
-}) {
-  const { acento, logo, fondoOpaco = false } = datosDeEquipo(nombre)
-  const aSangre = logo !== undefined && fondoOpaco
+/* Un equipo de «Le siguen»: el logo (36 px bajo 360, 44 en el teléfono, 48 desde md) y, desde md,
+   su nombre al lado; en el teléfono los nombres van juntos, en un texto aparte (ver `LeSiguen`).
+   Es un enlace REDUNDANTE con el botón del pie: `tabIndex={-1}` y `aria-hidden` en el grupo; el
+   lector oye una frase por escalón. */
+function EquipoEscalon({ nombre, esCampeon }: { nombre: string; esCampeon: boolean }) {
   return (
     <Link
       to="/torneos"
       tabIndex={-1}
       title={esCampeon ? `${nombre} (campeón del split)` : nombre}
-      className="flex shrink-0 flex-col gap-[2px] [-webkit-tap-highlight-color:transparent] after:hidden transition-[filter] duration-200 pointer-fine:hover:brightness-125 md:gap-[3px]"
+      className="flex min-w-0 items-center gap-[10px] text-white [-webkit-tap-highlight-color:transparent] after:hidden transition-[filter] duration-200 hover:text-white pointer-fine:hover:brightness-125"
     >
-      <span className="relative flex rounded-[9px] md:rounded-[11px]">
-        <LogoEquipo
-          nombre={nombre}
-          size={56}
-          soloLogo
-          className={`${PLACA_ESCALON} max-md:size-[44px]! max-md:rounded-[9px]! ${
-            aSangre ? '' : 'max-md:p-[4px]!'
-          }`}
-        />
-        <span
-          className="pointer-events-none absolute inset-0 rounded-[inherit] border border-lqc-100/50"
-          aria-hidden="true"
-        />
-      </span>
-      {(zona !== null || esCampeon || respaldoVisto) && (
-        <BarraZona
-          zona={zona}
-          vacia={respaldoVisto}
-          extra={
-            esCampeon ? (
-              <span
-                className={`pointer-events-none relative grid size-[16px] place-items-center rounded-full border bg-[#060a14] lg:size-[18px] ${
-                  aparecer ? APARECER : ''
-                }`}
-                style={{ color: acento, borderColor: acento }}
-              >
-                <Trophy className="size-[10px] lg:size-[11px]" />
-              </span>
-            ) : undefined
-          }
-        />
-      )}
+      <LogoEquipo
+        nombre={nombre}
+        size={48}
+        soloLogo
+        className={`${PLACA_ESCALON} shadow-[0_3px_0_#010d22] max-md:size-[44px]! max-[359px]:size-[36px]!`}
+      />
+      <span className="hidden min-w-0 break-words text-[15px]/[19px] font-bold md:block">{nombre}</span>
+      {esCampeon && <Trophy className="size-[18px] shrink-0 text-amber-300" />}
     </Link>
   )
 }
 
 const listaEs = new Intl.ListFormat('es', { type: 'conjunction' })
 
-type Escalon = { puntos: number; equipos: { fila: FilaClasificacion; zona: Zona | null }[] }
+type EquipoDeEscalon = { fila: FilaClasificacion; zona: Zona | null }
+type Escalon = { puntos: number; equipos: EquipoDeEscalon[] }
 
-/* «LE SIGUEN» (2026-12-21): el resto de la tabla, UN ESCALÓN POR PUNTAJE, con los LOGOS de sus
-   equipos como protagonistas. Pedido del dueño: las cajas «18 pts / 4 equipos» no se entendían.
-   · LA CIFRA es una ficha chica en chaflán al lado de los logos, del mismo alto que la placa de
-     un logo (44 y 56 px; la barra de zona queda debajo, fuera de ese alto): el número a 16 px
-     (18 desde md, 20 desde lg) y «pts» a 12 debajo, en Inter y no en Orbitron (el 0 de Orbitron
-     lleva barra y a este tamaño se lee «Ø»; hay escalones de 0 pts). Apilado y no «18 pts» en
-     un renglón porque así mide 40 px de ancho y no ~56. Las cuentas de ancho (tanda N1, con el
-     relleno del bloque a 16 px bajo md): a 375 dos escalones de dos equipos comparten renglón
-     (140 + 14 + 140 = 294 ≤ 299 px de contenido) y a 320 uno de cuatro entra en un renglón
-     (240 ≤ 244); a 768, el de cuatro y dos de dos (644 ≤ 654), y desde lg, con un solo líder,
-     los de 3, 4 y 2 equipos (768 ≤ 782). La barra de abajo es la de
-     antes: la proporción contra el puntaje más alto, decorativa, acotada a [0, 1] y sin dividir
-     por cero.
-   · «N equipos» se fue: lo dicen los logos.
-   · EL ORDEN de izquierda a derecha es el de `marcarFilas`, el mismo de /torneos. Entre récords
-     idénticos es el desempate de ATAK, que no conocemos: NO es un puesto, y no lleva número. Se
-     conserva igual que en la tabla para que las dos pantallas no difieran.
-   · FLUYEN EN ORDEN, un escalón detrás de otro, y `flex-wrap` baja al renglón siguiente el que
-     no entra; dentro de un escalón los logos también se envuelven (uno de diez equipos ocupa
-     varios renglones), así que nunca hay scroll horizontal. Un escalón no se parte entre dos
-     renglones salvo que no entre solo en uno. El hueco entre escalones (14 px; 24 desde lg) es
-     más del doble del de entre logos (6; 8 desde lg), y la ficha de la cifra abre cada uno: se
-     lee dónde empieza. El hueco entre renglones (8, 10 y 12 px) deja 2–5 px entre la ficha de
-     zona, que cuelga bajo la barra, y la placa del renglón de abajo.
-   · LECTOR DE PANTALLA: una frase por escalón, «18 puntos: Axolotl (playoffs), CT&S (playoffs)
-     y…», y lo visual `aria-hidden` (ver `LogoEscalon`, por qué los logos no se anuncian). */
-function LeSiguen({
-  escalones,
-  puntos,
-  zonas,
-  campeon,
-  aparecer,
-  respaldoVisto
-}: {
-  escalones: Escalon[]
-  puntos: number
-  zonas: Zonas
-  campeon: string | null
-  /* Tanda N2: el cuadro llegó después del respaldo; el trofeo del campeón entra con fundido. */
-  aparecer: boolean
-  respaldoVisto: boolean
-}) {
+/* Los equipos de un escalón partidos en TRAMOS seguidos de la misma zona, SIN reordenar: con el
+   mismo puntaje puede haber equipos dentro y fuera de los playoffs (al cierre del 2026, los de 12
+   pts), y así cada tramo lleva su placa y su palabra. El orden es el de `marcarFilas`, el de la
+   tabla: entre récords idénticos es el desempate de ATAK, que no conocemos. */
+function tramosDeZona(equipos: EquipoDeEscalon[]): { zona: Zona | null; equipos: EquipoDeEscalon[] }[] {
+  const tramos: { zona: Zona | null; equipos: EquipoDeEscalon[] }[] = []
+  for (const e of equipos) {
+    const ultimo = tramos[tramos.length - 1]
+    if (ultimo !== undefined && ultimo.zona === e.zona) ultimo.equipos.push(e)
+    else tramos.push({ zona: e.zona, equipos: [e] })
+  }
+  return tramos
+}
+
+/* «LE SIGUEN»: un renglón por puntaje, con la cifra en un bloque azul y sus tramos al lado. Desde lg
+   dos escalones de uno o dos equipos comparten renglón. Todo hace `flex-wrap`: nunca hay scroll
+   horizontal. */
+function LeSiguen({ escalones, zonas, campeon }: { escalones: Escalon[]; zonas: Zonas; campeon: string | null }) {
+  const esCampeon = (nombre: string) => campeon !== null && mismoEquipo(nombre, campeon)
   return (
-    <>
-      <Rotulo>Le siguen</Rotulo>
-      <ul className="mt-2.5 flex flex-wrap gap-x-[14px] gap-y-[8px] md:gap-y-[10px] lg:gap-x-[24px] lg:gap-y-[12px]">
+    <div>
+      <h3 className={MARCADOR_SUBTITULO}>Le siguen</h3>
+      <ul className="mt-[14px] flex flex-wrap gap-x-[16px] gap-y-[12px]">
         {escalones.map((e) => {
-          const fraccion =
-            puntos > 0 && Number.isFinite(e.puntos / puntos) ? Math.min(1, Math.max(0, e.puntos / puntos)) : 0
           /* Zona y campeón en UN paréntesis: «2 DOPE (directo a cuartos, campeón del split)». */
           const nombres = e.equipos.map(({ fila, zona }) => {
             const extras = [
               ...(zona === null ? [] : [zonas.etiquetas[zona].toLowerCase()]),
-              ...(campeon !== null && mismoEquipo(fila.team, campeon) ? ['campeón del split'] : [])
+              ...(esCampeon(fila.team) ? ['campeón del split'] : [])
             ]
             return extras.length > 0 ? `${fila.team} (${extras.join(', ')})` : fila.team
           })
           return (
-            <li key={e.puntos} className="flex min-w-0 items-start gap-[6px] lg:gap-[8px]">
+            <li
+              key={e.puntos}
+              className={`flex min-w-0 grow basis-full gap-[8px] md:gap-[12px] ${e.equipos.length <= 2 ? 'lg:basis-[40%]' : ''}`}
+            >
               <span className="sr-only">
                 {contar(e.puntos, 'punto', 'puntos')}: {listaEs.format(nombres)}
               </span>
-              <CajaChaflan
-                tamano="chico"
-                borde="bg-white/15"
-                relleno="bg-black/35"
-                decorado={
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
-                    <span
-                      className="block h-full bg-gradient-to-r from-lqc-500 to-lqc-accent"
-                      style={{ width: `${fraccion * 100}%` }}
-                    />
-                  </span>
-                }
-                className="shrink-0"
-              >
-                <span
-                  className="flex h-[44px] min-w-[40px] flex-col items-center justify-center px-1 pb-0.5 leading-none md:h-[56px] md:gap-[2px] lg:min-w-[48px]"
-                  aria-hidden="true"
-                >
-                  <span className="text-[16px]/[16px] font-bold tabular-nums text-white md:text-[18px]/[18px] lg:text-[20px]/[20px]">
-                    {e.puntos}
-                  </span>
-                  <span className="text-[12px]/[13px] text-lqc-100">pts</span>
-                </span>
-              </CajaChaflan>
               <span
-                className="flex min-w-0 flex-wrap gap-x-[6px] gap-y-[8px] md:gap-y-[10px] lg:gap-x-[8px] lg:gap-y-[12px]"
+                data-tono="azul"
+                className="placa placa-solida flex w-[50px] shrink-0 flex-col items-center justify-center text-white md:w-[76px]"
                 aria-hidden="true"
               >
-                {e.equipos.map(({ fila, zona }) => (
-                  <LogoEscalon
-                    key={clave(fila)}
-                    nombre={fila.team}
-                    zona={zona}
-                    esCampeon={campeon !== null && mismoEquipo(fila.team, campeon)}
-                    aparecer={aparecer}
-                    respaldoVisto={respaldoVisto}
-                  />
+                <span className="text-[24px]/[26px] font-black tabular-nums md:text-[34px]/[36px]">{e.puntos}</span>
+                <span className="text-[13px]/[15px] font-bold md:text-[14px]/[16px]">pts</span>
+              </span>
+              <span className="flex min-w-0 flex-1 flex-wrap gap-[8px] md:gap-[12px]" aria-hidden="true">
+                {tramosDeZona(e.equipos).map((t, _, tramos) => (
+                  <span
+                    key={clave(t.equipos[0].fila)}
+                    data-tono={t.zona === null ? 'azul' : TONO_ZONA[t.zona]}
+                    style={{ flexGrow: t.equipos.length }}
+                    className="placa placa-chica flex min-w-[100px] basis-0 flex-col gap-[8px] px-[8px] py-[9px] max-[359px]:basis-full md:px-[14px] md:py-[12px]"
+                  >
+                    {t.zona !== null && <EtiquetaZona zona={t.zona} texto={zonas.etiquetas[t.zona]} />}
+                    <span className="flex flex-wrap gap-[6px] md:grid md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(136px,1fr))] md:gap-x-[12px] md:gap-y-[10px]">
+                      {t.equipos.map(({ fila }) => (
+                        <EquipoEscalon key={clave(fila)} nombre={fila.team} esCampeon={esCampeon(fila.team)} />
+                      ))}
+                      {/* Los nombres en el teléfono: al lado de los logos, uno por renglón, si son uno
+                          o dos y tienen el ancho entero; si no, debajo y seguidos. */}
+                      <span
+                        className={`min-w-0 text-[13px]/[17px] font-semibold text-white md:hidden ${
+                          tramos.length === 1 && t.equipos.length <= 2 ? 'flex-1 self-center whitespace-pre-line pl-[6px]' : 'basis-full'
+                        }`}
+                      >
+                        {t.equipos
+                          .map(({ fila }) => fila.team)
+                          .join(tramos.length === 1 && t.equipos.length <= 2 ? '\n' : ', ')}
+                      </span>
+                    </span>
+                  </span>
                 ))}
               </span>
             </li>
           )
         })}
       </ul>
-    </>
+    </div>
   )
 }
 
-/* `respaldoVisto` y `reservar` (tanda N2): ver `Clasificacion` y `TablaCompleta`. */
+/* `respaldoVisto` (tanda N2): ver `Clasificacion`. */
 function BloqueCompacto({
-  standings,
   marcadas,
   zonas,
   campeon,
-  respaldoVisto,
-  reservar
+  respaldoVisto
 }: {
-  standings: FilaClasificacion[]
   marcadas: FilaMarcada[]
   zonas: Zonas
   campeon: string | null
   respaldoVisto: boolean
-  reservar: boolean
 }) {
   const llegoTarde = respaldoVisto && zonas.fuente === 'cuadro'
-  /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas». Hoy son
-     seis equipos con 6 pts —cinco de 2-0 y uno de 2-1— y cortar en cinco partiría un
-     empate al medio, publicando un quinto y un sexto puesto que la liga no declaró. */
+  /* El grupo puntero es el grupo de PUNTOS 0, no «las primeras cinco filas»: cortar en cinco
+     partiría un empate al medio, publicando puestos que la liga no declaró. */
   const punteros = marcadas
     .map((m, i) => ({ ...m, zona: zonas.porFila[i] }))
     .filter((m) => m.grupoPuntos === 0)
   const puntos = punteros[0]?.fila.points ?? 0
-  const resto = standings.length - punteros.length
   const resumir = punteros.length > TOPE_GRUPO_PUNTERO
-  /* LA ZONA DE LA PUNTA: el panel de la izquierda (rótulo, cifra y caja) toma el color de la zona
-     solo si TODOS los equipos de la punta comparten la misma; si no, queda en cian. Cada equipo de
-     la lista lleva SU zona, no la del grupo: el grupo es de puntos y puede mezclar zonas (con el
-     cuadro del cierre del 2026 no pasa: los cuatro de 27 pts son los cuatro del BYE). */
+  /* La placa toma el color de la zona solo si TODOS los de la punta la comparten; si no, va en azul
+     y cada equipo lleva la palabra de la suya. */
   const zonaPunta =
     punteros.length > 0 && punteros.every((m) => m.zona !== null && m.zona === punteros[0].zona)
       ? punteros[0].zona
       : null
-  const zp = zonaPunta === null ? null : ZONA[zonaPunta]
 
-  /* «Le siguen»: el resto de la tabla por ESCALONES DE PUNTOS, la misma lectura gruesa con la
-     que alterna el tinte de la tabla completa. Hasta el 2026-12-21 cada escalón era una caja
-     «18 pts · 4 equipos» que el dueño no entendía; ahora son los LOGOS de los equipos de ese
-     puntaje (ver la lista, más abajo). Dentro de un escalón van en el orden de `marcarFilas`, el
-     mismo de la tabla de /torneos, y sin número: no publican ningún puesto. */
+  /* El resto de la tabla por escalones de puntos. */
   const escalones: Escalon[] = []
   marcadas.forEach((m, i) => {
     if (m.grupoPuntos === 0) return
@@ -1339,186 +899,106 @@ function BloqueCompacto({
     if (ultimo !== undefined && ultimo.puntos === m.fila.points) ultimo.equipos.push(equipo)
     else escalones.push({ puntos: m.fila.points, equipos: [equipo] })
   })
-  /* Las zonas que se VEN en el bloque, para la leyenda del pie: las de la punta solo si se
-     nombra (con `resumir` no se ve ningún equipo de la punta) y las de todos los escalones (todas
-     las filas que no son de la punta). Por ÍNDICE de fila y no por zona, para poder sacarlas
-     también de las zonas del respaldo cuando el cuadro llega tarde (tanda N2). */
-  const filasVisibles = marcadas.flatMap((m, i) => (resumir && m.grupoPuntos === 0 ? [] : [i]))
-  const presentesDe = (z: Zonas) =>
-    z.fuente === null ? [] : ORDEN_ZONAS.filter((zona) => filasVisibles.some((i) => z.porFila[i] === zona))
-  const campeonAbajo =
-    campeon === null
-      ? null
-      : (escalones.flatMap((e) => e.equipos).find((q) => mismoEquipo(q.fila.team, campeon))?.fila.team ?? null)
-  const zonasRespaldo = llegoTarde ? zonasDeFilas(marcadas, null) : null
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/20 bg-gradient-to-br from-lqc-800/40 via-lqc-900/60 to-black/70 shadow-lqc-lg backdrop-blur-md">
+    <div className="flex flex-col gap-[26px] md:gap-[34px]">
+      {/* LA PUNTA. «N equipos en la punta», NO «empatados»: el grupo es de PUNTOS y puede traer
+          récords distintos, que la tabla de /torneos numera por separado. Ni corona ni «1.º»: el
+          campeón puede no estar acá; si está, lleva su trofeo. */}
       <div
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent/60 to-transparent"
-        aria-hidden="true"
-      />
-
-      <div className="grid md:grid-cols-[15rem_1fr]">
-        {/* EL MARCADOR GRANDE: el puntaje de arriba y cuántos lo tienen. Es lo primero que
-            se lee y responde «quién va arriba» sin una sola fila.
-            «N equipos en la punta», NO «N equipos empatados». El grupo puntero se arma por
-            PUNTOS, y por puntos pueden entrar récords distintos: llamarlos empatados diría
-            justo lo contrario de lo que la tabla de /torneos declara a dos clics —allá un
-            récord distinto lleva su propio número—. Las dos pantallas se contradecirían, y
-            la que más se ve es esta. El récord de cada uno está a la derecha de su nombre.
-            Ni corona ni «1.º»: al cierre del split el campeón puede no estar en este grupo,
-            y el bloque del campeón está justo arriba. El campeón, si está en la lista, lleva
-            su trofeo (`MarcaCampeon`) junto al nombre.
-            Desde el 2026-12-20 el panel va en el color de la ZONA de la punta (`zonaPunta`: el
-            rótulo, la cifra con su resplandor y la caja «en la punta») y cada equipo de la lista
-            lleva la franja, el tinte y la marca de SU zona. «Le siguen» queda en cian y blanco: la
-            jerarquía es punta > le siguen > enlace. Sin zona común, cian como antes. */}
-        <div className="flex flex-col justify-center gap-1 border-b border-white/10 bg-black/25 px-[16px] py-5 text-center md:border-b-0 md:border-r md:px-8 md:py-6 md:text-left">
-          <Rotulo zona={zonaPunta} className="justify-center md:justify-start">Puntaje más alto</Rotulo>
-          {/* En el teléfono el número y la caja van lado a lado, como un marcador: apilados
-              sumaban casi 50 px de alto. Si no entran (un puntaje de tres cifras en una
-              pantalla angosta), `flex-wrap` baja la caja: nunca hay scroll horizontal. Desde
-              md la columna es angosta y vuelven a apilarse. */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:block">
-            <p
-              className={`shrink-0 font-heading font-black leading-none transition-[color,filter] ${FUNDIDO} ${
-                zp !== null ? `${zp.texto} ${zp.brillo}` : 'text-white [filter:drop-shadow(0_0_18px_rgba(0,212,255,0.45))]'
+        data-tono={zonaPunta === null ? 'azul' : TONO_ZONA[zonaPunta]}
+        className={`placa grid items-center gap-[18px] px-[14px] py-[20px] md:gap-[28px] md:p-[28px] ${
+          resumir ? '' : 'md:grid-cols-[228px_minmax(0,1fr)]'
+        }`}
+      >
+        <IconoFondo icono={ChevronsUp} tono={zonaPunta === null ? 'azul' : TONO_ZONA[zonaPunta]} />
+        <div className="flex items-center justify-center gap-[16px] max-[359px]:flex-col max-[359px]:gap-[10px] max-[359px]:text-center md:flex-col md:items-start md:gap-[12px]">
+          <p className="shrink-0 font-heading font-black leading-none">
+            <span className="sr-only">Puntaje más alto: </span>
+            <span
+              className={`text-[76px] tabular-nums leading-[0.85] [filter:drop-shadow(0_5px_0_rgb(0_0_0/0.45))] max-[359px]:text-[60px] md:text-[104px] ${
+                zonaPunta === null ? 'text-white' : TEXTO_ZONA[zonaPunta]
               }`}
             >
-              <span className="text-6xl tabular-nums md:text-7xl">{puntos}</span>
-              <span className="ml-2 text-xl text-lqc-100">pts</span>
+              {puntos}
+            </span>{' '}
+            <span className="text-[20px] text-white md:text-[26px]">pts</span>
+          </p>
+          <div className="min-w-0">
+            <p className="text-balance font-heading text-[16px]/[1.25] font-extrabold text-white md:text-[20px]/[1.25]">
+              {punteros.length === 1 ? 'Líder' : `${punteros.length} equipos en la punta`}
             </p>
-            <CajaPunta cantidad={punteros.length} resumir={resumir} zona={zonaPunta} />
+            {zonaPunta !== null && (
+              <p className="mt-[6px] max-[359px]:flex max-[359px]:justify-center">
+                <EtiquetaZona zona={zonaPunta} texto={zonas.etiquetas[zonaPunta]} />
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="px-[16px] py-5 md:px-8 md:py-6">
-          {/* Pasado el tope NO se nombra a nadie: cualquier subconjunto sería un recorte
-              arbitrario dentro del empate, que es justo lo que este bloque existe para no
-              hacer. Queda el marcador de la izquierda —que ya dice cuántos son y con
-              cuántos puntos— y el enlace a la tabla completa. «Le siguen» sube a esta columna. */}
-          {resumir ? (
-            resto > 0 && (
-              <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} aparecer={llegoTarde} respaldoVisto={respaldoVisto} />
-            )
-          ) : (
-            <>
-              {/* Rótulos de columna: sin ellos «9-2» es un número suelto. `aria-hidden`
-                  porque cada récord ya trae su lectura larga en `sr-only`. Desde el
-                  2026-12-21 en Inter de 13 px, gris claro y con las palabras enteras: en mono
-                  de 12, caja alta y gris medio el dueño los leía diminutos, y «V-D» había que
-                  adivinarlo. En mono caja alta «VICTORIAS–DERROTAS» no entra a 320 junto a
-                  «EQUIPO»; en Inter sobra lugar. */}
-              <div
-                className={`mb-2 flex items-center justify-between gap-3 border-b pb-1.5 text-[13px]/[18px] font-medium text-gray-200 ${FUNDIDO_COLOR} ${
-                  zp !== null ? zp.linea : 'border-lqc-accent/15'
-                }`}
-                aria-hidden="true"
-              >
-                <span className="flex items-center gap-2">
-                  <span
-                    className={`h-1.5 w-1.5 rotate-45 ${FUNDIDO_COLOR} ${zp !== null ? zp.fondo : 'bg-lqc-accent/70'}`}
-                  />
-                  Equipo
-                </span>
-                <span>Victorias–derrotas</span>
-              </div>
-              <ul className="space-y-1.5 md:space-y-2">
-                {punteros.map(({ fila, zona }) => (
-                  <li
-                    key={clave(fila)}
-                    className={`relative flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-1.5 md:py-2.5 transition-[background-color,box-shadow,--tw-gradient-from,--tw-gradient-to] ${FUNDIDO} ${
-                      zona !== null
-                        ? `${ZONA[zona].tinteLista} ${ZONA[zona].franjaLista}`
-                        : 'bg-white/[0.04] shadow-[inset_3px_0_0_0_#00d4ff]'
-                    }`}
-                  >
-                    {/* `-my-1`: el logo de 28 px no estira la fila, que mide lo que el
-                        renglón de texto más su padding (ver la tabla completa). LA MARCA DE LA
-                        ZONA (desde la tanda N1, 2026-12-21) va centrada sobre la franja lateral de
-                        la fila, a la izquierda del logo y sin tocarlo (≥ 4,5 px), y no sobre su
-                        esquina: es la misma lectura que la barra con ficha de «Le siguen». */}
-                    {(zona !== null || respaldoVisto) && (
-                      <MarcaZona
-                        zona={zona}
-                        className="absolute left-[1.5px] top-1/2 -translate-x-1/2 -translate-y-1/2"
-                      />
-                    )}
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span className="-my-1 inline-flex shrink-0">
-                        <LogoEquipo nombre={fila.team} size={28} />
-                      </span>
-                      <span className="min-w-0 break-words font-medium text-gray-100">
-                        {fila.team}
-                        {zona !== null && (
-                          <span className="sr-only">({zonas.etiquetas[zona].toLowerCase()})</span>
-                        )}
-                        {campeon !== null && mismoEquipo(fila.team, campeon) && (
-                          <MarcaCampeon nombre={fila.team} aparecer={llegoTarde} />
-                        )}
-                      </span>
+        {/* Pasado el tope NO se nombra a nadie: cualquier subconjunto sería un recorte dentro del
+            empate. Queda el marcador y el enlace a la tabla completa. */}
+        {!resumir && (
+          <div>
+            {/* `aria-hidden`: cada récord ya trae su lectura larga. */}
+            <p className="mb-[8px] flex justify-between gap-3 text-[14px]/[18px] font-bold text-white" aria-hidden="true">
+              <span>Equipo</span>
+              <span>
+                <span className="text-green-300">Victorias</span>–<span className="text-red-300">derrotas</span>
+              </span>
+            </p>
+            <ul className="space-y-[8px]">
+              {punteros.map(({ fila, zona }) => (
+                <li
+                  key={clave(fila)}
+                  data-zona={zona ?? undefined}
+                  className="barra-zona flex items-center justify-between gap-[10px] pb-[12px] pl-[15px] pr-[9px] pt-[8px] md:pl-[18px] md:pr-[12px]"
+                >
+                  <span className="flex min-w-0 items-center gap-[10px] md:gap-[14px]">
+                    <LogoEquipo nombre={fila.team} size={44} className="max-md:size-[38px]!" />
+                    <span className="min-w-0 break-words text-[16px]/[20px] font-bold text-white md:text-[19px]/[23px]">
+                      {fila.team}
+                      {zona !== null && <span className="sr-only">({zonas.etiquetas[zona].toLowerCase()})</span>}
+                      {campeon !== null && mismoEquipo(fila.team, campeon) && (
+                        <MarcaCampeon nombre={fila.team} aparecer={llegoTarde} solida />
+                      )}
+                      {zona !== null && zonaPunta === null && (
+                        <span className="mt-[2px] block" aria-hidden="true">
+                          <EtiquetaZona zona={zona} texto={zonas.etiquetas[zona]} />
+                        </span>
+                      )}
                     </span>
-                    {/* El récord a 14 px en px (antes `text-sm`: 12,25 px reales en el teléfono). */}
-                    <span className="shrink-0 rounded-md border border-white/10 bg-black/40 px-2 py-0.5 font-mono text-[14px]/[20px] tabular-nums text-gray-100">
-                      <Marcador fila={fila} />
+                  </span>
+                  <span className="hueco shrink-0 px-[10px] py-[5px] text-[21px]/[26px] font-black tabular-nums md:px-[14px] md:text-[26px]/[30px]">
+                    <span className="sr-only">
+                      {contar(fila.wins, 'victoria', 'victorias')}, {contar(fila.losses, 'derrota', 'derrotas')}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-
-        {/* «LE SIGUEN» con la punta nombrada. En el teléfono sigue debajo de la lista, sin borde:
-            el `pb-5` de la columna de arriba es el aire que antes daba su `mt-5`. Desde md es una
-            BANDA a todo el ancho, debajo de las dos columnas: en la columna derecha entrarían
-            uno o dos escalones por renglón (por cuenta de anchos, no medido) y el bloque sería más
-            alto; a lo ancho entran tres con los datos del cierre del 2026. */}
-        {!resumir && resto > 0 && (
-          <div className="px-[16px] pb-5 md:col-span-2 md:border-t md:border-white/10 md:px-8 md:py-5">
-            <LeSiguen escalones={escalones} puntos={puntos} zonas={zonas} campeon={campeon} aparecer={llegoTarde} respaldoVisto={respaldoVisto} />
+                    <span className="flex items-center gap-[6px]" aria-hidden="true">
+                      <span className="text-green-300">{fila.wins}</span>
+                      <span className="text-[0.7em] text-lqc-100">–</span>
+                      <span className="text-red-300">{fila.losses}</span>
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-2.5 border-t border-white/10 bg-black/30 px-[16px] py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
-        <CapasLeyendaZonas
-          actual={{ zonas, presentes: presentesDe(zonas), campeon: campeonAbajo }}
-          respaldo={
-            zonasRespaldo === null ? null : { zonas: zonasRespaldo, presentes: presentesDe(zonasRespaldo), campeon: null }
-          }
-          reservar={reservar}
-        />
-        {/* BOTÓN HUD, secundario: la acción primaria de la portada no es esta, así que va con
-            relleno oscuro translúcido y solo el borde en color, como el de Twitch en su
-            variante secundaria (mismas capas: anillo, relleno y contenido; ver BotonTwitch.tsx).
-            En hover con mouse y en foco de teclado el borde se enciende en cian y el chevron se
-            corre 4 px; al apretar, `scale(0.98)`. Todo eso vive en index.css (`.boton-hud`),
-            con el hover dentro de `(hover: hover) and (pointer: fine)`.
-            `min-h-[44px]` en px y no `min-h-11`: con la raíz de 14 px del teléfono, 2,75 rem
-            dan 38,5 px, debajo del objetivo táctil de 44. Sin `aria-label`: el nombre es el
-            texto visible. Es un <a>: `text-gray-100` pisa el color base de los enlaces,
-            `after:hidden` la barra de `a::after`, y el anillo de foco va explícito (no se
-            recorta: el `clip-path` está en las capas, no en el <a>). `sm:ml-auto`: sin leyenda (sin
-            zonas, o con la punta resumida y nadie debajo) queda solo y se va igual a la derecha.
-            `shrink-0 whitespace-nowrap` (tanda N1): con la leyenda larga —un solo líder y el
-            campeón en «Le siguen»— a 640–768 el botón se encogía y partía su texto en dos
-            renglones; ahora nunca se parte y es la leyenda la que se envuelve. */}
-        <Link
-          to="/torneos"
-          className="boton-hud hud-chaflan hud-chaflan-medio relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap px-5 py-2.5 text-sm font-medium text-gray-100 [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:ml-auto sm:self-auto"
-        >
-          <span className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 to-lqc-500/50" aria-hidden="true">
-            <span className="hud-chaflan-luz bg-lqc-accent" />
-          </span>
-          <span
-            className="hud-chaflan-relleno bg-gradient-to-r from-lqc-800/60 via-lqc-900/60 to-black/40"
-            aria-hidden="true"
-          />
-          <span className="relative">Ver clasificación completa</span>
-          <ChevronRight className="boton-hud-flecha relative h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
-        </Link>
+      {escalones.length > 0 && <LeSiguen escalones={escalones} zonas={zonas} campeon={campeon} />}
+
+      <div className="flex flex-col items-center gap-[14px]">
+        {/* Sin cuadro, las zonas salen de la posición y no de quién clasificó: hay que decirlo. */}
+        {zonas.fuente === 'posicion' && (
+          <p className="text-center text-[14px]/[20px] font-medium text-lqc-50">Los colores van por posición en la tabla.</p>
+        )}
+        <span data-tono="azul" className={`placa placa-solida w-full sm:w-auto ${MARCADOR_LEVANTA}`}>
+          <Link to="/torneos" className={`${MARCADOR_ENLACE_PLACA} max-[359px]:px-[8px] max-[359px]:text-[14px] sm:px-[34px]`}>
+            Ver clasificación completa
+            <ChevronRight className="size-[20px] shrink-0" strokeWidth={3} aria-hidden="true" />
+          </Link>
+        </span>
       </div>
     </div>
   )
@@ -1645,14 +1125,7 @@ export default function Clasificacion({
                 reservar={reservar}
               />
             ) : (
-              <BloqueCompacto
-                standings={torneo.standings}
-                marcadas={marcadas}
-                zonas={zonas}
-                campeon={campeon}
-                respaldoVisto={respaldoVisto}
-                reservar={reservar}
-              />
+              <BloqueCompacto marcadas={marcadas} zonas={zonas} campeon={campeon} respaldoVisto={respaldoVisto} />
             )}
           </div>
         </section>

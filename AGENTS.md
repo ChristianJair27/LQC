@@ -591,85 +591,23 @@ dice cuántos son y enlaza a `/torneos`.
 **Presentación desde el 2026-12-06** (el dueño dijo que la tabla «ni siquiera la entiendo»;
 la lógica de arriba no se tocó):
 
-- **Compacta (portada):** un marcador grande a la izquierda —«Puntaje más alto», el número,
-  «N equipos en la punta»— y a la derecha el grupo puntero con rótulos de columna
-  (`Equipo` / `Victorias–derrotas` desde el 2026-12-21). Debajo, **«Le siguen»**: el resto
-  por escalones de puntos, con los LOGOS de cada escalón desde el 2026-12-21 (antes, «18 pts ·
-  4 equipos» sin nombrar a nadie). Pie con la leyenda de zonas y el enlace a la tabla completa
-  como secundario. **Sin números de
-  puesto en la portada**, a propósito: pondrían un «1» junto a otro equipo justo debajo del
-  bloque del campeón.
-  **Desde el 2026-12-16 en lenguaje HUD** (solo presentación; la lógica no se tocó):
-  - **«En la punta»:** es una caja con chaflán, fondo tintado cian y tic de acento, con el N
-    grande y la etiqueta corta en mono **«EN LA PUNTA» en todos los anchos**, en un renglón
-    (`whitespace-nowrap`). Hasta el 2026-12-21 desde md decía «EQUIPOS EN LA PUNTA», que en la
-    columna de 15rem se partía en dos renglones a 1024–1440; el «equipos» lo dice el número.
-    Solo cambia lo visual: el `sr-only` sigue diciendo «N equipos en la punta». Con N ≤ 8 lleva un rombo por equipo; con `resumir`,
-    ni rombos ni nombres. Con un solo equipo dice «LÍDER» **sin el «1»**, que se leería como
-    puesto. En el teléfono va al lado del número y desde md, debajo.
-  - **Escalones con logos (desde el 2026-12-21; reemplazan a las cajas «18 pts · 4 equipos»
-    y a `cajasPorFila`, que ya no existen):** `LeSiguen` + `LogoEscalon`. Cada escalón es una
-    ficha apilada con la cifra (16 px; 18 desde md y 20 desde lg) y «pts» (12 px), del alto de
-    la placa, y a su lado los logos de ese puntaje: **44 px en el teléfono y 56 desde md**
-    (tanda N1, 2026-12-21; antes 36 y 40). Se probó 64 desde lg y se descartó: con un solo
-    líder «Le siguen» pasaba a tres renglones y el bloque crecía +36 % a 1440.
-    **Placa clara igual para todos** (`PLACA_ESCALON` en `LogoEscalon`, no en `LogoEquipo`, que
-    comparten la tabla, el cuadro y las series): radial pizarra azulado `#50617b → #2a3548` más
-    la luz central de `LogoEquipo`, con borde `lqc-100/50` (contorno ≥ 4,99:1 contra el bloque);
-    el monograma blanco queda en 4,89:1. Sobre la placa casi negra Heralds Of Cthulhu, Requiem
-    y REV505 se perdían; una placa más clara apagaba a los logos blancos y al monograma.
-    **La zona va DEBAJO del logo, no encima:** una barra de 4 px del color de la zona, del ancho
-    del logo, con la ficha del ícono (16 px; 18 desde lg) centrada encima (`BarraZona` +
-    `MarcaZona`). La ficha solo pisa el relleno de abajo de la placa (a ningún transparente le
-    tapa dibujo; a los tres a sangre, un gajo de 3–4 px al centro) y no sale del ancho de su
-    logo. El campeón suma su trofeo al lado de la ficha de zona, sobre la misma barra.
-    En la lista de la punta la ficha va sobre la franja lateral de la fila, a la izquierda del
-    logo (≥ 4,5 px de holgura), no sobre su esquina. `MarcaZona` lleva el aro en el color pleno
-    de la zona (al 60 % daba 2,5:1); `FichaZona` (la de la tabla) no cambió.
-    Bajo md el bloque usa 16 px de relleno lateral (antes 21): es lo que deja entrar un escalón
-    de cuatro a 320 y dos de dos a 375 con logos de 44. Sin logo, el monograma
-    de `LogoEquipo` (`iniciales`/`datosDeEquipo`); nada escrito a mano. Escalones y logos
-    hacen `flex-wrap`: **nunca scroll horizontal** (probado con un escalón de 10). Desde md
-    «Le siguen» es una banda a todo el ancho bajo las dos columnas. **Los logos van en el
-    orden de `marcarFilas`, sin número**: entre récords idénticos ese orden es el desempate de
-    ATAK, que no conocemos; no es un puesto, y se conserva igual que en `/torneos` para que
-    las dos pantallas no difieran.
-    **El nombre en táctil:** cada logo es un enlace a `/torneos`, donde el mismo logo aparece
-    con su nombre; con mouse, `title`. No hay nombres cortos bajo los logos: ATAK no los da y
-    abreviar sería inventar. Esos enlaces repiten el destino de «Ver clasificación completa»,
-    así que van con `tabIndex={-1}` dentro de un grupo `aria-hidden`, y cada escalón lleva UNA
-    frase `sr-only` («18 puntos: Galaxy Gaming (playoffs), …, y RAKU (playoffs)»; el campeón,
-    «2 DOPE (directo a cuartos, campeón del split)»). En Tab el bloque sigue teniendo una sola
-    parada.
-  - **Leyenda (desde el 2026-12-21):** `LeyendaZonas` reemplaza a las etiquetas `V-D` / `PTS`:
-    solo las zonas que se ven, con la misma seña que los logos (barra de 24 px con la ficha); sin cuadro empieza con «Por
-    posición»; suma «Campeón del split» solo si el campeón cae en «Le siguen». La cabecera de
-    la punta dice «Equipo / Victorias–derrotas» a 13 px y el chip V-D de cada fila va a 14 px.
-  - **Botón:** «Ver clasificación completa» es un botón HUD (`.boton-hud`), secundario, de
-    44 px de alto.
-  - **Lectura:** es la misma de antes, también en el árbol de Chromium, que expone el
-    `text-transform`: cada caja lleva su frase en `sr-only` y lo visual va `aria-hidden`.
-  - **Altura:** el rediseño se midió contra el bloque de texto. Con seis casos (1 líder, 4 en
-    la punta, 10, sin escalones, punta en 0 pts, escalón de 0 pts) a 375/768/1440 va de −8 % a
-    +6 %. **Tope acordado: +15 % en todos los casos**, no solo en el real. Con 6 a 8
-    escalones el máximo es +8,8 % (a 1440); en el teléfono, con 7 u 8, tres filas de
-    escalones quedan en +1,4 %.
-    **Con los logos (2026-12-21) ese tope ya no se cumple en todos los casos.** Contra el
-    bloque de cajas: con los datos de hoy (4 en la punta) +9,3 % a 375 y +10,0 % a 320 (el
-    pedido era ~10 % a 375); a 768 +15,7 % y a 1440 +11,2 %. **Con un solo líder, +25 % a
-    375**: seis escalones con logos de 36 px no caben en menos renglones (lo crece el dato, no
-    la maqueta). Lo único que lo bajaría es de diseño, para el dueño: meter nombre y V-D del
-    líder en el panel «LÍDER» y quitar la lista de una fila (≈+9 %). Con todos empatados,
-    −12 %.
-    **Con logos de 44/56, placa clara y barra de zona (tanda N1, 2026-12-21), contra el bloque
-    de logos de 36/40:** con los datos de hoy (con o sin cuadro) 320 +7,1 %, 375 +8,6 %
-    (673 → 731), 768 +10,1 %, 1024–1440 +9,9 % (525 → 577). Todos empatados: igual en el
-    teléfono y −2 a −3 % desde md (la caja «EN LA PUNTA» ya no parte). **Un solo líder:** 375
-    +13 % (585 → 661: cinco renglones de logos), 1024–1440 +12,4 % y **768 +30 %** (409 → 532;
-    tres renglones: con 56 px los escalones de 3 y 4 equipos no entran con el de 15 en 654 px).
-    Es decisión del dueño: ahí chocan el mínimo de 44/56 px y el tope de alto. El botón «Ver
-    clasificación completa» no se parte nunca (`shrink-0 whitespace-nowrap`): si no cabe, es la
-    leyenda la que baja de renglón.
+- **Compacta (portada), en placas desde el 2026-12-30** (`BloqueCompacto`, pedido del dueño):
+  arriba, LA PUNTA: una placa en el color de su zona con el puntaje enorme, «N equipos en la punta»
+  («Líder» si es uno) y una barra por equipo (`.barra-zona`, placa.css) con su récord. Debajo,
+  «Le siguen» (`LeSiguen`): un renglón por puntaje, con la cifra en un bloque azul y los equipos en
+  placas por zona con la palabra escrita («Playoffs», «No clasificó»).
+  - **Un puntaje con equipos dentro y fuera de playoffs se parte en TRAMOS** (`tramosDeZona`), sin
+    reordenar: el orden es el de `marcarFilas`, igual que en `/torneos`.
+  - **Sin leyenda:** cada color lleva su palabra. Sin cuadro, el pie dice que van por posición.
+  - **Sin números de puesto**, a propósito: pondrían un «1» junto a otro equipo justo debajo del
+    bloque del campeón.
+  - **Nombres:** desde md, junto a cada logo; en el teléfono, en un texto al lado o debajo. Los logos
+    enlazan a `/torneos` con `tabIndex={-1}` dentro de un grupo `aria-hidden`; el lector oye una
+    frase por escalón.
+  - **Placa clara de los logos** (`PLACA_ESCALON`): sobre la casi negra se perdían Heralds Of
+    Cthulhu, Requiem y REV505.
+  - El bloque es más alto que el anterior (a 375, 936 → 1363 px; a 1440, 827 → 1234). Si cambia,
+    hay que volver a medir `.reserva-clasif-compacta` (index.css).
 - **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
   símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en un bloque lleno y «=» en uno hueco, barra de puntos bajo cada nombre contra
   el puntaje más alto y, desde el 2026-12-21, la ZONA de cada fila (ver «Zonas de la
@@ -746,17 +684,18 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   2026-12-06. Desde el 2026-12-07 también el archivo de `/torneos`: el podio (campeón en chico; subcampeón con `conTrofeo={false}` y `quieto`) y el historial de temporadas (los campeones `quieto`; hoy oculto, ver «Lo no verificado no se publica»). El logo entra por
   `logoUrl` y `fondoOpaco`, y **solo los pasan `BloqueCampeon` y `LineaCampeon`**: el archivo
   de `/torneos` y la línea de tiempo de `/acerca` siguen con monograma.
-  **Color de acento por equipo:** sale de `datosDeEquipo` (misma subsección). Tiñe el borde,
-  un filo vertical, el halo detrás del emblema, el monograma de fondo, el glow del nombre,
-  una barra bajo el nombre y el kicker de `BloqueCampeon`; en `LineaCampeon`, en reposo, solo
-  borde y kicker. En reposo, el emblema, el tablero y el decorado siguen en azul.
+  **La placa de la portada (2026-12-30, pedido del dueño):** `BloqueCampeon` es una `.placa-campeon`
+  (placa.css). El ORO es del título: marco, rayos detrás del emblema, borde del emblema, medalla y
+  los puntos del ganador. El **acento del equipo** (`datosDeEquipo`) es su luz, el nombre, la barra y
+  el botón de felicitar. Ya no lleva el rótulo «Campeón del split»: lo dice el `<h2>`. En
+  `LineaCampeon`, en reposo, el acento va solo en borde y kicker, y su emblema sigue en azul. Si
+  cambia el alto, volver a medir `.reserva-campeon` (index.css).
   **Hover de `BloqueCampeon` (2026-12-16):** con el mouse encima (solo `(hover: hover) and
   (pointer: fine)`) o con el foco adentro (cualquier foco, `:focus-within`), la paleta pasa al acento —franjas, halo
-  del emblema, borde y un degradado blanco → acento en el nombre, con capas que cruzan
+  del emblema (y el borde, en `LineaCampeon`) y un degradado blanco → acento en el nombre, con capas que cruzan
   `opacity`— y hace un vaivén lento acento ↔ cian; el nombre destella y, con ≤ 18 caracteres,
   hace una onda por letra; el emblema crece y la medalla rebota; el monograma se corre y
-  suben rombos. En táctil, solo el emblema late en `:active`. **El reposo es el de antes,
-  píxel a píxel**, y con el cian de respaldo no cambia ningún color. El acento del nombre pasa
+  suben rombos. En táctil, solo el emblema late en `:active`. Con el cian de respaldo no cambia ningún color. El acento del nombre pasa
   por `acentoLegible` (`lib/equipos.ts`), que lo mezcla con blanco EN RUNTIME hasta 4,5:1
   contra `FONDO_ACENTO` velado por las franjas del acento (`fondoConVelo`): en hover pasan
   detrás del nombre y aclaran el fondo. Todo el mecanismo —estado por variables, qué cruza con qué, por qué
@@ -1607,7 +1546,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
   `::after`; el enlace va adentro, con `MARCADOR_ENLACE_PLACA`. Las fotos de Galería llevan el canto
   pero no la sombra: un `filter` por foto cuesta en teléfono. Desde el 2026-12-30 también en Playoffs
   (`BracketPlayoffs`: verde pasa directo, ámbar la final y las series al límite, cian el resto) y en
-  la Clasificación de `/torneos`. En Contacto, desde `lg`, el panel junto
+  la Clasificación de `/torneos`, y en la portada, en el campeón y su clasificación. En Contacto, desde `lg`, el panel junto
   a las preguntas abre el chat de la Copa.
 - **Chat de la Copa (2026-12-29, pedido del dueño).** Botón flotante en las páginas públicas
   (`src/components/chat/`, montado en LayoutPublico) con un personaje propio en SVG que brinca al
@@ -1726,19 +1665,16 @@ autocontenido con su markup y sus clases de Tailwind inline.
   esqueleto de emparejamientos) y la portada el bloque del campeón, ARRIBA de la
   clasificación, sin anclaje de scroll: quien ya la esté mirando la ve bajar entera. También
   pasa en HEAD con el esqueleto; es deuda de las páginas.
-  **Color:** en la portada, los tokens `--color-zona-alta`, `-media` y `-baja` (`index.css`,
-  apagados). En la tabla de `/torneos`, desde el 2026-12-30, los colores del sitio: verde, ámbar y
+  **Color:** desde el 2026-12-30, los colores del sitio (los tokens `--color-zona-*` de `index.css`
+  quedan solo para la ficha de la insignia). En la tabla de `/torneos`: verde, ámbar y
   rojo en la cara y el canto de cada fila (`data-zona`, `.tabla-placas` en `placa.css`) y en el
   bloque del puesto (`SOLIDO`/`HUECO`, Clasificacion.tsx). **No solo color:** una ficha redonda de 14 px con ícono de
   12 px (`IconoZona`/`FichaZona`: chevrones, rombo, guion grueso), `aria-hidden`, sobre la
   esquina de la insignia de puesto (holgura con la tinta de «15»: 0,21 px a 375), y la zona en
   texto en el `sr-only` de cada fila: «1 (directo a cuartos) Mythical Dragons…». Simulado con
   deuteranopía y protanopía: verde y rojo quedan en grises parecidos y los separan las marcas.
-  En la portada el panel «Puntaje más alto» toma el verde solo si todo el grupo puntero
-  comparte zona; si no, queda cian. **En la portada la marca no va sobre la esquina del logo**
-  (desde el 2026-12-21, tanda N1): `MarcaZona` de 16 px con el aro pleno, sobre una barra de
-  color bajo cada logo de «Le siguen» y sobre la franja lateral en las filas de la punta (ver
-  «Escalones con logos» en la sección de la clasificación). El campeón (`campeonDe`) sigue con trofeo y «Campeón» en
+  En la portada, la placa de la punta toma el color de la zona solo si todo el grupo puntero la
+  comparte; si no, va en azul y cada equipo dice la suya (`EtiquetaZona`). El campeón (`campeonDe`) sigue con trofeo y «Campeón» en
   el acento de SU equipo. **Pendiente de mirar en Safari/iPhone:** el tinte va en el `<tr>`,
   y WebKit históricamente pintaba fondos de fila celda por celda.
   **Leyenda de la tabla en el celular (2026-12-20):** bajo `md` se ocultan los chips «V

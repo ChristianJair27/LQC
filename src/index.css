@@ -1224,10 +1224,8 @@
        teléfono, y con mouse también se siente. Las transiciones nombran sus propiedades: la
        base `a { transition: all 0.3s }` animaría también el anillo de foco y el color.
 
-     EL MISMO CHAFLÁN, FUERA DEL BOTÓN DE TWITCH (2026-12-16). El bloque compacto de la
-     clasificación de la portada (`BloqueCompacto`, Clasificacion.tsx) usa esta misma pieza en
-     su caja «en la punta», en los escalones de «Le siguen» y en su botón «Ver clasificación
-     completa», y desde el mismo día las tres cajas de la tira de datos (TiraHud.tsx, en
+     EL MISMO CHAFLÁN, FUERA DEL BOTÓN DE TWITCH (2026-12-16). También lo usan el botón de
+     felicitar, la ficha del subcampeón y las tres cajas de la tira de datos (TiraHud.tsx, en
      `.hud-chaflan-chico`, sin hover: no son botones). Por eso cada regla de abajo lleva también
      un nombre genérico, en la misma lista de selectores, y NO una copia: si el anillo se
      corrige, se corrige para todos.
@@ -2372,12 +2370,18 @@ iframe:hover {
 @media (min-width: 1280px) { .reserva-playoffs { height: 927.09px; } }
 
 /* Tarjeta del campeón de la portada (`BloqueCampeon`, lo que va bajo su <h2>). */
-.reserva-campeon { height: 538.17px; }
-@media (min-width: 336px) { .reserva-campeon { height: 527.67px; } }
-@media (min-width: 640px) { .reserva-campeon { height: 541.14px; } }
-@media (min-width: 768px) { .reserva-campeon { height: 479px; } }
-@media (min-width: 768px) and (max-width: 768px) { .reserva-campeon { height: 425.13px; } }
-@media (min-width: 1024px) { .reserva-campeon { height: 277px; } }
+.reserva-campeon { height: 680.67px; }
+@media (min-width: 322px) { .reserva-campeon { height: 672.5px; } }
+@media (min-width: 344px) { .reserva-campeon { height: 676.55px; } }
+@media (min-width: 446px) { .reserva-campeon { height: 617.13px; } }
+@media (min-width: 640px) { .reserva-campeon { height: 620.63px; } }
+@media (min-width: 768px) { .reserva-campeon { height: 484.47px; } }
+@media (min-width: 769px) { .reserva-campeon { height: 487.97px; } }
+@media (min-width: 770px) { .reserva-campeon { height: 498.72px; } }
+@media (min-width: 1024px) { .reserva-campeon { height: 403.09px; } }
+@media (min-width: 1026px) { .reserva-campeon { height: 344px; } }
+@media (min-width: 1062px) { .reserva-campeon { height: 348px; } }
+@media (min-width: 1108px) { .reserva-campeon { height: 342px; } }
 
 /* Clasificación completa (/torneos): todo lo que va bajo el <h2> (leyenda, tabla y notas). */
 .reserva-clasif-completa { height: 1548.8px; }
@@ -2398,13 +2402,15 @@ iframe:hover {
 @media (min-width: 769px) { .reserva-clasif-completa { height: 1488.03px; } }
 
 /* Bloque compacto de la portada: todo lo que va bajo el <h2>. */
-.reserva-clasif-compacta { height: 830.28px; }
-@media (min-width: 348px) { .reserva-clasif-compacta { height: 789.03px; } }
-@media (min-width: 370px) { .reserva-clasif-compacta { height: 731.03px; } }
-@media (min-width: 401px) { .reserva-clasif-compacta { height: 709.78px; } }
-@media (min-width: 470px) { .reserva-clasif-compacta { height: 651.78px; } }
-@media (min-width: 624px) { .reserva-clasif-compacta { height: 593.78px; } }
-@media (min-width: 640px) { .reserva-clasif-compacta { height: 569.03px; } }
-@media (min-width: 768px) { .reserva-clasif-compacta { height: 575.39px; } }
-@media (min-width: 768px) and (max-width: 768px) { .reserva-clasif-compacta { height: 543.39px; } }
+.reserva-clasif-compacta { height: 1329.59px; }
+@media (min-width: 321px) { .reserva-clasif-compacta { height: 1322.59px; } }
+@media (min-width: 322px) { .reserva-clasif-compacta { height: 1305.59px; } }
+@media (min-width: 339px) { .reserva-clasif-compacta { height: 1287.6px; } }
+@media (min-width: 359px) { .reserva-clasif-compacta { height: 1171.59px; } }
+@media (min-width: 368px) { .reserva-clasif-compacta { height: 1158.19px; } }
+@media (min-width: 387px) { .reserva-clasif-compacta { height: 1141.19px; } }
+@media (min-width: 502px) { .reserva-clasif-compacta { height: 1124.19px; } }
+@media (min-width: 586px) { .reserva-clasif-compacta { height: 1107.19px; } }
+@media (min-width: 768px) { .reserva-clasif-compacta { height: 1157.39px; } }
+@media (min-width: 1024px) { .reserva-clasif-compacta { height: 984.39px; } }
 @media (min-width: 1024px) { .reserva-clasif-compacta { height: 577.39px; } }

@@ -148,8 +148,55 @@
   .tabla-placas tbody tr:hover { --zona-cara: #0b4fa8; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tabla-placas tr { transition: none; }
+  .tabla-placas tr, .barra-zona { transition: none; }
 }
+
+/* LA PLACA DEL CAMPEÓN (portada): marco de oro sobre azul, con más corte y más canto. El emblema de
+   adentro pasa al oro; el de /torneos sigue en azul. */
+.placa-campeon {
+  --corte: 26px;
+  --canto: 10px;
+  --t: 252 211 77;
+  --luz: 0;
+  --cara: #0b3474, #04193b 50%, #010d22;
+}
+.placa-campeon::after { inset: 3px; }
+.placa-campeon .placa-recorte { inset: 3px; }
+.placa-campeon .emblema-giro {
+  background: conic-gradient(from 0deg, #fff3c4, #f0a30a 20%, #7a4a00 45%, #fcd34d 70%, #fff3c4);
+}
+.placa-campeon .emblema-medalla {
+  border: 3px solid #04193b;
+  background: linear-gradient(170deg, #fde68a, #f0a30a 75%);
+  box-shadow: 0 4px 0 #6b4200;
+}
+.placa-campeon .emblema-medalla svg { color: #000; }
+/* Rayos de luz detrás del emblema; su centro es el del emblema. */
+.campeon-rayos {
+  width: 760px;
+  height: 760px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from -6deg, rgb(252 211 77 / 0.3) 0 9deg, transparent 9deg 24deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent);
+  mask-image: radial-gradient(closest-side, #000 18%, transparent);
+}
+
+/* La misma barra en un <li>: los equipos de la punta en la clasificación de la portada. */
+.barra-zona {
+  --zona-cara: #0b3474;
+  --zona-t: #3385ff;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 3px),
+    linear-gradient(90deg, var(--zona-cara), #04193b 72%);
+  box-shadow:
+    inset 6px 0 0 var(--zona-t),
+    inset 0 -5px 0 color-mix(in srgb, var(--zona-t) 38%, #00143a);
+  transition: --zona-cara 0.5s ease-in-out, --zona-t 0.5s ease-in-out;
+}
+.barra-zona[data-zona='alta'] { --zona-cara: #07583a; --zona-t: #4ade80; }
+.barra-zona[data-zona='media'] { --zona-cara: #634506; --zona-t: #fcd34d; }
+.barra-zona[data-zona='baja'] { --zona-cara: #641019; --zona-t: #f87171; }
 
 /* Espesor para las piezas que ya traen su propio recorte (MARCADOR_PANEL): va en el contenedor. */
 .canto-panel {
