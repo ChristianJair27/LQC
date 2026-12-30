@@ -307,14 +307,10 @@
   /* GLOW QUE RESPIRA, para los dos logos del hero de Home.tsx y los de <HeroPagina> con
      `logos` (Torneos y Acerca). Se usa SOLO a través de <LogoBrillo>
      (src/components/LogoBrillo.tsx), que envuelve la <img> en este <span> y le pasa la misma
-     imagen en `--brillo-img`. Reusa la TÉCNICA de `.pill-marca img` —tres `drop-shadow`
-     apilados sobre un PNG calado: filo, cuerpo y halo— pero es una regla aparte a propósito.
-     Los pills del navbar son una pareja de luminancia balanceada cuya paridad es regla dura
-     (ver el comentario de `.pill-marca img` más abajo); colgar el hero de esa clase ataría dos
-     cosas que se retocan por motivos distintos. El color va fijo en los tokens de marca
-     —#0066ff (`lqc-500`) en filo y cuerpo, #00d4ff (`lqc-accent`) en el halo— y no por
-     `--pill-rgb`, porque acá no hay dos marcas que parametrizar; y el glow late solo en vez de
-     encenderse en hover, porque un logo de portada no es un control.
+     imagen en `--brillo-img`. Son tres `drop-shadow` apilados sobre un PNG calado: filo, cuerpo
+     y halo, con los tokens de marca: #0066ff (`lqc-500`) en filo y cuerpo, #00d4ff
+     (`lqc-accent`) en el halo. El glow late solo, no en hover: un logo de portada no es un
+     control.
 
      POR QUÉ DOS CAPAS Y NO UN `filter` ANIMADO (2026-12-15). Hasta esa fecha esto era
      `.animate-hero-glow`: un keyframe que interpolaba los tres `drop-shadow` en bucle. Un
@@ -433,8 +429,7 @@
      el fondo scrollearía con la página. Con el pseudo fijo el elemento es uno solo, sale de
      su propia capa y el scroll no lo toca.
 
-     POR QUÉ LOS CANALES VAN LITERALES Y NO `var(--color-lqc-500)`. Es la misma razón ya
-     documentada abajo para `.pill-marca`: Lightning CSS, el minificador de Vite, necesita el
+     POR QUÉ LOS CANALES VAN LITERALES Y NO `var(--color-lqc-500)`. Lightning CSS, el minificador de Vite, necesita el
      color en tiempo de compilación para emitir sus respaldos, y `rgb(<canales> / <alfa>)` no
      necesita respaldo de nada. Para que se puedan actualizar si cambia la paleta, quedan
      anotados: `0 102 255` es `lqc-500` (#0066ff) y `0 212 255` es `lqc-accent` (#00d4ff). El
@@ -612,145 +607,6 @@
 
   .lqc-copa-balanceo {
     animation: lqc-copa-balanceo 61s linear infinite;
-  }
-
-  /* Pills de marca del navbar — los dos enlaces externos de Header.tsx (ATAK.GG y
-     Revolution505). Acá vive SOLO el mecanismo, que es idéntico para los dos; el color lo
-     inyecta cada acento con `--pill-rgb`.
-     Esa separación no es cosmética. Los dos botones son una pareja de luminancia
-     balanceada —el porqué está documentado en Header.tsx— y si el efecto viviera duplicado
-     dentro de cada acento, el próximo retoque se le haría a uno solo y dejarían de pesar
-     igual. Con el mecanismo compartido eso no se puede hacer sin querer: lo único que
-     difiere entre un botón y el otro sigue siendo el hue.
-
-     Reutiliza el mecanismo de `.text-metal` y no uno nuevo: un gradiente estirado al 200%
-     del ancho de la caja, que se mueve cambiando `background-position` con el
-     `@keyframes shimmer` que ya vivía en este archivo. No se agregó ningún keyframe.
-
-     En REPOSO el gradiente está quieto: el navbar está siempre a la vista y una animación
-     en loop permanente ahí cansa y compite con el contenido de la página. Con la posición
-     en `0% 50%` lo que se ve es la mitad izquierda del gradiente, o sea una subida suave
-     hacia el borde derecho — donde está el chevron. El shimmer corre SOLO en hover.
-
-     `background-image` y no `background`: la abreviada resetearía el `background-color`
-     que el botón trae de su clase base, que es el fondo oscuro sobre el que este gradiente
-     se apoya. Ese fondo tiene que quedar intacto o el texto pierde contraste.
-
-     POR QUÉ EL ACENTO PASA CANALES sRGB (`251 44 54`) Y NO EL COLOR ENTERO. La versión
-     obvia era `color-mix(in oklab, var(--pill-color) 8%, transparent)`, y se probó: compila,
-     pero mal. Lightning CSS —el minificador de Vite— le genera a cada `color-mix` una regla
-     de respaldo para navegadores viejos, y para poder calcularla necesita el color en
-     tiempo de compilación. Las utilidades de Tailwind se lo dan (`border-red-500/50` se
-     resuelve a `#fb2c3680`), pero acá el color llega por una variable que pone OTRA clase,
-     así que no hay nada que calcular y el respaldo que emitía era el color CRUDO, sin
-     mezcla: los dos pills al 100% de rojo y azul sólido. Justo lo contrario de sutil, y
-     encima solo visible en los navegadores que no se prueban.
-     Con `rgb(<canales> / <alfa>)` no hace falta respaldo de nada: es sintaxis soportada
-     desde 2020 y se pinta igual en todos lados. El precio es que los canales son literales
-     y no `var(--color-red-500)`, o sea que si Tailwind algún día cambiara su paleta, borde
-     y gradiente se irían por caminos distintos. Es un precio bajo y ruidoso: los dos tonos
-     salen del análisis de luminancia de Header.tsx y no se tocan sin rehacerlo, y si se
-     desincronizaran se vería a simple vista en el mismo botón.
-     Los valores son los de `red-500` (#fb2c36) y `blue-500` (#3080ff), o sea EXACTAMENTE
-     los mismos que ya pintan el borde y la sombra de cada botón.
-
-     El respaldo `0 0 0` del `var()` no es defensa de más: sin acento puesto, el gradiente
-     queda en negro casi transparente sobre un fondo ya oscuro —o sea, invisible— en vez de
-     invalidar la declaración entera.
-
-     La animación la desactiva sola el bloque de `prefers-reduced-motion` del final de este
-     archivo. El gradiente de reposo se queda —no es movimiento— y no se pierde nada: lo
-     que identifica a cada botón sigue siendo su borde y su sombra, no el brillo. */
-  .pill-marca {
-    background-image: linear-gradient(
-      110deg,
-      transparent 0%,
-      rgb(var(--pill-rgb, 0 0 0) / 8%) 30%,
-      rgb(var(--pill-rgb, 0 0 0) / 15%) 50%,
-      rgb(var(--pill-rgb, 0 0 0) / 8%) 70%,
-      transparent 100%
-    );
-    background-size: 200% auto;
-    background-position: 0% 50%;
-  }
-
-  /* El hover hace las dos cosas a la vez: sube la mezcla (8/15 → 16/28) y suelta el
-     shimmer. La animación arranca en `0% 50%`, que es exactamente la posición de reposo,
-     así que al entrar el mouse no hay salto. */
-  .pill-marca:hover {
-    background-image: linear-gradient(
-      110deg,
-      transparent 0%,
-      rgb(var(--pill-rgb, 0 0 0) / 16%) 30%,
-      rgb(var(--pill-rgb, 0 0 0) / 28%) 50%,
-      rgb(var(--pill-rgb, 0 0 0) / 16%) 70%,
-      transparent 100%
-    );
-    animation: var(--animate-shimmer);
-  }
-
-  /* GLOW DEL LOGO. Se enciende con el pill, o sea solo en hover, y se apaga al salir.
-     Cubre los cuatro logos —ATAK y Revolution505, en barra y en cajón móvil— sin tocar el
-     JSX: los cuatro son un <img> dentro de un pill y no hay ningún otro <img> ahí adentro.
-     Si algún día se mete uno (un badge, una bandera), va a encenderse también; es el
-     comportamiento deseable, pero queda dicho.
-
-     Solo el <img>. El rótulo de texto no se toca: ya tiene su propio realce en hover
-     (`text-gray-200` → blanco) y encenderlo también convertiría el botón entero en un
-     cartel, que es justo el límite entre «moderno» y «kitsch».
-
-     TRES CAPAS Y NO UNA. Un solo `drop-shadow` con el blur alto no da un glow marcado, da
-     una mancha lavada: el alfa se reparte sobre demasiada área y ninguna zona llega a
-     leerse encendida. Apilados, cada uno hace un trabajo distinto y se suman —el filtro
-     compone en cadena, cada `drop-shadow` recibe el resultado del anterior—:
-       · 2px al 90%  — el filo. Es lo que dibuja el contorno del logo en color de marca y
-                       lo que hace que se lea «encendido» y no «con sombra de color».
-       · 6px al 70%  — el cuerpo. Rellena el salto entre el filo y el halo, que si no queda
-                       como un contorno flotando dentro de una nube separada.
-       · 14px al 45% — el halo. Es el que sale de la silueta y tiñe el fondo del pill.
-     `drop-shadow` y no `box-shadow` a propósito: `box-shadow` haría un rectángulo alrededor
-     de la caja del <img> —incluido todo el margen transparente del PNG, que en el de ATAK
-     es casi un tercio del ancho— en vez de seguir la silueta calada, que es de donde sale
-     todo el efecto.
-
-     EL REPOSO DECLARA LAS TRES CAPAS EN ALFA 0 en vez de `filter: none`. Con `none` la
-     interpolación depende de que el navegador reconstruya la lista equivalente, y lo que se
-     busca acá es una transición garantizada en los dos sentidos. Con las tres capas puestas
-     y solo el alfa moviéndose, el glow enciende y apaga en su tamaño final, como una
-     lámpara — que es el gesto que se quería. Si además se moviera el blur, se vería
-     expandirse, que es otra cosa.
-
-     PARIDAD (la regla dura de estos dos botones, ver Header.tsx): blur, alfa, cantidad de
-     capas y duración son IDÉNTICOS para los dos. Lo único que cambia es `--pill-rgb`, que
-     cada acento ya define y que acá se reusa tal cual — o sea que no hay forma de tocarle
-     el glow a uno sin tocárselo al otro.
-     Medido sobre los PNG, los dos logos NO son gemelos por dentro: el de ATAK es más calado
-     (23.6% de relleno contra 33.3%) y más oscuro (luminancia media 112 contra 185), y está
-     descentrado en su lienzo. Los dos ejes empujan en direcciones opuestas —menos tinta
-     apaga, tinta más oscura resalta más el color— así que no hay corrección obvia y
-     arrancar idénticos es lo único defendible. Si al verlo queda disparejo, se corrige EL
-     ALFA DE ESTAS TRES LÍNEAS, que valen para los dos. Nunca una perilla por marca: eso es
-     exactamente lo que hace que la pareja derive con el tiempo.
-
-     300ms es la misma duración que los pills ya manejan en su `transition-all`, para que el
-     glow, el borde, la sombra y el gradiente lleguen todos juntos y se lea como UN cambio
-     de estado y no como cuatro. Va explícita y no heredada: la transición del pill está en
-     el <a> y esto es el <img>, que es otro elemento.
-     `prefers-reduced-motion` la anula, como a todas las demás, y ahí el glow aparece de
-     golpe. Es correcto: es un cambio de estado, no un movimiento, igual que el borde. */
-  .pill-marca img {
-    filter:
-      drop-shadow(0 0 2px rgb(var(--pill-rgb, 0 0 0) / 0%))
-      drop-shadow(0 0 6px rgb(var(--pill-rgb, 0 0 0) / 0%))
-      drop-shadow(0 0 14px rgb(var(--pill-rgb, 0 0 0) / 0%));
-    transition: filter 300ms ease;
-  }
-
-  .pill-marca:hover img {
-    filter:
-      drop-shadow(0 0 2px rgb(var(--pill-rgb, 0 0 0) / 90%))
-      drop-shadow(0 0 6px rgb(var(--pill-rgb, 0 0 0) / 70%))
-      drop-shadow(0 0 14px rgb(var(--pill-rgb, 0 0 0) / 45%));
   }
 
   /* Utilidades de perspectiva */

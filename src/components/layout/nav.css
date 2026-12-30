@@ -1,0 +1,137 @@
+/* LA BARRA DE NAVEGACIÓN (2026-12-30, pedido del dueño: «una buena mejorada a la navbar»). El mismo
+   relieve de placa.css, en chico: barra con luz arriba y canto encendido abajo, los enlaces en un
+   riel hundido y la página actual como tecla azul que sale de él.
+   Está fuera de capas a propósito: así `::after` le gana a la raya de hover que la base le pone a
+   todo <a>, y las piezas SÍ pueden ser el enlace (con `.placa` no se puede). */
+.nav-barra {
+  background:
+    repeating-linear-gradient(115deg, rgb(0 212 255 / 0.05) 0 2px, transparent 2px 14px),
+    linear-gradient(180deg, #0c3a82, #05204a 46%, #020f27);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22);
+}
+.nav-barra::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 5px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), transparent 2px, transparent 3px, rgb(0 10 40 / 0.5)),
+    linear-gradient(90deg, #0047c2, #0a7bff 22%, #00d4ff 50%, #0a7bff 78%, #0047c2);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.65), 0 2px 16px rgb(0 160 255 / 0.45);
+  pointer-events: none;
+}
+
+/* Riel hundido de los enlaces. */
+.nav-riel {
+  border-radius: 12px;
+  background: #010d22;
+  box-shadow:
+    inset 0 4px 7px rgb(0 0 0 / 0.85),
+    inset 0 -1px 0 rgb(120 190 255 / 0.35);
+}
+
+/* Pieza con forma propia: ::before es el borde y el canto, ::after la cara. */
+.nav-pieza {
+  --corte: 9px;
+  --canto: 4px;
+  --t: 0 212 255;
+  --cara: #0b3474, #04193b;
+  --forma: polygon(var(--corte) 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.18s ease;
+}
+.nav-pieza::before,
+.nav-pieza::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  clip-path: var(--forma);
+  transition: opacity 0.18s ease;
+}
+.nav-pieza::before {
+  inset: 0 0 calc(var(--canto) * -1);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--t)),
+    color-mix(in srgb, rgb(var(--t)) 50%, #00143a) 45%,
+    color-mix(in srgb, rgb(var(--t)) 50%, #00143a) calc(100% - var(--canto)),
+    color-mix(in srgb, rgb(var(--t)) 30%, #000a1f)
+  );
+}
+.nav-pieza::after,
+.nav-pieza:hover::after {
+  inset: 2px;
+  width: auto;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 3px), linear-gradient(170deg, var(--cara));
+}
+/* Esquinas cortadas, como las placas de las páginas. */
+.nav-placa {
+  --forma: polygon(
+    var(--corte) 0,
+    100% 0,
+    100% calc(100% - var(--corte)),
+    calc(100% - var(--corte)) 100%,
+    0 100%,
+    0 var(--corte)
+  );
+}
+
+/* Enlace del riel: la tecla solo aparece al pasar el mouse o en la página actual. */
+.nav-tecla::before,
+.nav-tecla::after {
+  opacity: 0;
+}
+.nav-tecla:focus-visible::before,
+.nav-tecla:focus-visible::after,
+.nav-actual::before,
+.nav-actual::after {
+  opacity: 1;
+}
+/* 4.5:1 o más con texto blanco. */
+.nav-actual {
+  --t: 120 225 255;
+  --cara: #1270e8, #0050cc 75%;
+  color: #fff;
+}
+.nav-actual > svg {
+  color: #fff;
+}
+
+/* Las dos marcas. Azul y rojo de la misma luminosidad (L≈0,64 en oklch), para que ninguna grite más
+   que la otra: si se cambia una, se cambia la otra. */
+.nav-atak { --t: 251 44 54; --cara: #3a0a12, #0d0a18; }
+.nav-revolution { --t: 48 128 255; --cara: #0b3474, #04193b; }
+.nav-pieza img {
+  filter: drop-shadow(0 0 0 rgb(var(--t) / 0));
+  transition: filter 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-pieza:not(.nav-actual):hover { transform: translateY(-2px); }
+  .nav-tecla:hover::before,
+  .nav-tecla:hover::after { opacity: 1; }
+  .nav-pieza:hover img { filter: drop-shadow(0 0 7px rgb(var(--t) / 0.9)); }
+}
+
+/* Panel del teléfono: baja desde la barra. Cerrado queda `inert` (Header.tsx) y sin pintarse. */
+.nav-panel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: transform 0.24s ease-out, opacity 0.2s ease-out, visibility 0s 0.24s;
+  background: linear-gradient(180deg, #05204a, #020f27 60%);
+}
+.nav-panel[data-abierto='true'] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: transform 0.24s ease-out, opacity 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pieza,
+  .nav-panel,
+  .nav-panel[data-abierto='true'] { transition: none; }
+}

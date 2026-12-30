@@ -1265,8 +1265,7 @@ Trampas de canvas: ver
   solo está en el Home**; extenderlo al resto de páginas es un pendiente menor abierto.
 - **Glow del hero.** Glow animado sutil en los logos del hero: `<LogoBrillo>` +
   `.brillo-hero` (glow de reposo estático en la `<img>` y una capa `::before` que solo anima
-  `opacity`). Efecto de 3 capas pensado para reusarse; **no colgarlo de `.pill-marca`** — ver
-  la trampa correspondiente y «Animación y movimiento».
+  `opacity`). Efecto de 3 capas pensado para reusarse — ver «Animación y movimiento».
 
 **El pase visual de la portada (2026-12-06)** sumó siete animaciones decorativas (seis keyframes: `credito-giro` reusa los de
 `emblema-giro`) en
@@ -1461,6 +1460,7 @@ src/
       BotonTwitch.tsx      botón al canal: primario con la convocatoria cerrada
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
+      nav.css              el relieve de la barra: riel, teclas, marcas y panel del teléfono
     blog/PiezasBlog.tsx    tarjeta, imagen, datos y aviso de Riot, para /blog y cada artículo
   blog/                    los artículos, como datos (ver «Blog»)
     indice.ts              la ficha de cada uno, y cómo agregar o publicar
@@ -1863,8 +1863,8 @@ Lo demás que conviene saber antes de tocarlo:
   frame de scroll y iOS lo ignora.
 - **No se anima**, así que `prefers-reduced-motion` no tiene nada que apagar. Si alguna vez se
   animara, tiene que ser ciclo cerrado tipo `hero-brillo` — ver «Animación y movimiento».
-- **Los canales van literales** (`rgb(0 102 255 / 4%)`), no `var(--color-lqc-500)`, por lo
-  mismo que `.pill-marca`. Están anotados en el comentario de la regla.
+- **Los canales van literales** (`rgb(0 102 255 / 4%)`), no `var(--color-lqc-500)`: Lightning
+  CSS necesita el color al compilar para emitir sus respaldos. Están anotados en el comentario de la regla.
 - **⚠ NO agregues una capa oscura al `::before`.** Se intentó —un oscurecedor vertical a
   30 % de negro, para recuperar contraste en la mitad inferior— y **rompía el pie**: el
   pseudo es `fixed` y cubre la ventana entera, y sobre el `<footer>`, que no está
@@ -2192,11 +2192,11 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
 2. Al **agregar o renombrar una página** hay que tocar **dos** lugares: la `<Route>`
    en `src/App.tsx` **y** el arreglo `navItems` en `src/components/layout/Header.tsx`.
    Olvidar el segundo es el error más fácil de cometer acá. El nav tiene hoy
-   **6 ítems** (Inicio, Torneos, Galería, Acerca, Contacto, Registro).
+   **7 ítems** (Inicio, Torneos, Blog, Galería, Acerca, Contacto, Registro).
    **Excepción vigente: `/reglamento`.** Es pública y vive en `LayoutPublico`, pero **no**
    está en `navItems`: se entra desde el bloque "Recursos" del pie. No es un olvido — con
-   6 ítems el menú ya se quedó sin ancho en la franja `md` (768–1023px) y hubo que
-   compactarlo, y «Reglamento» es la etiqueta más larga. Sumarla es una línea en `navItems`
+   7 ítems el menú entra justo en la franja `md` (768–1023px), con las dos marcas reducidas a
+   su logo hasta 1280, y «Reglamento» es la etiqueta más larga. Sumarla es una línea en `navItems`
    **más** una revisión del layout a 768px. Está anotado también en `App.tsx`, al lado de
    la ruta.
 3. **No inventar contenido** (fechas, resultados, nombres de torneos, patrocinadores).
@@ -2577,9 +2577,6 @@ propio commit, con su propio análisis:
   de `img.src`. Si se asigna después (o se omite), el canvas queda *tainted* y `toBlob()` /
   `toDataURL()` **lanzan SecurityError**: el build no avisa, la carta se ve bien en pantalla
   y lo único que revienta es la descarga.
-- **Glow reusable de 3 capas: no colgarlo de `.pill-marca`.** El glow son 3 capas y está
-  pensado para reusarse. Si se acopla a `.pill-marca` solo funciona ahí y se rompe al
-  reusarlo en otro elemento. Debe vivir como utilidad propia, independiente de esa clase.
 - **Un glow que late se anima con `opacity`, no con `filter` (2026-12-15).** El de los logos del
   hero (`.brillo-hero`, vía `<LogoBrillo>`) era un keyframe que interpolaba tres `drop-shadow`:
   el filtro se recalcula en cada cuadro y cuesta más cuanto más grande la imagen. Ahora la

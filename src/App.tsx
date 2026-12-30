@@ -74,8 +74,7 @@ export default function App() {
                   ningún enlace en el sitio. Esta es pública y enlazada; lo que no es, es
                   navegación principal.)
                   El motivo de fondo es que sumarla no sale gratis: Header.tsx documenta que
-                  con 6 ítems el menú ya se quedó sin ancho en la franja md (768–1023px) y hubo
-                  que compactarlo, y «Reglamento» es la etiqueta más larga de todas. O sea, una
+                  con 7 ítems el menú entra justo en la franja md (768–1023px), y «Reglamento» es la etiqueta más larga de todas. O sea, una
                   línea en `navItems` MÁS una revisión del layout a 768px. Si se decide que
                   vale la pena, es eso lo que hay que hacer. */}
               <Route path="/reglamento" element={<Reglamento />} />
