@@ -56,7 +56,7 @@ const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%
 /* Medidas por tamaño, en clases ENTERAS: Tailwind solo genera las que encuentra escritas.
    «grande» es el del bloque de la portada; «chico», el del podio y el historial de
    temporadas de /torneos (y Acerca); «medio», el campeón de la tarjeta del split de /torneos
-   (`LineaCampeon`), y «mini», su subcampeón. */
+   (`LineaCampeon`). */
 /* El halo va partido en caja y desenfoque porque el halo de ACENTO del hover
    (`EmblemaConHover`) usa la misma caja y el mismo desenfoque, pero repartidos en dos
    elementos: la caja en la capa que funde y el desenfoque en la que late. */
@@ -91,22 +91,8 @@ const TAMANOS_EMBLEMA = {
     marco: 'inset-[4px]',
     monograma: 'text-[36px] md:text-[42px]',
     trofeoSolo: 'size-[44px]',
-    medalla: '-bottom-2 size-[32px]',
+    medalla: '-bottom-[17px] size-[32px]',
     trofeoMedalla: 'size-[16px]'
-  },
-  /* «mini» (2026-12-20): el subcampeón de esa misma tarjeta, en su ficha. SIN halo (`hidden`):
-     va dentro del panel del campeón, y el hover de ese panel apaga el halo azul de todo
-     `.emblema-halo` que tenga adentro (index.css, `.campeon-con-acento .emblema-halo`); a este
-     tamaño el halo tampoco se notaba. Lo usa siempre sin medalla y quieto. */
-  mini: {
-    caja: 'size-[46px]',
-    cajaHalo: 'hidden',
-    blurHalo: '',
-    marco: 'inset-[2px]',
-    monograma: 'text-[16px]',
-    trofeoSolo: 'size-[20px]',
-    medalla: '',
-    trofeoMedalla: ''
   }
 } as const
 
@@ -591,12 +577,64 @@ export function EsqueletoCampeon() {
 /* El de la tarjeta del split de /torneos: solo la caja del panel, con el mismo margen. */
 export function EsqueletoLineaCampeon() {
   return (
-    <div role="status" className="mt-5 md:mt-8">
+    <div role="status" className="mt-[18px] md:mt-[26px]">
       <span className="sr-only">Cargando al campeón del split…</span>
       <div
         aria-hidden="true"
         className="reserva-linea animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
       />
+    </div>
+  )
+}
+
+/* EL MARCADOR DE LA FINAL (portada y /torneos): los puntos del campeón en un bloque de oro, los del
+   rival en un hueco, y quién era el rival con su logo. Va `aria-hidden`: quien lo usa pone la frase
+   completa en un `sr-only`. Sin marcador (algún score en null) queda la frase visible. */
+function TableroFinal({
+  campeonato,
+  rotulo,
+  compacto = false
+}: {
+  campeonato: Campeonato
+  rotulo: string
+  compacto?: boolean
+}) {
+  /* Los puntos salen de la final directo, sin partir la frase de `marcadorDelCampeon`. */
+  const { final } = campeonato
+  const campeonEsTeam1 = campeonato.campeon === final.team1
+  const puntosCampeon = campeonEsTeam1 ? final.score1 : final.score2
+  const puntosRival = campeonEsTeam1 ? final.score2 : final.score1
+  if (!marcadorDelCampeon(campeonato)) {
+    return (
+      <p className="mt-4 text-[16px] text-lqc-50" aria-hidden="true">
+        {fraseFinal(campeonato)}
+      </p>
+    )
+  }
+  return (
+    <div
+      className={`flex flex-wrap items-center justify-center gap-x-[18px] ${compacto ? 'mt-[14px] gap-y-[12px] sm:justify-start' : 'mt-[22px] gap-y-[14px] md:justify-start'}`}
+      aria-hidden="true"
+    >
+      <span className="flex items-center gap-[10px] font-heading font-black leading-none tabular-nums">
+        <span
+          data-tono="ambar"
+          className={`placa placa-solida grid place-items-center text-black ${compacto ? 'h-[50px] min-w-[50px] px-[10px] text-[30px]' : 'h-[66px] min-w-[66px] px-[14px] text-[42px]'}`}
+        >
+          {puntosCampeon}
+        </span>
+        <span className="text-[24px] text-white">–</span>
+        <span className={`hueco grid place-items-center text-lqc-100 ${compacto ? 'h-[46px] min-w-[46px] px-[10px] text-[24px]' : 'h-[58px] min-w-[58px] px-[12px] text-[32px]'}`}>
+          {puntosRival}
+        </span>
+      </span>
+      <span className="flex min-w-0 items-center gap-[10px] text-left">
+        <LogoEquipo nombre={campeonato.subcampeon} size={compacto ? 40 : 46} />
+        <span className="min-w-0">
+          <span className="block text-[14px]/[18px] font-bold text-amber-300">{rotulo}</span>
+          <span className="block break-words text-[17px]/[22px] font-bold text-white">{campeonato.subcampeon}</span>
+        </span>
+      </span>
     </div>
   )
 }
@@ -617,13 +655,6 @@ export function EsqueletoLineaCampeon() {
 export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null }) {
   if (campeonato === null) return null
 
-  const marcador = marcadorDelCampeon(campeonato)
-  /* El tablero toma los puntos de la final directo, sin partir `marcador`: así no depende
-     del formato de la frase de `marcadorDelCampeon`. */
-  const { final } = campeonato
-  const campeonEsTeam1 = campeonato.campeon === final.team1
-  const puntosCampeon = campeonEsTeam1 ? final.score1 : final.score2
-  const puntosRival = campeonEsTeam1 ? final.score2 : final.score1
   /* El acento del equipo (ver `datosDeEquipo`, lib/equipos.ts). En REPOSO es un acento de la
      tarjeta, no su paleta: tiñe el borde, el filo de la izquierda, el halo detrás del emblema,
      el monograma de fondo, el glow del nombre, la barra bajo el nombre y el kicker; el
@@ -709,36 +740,7 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
                     en un hueco, y quién era el rival con su logo. La frase completa va en `sr-only`.
                     Sin marcador (algún score en null) no hay tablero: queda la frase visible. */}
                 <p className="sr-only">{fraseFinal(campeonato)}</p>
-                {marcador ? (
-                  <div
-                    className="mt-[22px] flex flex-wrap items-center justify-center gap-x-[18px] gap-y-[14px] md:justify-start"
-                    aria-hidden="true"
-                  >
-                    <span className="flex items-center gap-[10px] font-heading font-black leading-none tabular-nums">
-                      <span
-                        data-tono="ambar"
-                        className="placa placa-solida grid h-[66px] min-w-[66px] place-items-center px-[14px] text-[42px] text-black"
-                      >
-                        {puntosCampeon}
-                      </span>
-                      <span className="text-[24px] text-white">–</span>
-                      <span className="hueco grid h-[58px] min-w-[58px] place-items-center px-[12px] text-[32px] text-lqc-100">
-                        {puntosRival}
-                      </span>
-                    </span>
-                    <span className="flex min-w-0 items-center gap-[10px] text-left">
-                      <LogoEquipo nombre={campeonato.subcampeon} size={46} />
-                      <span className="min-w-0">
-                        <span className="block text-[14px]/[18px] font-bold text-amber-300">En la final contra</span>
-                        <span className="block break-words text-[17px]/[22px] font-bold text-white">{campeonato.subcampeon}</span>
-                      </span>
-                    </span>
-                  </div>
-                ) : (
-                  <p className="mt-4 text-[16px] text-lqc-50" aria-hidden="true">
-                    {fraseFinal(campeonato)}
-                  </p>
-                )}
+                <TableroFinal campeonato={campeonato} rotulo="En la final contra" />
               </div>
 
               {/* LAS ACCIONES: felicitar es la de la tarjeta y va arriba; el cuadro es la salida. */}
@@ -761,137 +763,33 @@ export function BloqueCampeon({ campeonato }: { campeonato: Campeonato | null })
   )
 }
 
-/* FICHA DEL SUBCAMPEÓN (2026-12-20). Antes era un renglón de 12–14 px debajo del nombre del
-   campeón («Subcampeón: … · Final …»); ahora es una pieza HUD propia dentro del mismo panel:
-   la caja `.hud-chaflan-medio` (index.css) con el emblema «mini» del equipo, el rótulo, el nombre
-   y la final. JERARQUÍA campeón > subcampeón > datos: el emblema mide 46 px contra 105–120 del
-   campeón, el nombre va en Inter bold 17–18 px (el campeón, en Orbitron de hasta 32–46) y sin barrido, y
-   el tono es PLATEADO (el del segundo puesto), no el acento del equipo ni dorado: la ficha no le
-   pelea el color al campeón ni a su botón. Más que las fichas de dato de abajo, que no llevan
-   emblema. El logo SOLO si `datosDeEquipo` lo trae (lib/equipos.ts; la API de ATAK no trae
-   logos); si no, el mismo monograma de respaldo de `EmblemaEquipo`. Sin giro (`quieto`): un
-   solo emblema girando por tarjeta.
-   ACCESIBLE: lo visible va `aria-hidden` y el lector recibe en un `sr-only` la MISMA frase del
-   renglón de antes, en un <p> como antes: el árbol solo cambia de lugar ese párrafo (ahora va
-   después del botón de felicitar, ver `filas`). «Final 3-1» es el marcador contado desde el
-   campeón, como en ese renglón (`marcadorDelCampeon`); sin marcador, no hay renglón de final.
-   Tamaños en PX: la raíz baja a 14 px bajo 768. */
-function FichaSubcampeon({ nombre, marcador, clase }: { nombre: string; marcador: string | null; clase: string }) {
-  const { logo, fondoOpaco } = datosDeEquipo(nombre)
-  return (
-    <div className={`hud-chaflan hud-chaflan-medio relative flex w-full min-w-0 items-center gap-3 py-[8px] pl-[10px] pr-[14px] text-left ${clase}`}>
-      <span
-        className="hud-chaflan-borde bg-gradient-to-br from-slate-200/55 via-slate-300/20 to-lqc-500/45"
-        aria-hidden="true"
-      />
-      <span
-        className="hud-chaflan-relleno bg-gradient-to-r from-slate-300/[0.10] via-lqc-900/40 to-black/50"
-        aria-hidden="true"
-      />
-      <p className="sr-only">
-        Subcampeón: {nombre}
-        {marcador && ` · Final ${marcador}`}
-      </p>
-      <span className="relative shrink-0" aria-hidden="true">
-        <EmblemaEquipo nombre={nombre} logoUrl={logo} fondoOpaco={fondoOpaco} tamano="mini" conTrofeo={false} quieto />
-      </span>
-      <span className="relative min-w-0 flex-1" aria-hidden="true">
-        <span className="block font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.2em] text-slate-300">
-          Subcampeón
-        </span>
-        <span className="mt-[5px] block break-words text-[17px] font-bold leading-tight text-white md:text-[18px]">
-          {nombre}
-        </span>
-        {marcador && (
-          <span className="mt-[3px] flex items-baseline gap-2 leading-none">
-            <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.2em] text-slate-300">Final</span>
-            <span className="font-heading text-[14px] font-black tabular-nums tracking-[0.06em] text-white">{marcador}</span>
-          </span>
-        )}
-      </span>
-    </div>
-  )
-}
-
-/* /TORNEOS. El campeón dentro de la tarjeta del split, debajo del <h2>. Recibe el
-   campeonato ya confirmado: la condición la pone la página, igual que la del badge de
-   inscripciones de esa misma tarjeta.
-   Desde el 2026-12-06 es un panel con el emblema en chico y el nombre con el mismo barrido
-   de luz que el bloque de la portada, para que las dos pantallas se lean como el mismo
-   campeón. El rótulo «Campeón» y el nombre siguen; la frase «Subcampeón: … · Final …» hoy es
-   solo el texto accesible de `FichaSubcampeon`.
-   REDISEÑO del 2026-12-20 (pedido del dueño: el campeón se veía chico en escritorio, con un
-   hueco a la derecha, y el subcampeón era un renglón sin peso): emblema y nombre en «medio»
-   (el emblema, 1,5 veces el «chico»; el nombre, hasta 1,5 veces, menos si su palabra más ancha
-   no entra: ver `estiloNombreMedio`), rótulo de 13–14 px, el botón de felicitar a la DERECHA
-   desde 1024 y el subcampeón en su ficha (`FichaSubcampeon`, arriba). La grilla, abajo, en
-   `filas`.
-   Desde el 2026-12-16 lleva el MISMO hover que la portada, con las mismas piezas
-   (`hoverDelCampeon`, `CapaAcento`, `franjasAcento`, `EmblemaConHover`, `NombreCampeon`; hoy
-   en «medio») y el mismo CSS: franjas, borde y nombre pasan al acento con vaivén, el nombre hace
-   la onda y destella, el emblema crece, la medalla rebota y suben rombos. No hay monograma de
-   fondo ni barra bajo el nombre: el panel nunca los tuvo, y el hover no agrega piezas que el
-   reposo no tenga. (Cuando se sumó, el reposo quedó igual que antes, medido: diferencia ≤ 2
-   por canal; el rediseño del 2026-12-20 cambió el reposo a propósito.)
-   FOCO: hasta el 2026-12-17 el panel no tenía nada enfocable y el estado llegaba solo por
-   `:hover` (con mouse); en táctil, el toque hace latir el emblema (`:active`, index.css). Desde
-   ese día lleva el botón de felicitaciones (BotonFelicitar.tsx), y con él `:focus-within`: con
-   Tab el panel se enciende como la tarjeta de la portada. Un clic o un toque en el botón NO lo
-   encienden ni hacen latir el emblema (index.css, «EL BOTÓN DE FELICITAR NO ENCIENDE LA
-   TARJETA»). Al panel no se le agrega `tabindex`: es decorado, y el lector ya tiene el texto.
-   CONTRASTE: medido en Chrome el 2026-12-16 a 320, 375, 768 y 1440 px, en hover con el vaivén
-   en su pico y los halos del lienzo al máximo, el píxel más claro junto a las letras (glow cian
-   incluido) fue más oscuro que el fondo de referencia de la portada: con 2 DOPE, (25,52,84)
-   contra (26,71,118), y la punta de acento (#ff8dd3) da 6,0:1 en el peor ancho. Simulando
-   otros campeones (Nephyx, Hive, Requiem, The Town Boys) el peor fue 5,8:1. Así que el
-   `--campeon-acento-texto` de `hoverDelCampeon`, calculado contra el fondo de la portada, pasa
-   también acá. Si cambia el fondo de este panel, se vuelve a medir. */
+/* /TORNEOS. El campeón dentro de la tarjeta del split, debajo del <h2>. Recibe el campeonato ya
+   confirmado: la condición la pone la página.
+   Desde el 2026-12-30 es la misma placa de oro de la portada en chico (`.placa-campeon`, placa.css):
+   emblema «medio», nombre y el marcador de la final (`TableroFinal`), con el rival como «Subcampeón».
+   Lleva el MISMO hover que la portada, con las mismas piezas; el único elemento enfocable es el botón
+   de felicitar. Si cambia el alto, volver a medir `.reserva-linea` (index.css). */
 export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
-  const marcador = marcadorDelCampeon(campeonato)
-  /* El mismo acento que la portada: en reposo, solo en el borde y el kicker —dos colores,
-     cero cambios de layout—. Y el mismo logo en el emblema. */
   const { acento, logo, fondoOpaco } = datosDeEquipo(campeonato.campeon)
   const hover = hoverDelCampeon(campeonato.campeon, acento)
   const { conAcento, conOnda } = hover
-  /* `campeonDe` solo devuelve campeón si la final tiene a los dos equipos, así que con datos
-     reales siempre hay subcampeón. Si llegara vacío, la ficha no se pinta y las filas de la
-     grilla se recuentan (ver `filas`): sin hueco. */
-  const conSubcampeon = campeonato.subcampeon.trim() !== ''
 
-  /* LA GRILLA, mobile first y SIN duplicar nodos. El DOM va en orden de lectura: emblema →
-     rótulo y nombre → felicitar → subcampeón, que es exactamente el orden del teléfono.
-     · < 640: una columna centrada; felicitar y la ficha, a todo el ancho.
-     · 640–1023: emblema a la izquierda ocupando todas las filas; al lado, nombre, felicitar
-       (con el tope de 20 rem que tenía) y la ficha, con el mismo tope para que no quede más ancha.
-     · ≥ 1024: tres columnas. Emblema | nombre ARRIBA y ficha ABAJO | felicitar a la DERECHA,
-       los dos de las puntas centrados en vertical. Así se llena el lado derecho que quedaba
-       vacío y el panel baja de alto. El orden de lectura sigue siendo nombre → felicitar →
-       subcampeón: el botón es la acción sobre el campeón, y la fila de arriba (emblema,
-       nombre, botón) se lee antes que la de abajo. Lo único enfocable es el botón.
-     La columna del botón mide 16 rem (256 px) y los huecos, 24 px: al nombre le quedan ~276 px
-     medidos desde 1024 (con una columna de 17,5 rem y huecos de 32 px quedaban ~240). La columna del nombre
-     es contenedor (`@container`) para que el nombre se achique si su palabra más ancha no
-     entra: ver `estiloNombreMedio`. */
-  const filas = conSubcampeon ? { emblema: 'sm:row-span-3 lg:row-span-2', boton: 'lg:row-span-2' } : { emblema: 'sm:row-span-2 lg:row-span-1', boton: '' }
-
+  /* LA GRILLA: < 640, una columna centrada; 640–1023, emblema a la izquierda en dos filas y al lado
+     nombre con marcador y, debajo, felicitar; ≥ 1024, felicitar pasa a la derecha. La columna del
+     nombre es contenedor (`@container`) para que la palabra más ancha entre entera: ver
+     `estiloNombreMedio`. El margen va en `.campeon-tarjeta`, que recibe el hover. */
   return (
-    /* El margen va en el envoltorio `.campeon-tarjeta`, que recibe el hover; el borde de
-       acento va ENCIMA del borde real, fuera del `overflow-hidden` (como en la portada). */
-    <div className={`${hover.clase} mt-5 md:mt-8`} style={hover.estilo}>
-      <div
-        className="relative overflow-hidden rounded-2xl border bg-black/40 p-3 sm:p-5 md:p-6"
-        style={{ borderColor: conAlfa(acento, 0.3) }}
-      >
-        <div
-          className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0px,transparent_22px,rgba(0,212,255,0.05)_22px,rgba(0,212,255,0.05)_24px)]"
-          aria-hidden="true"
-        />
-        {conAcento && (
-          <CapaAcento clase="absolute inset-0" claseVaiven="absolute inset-0" estiloVaiven={franjasAcento(acento, 22)} />
-        )}
-        <div className="relative grid items-center justify-items-center gap-3 text-center sm:grid-cols-[auto_minmax(0,1fr)] sm:justify-items-stretch sm:gap-x-7 sm:text-left lg:grid-cols-[auto_minmax(0,1fr)_16rem] lg:gap-x-6">
+    <div className={`${hover.clase} mt-[18px] md:mt-[26px]`} style={hover.estilo}>
+      <div className="placa placa-campeon [--canto:8px] [--corte:18px] [filter:none]!">
+        <div className="placa-recorte" aria-hidden="true">
+          <div className="campeon-rayos absolute left-1/2 top-[84px] sm:left-[104px] sm:top-1/2 md:left-[112px]" />
+          {conAcento && (
+            <CapaAcento clase="absolute inset-0" claseVaiven="absolute inset-0" estiloVaiven={franjasAcento(acento, 22)} />
+          )}
+        </div>
+        <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-[20px] px-[14px] pb-[18px] pt-[20px] text-center sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-[28px] sm:p-[26px] sm:text-left lg:grid-cols-[auto_minmax(0,1fr)_15.5rem] lg:gap-x-[24px]">
           <EmblemaConHover
-            clase={`mb-[3px] shrink-0 sm:mb-0 sm:self-center ${filas.emblema}`}
+            clase="mx-auto w-fit shrink-0 pb-[8px] sm:row-span-2 lg:row-span-1"
             conAcento={conAcento}
             acento={acento}
             nombre={campeonato.campeon}
@@ -899,39 +797,27 @@ export function LineaCampeon({ campeonato }: { campeonato: Campeonato }) {
             fondoOpaco={fondoOpaco}
             tamano="medio"
           />
-          {/* `w-full`: con `justify-items-center` en el teléfono, sin ancho propio esta caja
-              tomaría el ancho de su texto. `@container`: el nombre se mide contra ella. */}
-          <div className={`@container w-full min-w-0 ${conSubcampeon ? 'lg:self-end' : ''}`}>
-            <p className="font-mono text-[13px] font-semibold uppercase leading-none tracking-[0.3em] md:text-[14px]" style={{ color: acento }}>
-              Campeón
-            </p>
+          <div className="@container min-w-0">
+            <p className="text-[16px]/[20px] font-extrabold text-amber-300">Campeón</p>
             <NombreCampeon
               nombre={campeonato.campeon}
               conAcento={conAcento}
               conOnda={conOnda}
-              glow="drop-shadow(0 0 16px rgba(0,212,255,0.4))"
+              glow={`drop-shadow(0 0 16px ${conAlfa(acento, 0.45)})`}
               tamano="medio"
             />
+            <p className="sr-only">{fraseFinal(campeonato)}</p>
+            <TableroFinal campeonato={campeonato} rotulo="Subcampeón" compacto />
           </div>
-          {/* El mismo botón de la portada, con el mismo contador (`CLAVE_APLAUSOS`): una
-              felicitación cuenta igual desde las dos pantallas. Llena el ancho que le dan (es
-              contenedor de su cifra): todo el ancho en el teléfono, 20 rem como tope entre 640 y
-              1023, y la columna de 16 rem a la derecha desde 1024. El botón no se toca. */}
-          <div className={`w-full sm:max-w-80 lg:col-start-3 lg:row-start-1 lg:max-w-none lg:self-center ${filas.boton}`}>
+          {/* El mismo botón de la portada, con el mismo contador (`CLAVE_APLAUSOS`). */}
+          <div
+            className="w-full sm:max-w-80 lg:max-w-none"
+            style={{ filter: `drop-shadow(0 5px 0 color-mix(in srgb, ${acento} 40%, #000a1f))` }}
+          >
             <BotonFelicitar equipo={campeonato.campeon} acento={acento} />
           </div>
-          {conSubcampeon && (
-            <FichaSubcampeon nombre={campeonato.subcampeon} marcador={marcador} clase="sm:max-w-80 lg:col-start-2 lg:row-start-2 lg:max-w-none lg:self-start" />
-          )}
         </div>
       </div>
-      {conAcento && (
-        <CapaAcento
-          clase="pointer-events-none absolute inset-0"
-          claseVaiven="h-full w-full rounded-2xl border"
-          estiloVaiven={{ borderColor: conAlfa(acento, 0.6) }}
-        />
-      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import type { CSSProperties, ImgHTMLAttributes } from 'react'
 
-/* LOGO CON EL GLOW QUE RESPIRA del hero: el de Home y el de <HeroPagina> con `logos`. Envuelve
+/* LOGO CON EL GLOW QUE RESPIRA del hero: el de Home y el de <HeroPagina> con `copa`. Envuelve
    la <img> en el <span class="brillo-hero"> y le pasa la MISMA imagen en `--brillo-img`, que es
    lo que pinta la capa `::before` del pico. Las dos cosas tienen que ir juntas —la clase sin la
    variable deja la capa vacía— y por eso viven en un solo lugar. El porqué de las dos capas

@@ -1,6 +1,6 @@
 /* PLACAS CON VOLUMEN (2026-12-29, pedido del dueño: «que no se vea tan plano»). Una pieza cortada en
    dos esquinas, con luz arriba, canto grueso abajo y sombra. En las páginas interiores «Marcador»:
-   Acerca, Carta, Contacto, Galería y Registro, y en «Resultados por serie» de Torneos. La carga HeroPagina.tsx, que está en todas.
+   Acerca, Carta, Contacto, Galería y Registro, en Torneos y en la portada. La cargan HeroPagina.tsx, Home.tsx, Campeon.tsx y Clasificacion.tsx.
      .placa          superficie azul, con el borde y la luz del color de su `data-tono`
      .placa-solida   rellena de su color: iconos y botones
    Ámbar y rojo llevan su propia cara (`--cara`): sobre el azul se mezclaban en gris y en morado. Verde y

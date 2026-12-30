@@ -67,10 +67,6 @@ const CHIP_DATO =
 const TARJETA_CIFRA =
   'relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-lqc-900/50 to-black/60 p-5 text-center backdrop-blur-sm md:p-6'
 
-/* La silueta del hexágono, la de `HEXAGONO` de Campeon.tsx (emblema), BotonTwitch.tsx,
-   BotonFelicitar.tsx y los pasos de la carta en Home.tsx. */
-const HEXAGONO = '[clip-path:polygon(50%_0,93.3%_25%,93.3%_75%,50%_100%,6.7%_75%,6.7%_25%)]'
-
 /* Fechas del split, UNA sola fuente para las dos formas: la larga es el nombre accesible de la
    ficha («25 de agosto — 28 de noviembre 2026») y la corta lo que se ve («25 ago — 28 nov 2026»,
    abreviatura de tres letras sin punto, en mayúsculas por CSS). Es un dato del reglamento y NO de
@@ -113,7 +109,6 @@ const FECHAS_CORTA = `${INICIO.dia} ${INICIO.mes.slice(0, 3)} — ${FIN.dia} ${F
    · CERRADAS: es la única acción de la tarjeta y va con el relleno carmesí.
    TAMAÑO: a 320 el botón mide 241 px y el dominio en mono de 12 px, 174; la flecha aparece
    desde 360 (antes no entra junto al dominio, y en un teléfono no hay hover que la mueva).
-   Cerradas, desde `sm` tiene un ancho mínimo de 300 px: es el protagonista de la tarjeta.
    `text-white` / colores explícitos en cada texto: la base `a { color }` de index.css los
    pisaría. */
 const ATAK = INSCRIPCIONES_ABIERTAS
@@ -128,7 +123,7 @@ const ATAK = INSCRIPCIONES_ABIERTAS
       flecha: 'text-[#e8323c]'
     }
   : {
-      enlace: 'text-white sm:min-w-[300px]',
+      enlace: 'text-white',
       borde: 'bg-gradient-to-br from-[#e2e2e8] via-[#b6b6c0]/60 to-[#e8323c]',
       luz: 'bg-[#f5f5f6]',
       relleno: 'bg-gradient-to-r from-[#8d1a22] via-[#9a1c25] to-[#a51f28]',
@@ -144,7 +139,7 @@ const CORTE_ATAK = '[clip-path:polygon(0_0,100%_0,100%_calc(100%-6px),calc(100%-
 /* «ATAK.GG» DE LA DESCRIPCIÓN DEL HERO (2026-12-19): enlace externo a la página del torneo, con
    el MISMO href que el botón de la tarjeta (`URL_TORNEO_ATAK`, una sola constante en lib/atak.ts).
    COLOR: el rojo de ATAK, pero en su tono de hover #ff4b57 y no en #e8323c, porque el texto va
-   sobre la ficha de la descripción (relleno azul tintado sobre el fondo de la página) y ahí,
+   sobre el fondo de la página y ahí,
    medido en píxeles (el píxel de fondo más claro bajo las letras, de 320 a 1440), #e8323c da
    3,9–4,3:1 y no llega. #ff4b57 da 5,0–5,5:1 con el fondo real y 4,5–5,1:1 con los halos de
    `.lqc-lienzo::before` forzados a su pico: el margen es corto (a 768) y por eso no hay que
@@ -179,24 +174,10 @@ function EnlaceAtak() {
   )
 }
 
-/* FICHA DE DATO de la tarjeta del split (2026-12-18): lectura de HUD en vez del chip gris.
-   Caja `.hud-chaflan-medio` (index.css) con anillo cian → azul y relleno tintado, icono en el
-   hexágono de la marca y, al lado, etiqueta chica en mono + dato grande.
-   ACCESIBLE: lo que se ve es una abreviatura en mayúsculas («25 AGO — 28 NOV 2026», «EQUIPOS
-   19»), así que va entero `aria-hidden` y el lector recibe la frase completa de siempre en un
-   `sr-only`. Sin `aria-label` en un <div> genérico: no todos los lectores lo leen. El `sr-only`
-   vive FUERA del span con `uppercase`, que si no lo hereda.
-   Tamaños en PX: bajo 768 la raíz baja a 14 px y un `text-xs` mediría 10,5. El dato escala
-   15 → 16 (desde 360) → 17 px (desde `sm`) y la caja se aprieta hasta `sm`: medido en Chrome,
-   «25 AGO — 28 NOV 2026» ocupa 176 px a 15 px y a 320 la ficha deja 182; con más letra o más
-   aire se partía en dos renglones.
-   CERRADAS DESDE 1024 (`FICHA_FILA_DE_TRES`): la ficha va en la fila de tres con el botón de
-   ATAK (ver «FILA DE DATOS Y ACCIONES») y se aprieta: padding de 10 px, hueco de 9 y el dato
-   sin `tracking`. Sin eso, con el respaldo «Hasta 32» (API caída) las dos fichas medían 288 +
-   163 px y el botón, con su mínimo de 300, se salía de la grilla 21 px por la derecha. */
-const FICHA_FILA_DE_TRES = INSCRIPCIONES_ABIERTAS
-  ? { caja: '', dato: '' }
-  : { caja: 'lg:gap-[9px] lg:px-[10px]', dato: 'lg:tracking-normal' }
+/* FICHA DE DATO de la tarjeta del split: una placa chica (placa.css) con el icono en un bloque azul,
+   la etiqueta y el dato grande. Lo que se ve es una abreviatura en mayúsculas («25 AGO — 28 NOV
+   2026»), así que va `aria-hidden` y el lector recibe la frase completa en un `sr-only`. Sin
+   `aria-label` en un <div> genérico: no todos los lectores lo leen. */
 function FichaDato({
   Icono,
   etiqueta,
@@ -209,38 +190,17 @@ function FichaDato({
   frase: string
 }) {
   return (
-    <div className={`hud-chaflan hud-chaflan-medio relative flex min-w-0 items-center gap-[9px] px-[10px] py-[8px] text-left sm:gap-3 sm:px-[14px] sm:py-[10px] ${FICHA_FILA_DE_TRES.caja}`}>
-      <span
-        className="hud-chaflan-borde bg-gradient-to-br from-lqc-accent/60 via-lqc-accent/25 to-lqc-500/50"
-        aria-hidden="true"
-      />
-      <span
-        className="hud-chaflan-relleno bg-gradient-to-r from-lqc-accent/[0.10] via-lqc-900/30 to-black/40"
-        aria-hidden="true"
-      />
+    <div className="placa placa-chica flex min-w-0 items-center gap-[10px] py-[10px] pl-[10px] pr-[10px] text-left min-[360px]:gap-[12px] min-[360px]:pl-[12px] min-[360px]:pr-[14px]">
       <span className="sr-only">{frase}</span>
-      <span className="relative flex size-[30px] shrink-0 items-center justify-center sm:size-[34px]" aria-hidden="true">
-        <span className={`absolute inset-0 bg-gradient-to-b from-lqc-accent to-lqc-500 ${HEXAGONO}`} />
-        <span className={`absolute inset-[1.5px] bg-gradient-to-b from-lqc-800 to-lqc-900 ${HEXAGONO}`} />
-        <Icono className="relative size-[16px] text-lqc-accent" />
+      <span data-tono="azul" className="placa placa-solida grid size-[42px] shrink-0 place-items-center" aria-hidden="true">
+        <Icono className="size-[22px] text-white" />
       </span>
-      <span className="relative min-w-0" aria-hidden="true">
-        <span className="block font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.2em] text-lqc-accent">
-          {etiqueta}
-        </span>
-        <span className={`mt-[5px] block text-[15px] font-bold uppercase leading-tight text-white tabular-nums min-[360px]:text-[16px] sm:text-[17px] sm:tracking-[0.03em] ${FICHA_FILA_DE_TRES.dato}`}>
+      <span className="min-w-0" aria-hidden="true">
+        <span className="block text-[14px]/[18px] font-bold text-lqc-accent">{etiqueta}</span>
+        <span className="block text-[14px]/[22px] font-extrabold uppercase tracking-[-0.02em] text-white tabular-nums min-[360px]:text-[17px] min-[360px]:tracking-normal min-[375px]:text-[18px] md:text-[19px] lg:whitespace-nowrap">
           {dato}
         </span>
       </span>
-      {/* Filete que se apaga hacia la derecha: con dos columnas la ficha es más ancha que su dato
-          y el hueco quedaba muerto. Solo desde `md`: entre 640 y 767 la columna de la fecha va
-          justa y el hueco del filete (más el `gap`) partía el dato. Con inscripciones CERRADAS
-          se apaga desde `lg`: ahí la ficha mide lo que su contenido (fila de tres, ver «FILA DE
-          DATOS Y ACCIONES») y el filete, aun en 0 px, sumaba el `gap` como hueco muerto. */}
-      <span
-        className={`relative mb-[9px] hidden h-px min-w-0 flex-1 self-end bg-gradient-to-r from-lqc-accent/35 to-transparent md:block ${INSCRIPCIONES_ABIERTAS ? '' : 'lg:hidden'}`}
-        aria-hidden="true"
-      />
     </div>
   )
 }
@@ -283,7 +243,7 @@ export default function Torneos() {
         {/* Hero de página interior (2026-12-11): la gramática de la portada en escala menor.
             Sin `subtitulo`: «Otoño 2026» repetía el título de la tarjeta de abajo («LQC Split
             Otoño 2026»), que es donde la temporada se nombra.
-            La descripción (2026-12-18) va en ficha HUD y nombra las secciones de la página EN
+            La frase grande nombra las secciones de la página EN
             SU ORDEN, con las palabras de sus <h2> en el acento. ⚠ «Playoffs» vale mientras
             arriba esté el cuadro: cuando arranque el suizo del split siguiente, la primera
             sección vuelve a ser «Emparejamientos» y esa palabra hay que cambiarla.
@@ -291,14 +251,18 @@ export default function Torneos() {
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Torneos"
-          descripcion={
+          entrada={
             <>
-              <Resalte>Playoffs</Resalte>, <Resalte>clasificación</Resalte> y{' '}
-              <Resalte>resultados por serie</Resalte>, con datos de <EnlaceAtak />.
+              <Resalte tono="ambar">Playoffs</Resalte>, <Resalte>clasificación</Resalte> y{' '}
+              <Resalte>resultados por serie</Resalte>
             </>
           }
-          descripcionFicha
-          logos
+          descripcion={
+            <>
+              Con datos de <EnlaceAtak />.
+            </>
+          }
+          copa
         />
 
         {/* SPLIT ACTUAL. Va acá, pegado al hero y ANTES de todo lo demás, porque es el único
@@ -316,67 +280,30 @@ export default function Torneos() {
             split siguiente arranca, la tarjeta vuelve sola a verse sin campeón. */}
         <section className="pb-20">
           <div className="container mx-auto px-6 max-w-4xl">
-            {/* Tarjeta de póster (2026-12-06), la misma familia que el bloque del campeón de
-                la portada: el decorado vive en <DecoradoPoster> y el contenido en un hijo
-                `relative` para pintarse encima. */}
-            <div className="relative overflow-hidden rounded-3xl border border-lqc-accent/25 bg-gradient-to-br from-lqc-800/50 via-lqc-900/70 to-black/80 px-5 py-8 text-center shadow-lqc-xl backdrop-blur-md sm:px-8 md:p-12">
-              <DecoradoPoster />
+            {/* La placa del split (2026-12-30, pedido del dueño), con la placa de oro del campeón
+                adentro. Sin `filter`: adentro hay animaciones infinitas y se recalcularía en cada
+                cuadro. */}
+            <div className="placa px-[14px] pb-[20px] pt-[26px] text-center [--canto:9px] [--corte:22px] [filter:none]! min-[360px]:px-[16px] sm:px-[28px] md:p-[36px]">
+              <div className="placa-recorte" aria-hidden="true">
+                <DecoradoPoster esquinas={false} />
+              </div>
               <div className="relative">
-              {/* INSIGNIA DE LA CONVOCATORIA (pieza HUD desde el 2026-12-18): chaflán chico de
-                  `.hud-chaflan` (index.css), con el icono en su celda a la izquierda separada por
-                  un filete, y el texto en mono. El estado lo decide INSCRIPCIONES_ABIERTAS
-                  (src/lib/inscripciones.ts); cerrado, la insignia NO desaparece: el estado de la
-                  convocatoria es justo lo que alguien viene a mirar acá.
-                  · ABIERTAS: esmeralda, la familia `emerald-300` del paso «Datos» de /registro
-                    (texto `emerald-300`; borde y relleno propios de la pieza HUD), que es adonde
-                    lleva el CTA de abajo. El punto late SOLO con `opacity` (`animate-pulse`, sin
-                    escalar como hacía el `animate-ping` de antes) y con `prefers-reduced-motion`
-                    queda quieto y entero (`motion-reduce:animate-none`, el reposo declarado).
-                  · CERRADAS (rojo de ESTADO desde el 2026-12-19; antes acero `slate`, que se leía
-                    como un dato más y no como «no disponible»): texto y candado `red-400`, borde
-                    `red-400` → `red-500` y relleno casi opaco (`red-950` al 75 % → al 90 %).
-                    Nada que lata: es un estado, no un aviso en curso.
-                    NO es el carmesí de ATAK (#e8323c / #8d1a22) del botón de abajo, que en
-                    cerradas es su protagonista relleno, ni el `rose-*` de los errores de
-                    /registro. Se separan por forma y luz, no por tono (los tres rondan el
-                    rojo): la insignia es CONTORNO fino y BRILLANTE con texto chico en mono; el
-                    botón es un RELLENO grande y OSCURO con filo plateado y la daga. Y el texto es
-                    `red-400` (saturado) y no `red-300`, que en pantalla es casi el `rose-300` de
-                    los errores. `red-*` ya existe en el sitio con el mismo sentido de estado (el
-                    punto «en vivo» del pie y la pastilla del visor de la transmisión). Ojo: la
-                    pastilla de ATAK del Header también usa `red-500`/`red-400`, pero como
-                    identidad de ATAK y acotada a su botón: es una coincidencia de clase, no
-                    el mismo rol; no se «unifican».
-                    Contraste del texto medido en píxeles sobre el relleno real (el píxel más
-                    claro, de 320 a 1440): 5,63:1 o más. El relleno es casi opaco a propósito:
-                    con `red-500` al 12 % arriba se transparentaba el decorado azul de la tarjeta
-                    y el texto bajaba a 4,22:1.
-                  El texto va en caja normal en el JSX y lo pone en mayúsculas el `uppercase`, así
-                  un lector de pantalla lee la frase y no deletrea. Icono y punto, `aria-hidden`.
-                  ANCHO: mono de 12 px con tracking corto hasta `sm` (a 320 la tarjeta deja ~243 px
-                  útiles); desde `sm`, 13 px y tracking de rótulo. */}
-              {INSCRIPCIONES_ABIERTAS ? (
-                <div className="hud-chaflan hud-chaflan-chico relative inline-flex items-stretch font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-emerald-300 sm:text-[13px] sm:tracking-[0.16em] md:text-[14px]">
-                  <span className="hud-chaflan-borde bg-emerald-300/50" aria-hidden="true" />
-                  <span className="hud-chaflan-relleno bg-gradient-to-b from-emerald-900/40 to-emerald-950/60" aria-hidden="true" />
-                  <span className="relative flex items-center border-r border-emerald-300/30 px-[10px]" aria-hidden="true">
-                    <span className="relative flex size-[10px] items-center justify-center">
-                      <span className="absolute inset-[-3px] rounded-full bg-emerald-300/20" />
-                      <span className="size-[8px] animate-pulse rounded-full bg-emerald-300 motion-reduce:animate-none" />
-                    </span>
-                  </span>
-                  <span className="relative py-[9px] pl-[11px] pr-[12px]">Inscripciones abiertas</span>
-                </div>
-              ) : (
-                <div className="hud-chaflan hud-chaflan-chico relative inline-flex items-stretch font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-red-400 sm:text-[13px] sm:tracking-[0.16em] md:text-[14px]">
-                  <span className="hud-chaflan-borde bg-gradient-to-r from-red-400/85 to-red-500/50" aria-hidden="true" />
-                  <span className="hud-chaflan-relleno bg-gradient-to-b from-red-950/75 to-red-950/90" aria-hidden="true" />
-                  <span className="relative flex items-center border-r border-red-400/35 px-[9px]" aria-hidden="true">
-                    <Lock className="size-[14px] text-red-400" />
-                  </span>
-                  <span className="relative py-[9px] pl-[11px] pr-[12px]">Inscripciones cerradas</span>
-                </div>
-              )}
+              {/* INSIGNIA DE LA CONVOCATORIA: verde abiertas, rojo cerradas (tonos.ts). La decide
+                  INSCRIPCIONES_ABIERTAS y cerrada NO desaparece: es lo que alguien viene a mirar acá.
+                  Es una placa OSCURA con borde y texto de color, para que no se confunda con el botón
+                  de ATAK de abajo, que es un relleno rojo grande. En caja normal en el JSX: un lector
+                  lee la frase y no deletrea. */}
+              <p
+                data-tono={INSCRIPCIONES_ABIERTAS ? 'verde' : 'rojo'}
+                className={`placa placa-chica mx-auto flex w-fit items-center gap-[9px] px-[18px] py-[10px] text-[15px]/[20px] font-extrabold sm:text-[17px] ${INSCRIPCIONES_ABIERTAS ? 'text-green-300' : 'text-red-300'}`}
+              >
+                {INSCRIPCIONES_ABIERTAS ? (
+                  <span className="size-[10px] animate-pulse rounded-full bg-green-400 motion-reduce:animate-none" aria-hidden="true" />
+                ) : (
+                  <Lock className="size-[18px]" strokeWidth={2.5} aria-hidden="true" />
+                )}
+                {INSCRIPCIONES_ABIERTAS ? 'Inscripciones abiertas' : 'Inscripciones cerradas'}
+              </p>
 
               <h2 className="titulo-seccion titulo-centrado mt-5 md:mt-6">LQC Split Otoño 2026</h2>
 
@@ -424,14 +351,14 @@ export default function Torneos() {
                     en media tarjeta; parejas desde `md`) y debajo los botones.
                   · CERRADAS desde 1024: UNA fila de tres piezas de alto parejo —Fechas | Equipos |
                     Ver en ATAK.GG— con las fichas al ancho de su contenido (`auto`) y el botón en
-                    lo que queda (≥ 300 px). Así las fichas no quedan anchas y vacías ni el botón
+                    lo que queda. Así las fichas no quedan anchas y vacías ni el botón
                     solo abajo.
                   · ABIERTAS: «Registrarme» es el CTA primario y va PRIMERO en la fila de las
                     acciones, que queda debajo de las fichas (de a dos desde 640, también en
                     escritorio: en una fila de cuatro no entran). «Ver en ATAK.GG» sigue en su
                     variante secundaria. 6 px más de aire arriba de las acciones para que no se
                     lean como una tercera ficha. */}
-              <div className={`mt-5 grid gap-[10px] sm:grid-cols-[1.25fr_1fr] md:mt-6 md:grid-cols-2 ${INSCRIPCIONES_ABIERTAS ? '' : 'lg:grid-cols-[auto_auto_minmax(0,1fr)]'}`}>
+              <div className={`mt-[18px] grid gap-[10px] sm:grid-cols-[1.25fr_1fr] md:mt-[22px] md:grid-cols-2 ${INSCRIPCIONES_ABIERTAS ? '' : 'lg:grid-cols-[auto_auto_minmax(0,1fr)]'}`}>
                 <FichaDato Icono={Calendar} etiqueta="Fechas" dato={FECHAS_CORTA} frase={FECHAS_LARGA} />
                 {torneo?.teamsRegistered != null && torneo.teamsRegistered > 0 ? (
                   <FichaDato
@@ -450,16 +377,18 @@ export default function Torneos() {
                     <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                   </Link>
                 )}
-                {/* El aria-label arranca con el texto visible EXACTO para no romper el control
-                    por voz (WCAG 2.5.3, «Label in Name») y recién después avisa lo que el texto
-                    no dice. Misma fórmula que los enlaces externos del footer y del header.
-                    El botón lleva la identidad de ATAK.GG: ver «BOTÓN DE ATAK.GG», arriba. */}
+                {/* El aria-label arranca con el texto visible EXACTO (WCAG 2.5.3, «Label in Name»).
+                    Lleva la identidad de ATAK.GG: ver «BOTÓN DE ATAK.GG», arriba. El canto va en el
+                    contenedor, porque el botón trae su propio recorte. */}
+                <div
+                  className={`mb-[5px] flex min-w-0 ${INSCRIPCIONES_ABIERTAS ? 'mt-[6px] [filter:drop-shadow(0_5px_0_#050507)]' : '[filter:drop-shadow(0_5px_0_#4a0a10)] sm:col-span-2 lg:col-span-1'}`}
+                >
                 <a
                   href={URL_TORNEO_ATAK}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Ver en ATAK.GG (abre en pestaña nueva)"
-                  className={`boton-hud boton-barrido hud-chaflan hud-chaflan-medio relative flex min-h-[56px] w-full items-center gap-[10px] py-[9px] pl-[11px] pr-[12px] text-left [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:gap-3 sm:pl-[14px] sm:pr-[18px] ${ATAK.enlace} ${INSCRIPCIONES_ABIERTAS ? 'mt-[6px]' : 'sm:col-span-2 lg:col-span-1'}`}
+                  className={`boton-hud boton-barrido hud-chaflan hud-chaflan-medio relative flex min-h-[56px] w-full items-center gap-[10px] py-[9px] pl-[11px] pr-[12px] text-left [-webkit-tap-highlight-color:transparent] after:hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:gap-3 sm:pl-[14px] sm:pr-[18px] ${ATAK.enlace}`}
                 >
                   <span className={`hud-chaflan-borde ${ATAK.borde}`} aria-hidden="true">
                     <span className={`hud-chaflan-luz ${ATAK.luz}`} />
@@ -497,6 +426,7 @@ export default function Torneos() {
                     aria-hidden="true"
                   />
                 </a>
+                </div>
               </div>
               </div>
             </div>

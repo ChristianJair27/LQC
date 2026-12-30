@@ -60,7 +60,7 @@ export function LeyendaAdministrativo() {
    luz de una sola vez (`serie-barrido`), ronda por ronda, hasta la final. Es el mismo equipo en
    cada serie —un dato—, no una línea entre tarjetas: qué serie alimenta a cuál no está en la API.
    `finalista` es el que perdió la final: NO se apaga como un perdedor más. Filo y caja en el
-   plateado del subcampeón (`slate-300`, el de `FichaSubcampeon`) y el nombre claro.
+   plateado del subcampeón (`slate-300`) y el nombre claro.
    Desde el 2026-12-16 el campeón va además en el color de SU equipo (`acento`, de
    `datosDeEquipo`): el filo y el trofeo, no el texto —el nombre sigue blanco—. Son gráficos,
    y el acento ya da ≥ 4,5:1 contra el fondo de referencia del sitio (`FONDO_ACENTO`, más claro
@@ -74,7 +74,7 @@ export function LeyendaAdministrativo() {
    sin marcador («Por jugar») el alto lo pone el renglón, y en móvil (root de 14 px) el
    renglón mide menos de 20 px. Una fila nunca es del BYE: esa partida se pinta como
    «descansa», abajo, con el logo del equipo que descansa y ninguno para el BYE. */
-const PLATA = '#cbd5e1' // slate-300, el plateado de FichaSubcampeon (Campeon.tsx)
+const PLATA = '#cbd5e1' // slate-300, el plateado del segundo puesto
 
 /* Las chispas del campeón: hacia dónde se abre cada una (px en x). Cuatro, alternando lados. */
 const CHISPAS = ['-9px', '8px', '-4px', '11px']

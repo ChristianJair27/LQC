@@ -305,7 +305,7 @@
   }
 
   /* GLOW QUE RESPIRA, para los dos logos del hero de Home.tsx y los de <HeroPagina> con
-     `logos` (Torneos y Acerca). Se usa SOLO a través de <LogoBrillo>
+     `copa` (Torneos). Se usa SOLO a través de <LogoBrillo>
      (src/components/LogoBrillo.tsx), que envuelve la <img> en este <span> y le pasa la misma
      imagen en `--brillo-img`. Son tres `drop-shadow` apilados sobre un PNG calado: filo, cuerpo
      y halo, con los tokens de marca: #0066ff (`lqc-500`) en filo y cuerpo, #00d4ff
@@ -2353,12 +2353,13 @@ iframe:hover {
    ===================================================================== */
 
 /* Panel del campeón dentro de la tarjeta del split (/torneos): `.campeon-tarjeta` de
-   `LineaCampeon`, sin su margen (el esqueleto lleva el mismo `mt-5 md:mt-8`). */
-.reserva-linea { height: 380.09px; }
-@media (min-width: 640px) { .reserva-linea { height: 279.09px; } }
-@media (min-width: 768px) { .reserva-linea { height: 326.8px; } }
-@media (min-width: 768px) and (max-width: 768px) { .reserva-linea { height: 296.75px; } }
-@media (min-width: 1024px) { .reserva-linea { height: 200.8px; } }
+   `LineaCampeon`, sin su margen (el esqueleto lleva el mismo). */
+.reserva-linea { height: 465.34px; }
+@media (min-width: 436px) { .reserva-linea { height: 413.34px; } }
+@media (min-width: 640px) { .reserva-linea { height: 297.84px; } }
+@media (min-width: 768px) { .reserva-linea { height: 306.25px; } }
+@media (min-width: 769px) { .reserva-linea { height: 327.3px; } }
+@media (min-width: 1024px) { .reserva-linea { height: 245.3px; } }
 
 /* Cuadro de playoffs (/torneos): del borde de arriba del panel al final de la sección
    (panel y, si la hay, la leyenda de resultados administrativos). */

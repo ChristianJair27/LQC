@@ -687,12 +687,12 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   **La placa de la portada (2026-12-30, pedido del dueño):** `BloqueCampeon` es una `.placa-campeon`
   (placa.css). El ORO es del título: marco, rayos detrás del emblema, borde del emblema, medalla y
   los puntos del ganador. El **acento del equipo** (`datosDeEquipo`) es su luz, el nombre, la barra y
-  el botón de felicitar. Ya no lleva el rótulo «Campeón del split»: lo dice el `<h2>`. En
-  `LineaCampeon`, en reposo, el acento va solo en borde y kicker, y su emblema sigue en azul. Si
-  cambia el alto, volver a medir `.reserva-campeon` (index.css).
+  el botón de felicitar. Ya no lleva el rótulo «Campeón del split»: lo dice el `<h2>`. `LineaCampeon`
+  es la misma placa en chico, y las dos usan `TableroFinal`. Si cambia el alto, volver a medir
+  `.reserva-campeon` y `.reserva-linea` (index.css).
   **Hover de `BloqueCampeon` (2026-12-16):** con el mouse encima (solo `(hover: hover) and
   (pointer: fine)`) o con el foco adentro (cualquier foco, `:focus-within`), la paleta pasa al acento —franjas, halo
-  del emblema (y el borde, en `LineaCampeon`) y un degradado blanco → acento en el nombre, con capas que cruzan
+  del emblema y un degradado blanco → acento en el nombre, con capas que cruzan
   `opacity`— y hace un vaivén lento acento ↔ cian; el nombre destella y, con ≤ 18 caracteres,
   hace una onda por letra; el emblema crece y la medalla rebota; el monograma se corre y
   suben rombos. En táctil, solo el emblema late en `:active`. Con el cian de respaldo no cambia ningún color. El acento del nombre pasa
@@ -720,18 +720,12 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   Ctrl+clic», que acá no aplica: el panel no tiene enlaces), ahora en dos lugares. Salida
   posible: que el destello y el portador de los rombos tomen el texto de `content:
   attr(data-nombre)` en un pseudo, que la búsqueda de la página no encuentra.
-- **Tarjeta del split de `/torneos` rediseñada (2026-12-20)**: en `LineaCampeon` el campeón
-  usa los tamaños nuevos `medio` (emblema 105 px en teléfono, 120 desde 768; nombre con tope
-  32 / 40 / 46 px) y el subcampeón tiene ficha HUD propia (`FichaSubcampeon`: emblema `mini`
-  de 46 px con el logo de `datosDeEquipo` o el monograma, «Subcampeón», nombre y «Final 3-1»
-  de `marcadorDelCampeon`; plateado, sin dorado ni acento; si `subcampeon` viene vacío no se
-  pinta y la grilla se rebalancea). `grande` y `chico` no cambiaron: la portada es la misma.
-  Disposición: bajo 640 una columna (emblema → nombre → felicitar → subcampeón; ese es el
-  orden del DOM y de lectura en todos los anchos); de 640 a 1023 el emblema a la izquierda;
-  desde 1024 tres columnas `[auto | 1fr | 16rem]` con el felicitar a la derecha, centrado con
-  el emblema. Con cerradas, desde 1024, Fechas | Equipos | Ver en ATAK.GG van en UNA fila de
-  alto parejo; con abiertas, 2×2 con «Registrarme» primero. Alto de la tarjeta a 1440: 675,9
-  → 510,5 px; a 375: 700,8 → 748,2.
+- **Tarjeta del split de `/torneos` en placas (2026-12-30, pedido del dueño)**: una `.placa` con la
+  placa de oro del campeón adentro. `LineaCampeon` usa los tamaños `medio` (emblema 105 px en teléfono,
+  120 desde 768; nombre con tope 32 / 40 / 46 px) y el rival va como «Subcampeón» en `TableroFinal`.
+  Bajo 640, una columna; de 640 a 1023, emblema a la izquierda; desde 1024, felicitar a la derecha.
+  Con cerradas, desde 1024, Fechas | Equipos | Ver en ATAK.GG van en UNA fila de alto parejo; con
+  abiertas, 2×2 con «Registrarme» primero.
   **El nombre nunca se parte a mitad de palabra:** `estiloNombreMedio` pone `font-size:
   min(var(--nombre-tope), Ncqi)` con N = 100 ÷ ancho en em de su palabra más ancha (tabla
   aproximada de Orbitron 900 en `anchoPalabraEm`), contra la columna del nombre, que es
@@ -1499,6 +1493,12 @@ puesto para un cambio de favicon. Si nadie lo usa, se borra sin más análisis.
 comprobá que no esté ya en otra carpeta: la copia sin usar se publica igual a `dist/` y se
 sirve por nginx sin que nadie la pida.
 
+**Logos de patrocinadores (2026-12-30).** La portada usa `public/sponsors/*-recorte.webp`: los mismos
+archivos recortados a lo visible, sin tocar proporción ni color (1,9 MB → 186 KB). Los originales traían
+hasta un 90 % de lienzo vacío y por eso se veían diminutos; quedan en la carpeta como fuente, sin uso en
+la página. Un patrocinador nuevo: recortar el lienzo, `webp` de hasta 520×300, y `fondo` si el logo trae
+el suyo (La Peña).
+
 **`public/galeria/` se llama igual que la ruta `/galeria`**, y eso rompía la ruta en carga
 directa hasta que se sacó `$uri/` del `nginx.conf`. Antes de tocar esa línea o de agregar
 algo en la raíz de `public/`, leé «nginx: una carpeta de `public/` con el nombre de una
@@ -1587,24 +1587,15 @@ autocontenido con su markup y sus clases de Tailwind inline.
     `public/assets/logo-atak-recorte.webp` (recorte de 128 px, 5,2 KB); el original
     `logo-atakkgg.png` (274 KB) no se toca, y desde el 2026-12-19 ya no lo usa nadie: no lo
     vuelvas a conectar.
-    El header (escritorio y menú móvil) y el muro de patrocinadores de Home usan desde el
+    El header (escritorio y menú móvil) usa desde el
     2026-12-19 `public/assets/logo-atak-header.webp` (192×128, 4,2 KB), con el **mismo
     encuadre 3:2** que el PNG: así la daga se ve del mismo tamaño sin tocar
-    `CLASE_LOGO_BOTON` (compartida con Revolution505) ni `LogoPatrocinador`. El recorte
+    `CLASE_LOGO_BOTON` (compartida con Revolution505). El recorte
     cuadrado es solo para este botón: en las cajas `h-7 w-auto` pintaría la daga un 37 % más
     grande. Ninguna página pide ya el PNG (−270 KB por página con caché vacía).
-  - **Insignia «Inscripciones abiertas»: la familia `emerald-300` del paso «Datos» de
-    `/registro`**, por pedido explícito: es adonde lleva el CTA de al lado.
-  - **Insignia «Inscripciones cerradas»: rojo de ESTADO** (2026-12-20; antes acero `slate`,
-    que se leía como un dato más): texto y candado `red-400`, borde `red-400 → red-500`,
-    relleno `red-950` casi opaco (75 → 90 %), sin animación. Texto 5,63:1 o más medido en
-    píxeles de 320 a 1440 (con el relleno al 12 % se transparentaba el decorado azul y caía a
-    4,22). `red-400` y no `red-300`, que en pantalla es casi el `rose-300` de los errores de
-    `/registro`. **No compite con el carmesí del botón de ATAK** aunque el tono sea vecino
-    (356–360°): se separan por forma y luz —la insignia es un contorno fino y brillante con
-    texto chico en mono; el botón, un relleno grande y oscuro con filo plateado y la daga—.
-    `red-*` ya estaba en el sitio: el punto «en vivo» del pie y el visor de la transmisión
-    (estado), y la pastilla de ATAK del Header (identidad de ATAK, otro rol: no se «unifican»).
+  - **Insignia de la convocatoria (2026-12-30):** `.placa-chica` en verde (abiertas) o rojo (cerradas),
+    con el texto en `green-300` / `red-300`. Es una placa OSCURA con borde de color a propósito: el
+    botón de ATAK de abajo es un relleno rojo grande, y así no se confunden.
   - **«ATAK.GG» del subtítulo del hero es un enlace** (`EnlaceAtak`, Torneos.tsx, 2026-12-20)
     a `URL_TORNEO_ATAK`, en pestaña nueva, en **`#ff4b57`** (el hover de ATAK) y no en
     `#e8323c`: este no llega a 4,5:1 sobre la caja del subtítulo (3,9–4,3 medido); `#ff4b57`
@@ -1940,8 +1931,7 @@ retoca, se vuelve a medir contra ella, no a ojo.
 hero ya lleva el logo LQC (Home, Torneos y Acerca) con `:has()` y un segundo SVG, y **se
 descartó**. La hipótesis era que había «tres marcas en el mismo centro», pero medido: el
 wordmark del logo del hero medía **~37–54 px** de alto en Home (desde el 2026-12-30 ahí solo va la
-copa: con el logo, la portada decía «LQC» dos veces) y mide **~14–24 px** en Torneos y Acerca
-(`<HeroPagina>`, `h-16 md:h-24`: 56 y 96 px), porque el wordmark ocupa el 25 % del alto de su
+copa, y en Torneos también: con el logo se leía «LQC» dos veces) y **~14–24 px** en Torneos y Acerca, porque el wordmark ocupa el 25 % del alto de su
 PNG cuadrado, contra letras de **~260 px en móvil y ~970–1 300 px en escritorio** (1440–1920 px de
 ancho; el alto de letra es 0,683 × el ancho de `main`), más separación de escala que el propio
 póster (~8 a 1) salvo en Home en el teléfono, que desde el logo grande queda en ~7 a 1 (260 contra
@@ -2067,8 +2057,8 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   Reglamento, Carta y Registro. Es la gramática de la portada de Home en escala menor —kicker
   mono, palabra central en Orbitron 900 con eco en contorno, piso opcional entre marcas «//»—,
   con padding `pt-20 pb-12 md:py-28`. Props que cambian el resultado:
-  - `logos`: logo + copa con `<LogoBrillo>` (glow `.brillo-hero`), decorativos (`alt=""`, la marca ya la dice el
-    kicker): `h-16 md:h-24` el logo y `h-14 md:h-20` la copa. Solo Torneos.
+  - `copa`: la copa con `<LogoBrillo>`, sola como en la portada (104 px; 136 desde `md`). Solo Torneos.
+    Hasta el 2026-12-30 la acompañaba el logo de letras y se leía «LQC» dos veces.
   - `largo`: escala menor de la palabra central (`text-4xl sm:text-7xl lg:text-8xl` en vez de
     `text-5xl sm:text-7xl md:text-8xl`). Solo Reglamento: «Reglamento» no entra en la escala
     normal a 360 px. Las medidas por palabra están en el comentario del componente; una palabra
@@ -2077,16 +2067,9 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
     «Otoño 2026»).
   - `children`: lo que va debajo de la descripción. Registro cerrado pasa ahí el correo
     de dudas; el aviso de cierre va en `entrada`.
-  - `descripcionFicha` (2026-12-18): la descripción en ficha HUD (`.hud-chaflan-medio`,
-    filetes laterales, Inter semibold blanca) en vez del párrafo gris, con las palabras
-    clave envueltas en `<Resalte>` (exportado del mismo archivo; por eso `descripcion`
-    acepta nodos). **Solo Torneos**: se probó en las siete páginas y en las descripciones
-    largas (Acerca, Contacto, Reglamento, Registro) se volvía un bloque que le peleaba al
-    título, y en las compactas (Carta, Registro) sumaba ~42 px a 375. Sirve para una frase
-    corta que nombra cosas.
   - `entrada` (2026-12-28): la primera parte de la frase, en grande; `descripcion` pasa a ser lo que
     la sigue, en el mismo `<p>`. Activa el hero «Marcador»: título de `clamp(40px, 13vw, 112px)`,
-    kicker de 12 px y menos aire. **Todas menos Torneos y Reglamento.** «Contacto» es la palabra más ancha
+    kicker de 12 px y menos aire. **Todas menos Reglamento** (Torneos, desde el 2026-12-30). «Contacto» es la palabra más ancha
     medida a 320 px. Sin `entrada`, el hero no cambia.
   **Una página nueva usa `<HeroPagina>`**, no una copia del `<h1>` de Home ni el canon viejo
   (nota al final de esta viñeta). Las clases de las marcas «//» (`MARCA_HUD*`) viven en
