@@ -1,0 +1,99 @@
+/* La copa del chat (CopaMascota.tsx, ChatCopa.tsx). Solo `transform` y `opacity`.
+   `copa-festeja` va en un ancestro: brinca, gira y suelta chispas. Con movimiento reducido no se
+   anima nada (bloque del final), no alcanza con la manta de index.css: esta solo acelera. */
+/* Con el visor de Galería abierto la copa no se pinta: las páginas van en `z-10` dentro de <main>,
+   así que ningún z-index del visor alcanza para taparla. */
+main:has([data-visor]) .copa-flotante {
+  display: none;
+}
+.copa-cuerpo {
+  transform-origin: 50% 100%;
+}
+.copa-ojos {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: copa-parpadeo 5s infinite;
+}
+.copa-gema {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: copa-gema 3.2s ease-in-out infinite;
+}
+.copa-ala {
+  transform-box: fill-box;
+}
+.copa-ala-izq {
+  transform-origin: 100% 40%;
+}
+.copa-ala-der {
+  transform-origin: 0% 40%;
+}
+.copa-festeja .copa-cuerpo {
+  animation: copa-brinco 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.copa-festeja .copa-ala-izq {
+  animation: copa-ala-izq 0.25s ease-in-out 3;
+}
+.copa-festeja .copa-ala-der {
+  animation: copa-ala-der 0.25s ease-in-out 3;
+}
+.copa-chispa {
+  opacity: 0;
+}
+.copa-festeja .copa-chispa {
+  animation: copa-chispa 0.7s ease-out 0.12s both;
+}
+.copa-entra {
+  animation: copa-entra 0.28s ease-out both;
+}
+.copa-punto {
+  animation: copa-punto 0.9s ease-in-out infinite;
+}
+
+@keyframes copa-parpadeo {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes copa-gema {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes copa-brinco {
+  0% { transform: scale(1); }
+  15% { transform: scale(1.12, 0.84); }
+  45% { transform: translateY(var(--salto, -26px)) scale(0.96, 1.08) rotateY(180deg); }
+  75% { transform: translateY(0) scale(1.1, 0.88) rotateY(360deg); }
+  100% { transform: translateY(0) scale(1) rotateY(360deg); }
+}
+@keyframes copa-ala-izq {
+  50% { transform: rotate(22deg); }
+}
+@keyframes copa-ala-der {
+  50% { transform: rotate(-22deg); }
+}
+/* Cada chispa trae su rumbo en `--dx` y `--dy`. */
+@keyframes copa-chispa {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(45deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(225deg); }
+}
+@keyframes copa-entra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes copa-punto {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copa-ojos,
+  .copa-gema,
+  .copa-punto,
+  .copa-entra,
+  .copa-festeja .copa-cuerpo,
+  .copa-festeja .copa-ala,
+  .copa-festeja .copa-chispa {
+    animation: none;
+  }
+}

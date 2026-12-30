@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
 import TiraHud from '../TiraHud'
+import ChatCopa from '../chat/ChatCopa'
 
 /* Periodos de las dos animaciones de la copa, en segundos. TIENEN que coincidir con los de
    `.lqc-copa-deriva` y `.lqc-copa-balanceo` en src/index.css: si difieren, la fase calculada
@@ -69,6 +70,8 @@ export default function LayoutPublico() {
         </div>
         <TiraHud />
         <Outlet />
+        {/* Fuera de /admin, y sin remontarse al navegar: la charla se conserva entre páginas. */}
+        <ChatCopa />
       </main>
       <Footer />
     </>

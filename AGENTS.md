@@ -1570,6 +1570,14 @@ autocontenido con su markup y sus clases de Tailwind inline.
 - **Estado de inscripciones: rojo cerradas, verde abiertas, en todo el sitio.** Lo decide
   `INSCRIPCIONES_ABIERTAS`: letrero del hero de Registro, primera pregunta de Contacto, insignia de
   Torneos y rótulo de Home (este solo se pinta abiertas).
+- **Chat de la Copa (2026-12-29, pedido del dueño).** Botón flotante en las páginas públicas
+  (`src/components/chat/`, montado en LayoutPublico) con un personaje propio en SVG que brinca al
+  tocarlo y abre 11 preguntas con respuesta FIJA: sin IA, sin red y sin llaves, por decisión suya.
+  Los textos están en `respuestas.ts` y son versiones cortas de Contacto y del reglamento: **si
+  cambia el costo, los requisitos, el reglamento o el campeón, cambiar también ese archivo**
+  (inscripciones y horario se actualizan solos). El botón se hace a un lado cuando debajo hay un
+  enlace, botón o campo; no quitarle esa revisión. La premiación no se contesta: el PDF la deja
+  «por definir».
 - **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
   cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
   Reglamento + Privacidad + botón = verde (`green-400`; el botón, degradado `green-800` →

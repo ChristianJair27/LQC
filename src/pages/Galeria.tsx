@@ -707,6 +707,8 @@ export default function Galeria() {
             vertical tapaba el botón de cerrar. */}
         {itemAbierto && (
           <div
+            /* `data-visor`: con él puesto, la copa del chat se oculta (chat/copa.css). */
+            data-visor
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl px-4 pb-[12px] pt-[calc(4.5rem+12px)] md:pt-[calc(5rem+12px)]"
             onClick={() => setSeleccionado(null)}
           >
