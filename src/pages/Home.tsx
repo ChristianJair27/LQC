@@ -15,7 +15,8 @@ import { TWITCH_CANAL } from '../lib/enlaces'
 import { CLASE_CTA_PRIMARIO } from '../components/clasesCta'
 import { MARCADOR_LEVANTA } from '../components/clasesMarcador'
 import '../components/placa.css'
-import LogoBrillo from '../components/LogoBrillo'
+import CopaGiro from '../components/CopaGiro'
+import ToqueCopa from '../components/ToqueCopa'
 import SeccionConPausa from '../components/transmision/SeccionConPausa'
 import EscenarioTransmision from '../components/transmision/EscenarioTransmision'
 /* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
@@ -291,6 +292,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen text-white">
+      <ToqueCopa />
       {/* Contenido principal */}
       <div className="relative z-10">
         {/* Hero - más limpio y centrado. Padding desde el 2026-12-15: era `pt-28 pb-16 md:py-40`
@@ -300,7 +302,7 @@ export default function Home() {
         <section className="pt-20 pb-12 md:pt-24 md:pb-20">
           <div className="container mx-auto px-6 max-w-5xl text-center">
             <div className="flex flex-col items-center gap-6">
-              {/* El glow es el de <LogoBrillo>: la <img> lleva el `filter` de reposo, así que no
+              {/* <CopaGiro> gira al tocarla. El glow es el de <LogoBrillo>: la <img> lleva el `filter` de reposo, así que no
                   se le suma ningún otro. Un `drop-shadow-*` en el `className` se ignoraría en
                   silencio: escribe la MISMA propiedad `filter` y `.brillo-hero > img` le gana por
                   especificidad dentro de la misma capa. La regla vive en
@@ -314,15 +316,7 @@ export default function Home() {
                   intrínsecos: reservan la caja antes de que llegue la imagen (sin salto de
                   layout). `fetchPriority="high"` y sin `loading="lazy"` porque es lo primero que
                   se ve. */}
-              <LogoBrillo
-                src="/assets/logo-copa-recorte.webp"
-                alt="Copa LQC"
-                width={422}
-                height={448}
-                fetchPriority="high"
-                decoding="async"
-                className="h-32 md:h-44 w-auto object-contain"
-              />
+              <CopaGiro etiqueta="Copa LQC: hazla girar" className="h-32 md:h-44 w-auto object-contain" />
 
               {/* TÍTULO DE PORTADA (2026-12-07). Compuesto como la portada de un torneo, en tres
                   pisos: el nombre oficial chico arriba, «LQC» como pieza central y la temporada

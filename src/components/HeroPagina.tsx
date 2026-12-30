@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import LogoBrillo from './LogoBrillo'
+import CopaGiro from './CopaGiro'
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from './marcaHud'
 import { TONOS, type Tono } from './tonos'
 import './placa.css'
@@ -89,17 +89,7 @@ export default function HeroPagina({
       {marcador && <div className="piso-hud" aria-hidden="true" />}
       <div className="container relative mx-auto max-w-5xl px-6 text-center">
         <div className="flex flex-col items-center gap-6">
-          {copa && (
-            <LogoBrillo
-              src="/assets/logo-copa-recorte.webp"
-              alt=""
-              width={422}
-              height={448}
-              fetchPriority="high"
-              decoding="async"
-              className="h-[104px] w-auto object-contain md:h-[136px]"
-            />
-          )}
+          {copa && <CopaGiro etiqueta="Copa LQC: hazla girar" className="h-[104px] w-auto object-contain md:h-[136px]" />}
 
           <h1 className="flex flex-col items-center bg-none [text-shadow:none]">
             <span

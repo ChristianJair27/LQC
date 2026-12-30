@@ -1178,6 +1178,10 @@ Trampas de canvas: ver
 - **Glow del hero.** Glow animado sutil en los logos del hero: `<LogoBrillo>` +
   `.brillo-hero` (glow de reposo estático en la `<img>` y una capa `::before` que solo anima
   `opacity`). Efecto de 3 capas pensado para reusarse — ver «Animación y movimiento».
+- **La copa gira y cada clic suelta una copita (2026-12-30).** `CopaGiro.tsx` (Home y Torneos) envuelve a
+  `<LogoBrillo>`: un toque, un giro, hacia el lado que se empuja; ignora los toques mientras gira.
+  `ToqueCopa.tsx` (solo Home): onda en cada clic y minicopa a lo más cada 450 ms. Ninguno se mueve con
+  movimiento reducido.
 
 **El pase visual de la portada (2026-12-06)** sumó siete animaciones decorativas (seis keyframes: `credito-giro` reusa los de
 `emblema-giro`) en
@@ -2009,7 +2013,7 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
   Reglamento, Carta y Registro. Es la gramática de la portada de Home en escala menor —kicker
   mono, palabra central en Orbitron 900 con eco en contorno, piso opcional entre marcas «//»—,
   con padding `pt-20 pb-12 md:py-28`. Props que cambian el resultado:
-  - `copa`: la copa con `<LogoBrillo>`, sola como en la portada (104 px; 136 desde `md`). Solo Torneos.
+  - `copa`: la copa con `<CopaGiro>`, sola como en la portada (104 px; 136 desde `md`). Solo Torneos.
     Hasta el 2026-12-30 la acompañaba el logo de letras y se leía «LQC» dos veces.
   - `largo`: escala menor de la palabra central (`text-4xl sm:text-7xl lg:text-8xl` en vez de
     `text-5xl sm:text-7xl md:text-8xl`). Solo Reglamento: «Reglamento» no entra en la escala
