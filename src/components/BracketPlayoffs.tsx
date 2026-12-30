@@ -1,15 +1,19 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { PartidaBracket } from '../lib/atak'
 import {
+  alLimite,
   campeonDe,
+  esBye,
   estadoSerie,
   formatoDeSerie,
+  marcadorDe,
   nombreRondaPlayoffs,
   rondasDePlayoffs
 } from '../lib/bracket'
 import { ChevronRight, Trophy } from 'lucide-react'
 import TarjetaSerie, { LeyendaAdministrativo } from './TarjetaSerie'
 import DecoradoPoster from './DecoradoPoster'
+import { MARCADOR_TEXTO } from './clasesMarcador'
 import SeccionConPausa from './transmision/SeccionConPausa'
 
 /* El cuadro de playoffs del split, en /torneos. SOLO presentación: las partidas las pide
@@ -63,6 +67,19 @@ const POR_FILA: Record<number, { md: number; lg: number }> = {
   5: { md: 3, lg: 5 }
 }
 
+/* Lo único del código de color que no se explica solo (el verde ya dice «Pasa directo»). En el
+   esqueleto va invisible, para guardar su lugar. */
+function NotaAmbar({ reserva = false }: { reserva?: boolean }) {
+  return (
+    <p
+      className={`mt-[8px] flex items-start gap-[8px] text-[15px] font-medium leading-[1.35] text-white ${reserva ? 'invisible' : ''}`}
+    >
+      <span className="mt-[3px] size-[14px] shrink-0 rounded-[4px] bg-amber-300" aria-hidden="true" />
+      En ámbar, la final y las series que se decidieron en la última partida.
+    </p>
+  )
+}
+
 /* El lugar del cuadro mientras llega el bracket (2026-12-22). El encabezado es el real —el <h2>
    escala con el ancho (`.titulo-seccion`) y así el esqueleto escala igual— con una barra en el
    lugar del resumen; el panel, una caja del alto medido del cuadro (`.reserva-playoffs`,
@@ -73,9 +90,10 @@ export function EsqueletoPlayoffs() {
       <div className="container mx-auto px-6 max-w-4xl">
         <div className="mb-8">
           <h2 className="titulo-seccion">Playoffs</h2>
-          <p className="mt-3 text-sm" aria-hidden="true">
+          <p className={`mt-3 ${MARCADOR_TEXTO}`} aria-hidden="true">
             <span className="inline-block w-48 animate-pulse rounded bg-white/[0.06]">&nbsp;</span>
           </p>
+          <NotaAmbar reserva />
         </div>
         <div role="status">
           <span className="sr-only">Cargando el cuadro de playoffs…</span>
@@ -87,6 +105,16 @@ export function EsqueletoPlayoffs() {
       </div>
     </section>
   )
+}
+
+/* El color de cada serie, el mismo de «Resultados por serie» (HistorialSeries.tsx): verde, pasa
+   directo; ámbar, se decidió en la última partida; cian, ganó con ventaja; azul, sin jugar o sin
+   partidas registradas. La final va siempre en ámbar. */
+function tonoDe(p: PartidaBracket, esFinal: boolean) {
+  if (esFinal) return 'ambar'
+  if (esBye(p)) return 'verde'
+  const m = marcadorDe(p)
+  return m === null ? 'azul' : alLimite(m) ? 'ambar' : 'cian'
 }
 
 export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket[] | null }) {
@@ -157,6 +185,10 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
   /* El campeón del split, para pintar su camino ronda por ronda (`campeon` de TarjetaSerie). */
   const campeon = campeonDe(partidas)?.campeon
   const porFila = POR_FILA[columnas.length] ?? { md: 3, lg: 3 }
+  const hayAlLimite = partidas.some((p) => {
+    const m = p.round >= rondas[0] && p.round < final ? marcadorDe(p) : null
+    return m !== null && alLimite(m)
+  })
   const hayAdministrativo = columnas.some((c) =>
     c.partidas.some((p) => estadoSerie(p) === 'administrativo')
   )
@@ -169,9 +201,10 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
             que allá. */}
         <div className="mb-8">
           <h2 className="titulo-seccion">Playoffs</h2>
-          <p className="mt-3 text-sm text-lqc-200">
-            <span className="text-lqc-accent">Eliminación directa</span> · {columnas.length} rondas
+          <p className={`mt-3 ${MARCADOR_TEXTO}`}>
+            <span className="font-bold text-lqc-accent">Eliminación directa</span> · {columnas.length} rondas
           </p>
+          {hayAlLimite && <NotaAmbar />}
         </div>
 
         {/* El cuadro va sobre un panel de póster (2026-12-06): el mismo decorado de las
@@ -181,9 +214,14 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
             «False Promise Gaming» en tres renglones. A 1024 sigue entrando con aire. */}
         <div
           ref={panel}
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-6 shadow-lqc-lg backdrop-blur-md lg:-mx-16 xl:-mx-24"
+          data-tono="azul"
+          className="placa px-[14px] py-[16px] [filter:none]! md:p-6 lg:-mx-16 lg:px-[14px] xl:px-6 xl:-mx-24"
         >
-          <DecoradoPoster halo="derecha" />
+          {/* Sin la sombra de la placa (`filter`): adentro hay animaciones infinitas y la
+              recalcularían entera en cada cuadro. */}
+          <div className="placa-recorte" aria-hidden="true">
+            <DecoradoPoster halo="derecha" esquinas={false} />
+          </div>
           <div
             className={`relative grid grid-cols-1 gap-8 md:gap-4 lg:gap-6 ${COLUMNAS[columnas.length] ?? 'md:grid-cols-3'}`}
           >
@@ -196,22 +234,21 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                       trofeo. El «·» entre nombre y formato solo existe para el lector de
                       pantalla: a la vista los separa la ficha. */}
                   <h3
-                    className={`mb-3 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ${
-                      esFinal
-                        ? 'border-lqc-accent/50 bg-lqc-accent/10'
-                        : 'border-white/10 bg-black/40'
+                    data-tono={esFinal ? 'ambar' : undefined}
+                    className={`placa placa-solida mb-[17px]! flex min-h-[44px] items-center lg:min-h-[52px] xl:min-h-[44px] justify-between gap-2 px-[14px] py-[8px] ${
+                      esFinal ? 'text-black' : 'text-white'
                     }`}
                   >
-                    <span className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.12em] text-white">
+                    <span className="flex items-center gap-2 font-heading text-[15px] font-extrabold uppercase leading-[1.15] tracking-[0.03em] lg:text-[14px]">
                       {esFinal && (
-                        <Trophy className="h-3.5 w-3.5 shrink-0 text-lqc-accent" aria-hidden="true" />
+                        <Trophy className="size-[18px] shrink-0" aria-hidden="true" />
                       )}
                       {c.nombre}
                     </span>
                     {c.formato && (
                       <>
                         <span className="sr-only"> · </span>
-                        <span className="font-mono text-[12px] uppercase tracking-wider text-lqc-accent">
+                        <span className="shrink-0 font-sans text-[14px] font-extrabold leading-none">
                           {c.formato}
                         </span>
                       </>
@@ -223,7 +260,7 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                       que el fijo de antes (0,18); el promedio del ciclo queda más tenue. */}
                   {esFinal && (
                     <div
-                      className="final-latido pointer-events-none absolute inset-x-0 top-1/2 h-48 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(0,212,255,0.22),transparent_65%)]"
+                      className="final-latido pointer-events-none absolute inset-x-0 top-1/2 h-48 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(252,211,77,0.22),transparent_65%)]"
                       aria-hidden="true"
                     />
                   )}
@@ -235,6 +272,7 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                         enPlayoffs
                         destacada={esFinal}
                         campeon={campeon}
+                        placa={tonoDe(p, esFinal)}
                         entrada={{ i: j, colMd: i % porFila.md, colLg: i % porFila.lg }}
                       />
                     ))}
@@ -247,9 +285,9 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
                       en 2 × 2 y en teléfono se apilan y no tiene a dónde apuntar. */}
                   {!esUltima && (
                     <div aria-hidden="true" className="pointer-events-none hidden lg:block">
-                      <div className="absolute -right-3 bottom-2 top-14 w-px translate-x-1/2 bg-gradient-to-b from-transparent via-lqc-accent/35 to-transparent" />
-                      <div className="absolute -right-3 top-1/2 flex h-5 w-5 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-lqc-accent/40 bg-lqc-900 text-lqc-accent">
-                        <ChevronRight className="h-3 w-3" />
+                      <div className="absolute -right-3 bottom-2 top-14 w-px translate-x-1/2 bg-gradient-to-b from-transparent via-lqc-accent/60 to-transparent" />
+                      <div className="absolute -right-3 top-1/2 flex size-[24px] -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-lqc-500 text-white shadow-[0_3px_0_#00215c]">
+                        <ChevronRight className="size-[16px]" strokeWidth={3} />
                       </div>
                     </div>
                   )}

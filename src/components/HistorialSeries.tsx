@@ -1,6 +1,6 @@
 import { ChevronDown, Info } from 'lucide-react'
 import type { PartidaBracket } from '../lib/atak'
-import { esBye, estadoSerie, rondasDePlayoffs, TEXTO_ADMINISTRATIVO } from '../lib/bracket'
+import { alLimite, esBye, estadoSerie, marcadorDe, rondasDePlayoffs, TEXTO_ADMINISTRATIVO } from '../lib/bracket'
 import { MARCADOR_ROTULO, MARCADOR_TEXTO } from './clasesMarcador'
 import LogoEquipo from './LogoEquipo'
 import TarjetaSerie from './TarjetaSerie'
@@ -174,18 +174,6 @@ export default function HistorialSeries({ partidas }: { partidas: PartidaBracket
       </div>
     </section>
   )
-}
-
-/* «2-0», del ganador al perdedor. `null` si no se jugó o si falta un marcador. */
-function marcadorDe(p: PartidaBracket): string | null {
-  if (estadoSerie(p) !== 'jugada' || p.score1 === null || p.score2 === null) return null
-  return `${Math.max(p.score1, p.score2)}-${Math.min(p.score1, p.score2)}`
-}
-
-/* Se fue hasta la última partida posible: 2-1 en un Bo3, 3-2 en un Bo5. */
-function alLimite(marcador: string): boolean {
-  const [gana, pierde] = marcador.split('-').map(Number)
-  return pierde > 0 && gana - pierde === 1
 }
 
 /* EL COLOR (tonos.ts): cian, ganó con ventaja; ámbar, serie al límite; hueco, resultado sin

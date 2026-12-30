@@ -671,11 +671,10 @@ la lógica de arriba no se tocó):
     clasificación completa» no se parte nunca (`shrink-0 whitespace-nowrap`): si no cabe, es la
     leyenda la que baja de renglón.
 - **Completa (`/torneos`):** leyenda **arriba** de la tabla con el mismo dibujo que cada
-  símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en insignia, «=» en insignia punteada
-  (`gray-300`, antes `gray-600`, que no llegaba a AA), barra de puntos bajo cada nombre contra
-  el puntaje más alto y, desde el 2026-12-21, la ZONA de cada fila (franja lateral, tinte y
-  número; ver «Zonas de la clasificación»). Al pie, una nota HUD (`CajaChaflan`, ícono `Info`
-  `aria-hidden`, 14 px, `gray-200`, 15,9:1): «Mismo récord, mismo puesto: se marca con «=». El
+  símbolo (`#`, `=` punteado, `V`, `D`, `Pts`), puesto en un bloque lleno y «=» en uno hueco, barra de puntos bajo cada nombre contra
+  el puntaje más alto y, desde el 2026-12-21, la ZONA de cada fila (ver «Zonas de la
+  clasificación»). Desde el 2026-12-30 cada fila es una barra con volumen (`.tabla-placas`,
+  `placa.css`). Al pie, una nota en `.placa-chica`: «Mismo récord, mismo puesto: se marca con «=». El
   orden dentro del grupo no es una posición: desempata el pareo suizo.» Se lee tal cual; el
   `<caption>` `sr-only` dice solo «Clasificación del Split Otoño 2026.» para no repetirla. La
   portada no lleva nota: agrupa por puntos y no usa «=».
@@ -906,7 +905,7 @@ archivo), una clase por bloque con un `@media (min-width)` por cada escalón rea
 | `.reserva-campeon` | bloque del campeón (portada, `EsqueletoCampeon`) | sí |
 | `.reserva-clasif-completa` / `-compacta` | tabla de `/torneos` / bloque de la portada (`EsqueletoTabla`, Clasificacion.tsx) | **no: siempre** |
 
-Son 39 reglas (5 + 6 + 6 + 12 + 10). La clasificación tiene más porque en el teléfono los nombres
+Son 43 reglas (5 + 6 + 6 + 16 + 10). La clasificación tiene más porque en el teléfono los nombres
 de equipo pasan a un renglón a medida que la pantalla se ensancha. 768 tiene su propia regla en
 todas: ya es `md:` pero la raíz todavía es de 14 px.
 
@@ -1585,7 +1584,9 @@ autocontenido con su markup y sus clases de Tailwind inline.
   `.piso-hud` (el piso del hero). Con JSX: `IconoFondo` e `IconoHexagonal relieve` (Marcador.tsx).
   Los colores significan lo mismo que en `tonos.ts`. `.placa` no va en un `<a>`: la base usa su
   `::after`; el enlace va adentro, con `MARCADOR_ENLACE_PLACA`. Las fotos de Galería llevan el canto
-  pero no la sombra: un `filter` por foto cuesta en teléfono. En Contacto, desde `lg`, el panel junto
+  pero no la sombra: un `filter` por foto cuesta en teléfono. Desde el 2026-12-30 también en Playoffs
+  (`BracketPlayoffs`: verde pasa directo, ámbar la final y las series al límite, cian el resto) y en
+  la Clasificación de `/torneos`. En Contacto, desde `lg`, el panel junto
   a las preguntas abre el chat de la Copa.
 - **Chat de la Copa (2026-12-29, pedido del dueño).** Botón flotante en las páginas públicas
   (`src/components/chat/`, montado en LayoutPublico) con un personaje propio en SVG que brinca al
@@ -1704,12 +1705,10 @@ autocontenido con su markup y sus clases de Tailwind inline.
   esqueleto de emparejamientos) y la portada el bloque del campeón, ARRIBA de la
   clasificación, sin anclaje de scroll: quien ya la esté mirando la ve bajar entera. También
   pasa en HEAD con el esqueleto; es deuda de las páginas.
-  **Color:** tokens `--color-zona-alta` (= `emerald-300`), `--color-zona-media` (ámbar
-  apagado), `--color-zona-baja` y `--color-zona-baja-texto` (rojo de croma 0,09, distinto del
-  `red-400` de la insignia de cerradas y del carmesí de ATAK), en `index.css`. Se aplican
-  como franja lateral, tinte tenue (`background-image` sobre la alternancia, sin romper el
-  hover) y número de puesto; el resto del texto no cambia. Contraste del número: 7,33 /
-  6,98 / 6,19:1 en el peor caso. **No solo color:** una ficha redonda de 14 px con ícono de
+  **Color:** en la portada, los tokens `--color-zona-alta`, `-media` y `-baja` (`index.css`,
+  apagados). En la tabla de `/torneos`, desde el 2026-12-30, los colores del sitio: verde, ámbar y
+  rojo en la cara y el canto de cada fila (`data-zona`, `.tabla-placas` en `placa.css`) y en el
+  bloque del puesto (`SOLIDO`/`HUECO`, Clasificacion.tsx). **No solo color:** una ficha redonda de 14 px con ícono de
   12 px (`IconoZona`/`FichaZona`: chevrones, rombo, guion grueso), `aria-hidden`, sobre la
   esquina de la insignia de puesto (holgura con la tinta de «15»: 0,21 px a 375), y la zona en
   texto en el `sr-only` de cada fila: «1 (directo a cuartos) Mythical Dragons…». Simulado con

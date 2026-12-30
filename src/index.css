@@ -34,12 +34,11 @@
      · Baja: rojo APAGADO, croma 0,09 y matiz 20°. Se separa de los rojos de alerta por la
        saturación —menos de la mitad que `red-400` (0,19) y el carmesí de ATAK #e8323c (0,21)— y
        por el uso: estos nunca rellenan ni bordean un botón o una insignia.
-       `-texto` es el mismo tono, más claro (L 76 %), solo para el número de la insignia: con el de
-       la franja el número quedaba en 4,61:1, demasiado justo. */
+       Desde el 2026-12-30 la tabla de /torneos usa los colores del sitio (placa.css y `SOLIDO` en
+       Clasificacion.tsx); estos quedan para la portada. */
   --color-zona-alta: oklch(84.5% 0.143 164.978);
   --color-zona-media: oklch(82% 0.1 80);
   --color-zona-baja: oklch(68% 0.09 20);
-  --color-zona-baja-texto: oklch(76% 0.08 20);
 
   /* Colores base */
   --color-background: #0a0a0f;
@@ -2510,12 +2509,12 @@ iframe:hover {
 
 /* Cuadro de playoffs (/torneos): del borde de arriba del panel al final de la sección
    (panel y, si la hay, la leyenda de resultados administrativos). */
-.reserva-playoffs { height: 1550.81px; }
-@media (max-width: 326px) { .reserva-playoffs { height: 1564.81px; } }
-@media (min-width: 768px) { .reserva-playoffs { height: 1074.94px; } }
-@media (min-width: 768px) and (max-width: 768px) { .reserva-playoffs { height: 957.94px; } }
-@media (min-width: 1024px) { .reserva-playoffs { height: 896.56px; } }
-@media (min-width: 1280px) { .reserva-playoffs { height: 831.75px; } }
+.reserva-playoffs { height: 1843.63px; }
+@media (min-width: 343px) { .reserva-playoffs { height: 1819.63px; } }
+@media (min-width: 768px) { .reserva-playoffs { height: 1108px; } }
+@media (min-width: 769px) { .reserva-playoffs { height: 1191.31px; } }
+@media (min-width: 1024px) { .reserva-playoffs { height: 925.53px; } }
+@media (min-width: 1280px) { .reserva-playoffs { height: 927.09px; } }
 
 /* Tarjeta del campeón de la portada (`BloqueCampeon`, lo que va bajo su <h2>). */
 .reserva-campeon { height: 538.17px; }
@@ -2526,18 +2525,22 @@ iframe:hover {
 @media (min-width: 1024px) { .reserva-campeon { height: 277px; } }
 
 /* Clasificación completa (/torneos): todo lo que va bajo el <h2> (leyenda, tabla y notas). */
-.reserva-clasif-completa { height: 1235.69px; }
-@media (min-width: 345px) { .reserva-clasif-completa { height: 1218.19px; } }
-@media (min-width: 346px) { .reserva-clasif-completa { height: 1200.69px; } }
-@media (min-width: 349px) { .reserva-clasif-completa { height: 1183.19px; } }
-@media (min-width: 354px) { .reserva-clasif-completa { height: 1162.19px; } }
-@media (min-width: 359px) { .reserva-clasif-completa { height: 1144.69px; } }
-@media (min-width: 368px) { .reserva-clasif-completa { height: 1127.19px; } }
-@media (min-width: 386px) { .reserva-clasif-completa { height: 1109.69px; } }
-@media (min-width: 438px) { .reserva-clasif-completa { height: 1081.69px; } }
-@media (min-width: 491px) { .reserva-clasif-completa { height: 1060.69px; } }
-@media (min-width: 768px) { .reserva-clasif-completa { height: 1271.19px; } }
-@media (min-width: 768px) and (max-width: 768px) { .reserva-clasif-completa { height: 1123.69px; } }
+.reserva-clasif-completa { height: 1548.8px; }
+@media (min-width: 321px) { .reserva-clasif-completa { height: 1526.8px; } }
+@media (min-width: 323px) { .reserva-clasif-completa { height: 1509.3px; } }
+@media (min-width: 329px) { .reserva-clasif-completa { height: 1498.3px; } }
+@media (min-width: 335px) { .reserva-clasif-completa { height: 1480.8px; } }
+@media (min-width: 344px) { .reserva-clasif-completa { height: 1463.3px; } }
+@media (min-width: 356px) { .reserva-clasif-completa { height: 1432.3px; } }
+@media (min-width: 365px) { .reserva-clasif-completa { height: 1414.8px; } }
+@media (min-width: 375px) { .reserva-clasif-completa { height: 1474.8px; } }
+@media (min-width: 380px) { .reserva-clasif-completa { height: 1452.8px; } }
+@media (min-width: 384px) { .reserva-clasif-completa { height: 1434.05px; } }
+@media (min-width: 407px) { .reserva-clasif-completa { height: 1415.3px; } }
+@media (min-width: 500px) { .reserva-clasif-completa { height: 1384.3px; } }
+@media (min-width: 529px) { .reserva-clasif-completa { height: 1362.3px; } }
+@media (min-width: 768px) { .reserva-clasif-completa { height: 1485.03px; } }
+@media (min-width: 769px) { .reserva-clasif-completa { height: 1488.03px; } }
 
 /* Bloque compacto de la portada: todo lo que va bajo el <h2>. */
 .reserva-clasif-compacta { height: 830.28px; }

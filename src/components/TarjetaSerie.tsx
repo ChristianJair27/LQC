@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Check, Info, Trophy } from 'lucide-react'
+import { Check, ChevronsUp, Info, Trophy } from 'lucide-react'
 import type { PartidaBracket } from '../lib/atak'
 import { equipoQueDescansa, estadoSerie, TEXTO_ADMINISTRATIVO } from '../lib/bracket'
 import { datosDeEquipo, mismoEquipo } from '../lib/equipos'
@@ -125,7 +125,7 @@ function FilaEquipo({
   camino?: string
   /* Solo con `campeon`: el acento del equipo campeón. */
   acento?: string
-  /* El tono de la placa del historial: en ámbar, el ganador también va en ámbar. */
+  /* El tono de la placa: en ámbar, el ganador también va en ámbar. */
   placa?: TonoPlaca
 }) {
   const ambar = placa === 'ambar'
@@ -227,8 +227,8 @@ function FilaEquipo({
    llegada del cuadro. El dueño pidió «algo más padre que solo una luz atrás». Tres cosas:
      · chaflán del sitio (`.hud-chaflan`, index.css «BOTÓN DE TWITCH») en lugar de las esquinas
        redondas de las demás tarjetas: arriba a la izquierda y abajo a la derecha;
-     · un borde de energía: el anillo del chaflán en cian a media luz (35 %; el borde de antes
-       iba al 60 %),
+     · un borde de energía: el anillo del chaflán en ámbar (desde el 2026-12-30; antes, cian:
+       ámbar es «lo que está en juego», tonos.ts, y acá es la gran final) con canto grueso abajo,
        y encima un cometa que lo recorre cada 8 s (`final-giro`: un cónico que gira, recortado
        por el anillo; el patrón de `credito-giro` del pie y del emblema del campeón). Desde el
        2026-12-20 son DOS cometas opuestos en el mismo cónico (cabezas a 180° y 360°): el doble
@@ -273,14 +273,20 @@ function MarcoFinal({ children, conCampeon }: { children: ReactNode; conCampeon:
     <div
       ref={ref}
       data-final-visto={vista ? '' : undefined}
-      className="hud-chaflan hud-chaflan-medio relative shadow-lqc-lg"
+      className="hud-chaflan hud-chaflan-medio relative"
     >
-      <div aria-hidden="true" className="hud-chaflan-borde overflow-hidden bg-lqc-accent/35">
-        <div className="final-giro absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,transparent_100deg,rgba(0,212,255,0.6)_140deg,#00d4ff_165deg,#ffffff_178deg,transparent_180deg,transparent_280deg,rgba(0,212,255,0.6)_320deg,#00d4ff_345deg,#ffffff_358deg,transparent_360deg)]" />
+      {/* El canto: la misma silueta, 8 px más abajo. Sin `filter`, que con el cometa girando se
+          recalcularía en cada cuadro. */}
+      <span
+        aria-hidden="true"
+        className="hud-chaflan-recorte absolute inset-0 translate-y-[8px] bg-gradient-to-b from-amber-500 to-[#5c3a00]"
+      />
+      <div aria-hidden="true" className="hud-chaflan-borde overflow-hidden bg-amber-300/70">
+        <div className="final-giro absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,transparent_100deg,rgba(252,211,77,0.6)_140deg,#fcd34d_165deg,#ffffff_178deg,transparent_180deg,transparent_280deg,rgba(252,211,77,0.6)_320deg,#fcd34d_345deg,#ffffff_358deg,transparent_360deg)]" />
       </div>
-      <div className="hud-chaflan-recorte relative m-px bg-gradient-to-br from-lqc-800/70 via-lqc-900/80 to-black">
+      <div className="hud-chaflan-recorte relative m-px bg-[linear-gradient(165deg,#5c3d00,#0b1c3a_60%,#03142f)]">
         <div
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lqc-accent to-transparent"
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-200 to-transparent"
           aria-hidden="true"
         />
         {children}
@@ -295,7 +301,7 @@ function MarcoFinal({ children, conCampeon }: { children: ReactNode; conCampeon:
    La de abajo, solo desde `md`: en teléfono la final es lo último de la pila y su esquina de
    abajo a la izquierda cae a 4 px de la esquina de HUD del propio panel (DecoradoPoster); las
    dos juntas se leían como una «L» doble. Ahí la del panel hace de pareja de la de arriba. */
-const ESQUINA_FINAL = 'pointer-events-none absolute h-3 w-3 border-lqc-accent/80'
+const ESQUINA_FINAL = 'pointer-events-none absolute h-3 w-3 border-amber-300'
 
 /* ENTRADA DE LA TARJETA en el cuadro (2026-12-20). <BracketPlayoffs> pasa la posición de la
    tarjeta y el listener de `scroll` de <BracketPlayoffs> le pone `data-visto` al <li> cuando
@@ -306,7 +312,7 @@ const ESQUINA_FINAL = 'pointer-events-none absolute h-3 w-3 border-lqc-accent/80
    `--col-lg`, la columna dentro de su FILA visual en cada ancho —en el teléfono las columnas
    se apilan y cada tarjeta entra cuando asoma, sin esperar a las de arriba—.
    Sin `entrada` (el historial de series) no hay nada de esto: la tarjeta está quieta. */
-type TonoPlaca = 'cian' | 'ambar' | 'azul'
+type TonoPlaca = 'cian' | 'ambar' | 'azul' | 'verde'
 export type EntradaTarjeta = { i: number; colMd: number; colLg: number }
 
 export default function TarjetaSerie({
@@ -329,7 +335,7 @@ export default function TarjetaSerie({
   /* El campeón del split (`campeonDe`), para pintar su camino en las rondas anteriores. */
   campeon?: string
   entrada?: EntradaTarjeta
-  /* En el historial: la tarjeta como placa con volumen (placa.css) en este tono. */
+  /* La tarjeta como placa con volumen (placa.css) en este tono. */
   placa?: TonoPlaca
 }) {
   const estado = estadoSerie(partida)
@@ -373,7 +379,7 @@ export default function TarjetaSerie({
             <LuzCamino />
           </>
         )}
-        <div className="relative flex items-center gap-2 text-gray-100">
+        <div className="relative flex items-center gap-2 font-semibold text-white">
           <LogoEquipo nombre={descansa} size={20} className="-my-0.5" />
           <span className="min-w-0 break-words">{descansa}</span>
         </div>
@@ -383,8 +389,9 @@ export default function TarjetaSerie({
             ~150 px. De 320 a ~370 ya iba en dos renglones a 11 px y sigue igual (medido el
             2026-12-20). */}
         <div
-          className={`relative font-mono text-[12px] uppercase text-lqc-200 ${enPlayoffs ? 'tracking-[0.15em]' : 'tracking-[0.1em]'}`}
+          className={`relative font-mono text-[12px] uppercase ${enPlayoffs ? 'flex items-center gap-[6px] font-semibold tracking-[0.12em] text-green-300' : 'tracking-[0.1em] text-lqc-200'}`}
         >
+          {enPlayoffs && <ChevronsUp className="size-[16px] shrink-0" strokeWidth={3} aria-hidden="true" />}
           {enPlayoffs ? 'Pasa directo' : 'Sin rival · cuenta como victoria'}
         </div>
       </div>
@@ -411,7 +418,7 @@ export default function TarjetaSerie({
 
   if (destacada) {
     return (
-      <li className={`relative text-sm ${entrada ? 'serie-entra serie-tarjeta' : ''}`} {...propsEntrada}>
+      <li className={`relative mb-[8px] text-[17px] ${entrada ? 'serie-entra serie-tarjeta' : ''}`} {...propsEntrada}>
         <span aria-hidden="true">
           <span className={`${ESQUINA_FINAL} -right-1.5 -top-1.5 border-r-2 border-t-2`} />
           <span className={`${ESQUINA_FINAL} -bottom-1.5 -left-1.5 hidden border-b-2 border-l-2 md:block`} />
@@ -421,10 +428,14 @@ export default function TarjetaSerie({
     )
   }
 
-  if (placa) {
+  if (placa && !destacada) {
     /* El recorte repite las esquinas de la placa: sin él asomarían el fondo y el filo del ganador. */
     return (
-      <li className="placa placa-chica p-[2px] text-[15px] md:text-[16px]" data-tono={placa}>
+      <li
+        className={`placa placa-chica p-[2px] text-[15px] ${entrada ? 'serie-entra serie-tarjeta md:text-[14px] lg:text-[13px] xl:text-[14px]' : 'md:text-[16px]'}`}
+        data-tono={placa}
+        {...propsEntrada}
+      >
         <div className="[clip-path:polygon(9px_0,100%_0,100%_calc(100%_-_9px),calc(100%_-_9px)_100%,0_100%,0_9px)]">
           {contenido}
         </div>

@@ -91,6 +91,18 @@ export function resumenDeSerie(partidas: PartidaBracket[]): { series: number; pa
   return { series, partidas: jugadas }
 }
 
+/* «2-0», del ganador al perdedor. `null` si no se jugó o si falta un marcador. */
+export function marcadorDe(p: PartidaBracket): string | null {
+  if (estadoSerie(p) !== 'jugada' || p.score1 === null || p.score2 === null) return null
+  return `${Math.max(p.score1, p.score2)}-${Math.min(p.score1, p.score2)}`
+}
+
+/* Se fue hasta la última partida posible: 2-1 en un Bo3, 3-2 en un Bo5. */
+export function alLimite(marcador: string): boolean {
+  const [gana, pierde] = marcador.split('-').map(Number)
+  return pierde > 0 && gana - pierde === 1
+}
+
 /* El texto del ⓘ de los resultados administrativos. Uno solo para el tooltip, el
    aria-label y la leyenda de las secciones, así no divergen. */
 export const TEXTO_ADMINISTRATIVO = 'Resultado determinado sin partidas jugadas registradas'
