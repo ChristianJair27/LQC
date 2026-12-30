@@ -113,13 +113,13 @@ export function TarjetaArticulo({
 }
 
 /* El aviso que pide Riot para usar sus recursos en un proyecto de fans
-   (riotgames.com/es-419/informacion-legal). Va en el índice y en cada artículo: no quitarlo. */
-export function AvisoRiot() {
+   (riotgames.com/es-419/informacion-legal). Va en el índice, en cada artículo y en «Arma tu carta» de la portada: no quitarlo. */
+export function AvisoRiot({ obra = 'El blog de la LQC fue creado' }: { obra?: string }) {
   return (
     <p className="flex items-start gap-[10px] text-[14px] leading-[1.55] text-lqc-100">
       <Info className="mt-[2px] size-[18px] shrink-0 text-lqc-accent" aria-hidden="true" />
       <span>
-        El blog de la LQC fue creado según la política de la «Sección de parloteo legal» de Riot Games, utilizando los
+        {obra} según la política de la «Sección de parloteo legal» de Riot Games, utilizando los
         recursos de Riot Games. Riot Games no apoya ni patrocina este proyecto. Ilustraciones: © Riot Games.
       </span>
     </p>

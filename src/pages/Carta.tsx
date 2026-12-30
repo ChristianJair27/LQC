@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { AlertCircle, Download, Loader2, RectangleHorizontal, RectangleVertical, Search } from 'lucide-react'
 import { obtenerCampeones, obtenerVersion, splashUrl, squareUrl, VERSION_FALLBACK } from '../lib/datadragon'
 import type { Campeon } from '../lib/datadragon'
+import { urlImagen } from '../blog/indice'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import {
   MARCADOR_BOTON_PLACA,
@@ -27,19 +29,18 @@ const MEDIDAS: Record<Modo, { ancho: number; alto: number }> = {
 
 const FONDO = '#0a1420'
 const FONDO_RGB = '10, 20, 32'
-const AZUL_BORDE = '#185FA5'
-const AZUL_TEXTO = '#378ADD'
+const AZUL_BORDE = '#00d4ff'
+const AZUL_TEXTO = '#00d4ff'
 const CLARO_TEXTO = '#cce0ff'
 const GROSOR_BORDE = 8
 
-/* TRAMPA: el canvas NO hereda las @font-face del CSS. Orbitron —la tipo de marca que
-   index.css le da a los titulares— no aparece acá aunque la página la esté usando: para
-   eso habría que cargarla con la FontFace API y esperar `document.fonts.load(...)` ANTES
-   de dibujar. Mientras tanto, familias del sistema. */
-const FUENTE_TITULO = "'Arial Black', 'Impact', sans-serif"
+/* TRAMPA: el canvas no espera a las @font-face. `cargarFuente` pide la Orbitron ANTES de dibujar; si no
+   llega, quedan las del sistema. */
+const FUENTE_TITULO = "Orbitron, 'Arial Black', sans-serif"
+const cargarFuente = () => document.fonts.load('900 100px Orbitron').catch(() => [])
 const FUENTE_TEXTO = "'Segoe UI', Arial, sans-serif"
 
-const URL_LOGO = '/assets/2 LQC.png'
+const URL_LOGO = '/assets/lqc-logo-recorte.webp'
 
 const MAX_NICK = 16
 const MAX_FRASE = 24
@@ -99,6 +100,15 @@ function textoAjustado(ctx: CanvasRenderingContext2D, texto: string, anchoMax: n
     recorte = recorte.slice(0, -1)
   }
   return `${recorte}…`
+}
+
+/* El nick más grande que entra completo, hasta un mínimo; recién ahí se recorta con «…». */
+function dibujarNick(ctx: CanvasRenderingContext2D, d: DatosCarta, x: number, y: number, anchoMax: number, tamano: number) {
+  const minimo = tamano * 0.4
+  const fuente = () => (ctx.font = `900 ${tamano}px ${FUENTE_TITULO}`)
+  for (fuente(); tamano > minimo && ctx.measureText(d.nick).width > anchoMax; fuente()) tamano -= 2
+  ctx.fillStyle = '#ffffff'
+  ctx.fillText(textoAjustado(ctx, d.nick, anchoMax), x, y)
 }
 
 /* TRAMPA CORS: `crossOrigin` tiene que fijarse ANTES de `.src`. Después ya es tarde —el
@@ -192,9 +202,7 @@ function dibujarHorizontal(ctx: CanvasRenderingContext2D, d: DatosCarta) {
   const x = 108
   const anchoMax = 600
 
-  ctx.font = `92px ${FUENTE_TITULO}`
-  ctx.fillStyle = '#ffffff'
-  ctx.fillText(textoAjustado(ctx, d.nick, anchoMax), x, 400)
+  dibujarNick(ctx, d, x, 400, anchoMax, 92)
 
   if (d.campeon) {
     ctx.font = `bold 42px ${FUENTE_TEXTO}`
@@ -225,26 +233,24 @@ function dibujarVertical(ctx: CanvasRenderingContext2D, d: DatosCarta) {
   ctx.fillStyle = FONDO
   ctx.fillRect(0, altoArte, d.ancho, d.alto - altoArte)
 
-  if (d.logo) dibujarLogo(ctx, d.logo, 88, 1376, 76)
-  barraAcento(ctx, 88, 1512, 10, 268)
+  if (d.logo) dibujarLogo(ctx, d.logo, 88, 1372, 92)
+  barraAcento(ctx, 88, 1514, 20, d.frase ? 278 : 214)
 
-  const x = 128
-  const anchoMax = 864
+  const x = 146
+  const anchoMax = 846
 
-  ctx.font = `112px ${FUENTE_TITULO}`
-  ctx.fillStyle = '#ffffff'
-  ctx.fillText(textoAjustado(ctx, d.nick, anchoMax), x, 1606)
+  dibujarNick(ctx, d, x, 1632, anchoMax, 140)
 
   if (d.campeon) {
-    ctx.font = `bold 50px ${FUENTE_TEXTO}`
+    ctx.font = `bold 66px ${FUENTE_TEXTO}`
     ctx.fillStyle = AZUL_TEXTO
-    ctx.fillText(textoAjustado(ctx, d.campeon, anchoMax), x, 1682)
+    ctx.fillText(textoAjustado(ctx, d.campeon, anchoMax), x, 1718)
   }
 
   if (d.frase) {
-    ctx.font = `36px ${FUENTE_TEXTO}`
+    ctx.font = `44px ${FUENTE_TEXTO}`
     ctx.fillStyle = CLARO_TEXTO
-    ctx.fillText(textoAjustado(ctx, d.frase, anchoMax), x, 1744)
+    ctx.fillText(textoAjustado(ctx, d.frase, anchoMax), x, 1782)
   }
 }
 
@@ -263,17 +269,30 @@ function dibujarCarta(ctx: CanvasRenderingContext2D, modo: Modo, d: DatosCarta) 
 
 /* ------------------------------------------------------------------ */
 
+/* Lo que ya se eligió en la portada (PruebaCarta.tsx). El `state` del historial puede traer cualquier
+   cosa, así que se valida. */
+function leerPrevio(estado: unknown): { nick: string; campeon: Campeon | null } {
+  const { nick, campeon } = (estado ?? {}) as { nick?: unknown; campeon?: { id?: unknown; name?: unknown } }
+  return {
+    nick: typeof nick === 'string' ? nick.slice(0, MAX_NICK) : '',
+    campeon:
+      typeof campeon?.id === 'string' && typeof campeon.name === 'string' ? { id: campeon.id, name: campeon.name } : null
+  }
+}
+
 export default function Carta() {
+  const { state } = useLocation()
+  const [previo] = useState(() => leerPrevio(state))
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const [version, setVersion] = useState(VERSION_FALLBACK)
   const [campeones, setCampeones] = useState<Campeon[]>([])
   const [cargando, setCargando] = useState(true)
 
-  const [nick, setNick] = useState('')
+  const [nick, setNick] = useState(previo.nick)
   const [frase, setFrase] = useState('')
   const [busqueda, setBusqueda] = useState('')
-  const [elegido, setElegido] = useState<Campeon | null>(null)
+  const [elegido, setElegido] = useState<Campeon | null>(previo.campeon)
   const [modo, setModo] = useState<Modo>('vertical')
   const [aviso, setAviso] = useState<string | null>(null)
 
@@ -303,7 +322,11 @@ export default function Carta() {
     const pintar = async () => {
       const [logo, arte] = await Promise.all([
         obtenerLogo(),
-        elegido ? obtenerArte(splashUrl(elegido.id)) : Promise.resolve(null)
+        /* En vertical, el arte con el campeón al centro; en horizontal, el completo. */
+        elegido
+          ? obtenerArte(modo === 'vertical' ? urlImagen({ campeon: elegido.id, alt: '' }) : splashUrl(elegido.id))
+          : Promise.resolve(null),
+        cargarFuente()
       ])
       if (!vigente) return
 

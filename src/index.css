@@ -883,6 +883,14 @@
     animation: carta-flota 6s ease-in-out infinite;
   }
 
+  /* El arte nuevo al cambiar de campeón (PruebaCarta.tsx). */
+  .prueba-entra {
+    animation: prueba-entra 0.35s ease-out;
+  }
+  @keyframes prueba-entra {
+    from { opacity: 0; }
+  }
+
   .carta-brillo {
     transform: skewX(-12deg);
     animation: carta-brillo 7s ease-in-out infinite;

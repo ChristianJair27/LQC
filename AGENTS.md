@@ -1162,25 +1162,14 @@ página compone una tarjeta con el arte y la descarga como PNG. El catálogo y e
 campeones salen de **Riot Data Dragon** vía `src/lib/datadragon.ts` (~173 campeones); el
 render final se arma en un **`<canvas>`** y se baja con `toBlob()`. Incluye el **aviso
 legal de Riot** obligatorio (contenido no endosado por Riot). Se llega desde el **Home**
-(CTA) y desde el **footer**. Desde el 2026-12-06 el CTA de la portada es una tarjeta de
-póster con un **mazo de cartas de muestra hecho en CSS** (sin arte de Riot: el aviso legal vive
-en `/carta`), los tres pasos en sustantivos y un botón cuya **jerarquía depende de
-`INSCRIPCIONES_ABIERTAS`**: secundario con la convocatoria abierta (la primaria es
-«Registrarme»), primario del canon con la convocatoria cerrada, cuando es la única acción de la
-portada. Desde el 2026-12-17 el texto es **gancho + apoyo** (texto elegido entre dos variantes del
-agente `contenido`): «Que todos sepan quién es tu main.» en Orbitron blanco con «tu main» en
-el acento, y debajo «El arte de tu favorito, tu nombre en grande y el logo del LQC, listos para
-presumir en tus redes.». El texto es el «por qué»; los pasos, el «cómo», y **no se repiten
-palabras** (la primera versión, «Tu nick y el arte de tu campeón…», calcaba los pasos 01 y 02). Sin
-chip: «en segundos» no se puede sostener. **Desde el 2026-12-18, más punch:** el kicker «Carta de
-jugador» es un chip HUD de 13 px (`.hud-chaflan-chico`, con rombo); la línea de apoyo va en una
-caja HUD (`.hud-chaflan-medio`, tinte cian, barra de acento) en Inter semibold blanca 16/17 px
-—en Orbitron se iba a tres renglones— con «tu nombre en grande» y «presumir» en cian; y los
-pasos son una secuencia en `<ol role="list">`: número en hexágono, ícono, título y una frase de
-qué se hace («Escríbelo; si quieres, suma equipo o frase.» / «Búscalo por nombre y elígelo de
-la lista.» / «Elige vertical u horizontal y descárgala.»), **en el orden del formulario de
-`/carta`: nick, campeón, PNG**. Alto de la tarjeta: 418 → 473 a 1440 (tope del dueño +15 %,
-~481); a 768 sube 366 → 494 porque los pasos van en lista vertical. ⚠ Lo que hace la herramienta, para no prometer de
+(CTA) y desde el **footer**. **Desde el 2026-12-30 la portada deja probarla ahí
+mismo** (`src/components/PruebaCarta.tsx`, pedido del dueño): se escribe el nick, se toca uno de seis
+campeones y la muestra cambia; «Terminar mi carta» abre `/carta` con las dos cosas puestas, por el
+`state` de la ruta (no por la dirección). La muestra copia la composición del PNG vertical: **si cambia
+una, cambia la otra**. Usa arte oficial de Riot en la portada, así que lleva `<AvisoRiot>`: no quitarlo.
+Con inscripciones abiertas su botón baja a placa oscura. El mismo día el PNG pasó a Orbitron (se carga
+con `document.fonts.load` antes de dibujar), el nick se achica para entrar completo en vez de cortarse y
+el arte vertical es el centrado. ⚠ Lo que hace la herramienta, para no prometer de
 más en ningún texto: elige campeón y nick (opcional), un campo opcional «Equipo o frase»,
 formato vertical u horizontal, **solo descarga un PNG** (no comparte directo) y no pide cuenta.
 Trampas de canvas: ver
@@ -1253,7 +1242,7 @@ vigente hay dos salidas, y ninguna promete una próxima fecha:**
 **Al arrancar un split: `SPLIT_TERMINADO = null` y revisar días y horas.**
 
 El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
-primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Crear mi carta»).
+primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Terminar mi carta»).
 **Alineación con el visor (2026-12-18).** Desde `xl` (1280) visor, chat y barra lateral son
 hijos DIRECTOS de la grilla y van ubicados a mano: visor fila 1 (columnas 1-2), chat fila 2,
 barra fila 1 columna 3. La fila la fija el visor y no visor + chat, la barra es `flex-col`, el
