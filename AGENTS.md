@@ -241,8 +241,7 @@ export const INSCRIPCIONES_ABIERTAS: boolean = false
    sin deploy; para meter a alguien tú, alcanza con esto.
 2. **Esta constante en `true`, y rebuildear.** Solo hace visible el formulario, y pide build
    y deploy: hace falta solo si quieres que un capitán se registre solo. Es el único cambio
-   de **código**; aparte hay que editar a mano las metas de `index.html`, que son HTML
-   estático (ver abajo). Verificado el 2026-08-25 en las dos direcciones: con `true` el
+   de **código**: las metas salen de `src/lib/seo.ts`, que lee la bandera (ver abajo). Verificado el 2026-08-25 en las dos direcciones: con `true` el
    build también pasa con 0 errores y 0 warnings, y el chunk de `/registro` vuelve de 16 kB
    a 43 kB.
 
@@ -309,11 +308,10 @@ significaba que la RPC aceptaba envíos de cualquiera con la convocatoria cerrad
 entonces el cierre real está del lado de Supabase, en el candado de `public.configuracion`.
 Ver [Candado de inscripciones (2026-09-18)](#candado-de-inscripciones-2026-09-18).
 
-### El único texto que el flag NO alcanza
+### Las metas de `index.html`
 
-**`index.html`** — `description`, `og:description`, `twitter:description` y el
-`<noscript>`. Es HTML estático, no pasa por el bundle, así que al abrir o cerrar la
-convocatoria hay que editarlo **a mano**. Se le quitó «Inscripciones abiertas» el
+Hasta el 2026-12-29 eran HTML escrito a mano y el flag no las alcanzaba. Ahora salen de
+`src/lib/seo.ts`, que sí lo lee. Se le quitó «Inscripciones abiertas» el
 2026-08-25 y, de paso, **«premios en efectivo»**: el reglamento oficial dice «Premiación:
 Por definir», así que era una promesa sin respaldo. No reponerla sin fuente.
 
@@ -1505,8 +1503,7 @@ src/
                            pasa al visor y al botón de components/transmision/) y Acerca (texto del enlace y su aria-label); la URL, el
                            pie, Acerca y Contacto; el texto, Contacto (tarjeta y FAQ) y, en Home, el pie del visor y el subtítulo
                            de BotonTwitch. Dos
-                           excepciones: index.html repite ambos enlaces en el JSON-LD (`sameAs`):
-                           HTML estático, ahí se cambian a mano. Y la Edge Function
+                           excepciones, ya una sola: el JSON-LD los toma de acá (lib/seo.ts), pero la Edge Function
                            `twitch-status` (Supabase, fuera del repo) consulta el canal por su
                            cuenta: si cambia, actualizarla y redesplegarla, o el estado en vivo
                            (que decide si se ven player y chat) sigue siendo el del canal viejo
@@ -1522,9 +1519,17 @@ tarjeta del reglamento de `/registro`—, y por eso su ruta, su nombre de descar
 **peso escrito a mano** viven en `src/lib/reglamento.ts` y no en una de las dos. Al
 reemplazar el PDF hay que actualizar `PESO_REGLAMENTO` ahí: no se calcula solo.
 
-**Iconos y favicon.** `index.html` declara **solo** `/LOGO-COPA.ico`: no existen los PNG
-de 16/32/180/192/512 y `site.webmanifest` **no tiene bloque `icons`**, así que no hay
-icono de "agregar a pantalla de inicio". Si se completan, hay que tocar los dos lugares.
+**SEO por página (2026-12-29).** `src/lib/seo.ts` tiene el título, la descripción y si se
+indexa cada ruta. El build (`seoPorRuta` en `vite.config.ts`) escribe `dist/<ruta>.html` con esa
+cabeza, los datos estructurados y el texto sin JavaScript, más `sitemap.xml`; `MetaRuta.tsx` la
+cambia al navegar. nginx los sirve con `try_files $uri $uri.html /index.html`. Al agregar una
+`<Route>` pública, sumarla en `seo.ts`; no escribir metas en `index.html`, que solo tiene los huecos
+`<!--seo-->` y `<!--sin-js-->`. `/admin` y las rutas que no existen van con `noindex`; `robots.txt`
+no bloquea `/admin` a propósito, porque Google tiene que poder leer ese `noindex`. La imagen al
+compartir es `assets/lqc-compartir.jpg` (1200×630, liviana para WhatsApp).
+
+**Iconos y favicon.** `index.html` declara `/LOGO-COPA.ico`, `/icono-192.png` y
+`/apple-touch-icon.png`; `site.webmanifest`, los de 192 y 512.
 Queda además un huérfano conocido: **`public/images/Logorevazul.ico` no lo referencia
 nadie** —ni ahora ni en ningún commit de la historia— y sobrevivió a la limpieza de
 assets del 2026-07-31 solo porque es un archivo único, no un duplicado, y podría estar
@@ -2502,7 +2507,7 @@ Con eso:
   «Despliegue del frontend»)—, el
   proxy lo sube a https y termina en el mismo 403.
 
-> **REGLA: en `nginx.conf` va `try_files $uri /index.html;` y NUNCA `$uri/`.** Una SPA no
+> **REGLA: en `nginx.conf` va `try_files $uri $uri.html /index.html;` y NUNCA `$uri/`.** Una SPA no
 > tiene directorios con su propio `index.html`; lo único que hace `$uri/` es meterse en las
 > carpetas de assets y devolver 301/403 donde tendría que responder React. Es la forma que
 > traen casi todos los ejemplos de «nginx para SPA» copiados de internet, y por eso es fácil
@@ -2539,10 +2544,9 @@ propio commit, con su propio análisis:
    falla con un error de MIME en vez de uno de red. Antes de arreglarlo hay que ver qué hace
    hoy `ErrorBoundary.tsx` con un chunk que falla (tiene un botón de recarga manual) y cómo
    se cachea `index.html`.
-2. **`/favicon.ico` y `/robots.txt` devuelven la SPA** (200 `text/html`) por la misma vía:
-   no existen en `public/`. El favicon real es `/LOGO-COPA.ico`, declarado en `index.html`.
-   Pero hay navegadores y lectores de feeds que piden `/favicon.ico` igual, y un crawler que
-   pide `robots.txt` recibe HTML.
+2. **`/favicon.ico` devuelve la SPA** (200 `text/html`) por la misma vía: no existe en
+   `public/` (`robots.txt` sí, desde el 2026-12-29). El favicon real es `/LOGO-COPA.ico`, declarado en `index.html`.
+   Pero hay navegadores y lectores de feeds que piden `/favicon.ico` igual.
 3. **`site.webmanifest` sale como `application/octet-stream`** en vez de
    `application/manifest+json`: los `mime.types` de nginx no conocen esa extensión.
 

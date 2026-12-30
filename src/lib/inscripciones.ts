@@ -40,9 +40,9 @@
    `registrar_jugador` es lo ESPERADO, no una señal de que se borró algo. El código fuente
    está entero; lo que no viaja es el código muerto. Verificar siempre contra src/.
 
-   Y hay UN texto que TAMPOCO alcanza, porque no es React: las metas de index.html
-   (`description`, `og:description`, `twitter:description`) y el bloque <noscript>. Son
-   HTML estático y hay que editarlos a mano en los dos sentidos.
+   Hasta el 2026-12-29 había un texto que NO alcanzaba: las metas y el <noscript> de
+   index.html, que eran HTML escrito a mano. Desde entonces salen de src/lib/seo.ts en el
+   build, y ese archivo lee esta bandera.
 
    Ese "un texto" fueron dos hasta que se corrigió el error: el commit del cierre daba por
    perdida también la respuesta del FAQ de Contacto.tsx, con el argumento de que era «una

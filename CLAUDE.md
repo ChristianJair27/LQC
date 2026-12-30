@@ -26,8 +26,8 @@ diseño y reglas de trabajo. Este archivo solo agrega lo específico de Claude C
      la base acepte registros. Sin esto no entra nadie, aunque el formulario se
      vea. Es un UPDATE, sin deploy; para meter a alguien tú, alcanza con esto.
   2. `INSCRIPCIONES_ABIERTAS` en `true`: solo hace visible el formulario, y pide
-     build y deploy (más los textos de `index.html`, que son HTML estático y el
-     flag no alcanza). Solo hace falta si quieres que un capitán se registre solo.
+     build y deploy (los títulos y descripciones para Google salen de
+     `src/lib/seo.ts`, que lee esta misma bandera). Solo hace falta si quieres que un capitán se registre solo.
   El detalle y el SQL están en AGENTS.md, subsección
   [«Candado de inscripciones (2026-09-18)»](./AGENTS.md#candado-de-inscripciones-2026-09-18);
   los consumidores del flag y cómo está implementado, en la sección

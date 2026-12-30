@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lqc.revolution505.com/sitemap.xml

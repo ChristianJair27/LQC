@@ -7,6 +7,7 @@ import { Suspense, lazy } from 'react' // ← Para lazy loading (mejor performan
 import ErrorBoundary from './components/ErrorBoundary'
 import LayoutPublico from './components/layout/LayoutPublico'
 import ScrollToTop from './components/ScrollToTop'
+import MetaRuta from './components/MetaRuta'
 import { CLASE_CTA_PRIMARIO } from './components/clasesCta'
 
 // Lazy loading de páginas (carga solo cuando se necesita)
@@ -41,6 +42,7 @@ export default function App() {
             instancia para todo el sitio, admin incluido, y sin depender de qué ruta matchee.
             No renderiza nada. */}
         <ScrollToTop />
+        <MetaRuta />
 
         {/* Suspense global: cubre TODAS las rutas lazy, incluidas las de /admin
             (que quedan fuera de LayoutPublico). Si el Suspense viviera dentro del

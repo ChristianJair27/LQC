@@ -2,6 +2,43 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'   // ← importante
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import type { Plugin } from 'vite'
+import { cabezaDe, INICIO, NO_ENCONTRADA, paginaDe, PAGINAS, sinJsDe, sitemap } from './src/lib/seo'
+
+/* Un HTML por ruta, con su título y su descripción ya escritos, y el sitemap (ver src/lib/seo.ts).
+   index.html es el de Inicio y también el que nginx sirve para una ruta que no existe; ahí
+   MetaRuta.tsx pone el `noindex`. */
+function seoPorRuta(): Plugin {
+  const llenar = (html: string, p = INICIO) =>
+    html.replace('<!--seo-->', () => cabezaDe(p)).replace('<!--sin-js-->', () => sinJsDe(p))
+  let salida = 'dist'
+  return {
+    name: 'lqc-seo',
+    configResolved(config) {
+      salida = resolve(config.root, config.build.outDir)
+    },
+    /* En desarrollo no hay archivos por ruta: se llena según la URL pedida. */
+    transformIndexHtml(html, ctx) {
+      if (!ctx.server) return html
+      const p = paginaDe((ctx.originalUrl ?? '/').split(/[?#]/)[0])
+      return llenar(html, p === NO_ENCONTRADA ? INICIO : p)
+    },
+    closeBundle() {
+      const molde = readFileSync(resolve(salida, 'index.html'), 'utf8')
+      for (const hueco of ['<!--seo-->', '<!--sin-js-->']) {
+        if (!molde.includes(hueco)) throw new Error(`[LQC] index.html perdió el hueco ${hueco}`)
+      }
+      for (const p of PAGINAS) {
+        const archivo = resolve(salida, p.ruta === '/' ? 'index.html' : `.${p.ruta}.html`)
+        mkdirSync(dirname(archivo), { recursive: true })
+        writeFileSync(archivo, llenar(molde, p))
+      }
+      writeFileSync(resolve(salida, 'sitemap.xml'), sitemap())
+    }
+  }
+}
 
 /* Variables que el formulario de /registro necesita para poder enviar datos. */
 const VARIABLES_SUPABASE = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']
@@ -35,6 +72,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),           // ← este plugin hace la magia
+      seoPorRuta(),
     ],
   }
 })
