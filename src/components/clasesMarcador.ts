@@ -1,4 +1,4 @@
-/* ESTILO «MARCADOR» (2026-12-28): las clases de texto que comparten Acerca y Contacto. La idea es
+/* ESTILO «MARCADOR» (2026-12-28): las clases que comparten Acerca y Contacto y, al final, el campo de búsqueda. La idea es
    que la jerarquía se note a primera vista: frase grande en Orbitron 800 con las palabras clave en
    cian, texto de apoyo casi blanco y rótulos en mono cian; sin tarjetas alrededor. El título de
    sección es `.titulo-marcador` (index.css) y las piezas con JSX, Marcador.tsx.
@@ -25,3 +25,14 @@ export const MARCADOR_ROTULO =
 export const MARCADOR_FILA_TITULO =
   'font-heading text-[18px] font-extrabold leading-[1.2] tracking-normal text-white md:text-[20px]'
 export const MARCADOR_FILA_TEXTO = 'mt-[5px] text-[15px] leading-normal text-lqc-50 md:text-[16px]'
+
+/* Campo de BÚSQUEDA (el campeón en Carta, el equipo en Registro): más alto y más claro que un campo
+   normal, con el icono en un bloque azul de canto diagonal. El borde y el `pr-*` los pone cada uno.
+   Sin `backdrop-blur`, que crearía un contexto de apilamiento y taparía el bloque. */
+export const MARCADOR_BUSCADOR =
+  'h-[58px] w-full rounded-xl border-2 bg-[#04204a] pl-[68px] text-[16px] font-semibold text-white ' +
+  'placeholder:font-medium placeholder:text-lqc-100 transition-colors focus:outline-none focus:ring-4'
+export const MARCADOR_BUSCADOR_OK = 'border-lqc-500 focus:border-lqc-accent focus:ring-lqc-accent/25'
+export const MARCADOR_BUSCADOR_ICONO =
+  'pointer-events-none absolute inset-y-[2px] left-[2px] grid w-[56px] place-items-center rounded-l-[10px] pr-[8px] ' +
+  'text-white [clip-path:polygon(0_0,100%_0,calc(100%_-_12px)_100%,0_100%)]'

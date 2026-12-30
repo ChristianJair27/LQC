@@ -5,9 +5,11 @@ import {
   ChevronRight,
   Image as ImageIcon,
   ImageOff,
+  LayoutGrid,
   Video as VideoIcon,
   X
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { obtenerSupabase } from '../lib/supabase'
 import HeroPagina from '../components/HeroPagina'
 
@@ -35,6 +37,13 @@ import HeroPagina from '../components/HeroPagina'
    `poster` tampoco vuelve: ya estaba desactivado porque `/galeria/posters/` no existe. */
 const TABLA = 'galeria_media'
 const BUCKET = 'galeria'
+
+/* Nombre e icono de cada filtro. Un tipo que no esté acá se muestra con el valor de la base. */
+const ETIQUETAS_FILTRO: Record<string, { texto: string; icono: LucideIcon } | undefined> = {
+  todos: { texto: 'Todos', icono: LayoutGrid },
+  foto: { texto: 'Fotos', icono: ImageIcon },
+  video: { texto: 'Videos', icono: VideoIcon }
+}
 
 /* Fila tal como llega de PostgREST. `titulo`, `ancho` y `alto` son nullables en el
    esquema, así que el tipo lo dice y el render lo contempla. */
@@ -380,7 +389,7 @@ function VacioGaleria() {
       <p className="font-sans text-lg text-white md:text-xl">
         Todavía no hay nada publicado en la galería.
       </p>
-      <p className="mx-auto mt-2 max-w-md font-sans leading-relaxed text-gray-400">
+      <p className="mx-auto mt-2 max-w-md font-sans leading-relaxed text-lqc-200">
         En cuanto subamos las fotos y los videos de la temporada, aparecerán aquí.
       </p>
     </div>
@@ -551,36 +560,45 @@ export default function Galeria() {
         {/* Filtros. Solo se montan si hay más de un tipo que filtrar — ver el comentario de
             `hayVariosTipos`. Con la tabla vacía o con solo fotos, esta banda no existe. */}
         {estado === 'listo' && hayVariosTipos && (
-          <section className="py-12 bg-black/20">
-            <div className="container mx-auto px-6 max-w-6xl">
-              <div className="flex flex-wrap justify-center gap-4">
+          <section className="pt-2 pb-4">
+            <div className="container mx-auto px-6 max-w-2xl">
+              <div className="grid auto-cols-fr grid-flow-col">
                 {['todos', ...tipos].map((id) => {
                   const cantidad = id === 'todos' ? items.length : items.filter((i) => i.tipo === id).length
+                  const { texto, icono: Icono } = ETIQUETAS_FILTRO[id] ?? { texto: id, icono: ImageIcon }
+                  const activo = filtro === id
                   return (
                     <button
                       key={id}
                       onClick={() => setFiltro(id)}
-                      aria-pressed={filtro === id}
+                      aria-pressed={activo}
                       /* `bg-none` y los dos `hover:` neutralizan lo que index.css le pone a
                          TODO <button>: el gradiente azul de fondo (index.css:152-164) y, en
                          hover, el salto de -2px con halo azul (index.css:166-169).
                          Sin `bg-none` esto se veía mal de una forma concreta: `background` es
                          la abreviada, así que setea `background-image`, mientras que
-                         `bg-blue-900/40` y `bg-black/30` solo setean `background-color` y
-                         quedaban DETRÁS de un gradiente opaco. O sea que los dos estados se
+                         `bg-lqc-500` solo setea `background-color` y
+                         quedaba DETRÁS de un gradiente opaco. O sea que los dos estados se
                          pintaban idénticos y el activo no se distinguía del inactivo.
                          Misma receta que BTN_TEMPORADA en Torneos.tsx. */
                       className={`
-                        px-6 py-3 rounded-full text-base font-medium transition-all duration-300 backdrop-blur-sm border
-                        bg-none hover:[transform:none] hover:shadow-none
-                        ${filtro === id
-                          ? 'bg-blue-900/40 border-blue-600 text-white shadow-lg shadow-blue-900/30'
-                          : 'bg-black/30 border-white/10 text-gray-300 hover:border-blue-500/50 hover:text-white'
+                        flex flex-col-reverse items-center gap-[8px] rounded-none border-0 border-b-4 !px-[4px] !pt-[16px] !pb-[12px]
+                        tracking-normal transition-colors duration-200 bg-none hover:[transform:none] hover:shadow-none
+                        [clip-path:polygon(12px_0,100%_0,calc(100%_-_12px)_100%,0_100%)]
+                        focus-visible:!outline-offset-[-6px]
+                        ${activo
+                          ? 'bg-lqc-500 border-b-lqc-accent'
+                          : 'bg-[#04204a] border-b-lqc-500 hover:bg-lqc-700'
                         }
                       `}
                     >
-                      {id === 'todos' ? 'Todos' : id}
-                      <span className="ml-2 opacity-70">({cantidad})</span>
+                      <span className="flex items-center gap-[6px] font-mono text-[12px] font-bold uppercase leading-none tracking-[0.06em] min-[360px]:text-[13px] text-white md:text-[15px]">
+                        <Icono className="hidden size-[15px] shrink-0 min-[360px]:block" aria-hidden="true" />
+                        {texto}
+                      </span>
+                      <span className={`font-heading text-[38px] font-black leading-none md:text-[52px] ${activo ? 'text-white' : 'text-lqc-accent'}`}>
+                        {cantidad}
+                      </span>
                     </button>
                   )
                 })}

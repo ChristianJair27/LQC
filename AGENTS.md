@@ -1558,7 +1558,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
   texto legal y Reglamento, `lqc-50`/`lqc-100`: solo ganan claridad, no se redactan de nuevo.
   `gray-100` y `gray-200` se leen blancos y quedan para el contenido principal; el `slate` del
   segundo puesto es plateado a propósito. **Pendientes, a barrer cuando se toquen:**
-  Carta, Galería, Registro, admin, `ErrorBoundary` y la leyenda de `BotonFelicitar`.
+  admin, `ErrorBoundary` y la leyenda de `BotonFelicitar`.
 - **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
   cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
   Reglamento + Privacidad + botón = verde (`green-400`; el botón, degradado `green-800` →
@@ -1732,6 +1732,20 @@ autocontenido con su markup y sus clases de Tailwind inline.
     (`<IconoHexagonal>` y `<TextoConClaves>`, que resalta tramos de una cadena sin partirla en JSX;
     las claves van escritas tal cual aparecen en el texto).
   Sus tamaños van en **px**: la raíz de 14 px del teléfono dejaría rótulos por debajo de 12.
+- **Piezas «Marcador» en Carta, Registro y Galería (2026-12-28).** Solo estas tres; el resto de esas
+  páginas sigue en el estilo anterior.
+  - Campo de búsqueda (`MARCADOR_BUSCADOR*` en `clasesMarcador.ts`): el campeón en Carta y el equipo
+    en Registro. 58 px de alto y el icono en un bloque azul de canto diagonal. En Registro el
+    `pr-[36px]` está medido: a 320 px «Busca tu equipo» entra por 3 px.
+  - Campeones de Carta: retratos en cuadrícula. El alto máximo (304 px) corta la tercera fila a
+    propósito, para que se note que la lista sigue.
+  - Lista de equipos de Registro: lugares ocupados como marcador («3 de 7» y siete tramos). El número
+    y los tramos van `aria-hidden`; lo que se anuncia es «3 jugadores».
+  - Filtros de Galería: número grande y nombre de `ETIQUETAS_FILTRO`. **Solo se montan si hay más de
+    un tipo en `galeria_media`**; con pura foto no aparecen.
+- **Icono dentro de un campo: `z-10`.** Los inputs llevan `backdrop-blur-sm`, que crea contexto de
+  apilamiento; un icono `absolute` que va ANTES en el DOM queda tapado sin él (pasaba en Carta y
+  Registro).
 - **Sombras:** usar los tokens `--shadow-lqc`, `--shadow-lqc-lg`, `--shadow-lqc-xl`.
   No inventar sombras nuevas.
 - **Todos los textos de la UI van en español**, con acentos correctos.
