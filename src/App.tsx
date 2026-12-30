@@ -19,6 +19,8 @@ const Contacto = lazy(() => import('./pages/Contacto'))
 const Registro = lazy(() => import('./pages/Registro'))
 const Reglamento = lazy(() => import('./pages/Reglamento'))
 const Carta = lazy(() => import('./pages/Carta'))
+const Blog = lazy(() => import('./pages/Blog'))
+const Articulo = lazy(() => import('./pages/Articulo'))
 
 // Panel de administración (acceso solo por URL directa, fuera del nav público)
 const Login = lazy(() => import('./pages/admin/Login'))
@@ -57,6 +59,8 @@ export default function App() {
               <Route path="/acerca" element={<Acerca />} />
               <Route path="/contacto" element={<Contacto />} />
               <Route path="/registro" element={<Registro />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<Articulo />} />
 
               {/* Generador de carta de jugador. Todavía SIN acceso desde el navbar ni el
                   pie: se entra por URL directa hasta que se resuelva por dónde enlazarla. */}

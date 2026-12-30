@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { paginaDe, ROBOTS, urlDe } from '../lib/seo'
+import { imagenDe, paginaDe, ROBOTS, tipoDe, urlDe } from '../lib/seo'
 
 /* Cambia el título de la pestaña y la cabeza al navegar dentro del sitio. En la primera carga ya
    vienen en el HTML (ver lib/seo.ts), y acá no cambia nada. Una ruta que no existe queda con
@@ -17,9 +17,15 @@ export default function MetaRuta() {
     meta('meta[name="description"]', p.descripcion)
     meta('meta[name="robots"]', ROBOTS(p))
     meta('meta[property="og:url"]', urlDe(p))
+    meta('meta[property="og:type"]', tipoDe(p))
+    const imagen = imagenDe(p)
+    meta('meta[property="og:image:width"]', String(imagen.ancho))
+    meta('meta[property="og:image:height"]', String(imagen.alto))
     for (const red of ['meta[property="og:', 'meta[name="twitter:']) {
       meta(`${red}title"]`, p.titulo)
       meta(`${red}description"]`, p.descripcion)
+      meta(`${red}image"]`, imagen.url)
+      meta(`${red}image:alt"]`, imagen.alt)
     }
 
     let canonica = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')

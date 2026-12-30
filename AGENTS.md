@@ -1461,6 +1461,11 @@ src/
       BotonTwitch.tsx      botón al canal: primario con la convocatoria cerrada
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
+    blog/PiezasBlog.tsx    tarjeta, imagen, datos y aviso de Riot, para /blog y cada artículo
+  blog/                    los artículos, como datos (ver «Blog»)
+    indice.ts              la ficha de cada uno, y cómo agregar o publicar
+    tipos.ts               FichaArticulo y los bloques del cuerpo
+    articulos/<slug>.ts    el cuerpo y las fuentes; se baja al abrirlo
       Footer.tsx
   hooks/
     useTorneoAtak.ts       sondeo del torneo en ATAK cada 30 s; lo llama la PÁGINA, no
@@ -1506,7 +1511,7 @@ src/
                            `twitch-status` (Supabase, fuera del repo) consulta el canal por su
                            cuenta: si cambia, actualizarla y redesplegarla, o el estado en vivo
                            (que decide si se ven player y chat) sigue siendo el del canal viejo
-  pages/                   Home · Torneos · Galeria · Acerca · Contacto · Registro · Reglamento · Carta
+  pages/                   Home · Torneos · Blog · Articulo · Galeria · Acerca · Contacto · Registro · Reglamento · Carta
     admin/                 panel protegido: Login · RutaProtegida · Panel ·
                            ListaInscripciones · SubirGaleria · GestionGaleria
 public/                    assets, galeria/, images/, sponsors/, LOGO-COPA.ico,
@@ -1522,10 +1527,26 @@ reemplazar el PDF hay que actualizar `PESO_REGLAMENTO` ahí: no se calcula solo.
 indexa cada ruta. El build (`seoPorRuta` en `vite.config.ts`) escribe `dist/<ruta>.html` con esa
 cabeza, los datos estructurados y el texto sin JavaScript, más `sitemap.xml`; `MetaRuta.tsx` la
 cambia al navegar. nginx los sirve con `try_files $uri $uri.html /index.html`. Al agregar una
-`<Route>` pública, sumarla en `seo.ts`; no escribir metas en `index.html`, que solo tiene los huecos
+`<Route>` pública, sumarla en `seo.ts` (los artículos del blog se suman solos); no escribir metas en `index.html`, que solo tiene los huecos
 `<!--seo-->` y `<!--sin-js-->`. `/admin` y las rutas que no existen van con `noindex`; `robots.txt`
 no bloquea `/admin` a propósito, porque Google tiene que poder leer ese `noindex`. La imagen al
-compartir es `assets/lqc-compartir.jpg` (1200×630, liviana para WhatsApp).
+compartir es `assets/lqc-compartir.jpg` (1200×630, liviana para WhatsApp); en un artículo, su
+ilustración.
+
+### Blog (`/blog` y `/blog/<slug>`, 2026-12-30)
+
+Los artículos son archivos del repo, sin Supabase: una ficha en `src/blog/indice.ts` y el cuerpo, en
+bloques de datos, en `src/blog/articulos/<slug>.ts`. Los pasos para agregar uno están arriba de
+`INDICE`. De la ficha salen solos la ruta, la tarjeta, el sitemap (con `lastmod`), el HTML propio
+(`dist/blog/<slug>.html`), los datos `BlogPosting` y la imagen al compartir.
+
+- **`borrador: true` solo se ve con `npm run dev`.** En producción esa dirección dice «Ese artículo no
+  existe», con `noindex`. Con todos en borrador, `/blog` muestra un aviso y tampoco se indexa.
+- **Texto original y con fuentes.** Nada copiado de Riot ni de wikis: se cuenta con palabras propias
+  y cada dato lleva su enlace en `fuentes`. Lo que no tenga fuente no se publica.
+- **Imágenes: solo el arte oficial de Data Dragon**, por id de campeón. `AvisoRiot` lleva el texto que
+  pide Riot para proyectos de fans: no quitarlo del índice ni de los artículos.
+- **El `slug` no se cambia después de publicar**: rompería los enlaces de Google y los compartidos.
 
 **Iconos y favicon.** `index.html` declara `/LOGO-COPA.ico`, `/icono-192.png` y
 `/apple-touch-icon.png`; `site.webmanifest`, los de 192 y 512.

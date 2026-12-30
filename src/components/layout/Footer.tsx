@@ -83,13 +83,14 @@ const CLASE_ICONO =
 const irAlTope = () => window.scrollTo({ top: 0 })
 
 /* Navegación: los mismos destinos que `navItems` de Header.tsx MENOS /registro, que se mudó
-   al bloque "Recursos" de acá abajo (ver el comentario de ahí para el porqué). Son 5 de los
-   6; el que falta no desapareció del pie, cambió de columna.
+   al bloque "Recursos" de acá abajo (ver el comentario de ahí para el porqué). Son 6 de los
+   7; el que falta no desapareció del pie, cambió de columna.
    Si se agrega o renombra una página hay que tocar los dos lugares (ver AGENTS.md, "Reglas
    de trabajo"). */
 const NAVEGACION = [
   { label: 'Inicio', to: '/', emoji: '\u{1F3E0}' }, // casa
   { label: 'Torneos', to: '/torneos', emoji: '\u{1F3C6}' }, // trofeo
+  { label: 'Blog', to: '/blog', emoji: '\u{1F4F0}' }, // periódico
   { label: 'Galería', to: '/galeria', emoji: '\u{1F5BC}\u{FE0F}' }, // cuadro
   { label: 'Acerca', to: '/acerca', emoji: '\u{1F4A1}' }, // foco
   { label: 'Contacto', to: '/contacto', emoji: '\u{2709}\u{FE0F}' } // sobre

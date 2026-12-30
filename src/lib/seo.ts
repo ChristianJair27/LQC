@@ -1,3 +1,4 @@
+import { ARTICULOS, rutaDe, urlImagen } from '../blog/indice'
 import { DISCORD_URL, TWITCH_URL } from './enlaces'
 import { INSCRIPCIONES_ABIERTAS } from './inscripciones'
 
@@ -21,7 +22,23 @@ export type PaginaSeo = {
   descripcion: string
   /* false: existe, pero no va en Google ni en el sitemap. */
   indexar?: boolean
+  /* Solo los artículos del blog: su imagen es la de la tarjeta al compartir. */
+  articulo?: { fecha: string; titulo: string }
+  imagen?: ImagenSeo
 }
+
+export type ImagenSeo = { url: string; ancho: number; alto: number; alt: string }
+
+/* La de todas las páginas menos los artículos: 1200 × 630, la proporción de las tarjetas. No usar un
+   PNG transparente: WhatsApp y Facebook lo aplanan contra blanco y el logo desaparece. */
+const IMAGEN: ImagenSeo = {
+  url: `${ORIGEN}/assets/lqc-compartir.jpg`,
+  ancho: 1200,
+  alto: 630,
+  alt: 'LQC, League Querétaro Championship: la liga de League of Legends de Querétaro'
+}
+export const imagenDe = (p: PaginaSeo) => p.imagen ?? IMAGEN
+export const tipoDe = (p: PaginaSeo) => (p.articulo ? 'article' : 'website')
 
 export const INICIO: PaginaSeo = {
   ruta: '/',
@@ -85,6 +102,26 @@ export const PAGINAS: PaginaSeo[] = [
     descripcion:
       'Las reglas oficiales de la League Querétaro Championship: formato de competencia, requisitos de los equipos y conducta dentro y fuera del juego.'
   },
+  {
+    ruta: '/blog',
+    nombre: 'Blog',
+    titulo: 'Blog de League of Legends en español | LQC',
+    descripcion:
+      'Historias de campeones, momentos de los esports y guías fáciles de League of Legends, escritas por la liga de Querétaro.',
+    /* Vacío no tiene nada que ofrecerle a Google. */
+    indexar: ARTICULOS.some((a) => !a.borrador)
+  },
+  ...ARTICULOS.map(
+    (a): PaginaSeo => ({
+      ruta: rutaDe(a),
+      nombre: a.titulo,
+      titulo: a.tituloSeo,
+      descripcion: a.descripcion,
+      indexar: !a.borrador,
+      articulo: { fecha: a.fecha, titulo: a.titulo },
+      imagen: { url: urlImagen(a.imagen), ancho: 1280, alto: 720, alt: a.imagen.alt }
+    })
+  ),
   { ruta: '/admin', nombre: 'Administración', titulo: 'Administración | LQC', descripcion: 'Acceso de la organización.', indexar: false },
   { ruta: '/admin/login', nombre: 'Administración', titulo: 'Administración | LQC', descripcion: 'Acceso de la organización.', indexar: false }
 ]
@@ -147,7 +184,20 @@ function datosEstructurados(p: PaginaSeo) {
   if (p.ruta !== '/') {
     grafo.push({
       '@type': 'BreadcrumbList',
-      itemListElement: [INICIO, p].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.nombre, item: urlDe(x) }))
+      itemListElement: [INICIO, ...PAGINAS.filter((x) => p.articulo && x.ruta === '/blog'), p].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.nombre, item: urlDe(x) }))
+    })
+  }
+  if (p.articulo) {
+    grafo.push({
+      '@type': 'BlogPosting',
+      headline: p.articulo.titulo,
+      description: p.descripcion,
+      image: imagenDe(p).url,
+      datePublished: p.articulo.fecha,
+      inLanguage: 'es-MX',
+      mainEntityOfPage: urlDe(p),
+      author: { '@type': 'Organization', name: 'League Querétaro Championship', url: `${ORIGEN}/` },
+      publisher: liga
     })
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replace(/</g, '\\u003c')
@@ -156,10 +206,19 @@ function datosEstructurados(p: PaginaSeo) {
 /* La cabeza de una página, para el hueco `<!--seo-->` de index.html. */
 export function cabezaDe(p: PaginaSeo): string {
   const [t, d, u] = [esc(p.titulo), esc(p.descripcion), urlDe(p)]
+  const imagen = imagenDe(p)
   const lineas = [
     `<title>${t}</title>`,
     `<meta name="description" content="${d}" />`,
-    `<meta name="robots" content="${ROBOTS(p)}" />`
+    `<meta name="robots" content="${ROBOTS(p)}" />`,
+    `<meta property="og:type" content="${tipoDe(p)}" />`,
+    `<meta property="og:image" content="${imagen.url}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="${imagen.ancho}" />`,
+    `<meta property="og:image:height" content="${imagen.alto}" />`,
+    `<meta property="og:image:alt" content="${esc(imagen.alt)}" />`,
+    `<meta name="twitter:image" content="${imagen.url}" />`,
+    `<meta name="twitter:image:alt" content="${esc(imagen.alt)}" />`
   ]
   if (p.indexar !== false) {
     lineas.push(
@@ -177,7 +236,7 @@ export function cabezaDe(p: PaginaSeo): string {
 
 /* Lo que se lee sin JavaScript, para el hueco `<!--sin-js-->`. */
 export function sinJsDe(p: PaginaSeo): string {
-  const enlaces = PAGINAS.filter((x) => x.indexar !== false)
+  const enlaces = PAGINAS.filter((x) => x.indexar !== false && !x.articulo)
     .map((x) => `<a href="${x.ruta}" style="color:#66a3ff">${esc(x.nombre)}</a>`)
     .join(' · ')
   return `<h1 style="font-size:1.8rem;margin:0 0 1rem">${esc(p.titulo)}</h1><p style="max-width:560px;margin:0 0 1.5rem;line-height:1.6">${esc(p.descripcion)}</p><p style="max-width:560px;margin:0 0 1.5rem;line-height:1.6">Para ver el contenido completo, habilita JavaScript en tu navegador.</p><p style="line-height:2">${enlaces}</p>`
@@ -185,7 +244,7 @@ export function sinJsDe(p: PaginaSeo): string {
 
 export function sitemap(): string {
   const urls = PAGINAS.filter((p) => p.indexar !== false)
-    .map((p) => `  <url><loc>${urlDe(p)}</loc></url>`)
+    .map((p) => `  <url><loc>${urlDe(p)}</loc>${p.articulo ? `<lastmod>${p.articulo.fecha}</lastmod>` : ''}</url>`)
     .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
