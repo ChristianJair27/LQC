@@ -2003,9 +2003,8 @@ retoca, se vuelve a medir contra ella, no a ojo.
 **Una sola regla para todas las páginas, sin `:has()`.** Se evaluó apagar las letras donde el
 hero ya lleva el logo LQC (Home, Torneos y Acerca) con `:has()` y un segundo SVG, y **se
 descartó**. La hipótesis era que había «tres marcas en el mismo centro», pero medido: el
-wordmark del logo del hero mide **~37–54 px** de alto en Home (desde el 2026-12-15 es un recorte
-al contenido, `lqc-logo-recorte.webp` a `h-11 md:h-14`; antes eran ~21–32 px con el PNG cuadrado)
-y **~14–24 px** en Torneos y Acerca
+wordmark del logo del hero medía **~37–54 px** de alto en Home (desde el 2026-12-30 ahí solo va la
+copa: con el logo, la portada decía «LQC» dos veces) y mide **~14–24 px** en Torneos y Acerca
 (`<HeroPagina>`, `h-16 md:h-24`: 56 y 96 px), porque el wordmark ocupa el 25 % del alto de su
 PNG cuadrado, contra letras de **~260 px en móvil y ~970–1 300 px en escritorio** (1440–1920 px de
 ancho; el alto de letra es 0,683 × el ancho de `main`), más separación de escala que el propio

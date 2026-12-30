@@ -501,9 +501,8 @@
 
      UN SOLO SVG PARA TODAS LAS PÁGINAS, sin reglas por página. Se evaluó apagar las letras
      donde el hero ya lleva el logo LQC (Home, Torneos, Acerca) con `:has()` y un segundo SVG, y
-     se descartó: el wordmark del logo del hero mide ~37–54 px de alto (móvil–escritorio) en
-     Home, que desde el 2026-12-15 usa un recorte al contenido (`lqc-logo-recorte.webp`; antes
-     eran ~21–32 px), y ~14–24 px en Torneos y Acerca, que usan <HeroPagina> con el PNG cuadrado
+     se descartó: el wordmark del logo del hero medía ~37–54 px de alto (móvil–escritorio) en
+     Home (desde el 2026-12-30 ahí solo va la copa), y mide ~14–24 px en Torneos y Acerca, que usan <HeroPagina> con el PNG cuadrado
      (las letras son el 25 % de su alto), contra letras de
      ~260 px en móvil y ~970–1 300 px en escritorio (1440–1920 px de ancho) —el alto de letra
      es 0,683 × el ancho de `main`—, más separación de escala que el propio póster (~8 a 1)
