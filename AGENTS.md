@@ -1559,6 +1559,17 @@ autocontenido con su markup y sus clases de Tailwind inline.
   `gray-100` y `gray-200` se leen blancos y quedan para el contenido principal; el `slate` del
   segundo puesto es plateado a propósito. **Pendientes, a barrer cuando se toquen:**
   admin, `ErrorBoundary` y la leyenda de `BotonFelicitar`.
+- **Color con significado en Acerca, Contacto y Registro (2026-12-29, pedido del dueño).** Sobre
+  el azul de siempre, cada color dice UNA cosa: **cian** información y enlaces, **azul**
+  competencia, **verde** adelante (abierto, te respondemos, comunidad), **ámbar** lo que está en
+  juego (dinero, campeón, gran final), **rojo** alto (cerradas, sanciones). Vive en
+  `src/components/tonos.ts` (`TONOS`); lo toman `<Resalte tono>`, `<IconoHexagonal tono>` y las
+  claves de `<TextoConClaves>` (`['$500 MXN', 'ambar']`). Títulos, fondo y maquetación no cambian,
+  y el color siempre acompaña a un texto o icono que dice lo mismo. El rojo es `red-*`; `rose-*`
+  sigue siendo solo de errores de formulario.
+- **Estado de inscripciones: rojo cerradas, verde abiertas, en todo el sitio.** Lo decide
+  `INSCRIPCIONES_ABIERTAS`: letrero del hero de Registro, primera pregunta de Contacto, insignia de
+  Torneos y rótulo de Home (este solo se pinta abiertas).
 - **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
   cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
   Reglamento + Privacidad + botón = verde (`green-400`; el botón, degradado `green-800` →
@@ -1731,7 +1742,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
     La raya cambia de color con `--marcador-raya` y `--marcador-raya-2`; solo lo usa Registro.
   - `entrada` de `<HeroPagina>`: ver esa viñeta.
   - `src/components/clasesMarcador.ts` (clases de texto) y `src/components/Marcador.tsx`
-    (`<IconoHexagonal>`, con `verde` para Registro, y `<TextoConClaves>`, que resalta tramos de una cadena sin partirla en JSX;
+    (`<IconoHexagonal>` y `<TextoConClaves>`, que resalta tramos de una cadena sin partirla en JSX;
     las claves van escritas tal cual aparecen en el texto).
   Sus tamaños van en **px**: la raíz de 14 px del teléfono dejaría rótulos por debajo de 12.
 - **Piezas «Marcador» de Carta, Registro y Galería (2026-12-28).**

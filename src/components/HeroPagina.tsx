@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import LogoBrillo from './LogoBrillo'
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from './marcaHud'
+import { TONOS, type Tono } from './tonos'
 
 type PropsHeroPagina = {
   /* Línea chica de arriba, en mono con rayas a los lados. Se escribe en caja normal: el
@@ -30,8 +31,8 @@ type PropsHeroPagina = {
 /* Palabra clave de la descripción, en el acento con un brillo suave (`text-shadow`: los tokens
    `--shadow-lqc*` son de caja). Para cambiar la frase no se toca el diseño: se envuelve la
    palabra y listo. Es un <span>: el lector lee la frase de corrido. */
-export function Resalte({ children }: { children: ReactNode }) {
-  return <span className="text-lqc-accent [text-shadow:0_0_14px_rgba(0,212,255,0.4)]">{children}</span>
+export function Resalte({ children, tono = 'cian' }: { children: ReactNode; tono?: Tono }) {
+  return <span className={`${TONOS[tono].texto} ${TONOS[tono].halo}`}>{children}</span>
 }
 
 /* HERO DE PÁGINA INTERIOR (desde el 2026-12-11). La misma gramática que la portada de Home

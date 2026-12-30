@@ -477,7 +477,7 @@ export default function Home() {
                     Registrarme
                     <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
                   </Link>
-                  <p className="text-sm text-lqc-200">Inscripciones abiertas</p>
+                  <p className="text-sm font-semibold text-green-400">Inscripciones abiertas</p>
                 </div>
               )}
             </div>

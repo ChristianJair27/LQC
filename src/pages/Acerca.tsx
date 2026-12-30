@@ -10,7 +10,7 @@ import { CLASE_CTA_PRIMARIO, CLASE_CTA_SECUNDARIO } from '../components/clasesCt
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
-import { IconoHexagonal } from '../components/Marcador'
+import { IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
 import {
   MARCADOR_FILA_TEXTO,
   MARCADOR_FILA_TITULO,
@@ -19,6 +19,7 @@ import {
   MARCADOR_SUBTITULO,
   MARCADOR_TEXTO
 } from '../components/clasesMarcador'
+import { TONOS, type Tono } from '../components/tonos'
 import { DISCORD_URL, TWITCH_CANAL, TWITCH_URL } from '../lib/enlaces'
 import { temporadasVerificadas } from '../lib/temporadas'
 import { campeonDe, marcadorDelCampeon, resumenDeSerie } from '../lib/bracket'
@@ -76,14 +77,34 @@ const milestones = [
    5 sale de ATAK, no del reglamento, y no se publica como regla. Sin fechas ni nombre de
    split: esto describe el formato, no una temporada. */
 const pasosFormato = [
-  { titulo: 'Pareo suizo', detalle: 'Series al mejor de 3', icono: Shuffle },
-  { titulo: 'Playoffs', detalle: 'Al cierre del suizo', icono: Swords },
-  { titulo: 'Gran final', detalle: 'Online o presencial', icono: Trophy },
-]
+  { titulo: 'Pareo suizo', detalle: 'Series al mejor de 3', icono: Shuffle, tono: 'cian' },
+  { titulo: 'Playoffs', detalle: 'Al cierre del suizo', icono: Swords, tono: 'azul' },
+  { titulo: 'Gran final', detalle: 'Online o presencial', icono: Trophy, tono: 'ambar' },
+] as const
+
+/* El recorrido se calienta hacia la final: cian, azul y ámbar (ver tonos.ts). `linea` es el
+   tramo que sale de ese paso hacia el siguiente. */
+const COLOR_PASO = {
+  cian: {
+    circulo: 'bg-lqc-accent text-lqc-900 shadow-[0_0_0_5px_#001433,0_0_22px_rgba(0,212,255,0.55)]',
+    linea: 'from-lqc-accent to-lqc-500',
+    numero: '[-webkit-text-stroke:1.5px_rgba(0,212,255,0.55)]'
+  },
+  azul: {
+    circulo: 'bg-lqc-500 text-white shadow-[0_0_0_5px_#001433,0_0_22px_rgba(0,102,255,0.7)]',
+    linea: 'from-lqc-500 to-amber-300',
+    numero: '[-webkit-text-stroke:1.5px_rgba(102,163,255,0.65)]'
+  },
+  ambar: {
+    circulo: 'bg-amber-300 text-lqc-900 shadow-[0_0_0_5px_#001433,0_0_22px_rgba(252,211,77,0.5)]',
+    linea: '',
+    numero: '[-webkit-text-stroke:1.5px_rgba(252,211,77,0.65)]'
+  }
+} as const
 
 /* Una cifra de la fila. `valor: null` es el esqueleto de la PRIMERA carga, y solo existe
    mientras el sondeo correspondiente dice `cargando`. */
-type Cifra = { clave: string; etiqueta: string; valor: string | null }
+type Cifra = { clave: string; etiqueta: string; valor: string | null; tono?: Tono }
 
 /* Un grupo de cifras en UNA franja, sin tarjetas y con diagonales entre números. Lo usan los dos
    grupos de la sección (las manuales de `stats` y las vivas de ATAK); quien lo llama decide si se
@@ -117,12 +138,16 @@ function FilaCifras({ cifras }: { cifras: Cifra[] }) {
               aria-hidden="true"
             />
           ) : (
-            <div className="bg-gradient-to-b from-white from-40% to-[#6fe0ff] bg-clip-text font-heading text-[37px] font-black max-[359px]:text-[30px] leading-none text-transparent [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.5))] md:text-[60px]">
+            <div className={`bg-gradient-to-b from-white from-40% bg-clip-text font-heading text-[37px] font-black max-[359px]:text-[30px] leading-none text-transparent md:text-[60px] ${
+                c.tono === 'verde'
+                  ? 'to-green-400 [filter:drop-shadow(0_0_14px_rgba(74,222,128,0.45))]'
+                  : 'to-[#6fe0ff] [filter:drop-shadow(0_0_14px_rgba(0,212,255,0.5))]'
+              }`}>
               {c.valor}
             </div>
           )}
           {/* «PARTICIPANTES» mide 94 px y a 320 cada columna tiene 92,7: abajo de 360 se aprieta. */}
-          <div className="mt-[9px] font-mono text-[12px] font-medium uppercase leading-[1.35] text-lqc-accent max-[359px]:tracking-[-0.04em] md:mt-3 md:text-[14px] md:tracking-[0.1em]">
+          <div className={`mt-[9px] font-mono text-[12px] font-medium uppercase leading-[1.35] max-[359px]:tracking-[-0.04em] md:mt-3 md:text-[14px] md:tracking-[0.1em] ${TONOS[c.tono ?? 'cian'].texto}`}>
             {c.etiqueta}
           </div>
         </div>
@@ -202,12 +227,12 @@ function FichaTemporada({
               />
             </div>
             <div className="@container min-w-0 flex-1">
-              <div className="flex items-center gap-[7px] font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.16em] text-lqc-accent md:text-[14px]">
+              <div className="flex items-center gap-[7px] font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.16em] text-amber-300 md:text-[14px]">
                 <Trophy className="size-[16px] shrink-0" aria-hidden="true" />
                 Campeón
               </div>
               <div
-                className="mt-[6px] break-words font-heading font-black leading-[1.05] text-white [--nombre-tope:36px] max-[359px]:[--nombre-tope:32px] [text-shadow:0_0_22px_rgba(0,212,255,0.6)] md:[--nombre-tope:52px]"
+                className="mt-[6px] break-words font-heading font-black leading-[1.05] text-white [--nombre-tope:36px] max-[359px]:[--nombre-tope:32px] [text-shadow:0_0_22px_rgba(252,211,77,0.55)] md:[--nombre-tope:52px]"
                 style={tamanoNombre(campeon)}
               >
                 {campeon}
@@ -215,7 +240,7 @@ function FichaTemporada({
             </div>
           </div>
           {subcampeon && (
-            <div className="mt-[18px] flex items-center justify-between gap-4 border-t-2 border-lqc-accent/35 pt-[14px] lg:mt-0 lg:gap-12 lg:border-l-2 lg:border-t-0 lg:py-3 lg:pl-10">
+            <div className="mt-[18px] flex items-center justify-between gap-4 border-t-2 border-amber-300/40 pt-[14px] lg:mt-0 lg:gap-12 lg:border-l-2 lg:border-t-0 lg:py-3 lg:pl-10">
               <div className="min-w-0">
                 <div className={MARCADOR_ROTULO}>Subcampeón</div>
                 <div className="mt-[5px] break-words font-heading text-[17px] font-bold leading-[1.2] text-white md:text-[20px]">
@@ -225,7 +250,7 @@ function FichaTemporada({
               {final && (
                 <div className="shrink-0 text-right">
                   <div className={MARCADOR_ROTULO}>Final</div>
-                  <div className="font-heading text-[30px] font-black leading-[1.1] tabular-nums text-lqc-accent md:text-[36px]">
+                  <div className="font-heading text-[30px] font-black leading-[1.1] tabular-nums text-amber-300 md:text-[36px]">
                     {final}
                   </div>
                 </div>
@@ -278,9 +303,9 @@ export default function Acerca() {
     .map((s) => ({ clave: s.label, etiqueta: s.label, valor: s.value }))
   const vivas: Cifra[] = []
   if (equipos !== null) {
-    vivas.push({ clave: 'equipos', etiqueta: 'Equipos participantes', valor: formato(equipos) })
+    vivas.push({ clave: 'equipos', etiqueta: 'Equipos participantes', valor: formato(equipos), tono: 'verde' })
   } else if (cargandoTorneo) {
-    vivas.push({ clave: 'equipos', etiqueta: 'Equipos participantes', valor: null })
+    vivas.push({ clave: 'equipos', etiqueta: 'Equipos participantes', valor: null, tono: 'verde' })
   }
   if (resumen !== null) {
     if (resumen.series > 0) {
@@ -304,11 +329,12 @@ export default function Acerca() {
   const marcadorFinal = campeonato ? marcadorDelCampeon(campeonato) : null
   const hayLineaDeTiempo = hitos.length > 0 || archivo.length > 0 || split !== null
 
-  const values = [
-    { title: "Competitividad", description: "Fomentamos el juego al más alto nivel con integridad deportiva", icon: Trophy },
-    { title: "Comunidad", description: "Un espacio donde jugadores y fans se unen por la pasión al juego", icon: Users },
-    { title: "Innovación", description: "Constantemente mejorando el formato y experiencia del torneo", icon: Target },
-    { title: "Accesibilidad", description: "Oportunidades para equipos de todos los niveles en Querétaro", icon: Heart },
+  /* `claves`: lo que se lee de un vistazo, en el color del valor (ver tonos.ts). */
+  const values: { title: string; description: string; icon: typeof Trophy; tono: Tono; claves: Clave[] }[] = [
+    { title: "Competitividad", description: "Fomentamos el juego al más alto nivel con integridad deportiva", icon: Trophy, tono: 'ambar', claves: ['más alto nivel'] },
+    { title: "Comunidad", description: "Un espacio donde jugadores y fans se unen por la pasión al juego", icon: Users, tono: 'verde', claves: ['jugadores y fans'] },
+    { title: "Innovación", description: "Constantemente mejorando el formato y experiencia del torneo", icon: Target, tono: 'cian', claves: ['mejorando el formato'] },
+    { title: "Accesibilidad", description: "Oportunidades para equipos de todos los niveles en Querétaro", icon: Heart, tono: 'azul', claves: ['todos los niveles'] },
   ]
 
   return (
@@ -319,7 +345,7 @@ export default function Acerca() {
           titulo="Acerca"
           entrada={
             <>
-              El torneo más <Resalte>competitivo</Resalte> y <Resalte>prestigioso</Resalte> de League of Legends en
+              El torneo más <Resalte>competitivo</Resalte> y <Resalte tono="ambar">prestigioso</Resalte> de League of Legends en
               Querétaro,
             </>
           }
@@ -388,7 +414,7 @@ export default function Acerca() {
               <div>
                 <h3 className={MARCADOR_SUBTITULO}>Cómo se juega</h3>
                 <ol className="mt-4 grid lg:mt-6 lg:grid-cols-3">
-                  {pasosFormato.map(({ titulo, detalle, icono: Icono }, i) => (
+                  {pasosFormato.map(({ titulo, detalle, icono: Icono, tono }, i) => (
                     <li
                       key={titulo}
                       className="relative flex items-center gap-[16px] py-[9px] lg:flex-col lg:items-start lg:gap-[14px] lg:py-0 lg:pr-3"
@@ -396,21 +422,21 @@ export default function Acerca() {
                       {i < pasosFormato.length - 1 && (
                         <span
                           aria-hidden="true"
-                          className="absolute left-[25px] top-1/2 h-full w-[3px] bg-gradient-to-b from-lqc-accent to-lqc-500 lg:left-[106px] lg:right-[12px] lg:top-[25px] lg:h-[3px] lg:w-auto lg:bg-gradient-to-r"
+                          className={`absolute left-[25px] top-1/2 h-full w-[3px] bg-gradient-to-b lg:left-[106px] lg:right-[12px] lg:top-[25px] lg:h-[3px] lg:w-auto lg:bg-gradient-to-r ${COLOR_PASO[tono].linea}`}
                         />
                       )}
-                      <span className="relative grid size-[52px] shrink-0 place-items-center rounded-full bg-lqc-accent shadow-[0_0_0_5px_#001433,0_0_22px_rgba(0,212,255,0.55)]">
-                        <Icono className="size-[25px] text-lqc-900 [stroke-width:2.6]" aria-hidden="true" />
+                      <span className={`relative grid size-[52px] shrink-0 place-items-center rounded-full ${COLOR_PASO[tono].circulo}`}>
+                        <Icono className="size-[25px] [stroke-width:2.6]" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 pr-[48px] lg:pr-0">
                         <div className="font-heading text-[19px] font-extrabold uppercase leading-[1.15] text-white lg:text-[17px]">
                           {titulo}
                         </div>
-                        <div className="mt-[4px] text-[16px] font-semibold leading-[1.4] text-[#8be9ff]">{detalle}</div>
+                        <div className={`mt-[4px] text-[16px] font-semibold leading-[1.4] ${TONOS[tono].suave}`}>{detalle}</div>
                       </div>
                       <span
                         aria-hidden="true"
-                        className="absolute right-0 top-1/2 -translate-y-1/2 select-none font-heading text-[60px] font-black leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(0,212,255,0.42)] lg:left-[64px] lg:right-auto lg:top-[4px] lg:translate-y-0 lg:text-[44px] lg:[-webkit-text-stroke-color:rgba(0,212,255,0.7)]"
+                        className={`absolute right-0 top-1/2 -translate-y-1/2 select-none font-heading text-[60px] font-black leading-none text-transparent lg:left-[64px] lg:right-auto lg:top-[4px] lg:translate-y-0 lg:text-[44px] ${COLOR_PASO[tono].numero}`}
                       >
                         {i + 1}
                       </span>
@@ -496,17 +522,21 @@ export default function Acerca() {
                     Crear y mantener el ecosistema competitivo de esports <Resalte>más sólido en Querétaro</Resalte>,
                   </span>{' '}
                   <span className={`mt-[14px] block ${MARCADOR_TEXTO}`}>
-                    proporcionando a jugadores de todos los niveles una plataforma profesional para demostrar su talento, mientras construimos una comunidad unida alrededor de la pasión por League of Legends.
+                    proporcionando a jugadores de todos los niveles una{' '}
+                    <strong className="font-bold text-lqc-accent">plataforma profesional</strong> para demostrar su
+                    talento, mientras construimos una{' '}
+                    <strong className="font-bold text-green-400">comunidad unida</strong> alrededor de la pasión por
+                    League of Legends.
                   </span>
                 </p>
 
                 <div className="mt-[22px] grid gap-[16px] md:mt-8">
                   {[
-                    { icono: MapPin, rotulo: 'Ubicación', texto: 'Querétaro, México' },
-                    { icono: Globe, rotulo: 'Alcance', texto: 'Comunidad regional y transmisiones en vivo' }
-                  ].map(({ icono: Icono, rotulo, texto }) => (
-                    <div key={rotulo} className="flex items-center gap-[14px] border-l-4 border-lqc-accent py-[3px] pl-[14px]">
-                      <Icono className="size-[27px] shrink-0 text-lqc-accent" aria-hidden="true" />
+                    { icono: MapPin, rotulo: 'Ubicación', texto: 'Querétaro, México', tono: 'cian' as const },
+                    { icono: Globe, rotulo: 'Alcance', texto: 'Comunidad regional y transmisiones en vivo', tono: 'verde' as const }
+                  ].map(({ icono: Icono, rotulo, texto, tono }) => (
+                    <div key={rotulo} className={`flex items-center gap-[14px] border-l-4 py-[3px] pl-[14px] ${TONOS[tono].borde}`}>
+                      <Icono className={`size-[27px] shrink-0 ${TONOS[tono].texto}`} aria-hidden="true" />
                       <div>
                         <div className={MARCADOR_ROTULO}>{rotulo}</div>
                         <div className="mt-[3px] text-[16px] font-bold leading-[1.35] text-white md:text-[18px]">{texto}</div>
@@ -524,12 +554,18 @@ export default function Acerca() {
                   {values.map((value) => (
                     <div
                       key={value.title}
-                      className="flex items-center gap-[16px] border-b border-lqc-accent/30 py-[16px] last:border-b-0 sm:flex-col sm:items-start sm:border-b-0 sm:py-0"
+                      className={`flex items-center gap-[16px] border-b py-[16px] last:border-b-0 sm:flex-col sm:items-start sm:border-b-0 sm:py-0 ${TONOS[value.tono].linea}`}
                     >
-                      <IconoHexagonal icono={value.icon} />
+                      <IconoHexagonal icono={value.icon} tono={value.tono} />
                       <div className="min-w-0">
                         <h3 className={MARCADOR_FILA_TITULO}>{value.title}</h3>
-                        <p className={MARCADOR_FILA_TEXTO}>{value.description}</p>
+                        <p className={MARCADOR_FILA_TEXTO}>
+                          <TextoConClaves
+                            texto={value.description}
+                            claves={value.claves}
+                            clase={`font-bold ${TONOS[value.tono].texto}`}
+                          />
+                        </p>
                       </div>
                     </div>
                   ))}
@@ -566,7 +602,7 @@ export default function Acerca() {
                 <h2 className="titulo-marcador titulo-centrado mb-6">Forma Parte de la Historia</h2>
                 <p className="mx-auto mb-10 max-w-2xl text-balance">
                   <span className="block font-heading text-[17px] font-extrabold leading-[1.4] text-white md:text-[24px]">
-                    Ya sea como jugador, espectador o patrocinador, hay <Resalte>un lugar para ti</Resalte> en la comunidad del LQC.
+                    Ya sea como jugador, espectador o patrocinador, hay <Resalte tono="verde">un lugar para ti</Resalte> en la comunidad del LQC.
                   </span>{' '}
                   <span className={`mt-[12px] block ${MARCADOR_TEXTO}`}>
                     Entérate del siguiente split en nuestro Discord.

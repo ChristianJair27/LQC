@@ -4,12 +4,13 @@ import {
   Users, Gamepad2, User, Calendar, Phone, GraduationCap,
   MapPin, Mail, UserCircle, ShieldCheck, CreditCard, Crown,
   Send, CheckCircle, AlertCircle, Check, Facebook,
-  Loader2, ExternalLink, Download, Lock, ChevronDown,
+  Loader2, ExternalLink, Download, Lock, LockOpen, ChevronDown,
   ClipboardList, Target, Building2
 } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { IconoHexagonal } from '../components/Marcador'
+import { TONOS, type Tono } from '../components/tonos'
 import {
   MARCADOR_BUSCADOR,
   MARCADOR_BUSCADOR_ICONO,
@@ -1888,30 +1889,45 @@ export default function Registro() {
     <div className="min-h-screen text-white">
       <div className="relative z-10">
         {/* Abierta, el hero dice cómo registrarse; cerrada, el aviso de cierre (2026-08-25).
-            El aviso es azul a propósito: ni el rose de los banners de error —que en esta
-            página significa «revisá lo que escribiste»— ni el verde de «abiertas». Que la
-            convocatoria esté cerrada no es un error de quien llegó hasta acá.
+            El letrero dice el estado por color (2026-12-29, pedido del dueño): rojo cerradas,
+            verde abiertas, el mismo código que la insignia de /torneos. Es `red-*` y no el
+            `rose-*` de los banners de error, que acá significa «revisá lo que escribiste».
             El <h1> NO cambia con el estado: sigue diciendo «Registro» + «Otoño 2026». */}
         <HeroPagina
           kicker="League Querétaro Championship"
           titulo="Registro"
           subtitulo="Otoño 2026"
           entrada={
-            INSCRIPCIONES_ABIERTAS ? (
-              <>
-                Cada jugador se registra <Resalte>por su cuenta</Resalte>.
-              </>
-            ) : (
-              <span className="inline-flex max-w-full items-center gap-[12px] border-b-4 border-lqc-accent bg-lqc-500 py-[14px] pl-[24px] pr-[28px] text-left text-[length:clamp(19px,5.9vw,34px)] font-black uppercase leading-[1.1] [clip-path:polygon(14px_0,100%_0,calc(100%_-_14px)_100%,0_100%)]">
-                <Lock className="size-[1.5em] shrink-0" strokeWidth={2.5} aria-hidden="true" />
-                Inscripciones cerradas
+            <>
+              <span
+                className={`inline-flex max-w-full items-center gap-[12px] border-b-4 py-[14px] pl-[24px] pr-[28px] text-left text-[length:clamp(19px,5.9vw,34px)] font-black uppercase leading-[1.1] text-white [clip-path:polygon(14px_0,100%_0,calc(100%_-_14px)_100%,0_100%)] ${
+                  INSCRIPCIONES_ABIERTAS ? 'border-green-300 bg-green-700' : 'border-red-400 bg-red-700'
+                }`}
+              >
+                {INSCRIPCIONES_ABIERTAS ? (
+                  <LockOpen className="size-[1.5em] shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                ) : (
+                  <Lock className="size-[1.5em] shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                )}
+                Inscripciones {INSCRIPCIONES_ABIERTAS ? 'abiertas' : 'cerradas'}
               </span>
-            )
+              {INSCRIPCIONES_ABIERTAS && (
+                <span className="mt-[16px] block">
+                  Cada jugador se registra <Resalte tono="verde">por su cuenta</Resalte>.
+                </span>
+              )}
+            </>
           }
           descripcion={
-            INSCRIPCIONES_ABIERTAS
-              ? 'Si tu equipo ya está inscrito, elígelo de las sugerencias para no crear uno repetido.'
-              : 'Las inscripciones para el Split Otoño 2026 están cerradas. Si tu equipo ya se registró, su lugar sigue en pie.'
+            INSCRIPCIONES_ABIERTAS ? (
+              'Si tu equipo ya está inscrito, elígelo de las sugerencias para no crear uno repetido.'
+            ) : (
+              <>
+                Las inscripciones para el Split Otoño 2026 están{' '}
+                <strong className="font-bold text-red-400">cerradas</strong>. Si tu equipo ya se registró,{' '}
+                <strong className="font-bold text-green-400">su lugar sigue en pie</strong>.
+              </>
+            )
           }
         >
           {!INSCRIPCIONES_ABIERTAS && (
@@ -2497,9 +2513,9 @@ export default function Registro() {
                       <p className={`mb-[20px] max-w-3xl md:mb-7 ${MARCADOR_TEXTO}`}>
                         El reglamento oficial define{' '}
                         <strong className="font-bold text-green-400">quién puede jugar</strong>, el{' '}
-                        <strong className="font-bold text-green-400">formato de la competencia</strong>{' '}
+                        <strong className="font-bold text-lqc-accent">formato de la competencia</strong>{' '}
                         y las{' '}
-                        <strong className="font-bold text-green-400">sanciones</strong>.
+                        <strong className="font-bold text-red-400">sanciones</strong>.
                       </p>
 
                       <div className="flex flex-col sm:flex-row gap-4">
@@ -2613,10 +2629,11 @@ export default function Registro() {
                           de menores de 16 y 17 años y un apartado de cambios al aviso. Cada
                           uno tiene su marca «PENDIENTE» donde iría. */}
                       <dl className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 md:gap-x-10">
-                        {[
+                        {([
                           {
                             icono: ClipboardList,
                             titulo: 'Qué datos pedimos',
+                            tono: 'cian',
                             texto: (
                               <>
                                 Tu equipo, Riot ID, nombre, fecha de nacimiento, celular, correo,
@@ -2627,30 +2644,39 @@ export default function Registro() {
                           {
                             icono: Target,
                             titulo: 'Para qué',
+                            tono: 'cian',
                             texto: (
                               <>
-                                Organizar el torneo y comunicarnos contigo. Se comparten con
-                                ATAK.GG, la plataforma de torneos de Revolution505, y tu Riot ID
-                                se valida con Riot Games.
+                                <strong className="font-bold text-lqc-accent">Organizar el torneo</strong> y{' '}
+                                <strong className="font-bold text-lqc-accent">comunicarnos contigo</strong>. Se
+                                comparten con <strong className="font-bold text-white">ATAK.GG</strong>, la
+                                plataforma de torneos de Revolution505, y tu Riot ID se valida con{' '}
+                                <strong className="font-bold text-white">Riot Games</strong>.
                               </>
                             )
                           },
                           {
                             icono: Building2,
                             titulo: 'Responsable',
+                            tono: 'azul',
                             texto: (
                               <>
-                                Revolution505, organizador de la League Querétaro Championship
-                                (LQC).
+                                <strong className="font-bold text-lqc-300">Revolution505</strong>, organizador de la
+                                League Querétaro Championship (LQC).
                               </>
                             )
                           },
                           {
                             icono: ShieldCheck,
                             titulo: 'Tus derechos (ARCO)',
+                            tono: 'verde',
                             texto: (
                               <>
-                                Para acceder, rectificar, cancelar u oponerte, escribe a{' '}
+                                Para{' '}
+                                <strong className="font-bold text-green-400">
+                                  acceder, rectificar, cancelar u oponerte
+                                </strong>
+                                , escribe a{' '}
                                 <a
                                   href="mailto:contactolqc@revolution505.com"
                                   className="after:hidden text-lqc-accent max-[359px]:text-[13px] font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
@@ -2661,17 +2687,17 @@ export default function Registro() {
                               </>
                             )
                           }
-                        ].map(({ icono: Icono, titulo, texto }) => (
+                        ] satisfies { icono: typeof Target; titulo: string; tono: Tono; texto: React.ReactNode }[]).map(({ icono: Icono, titulo, tono, texto }) => (
                           /* `dt` y `dd` hijos DIRECTOS del <div>: es lo único que un <div>
                              dentro de un <dl> puede contener. El icono va dentro del <dt>,
                              posicionado a la izquierda, en vez de en un hermano. */
                           <div
                             key={titulo}
-                            className="relative min-h-[90px] border-b border-green-400/30 py-[16px] pl-[68px] first:pt-0 md:first:pt-[16px]"
+                            className={`relative min-h-[90px] border-b py-[16px] pl-[68px] first:pt-0 md:first:pt-[16px] ${TONOS[tono].linea}`}
                           >
                             <dt className={MARCADOR_FILA_TITULO}>
                               <span className="absolute left-0">
-                                <IconoHexagonal icono={Icono} verde />
+                                <IconoHexagonal icono={Icono} tono={tono} />
                               </span>
                               {titulo}
                             </dt>

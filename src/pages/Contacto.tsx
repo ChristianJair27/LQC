@@ -7,7 +7,8 @@ import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import IconoDiscord from '../components/IconoDiscord'
-import { IconoHexagonal, TextoConClaves } from '../components/Marcador'
+import { IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
+import { TONOS, type Tono } from '../components/tonos'
 import { MARCADOR_FILA_TEXTO, MARCADOR_FILA_TITULO, MARCADOR_TEXTO } from '../components/clasesMarcador'
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
@@ -38,11 +39,25 @@ const RESPUESTA_INSCRIPCION_CERRADA =
 
    `descripcion` lleva su propio `verificado`: una afirmación que nadie respaldó no se
    publica, pero tampoco se borra. Con `false` la línea no se pinta y la fila sigue
-   entera; restaurarla es cambiar el booleano. */
-const canales = [
+   entera; restaurarla es cambiar el booleano.
+
+   `tono` separa para qué sirve cada canal: verde donde te respondemos, cian donde sigues a la
+   liga. Es la misma división que cuenta el párrafo de arriba de la lista. */
+const canales: {
+  icon: typeof Mail | typeof IconoDiscord
+  titulo: string
+  tono: Tono
+  descripcion: { texto: string; verificado: boolean }
+  valor: string
+  accion: string
+  href: string
+  externo: boolean
+  aria: string
+}[] = [
   {
     icon: Mail,
     titulo: "Correo Electrónico",
+    tono: 'verde',
     descripcion: { texto: "Respuesta en 24-48 horas", verificado: true },
     valor: "contactolqc@revolution505.com",
     accion: "Enviar correo",
@@ -56,6 +71,7 @@ const canales = [
   {
     icon: IconoDiscord,
     titulo: "Discord",
+    tono: 'verde',
     /* «24/7» no tiene respaldo: nadie confirmó que el servidor tenga actividad o moderación
        a toda hora. */
     descripcion: { texto: "Comunidad activa 24/7", verificado: false },
@@ -68,6 +84,7 @@ const canales = [
   {
     icon: Facebook,
     titulo: "Facebook",
+    tono: 'cian',
     descripcion: { texto: "Página oficial de la liga", verificado: true },
     valor: "facebook.com/lolqrochampionship",
     accion: "Seguir la página",
@@ -78,6 +95,7 @@ const canales = [
   {
     icon: Twitch,
     titulo: "Twitch",
+    tono: 'cian',
     descripcion: { texto: "Transmisiones en vivo", verificado: true },
     valor: TWITCH_TEXTO,
     accion: "Ver el canal",
@@ -104,29 +122,33 @@ const COMO_SE_JUEGA = {
   bajada:
     'El LQC tiene su base en Querétaro. No tenemos una sede fija: la liga se juega en línea y algunas ediciones suman un evento presencial.',
   /* Lo que va en negrita dentro de la bajada, escrito tal cual aparece en ella. */
-  claves: ['No tenemos una sede fija:'],
+  claves: ['No tenemos una sede fija:', ['en línea', 'cian'], ['evento presencial', 'verde']] as Clave[],
   tarjetas: [
     {
       icon: MonitorPlay,
       titulo: 'Online',
+      tono: 'cian' as Tono,
       texto: 'Los partidos de liga se juegan en línea y se transmiten por Twitch.',
       verificado: true
     },
     {
       icon: Route,
       titulo: 'Presencial',
+      tono: 'verde' as Tono,
       texto: 'Algunas ediciones incluyen evento en sede. La sede y la fecha se anuncian en Discord.',
       verificado: true
     },
     {
       icon: Radio,
       titulo: 'Estudio',
+      tono: 'cian' as Tono,
       texto: 'Estudio de transmisión propio.',
       verificado: false
     },
     {
       icon: Globe,
       titulo: 'Cobertura',
+      tono: 'verde' as Tono,
       texto: 'Cobertura en todo el estado de Querétaro.',
       verificado: false
     }
@@ -175,32 +197,38 @@ export default function Contacto() {
      que fechas y cupo SÍ tienen fuente y los premios NO: nunca publicar un monto. */
   /* `claves`: los tramos que van resaltados en cada respuesta, escritos tal cual aparecen en ella
      (ver <TextoConClaves>). Si una clave contiene a otra, la larga va primero. */
-  const faqs = [
+  /* `tono`: el color de la pregunta (ver tonos.ts). El de la inscripción sale del mismo interruptor
+     que su respuesta: rojo cerradas, verde abiertas. */
+  const faqs: { question: string; tono: Tono; answer: string; claves: Clave[] }[] = [
     {
       /* La ÚNICA respuesta que depende del estado de la convocatoria. Se queda PRIMERA —es
          la que el acordeón abre por defecto (ver el estado de más abajo)— justamente por
          eso: quien llega buscando cómo inscribirse tiene que toparse con el cierre antes
          que con cualquier otra cosa. Las dos redacciones están arriba, a nivel de módulo. */
       question: "¿Cómo nos inscribimos?",
+      tono: INSCRIPCIONES_ABIERTAS ? 'verde' : 'rojo',
       answer: INSCRIPCIONES_ABIERTAS
         ? RESPUESTA_INSCRIPCION_ABIERTA
         : RESPUESTA_INSCRIPCION_CERRADA,
       claves: INSCRIPCIONES_ABIERTAS
         ? ['sección Registro', '5 a 7 jugadores']
-        : ['cerradas', 'contactolqc@revolution505.com']
+        : [['cerradas', 'rojo'], ['su lugar sigue en pie', 'verde'], 'contactolqc@revolution505.com']
     },
     {
       question: "¿Cuáles son los requisitos para participar?",
+      tono: 'azul',
       answer: "Tener al menos 16 años cumplidos y formar un equipo de 5 a 7 jugadores: 5 titulares y 2 suplentes opcionales. El equipo debe estar conformado por residentes del estado de Querétaro, y puede incluir hasta 2 integrantes foráneos siempre que residan en México. Qué cuenta como jugador local lo define el reglamento oficial, que está enlazado en el pie del sitio: revísalo antes de armar el equipo.",
       claves: ['16 años cumplidos', '5 a 7 jugadores', '2 integrantes foráneos', 'reglamento oficial']
     },
     {
       question: "¿Hay algún costo de inscripción?",
+      tono: 'ambar',
       answer: "Sí: $500 MXN por equipo, no por jugador. Es un solo pago que realiza el capitán por transferencia, con el nombre del equipo como concepto.",
-      claves: ['$500 MXN por equipo']
+      claves: [['$500 MXN por equipo', 'ambar']]
     },
     {
       question: "¿Dónde se transmiten los partidos?",
+      tono: 'cian',
       answer: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.`,
       claves: [TWITCH_TEXTO]
     },
@@ -213,6 +241,7 @@ export default function Contacto() {
        y en Acerca. Si una edición fija la modalidad, esa regla vive en su reglamento, no acá. */
     {
       question: "¿El torneo es online o presencial?",
+      tono: 'cian',
       answer: "La fase regular y los Play Offs se juegan online. La gran final puede ser online o presencial según la edición; la modalidad y, si es presencial, la sede se anuncian en Discord.",
       claves: ['online o presencial', 'online', 'Discord']
     }
@@ -246,9 +275,9 @@ export default function Contacto() {
           <div className="container mx-auto px-6 max-w-6xl">
             <h2 className="titulo-marcador">Canales oficiales</h2>
             <p className={`mt-[14px] max-w-3xl ${MARCADOR_TEXTO}`}>
-              Por correo y Discord respondemos normalmente en{' '}
-              <strong className="font-bold text-white">24-48 horas</strong>. En Facebook y Twitch puedes seguir a la
-              liga.
+              Por correo y Discord{' '}
+              <strong className="font-bold text-green-400">respondemos normalmente en 24-48 horas</strong>. En Facebook
+              y Twitch puedes <strong className="font-bold text-lqc-accent">seguir a la liga</strong>.
             </p>
 
             {/* Dos columnas como máximo, también en `lg`: con cuatro, el correo y
@@ -272,11 +301,11 @@ export default function Contacto() {
                      Dos filas: el icono con el texto, y la acción debajo del texto. La primera se
                      lleva lo que sobra (`1fr`), así que en dos columnas las acciones de una misma
                      fila quedan a la misma altura aunque Discord no tenga descripción. */
-                  className="after:hidden group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] items-center gap-x-[16px] border-b border-lqc-accent/30 py-[20px] text-white max-[359px]:gap-x-[12px] md:py-7 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className={`after:hidden group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] items-center gap-x-[16px] border-b ${TONOS[canal.tono].linea} py-[20px] text-white max-[359px]:gap-x-[12px] md:py-7 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black`}
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-[54px] place-items-center bg-gradient-to-br from-lqc-accent to-lqc-500 transition-transform duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%_-_12px),calc(100%_-_12px)_100%,0_100%,0_12px)] group-hover:scale-105 max-[359px]:size-[46px] md:size-[64px]"
+                    className={`grid size-[54px] place-items-center bg-gradient-to-br ${TONOS[canal.tono].bloque} transition-transform duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%_-_12px),calc(100%_-_12px)_100%,0_100%,0_12px)] group-hover:scale-105 max-[359px]:size-[46px] md:size-[64px]`}
                   >
                     <canal.icon className="size-[28px] text-white [stroke-width:2.2] md:size-[32px]" />
                   </span>
@@ -285,7 +314,7 @@ export default function Contacto() {
                       {canal.titulo}
                     </h3>
                     {canal.descripcion.verificado && (
-                      <p className="mt-[3px] text-[13px] font-semibold leading-[1.4] text-[#8be9ff] md:text-[15px]">
+                      <p className={`mt-[3px] text-[13px] font-semibold leading-[1.4] md:text-[15px] ${TONOS[canal.tono].suave}`}>
                         {canal.descripcion.texto}
                       </p>
                     )}
@@ -297,7 +326,7 @@ export default function Contacto() {
                       {canal.valor}
                     </div>
                   </div>
-                  <span className="col-start-2 mt-[12px] inline-flex items-center gap-[5px] justify-self-start border-b-2 border-lqc-accent pb-[5px] font-heading text-[14px] font-extrabold uppercase leading-none text-lqc-accent md:text-[16px]">
+                  <span className={`col-start-2 mt-[12px] inline-flex items-center gap-[5px] justify-self-start border-b-2 pb-[5px] font-heading text-[14px] font-extrabold uppercase leading-none md:text-[16px] ${TONOS[canal.tono].borde} ${TONOS[canal.tono].texto}`}>
                     {canal.accion}
                     <ChevronRight
                       className="size-[18px] shrink-0 transition-transform duration-300 group-hover:translate-x-1"
@@ -353,11 +382,11 @@ export default function Contacto() {
 
                 return (
                   <div key={faq.question} className="relative border-b border-lqc-accent/30">
-                    {/* La barra cian y el fondo azul de la abierta: una capa que aparece por
+                    {/* La barra y el fondo de la abierta, en su color: una capa que aparece por
                         `opacity`, sin animar el fondo ni el borde de la fila. */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 border-l-4 border-lqc-accent bg-gradient-to-r from-lqc-500/30 to-transparent transition-opacity duration-300 ${
+                      className={`pointer-events-none absolute inset-0 border-l-4 bg-gradient-to-r to-transparent transition-opacity duration-300 ${TONOS[faq.tono].borde} ${TONOS[faq.tono].fondo} ${
                         abierta ? 'opacity-100' : 'opacity-0'
                       }`}
                     />
@@ -387,7 +416,7 @@ export default function Contacto() {
                       >
                         <span
                           aria-hidden="true"
-                          className="w-[26px] shrink-0 text-[24px] font-black leading-none text-lqc-accent md:w-[36px] md:text-[32px]"
+                          className={`w-[26px] shrink-0 text-[24px] font-black leading-none md:w-[36px] md:text-[32px] ${TONOS[faq.tono].texto}`}
                         >
                           {index + 1}
                         </span>
@@ -396,7 +425,7 @@ export default function Contacto() {
                         </span>
                         <ChevronDown
                           aria-hidden="true"
-                          className={`size-[22px] shrink-0 text-lqc-accent transition-transform duration-300 ${
+                          className={`size-[22px] shrink-0 transition-transform duration-300 ${TONOS[faq.tono].texto} ${
                             abierta ? 'rotate-180' : ''
                           }`}
                         />
@@ -448,12 +477,12 @@ export default function Contacto() {
 
             {tarjetasComoSeJuega.length > 0 && (
               <div className={`mt-[10px] grid sm:mt-8 sm:gap-x-10 lg:gap-x-16 ${COLUMNAS_COMO_SE_JUEGA[Math.min(tarjetasComoSeJuega.length, 3) as 1 | 2 | 3]}`}>
-                {tarjetasComoSeJuega.map(({ icon, titulo, texto }) => (
+                {tarjetasComoSeJuega.map(({ icon, titulo, texto, tono }) => (
                   <div
                     key={titulo}
-                    className="flex items-center gap-[16px] border-b border-lqc-accent/30 py-[16px] last:border-b-0 sm:items-start sm:border-b-0 sm:py-0"
+                    className={`flex items-center gap-[16px] border-b py-[16px] last:border-b-0 sm:items-start sm:border-b-0 sm:py-0 ${TONOS[tono].linea}`}
                   >
-                    <IconoHexagonal icono={icon} />
+                    <IconoHexagonal icono={icon} tono={tono} />
                     <div className="min-w-0">
                       <h3 className={MARCADOR_FILA_TITULO}>{titulo}</h3>
                       <p className={MARCADOR_FILA_TEXTO}>{texto}</p>
