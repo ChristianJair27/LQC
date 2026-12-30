@@ -1,5 +1,8 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Clock, MessageSquare, Radio, Twitch, VideoOff, X } from 'lucide-react'
 import { useHoraLocal } from '../../hooks/useHoraLocal'
-import { TWITCH_TEXTO } from '../../lib/enlaces'
+import { TWITCH_CANAL } from '../../lib/enlaces'
 import {
   HORARIO_TRANSMISIONES,
   NOMBRE_DIA,
@@ -10,6 +13,7 @@ import {
 } from '../../lib/horarioTransmisiones'
 import { Resalte } from '../HeroPagina'
 import BotonTwitch from './BotonTwitch'
+import { MARCADOR_LEVANTA } from '../clasesMarcador'
 
 /* El estado que decide Home con su sondeo a `twitch-status`. Este archivo solo lo LEE: la regla
    «ante la duda, offline» y el ciclo cargando → online/offline viven en Home.tsx. */
@@ -27,6 +31,8 @@ export type EstadoStream = 'online' | 'offline' | 'cargando'
 /* Las dos caras entran fundiéndose (solo opacidad; no lo congela la pausa de <SeccionConPausa>). */
 const FUNDIDO = 'animate-fade-in'
 const ANCHO = 'container mx-auto max-w-6xl px-6'
+
+const canalVisible = TWITCH_CANAL.toUpperCase()
 
 type Reloj = ReturnType<typeof useHoraLocal>
 
@@ -59,66 +65,178 @@ function Frase({ ahora }: { ahora: Reloj }) {
   )
 }
 
-/* LOS DÍAS, sueltos y en grande, con la diagonal del título de sección como separador. Salen de
-   HORARIO_TRANSMISIONES. La hora va en Inter: el 0 de Orbitron lleva barra. */
-function Dias({ ahora }: { ahora: Reloj }) {
+/* LOS DÍAS como hojas de calendario. Salen de HORARIO_TRANSMISIONES; con un split en juego, la que sigue va
+   encendida en cian. La hora va en Inter: el 0 de Orbitron lleva barra. */
+function Dias({ ahora, enVivo = false }: { ahora: Reloj; enVivo?: boolean }) {
   const proxima = proximaTransmision(ahora)
   if (HORARIO_TRANSMISIONES.length === 0)
     return <p className="text-[16px] font-semibold text-white">Sin transmisiones programadas por ahora.</p>
   return (
     <div>
-      <ul className="flex flex-wrap gap-x-[20px] gap-y-[14px] md:gap-x-[30px]" aria-label="Días de transmisión">
-        {HORARIO_TRANSMISIONES.map((t) => (
-          <li key={`${t.dia}-${t.inicio}`} className="flex gap-[12px]">
-            <span className="w-[6px] shrink-0 -skew-x-12 bg-gradient-to-b from-lqc-accent to-lqc-500" aria-hidden="true" />
-            <span>
-              <span className="block font-heading text-[17px] font-extrabold capitalize leading-[1.2] text-white md:text-[20px]">
-                {NOMBRE_DIA[t.dia]}
-              </span>{' '}
-              <span className="mt-[2px] block whitespace-nowrap text-[23px] font-extrabold leading-[1.15] tabular-nums text-lqc-accent md:text-[30px]">
-                {textoHora12(t.inicio)}
+      <ul className="flex flex-wrap gap-[12px] md:gap-[16px]" aria-label="Días de transmisión">
+        {HORARIO_TRANSMISIONES.map((t) => {
+          const [hora, sufijo] = textoHora12(t.inicio).split('\u00a0')
+          const alAire = enVivo && t.dia === ahora?.dia
+          const sigue = !enVivo && proxima?.transmision === t
+          return (
+            <li key={`${t.dia}-${t.inicio}`} className="relative w-[128px] pt-[6px] text-center md:w-[148px]">
+              {/* Las argollas de la hoja. */}
+              <span className="absolute inset-x-[26px] top-0 z-10 flex justify-between" aria-hidden="true">
+                <span className="h-[14px] w-[6px] rounded-full bg-lqc-100" />
+                <span className="h-[14px] w-[6px] rounded-full bg-lqc-100" />
               </span>
-            </span>
-          </li>
-        ))}
+              <span
+                className={`block overflow-hidden rounded-[10px] border-2 bg-[#03122e] shadow-[0_6px_0_#021a4a] ${
+                  alAire ? 'border-red-500' : sigue ? 'border-lqc-accent' : 'border-lqc-500'
+                }`}
+              >
+                <span
+                  className={`block pb-[5px] pt-[9px] font-heading text-[15px] font-extrabold uppercase leading-[1.2] tracking-[0.04em] md:text-[17px] ${
+                    alAire
+                      ? 'bg-red-700 text-white'
+                      : sigue
+                        ? 'bg-lqc-accent text-[#001433]'
+                        : 'bg-lqc-600 text-white'
+                  }`}
+                >
+                  {NOMBRE_DIA[t.dia]}
+                </span>{' '}
+                <span className="block whitespace-nowrap pb-[8px] pt-[5px] font-extrabold leading-[1.15] tabular-nums text-white">
+                  <span className="text-[31px] md:text-[38px]">{hora}</span>{' '}
+                  <span className="text-[14px] text-lqc-accent md:text-[16px]">{sufijo}</span>
+                </span>
+              </span>
+            </li>
+          )
+        })}
       </ul>
-      <p className="mt-[14px] text-balance text-[14px] font-medium leading-[1.4] text-lqc-50 md:text-[15px]">
-        {proxima && !proxima.enCurso
-          ? `La próxima es ${textoFalta(proxima.faltan)}. Hora de Querétaro.`
-          : 'Hora de Querétaro. Varía según equipos y casters.'}
+      <p className="mt-[18px] flex items-center gap-[8px] text-[14px] font-semibold leading-[1.4] text-white md:text-[15px]">
+        <Clock className="size-[18px] shrink-0 text-lqc-accent" strokeWidth={2.5} aria-hidden="true" />
+        {proxima && !proxima.enCurso && !enVivo
+          ? `La próxima es ${textoFalta(proxima.faltan)}`
+          : 'Hora de Querétaro, puede variar'}
       </p>
     </div>
   )
 }
 
-/* El estado se dice UNA vez. En 'cargando' solo late el punto: todavía no se sabe. */
+/* EL LETRERO: qué es esto (Twitch y el canal) y si está al aire, con dibujo, color y palabra. Tiene la misma
+   forma en los tres estados y solo cambia de color: rojo con ondas al aire, azul con la cámara tachada fuera
+   de línea. En 'cargando' no afirma nada: todavía no se sabe. */
+const LADO = 'flex h-full items-center gap-[7px] whitespace-nowrap px-[10px] min-[360px]:gap-[9px] min-[360px]:px-[14px] md:gap-[12px] md:px-[20px]'
 function Estado({ estado }: { estado: EstadoStream }) {
-  if (estado === 'online')
-    return (
-      <p className="flex flex-wrap items-center gap-x-[14px] gap-y-[8px]">
-        <span className="flex h-[36px] -skew-x-12 items-center bg-red-700 px-[16px] text-[17px] font-extrabold uppercase tracking-[0.04em] text-white">
-          <span className="flex skew-x-12 items-center gap-[9px]">
-            <span className="relative size-[10px] rounded-full bg-white" aria-hidden="true">
-              <span className="transmision-onda absolute inset-0 rounded-full border-2 border-white" />
-            </span>
-            En vivo
-          </span>
-        </span>
-        <span className="text-[16px] font-bold text-white">{TWITCH_TEXTO}</span>
-      </p>
-    )
+  const enVivo = estado === 'online'
+  const Icono = enVivo ? Radio : VideoOff
   return (
-    <p className="flex min-h-[24px] items-center gap-[10px] text-[15px] font-bold leading-[24px] text-white md:text-[17px]">
-      <span
-        className={`size-[10px] shrink-0 rounded-full bg-lqc-accent ${estado === 'cargando' ? 'animate-pulse-slow' : ''}`}
-        aria-hidden="true"
-      />
-      {estado === 'cargando' ? (
-        <span className="sr-only">Consultando el estado de la transmisión</span>
-      ) : (
-        <span>Fuera de línea en {TWITCH_TEXTO}</span>
-      )}
+    <p className="ml-[6px] flex h-[46px] w-fit max-w-full -skew-x-12 text-[14px] font-extrabold leading-none text-white shadow-[0_6px_18px_rgba(0,8,30,0.55)] min-[360px]:text-[17px] md:h-[58px] md:text-[22px]">
+      <span className={enVivo ? 'bg-red-700' : 'bg-lqc-600'}>
+        <span className={`${LADO} skew-x-12`}>
+          {estado === 'cargando' ? (
+            <>
+              <span className="size-[14px] rounded-full bg-white animate-pulse-slow" aria-hidden="true" />
+              <span className="sr-only">Consultando el estado de la transmisión</span>
+            </>
+          ) : (
+            <>
+              <span className="relative shrink-0" aria-hidden="true">
+                <Icono className="size-[21px] min-[360px]:size-[23px] md:size-[30px]" strokeWidth={2.5} />
+                {enVivo && <span className="transmision-onda absolute inset-0 rounded-full border-2 border-white" />}
+              </span>
+              <span className="uppercase">{enVivo ? 'En vivo' : 'Fuera de línea'}</span>
+            </>
+          )}
+        </span>
+      </span>
+      <span className="bg-[#0a2c6b]">
+        <span className={`${LADO} skew-x-12`}>
+          <Twitch className="size-[21px] shrink-0 text-lqc-accent md:size-[28px]" strokeWidth={2.5} aria-hidden="true" />
+          <span className="sr-only">Canal de Twitch: </span>
+          {canalVisible}
+        </span>
+      </span>
     </p>
+  )
+}
+
+/* AL AIRE. Se arma igual que fuera de línea: a la izquierda qué pasa, los calendarios y el botón; a la
+   derecha, donde estaba la foto, la pantalla. La foto queda de telón. En el teléfono la pantalla va primero.
+   El chat empieza cerrado (era un bloque enorme en el teléfono) y su iframe no se carga hasta abrirlo. */
+function EnVivo({ titulo, ahora, canal }: { titulo: ReactNode; ahora: Reloj; canal: string }) {
+  const [chat, setChat] = useState(false)
+  const IconoChat = chat ? X : MessageSquare
+  const IFRAME = 'absolute inset-0 size-full rounded-none! border-0 shadow-none! transform-none!'
+
+  return (
+    <div className={`relative isolate overflow-hidden pt-20 pb-12 lg:pb-20 ${FUNDIDO}`}>
+      <div className="transmision-telon absolute inset-x-0 top-[70px] -z-10 h-[400px] lg:top-0 lg:h-full" aria-hidden="true">
+        <img
+          src="/assets/transmision-final.webp"
+          srcSet="/assets/transmision-final-800.webp 800w, /assets/transmision-final.webp 1200w"
+          sizes="100vw"
+          alt=""
+          width={1200}
+          height={1100}
+          className="size-full object-cover object-[50%_24%]"
+        />
+        <div className="absolute inset-0 bg-[#001433]/80 lg:bg-transparent lg:bg-linear-to-r lg:from-[#001433]/90 lg:from-35% lg:to-[#001433]/45" />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_70%,rgb(220_38_38/0.45),transparent)] lg:bg-[radial-gradient(45%_70%_at_72%_55%,rgb(220_38_38/0.5),transparent)]" />
+      </div>
+      <div className={ANCHO}>
+        {titulo}
+        <div
+          data-transmision=""
+          className="mt-[26px] grid grid-cols-[minmax(0,1fr)] gap-x-[44px] lg:mt-[46px] lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+        >
+          <p className="font-heading text-[34px] font-black leading-[1.08] text-white [text-shadow:0_2px_14px_rgba(0,10,30,0.9)] min-[360px]:text-[38px] md:text-[52px]">
+            ¡Estamos <span className="block text-[#ff8a8a]">en vivo!</span>
+          </p>
+
+          {/* LA PANTALLA: el letrero va montado en su esquina, así el estado y el video son una sola cosa. */}
+          <div className="mt-[22px] -mx-[12px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mt-0">
+            <Estado estado="online" />
+            <div className="relative rounded-[14px] rounded-tl-none border-[3px] border-red-600 bg-black shadow-[0_0_46px_rgba(220,38,38,0.55),0_18px_40px_rgba(0,0,0,0.6)]">
+              <div className="relative aspect-video overflow-hidden rounded-[11px] rounded-tl-none">
+                <iframe
+                  src={`https://player.twitch.tv/?channel=${canal}&parent=${window.location.hostname}&autoplay=true`}
+                  allowFullScreen
+                  className={IFRAME}
+                  title="Transmisión de la LQC en Twitch"
+                />
+              </div>
+            </div>
+            {chat && (
+              <div className="relative mt-[14px] h-[340px] overflow-hidden rounded-[14px] border-2 border-lqc-500 bg-[#03122e]">
+                <iframe
+                  src={`https://www.twitch.tv/embed/${canal}/chat?parent=${window.location.hostname}&darkpopout`}
+                  className={IFRAME}
+                  title="Chat de Twitch"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="mt-[20px] flex flex-col gap-[26px] lg:mt-[30px] lg:flex-col-reverse lg:justify-end">
+            <div className="grid gap-[12px] min-[360px]:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)]">
+              <BotonTwitch estado="online" canal={canal} />
+              <div data-tono="azul" className={`placa placa-chica ${MARCADOR_LEVANTA}`}>
+                <button
+                  type="button"
+                  aria-expanded={chat}
+                  onClick={() => setChat(!chat)}
+                  className="flex h-full min-h-[62px] w-full items-center justify-center gap-[9px] rounded-none! border-0 bg-none! px-[16px]! py-0! not-focus-visible:outline-none! font-heading text-[16px]! font-extrabold text-white shadow-none! transform-none! min-[360px]:text-[18px]!"
+                >
+                  <IconoChat className="size-[22px] shrink-0 text-lqc-accent" strokeWidth={2.5} aria-hidden="true" />
+                  <span>
+                    Chat<span className="sr-only"> de la transmisión</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <Dias ahora={ahora} enVivo />
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -126,39 +244,7 @@ export default function EscenarioTransmision({ estado, canal }: { estado: Estado
   const ahora = useHoraLocal()
   const titulo = <h2 className="titulo-seccion">Transmisión en vivo</h2>
 
-  if (estado === 'online')
-    return (
-      <div data-transmision="" className={`pt-20 pb-12 ${FUNDIDO}`}>
-        <div className={`${ANCHO} grid gap-[22px]`}>
-          {titulo}
-          <Estado estado={estado} />
-        </div>
-        <div className="mx-auto mt-[18px] max-w-6xl lg:px-6">
-          <div className="border-y-4 border-red-600 bg-black lg:grid lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="relative aspect-video">
-              <iframe
-                src={`https://player.twitch.tv/?channel=${canal}&parent=${window.location.hostname}&autoplay=true`}
-                allowFullScreen
-                className="absolute inset-0 size-full rounded-none! border-0 shadow-none! transform-none!"
-                title="Transmisión de la LQC en Twitch"
-              />
-            </div>
-            {/* El chat solo existe al aire. Desde `lg` toma el alto del video. */}
-            <div className="relative h-[300px] lg:h-auto">
-              <iframe
-                src={`https://www.twitch.tv/embed/${canal}/chat?parent=${window.location.hostname}&darkpopout`}
-                className="absolute inset-0 size-full rounded-none! border-0 shadow-none! transform-none!"
-                title="Chat de Twitch"
-              />
-            </div>
-          </div>
-        </div>
-        <div className={`${ANCHO} mt-[24px] grid gap-[24px] lg:grid-cols-[1fr_320px] lg:items-center lg:gap-[40px]`}>
-          <Dias ahora={ahora} />
-          <BotonTwitch estado={estado} canal={canal} />
-        </div>
-      </div>
-    )
+  if (estado === 'online') return <EnVivo titulo={titulo} ahora={ahora} canal={canal} />
 
   return (
     <div className="relative isolate overflow-hidden pt-20 pb-12 lg:pb-20">
@@ -179,13 +265,13 @@ export default function EscenarioTransmision({ estado, canal }: { estado: Estado
         <div data-transmision="" className="-mt-[76px] md:-mt-[92px] lg:mt-[56px] lg:max-w-[560px]">
           <Estado estado={estado} />
           <p
-            className={`mt-[10px] text-balance font-heading text-[31px] font-black leading-[1.12] text-white [text-shadow:0_2px_14px_rgba(0,10,30,0.9)] md:text-[52px] ${
+            className={`mt-[18px] text-balance md:mt-[24px] font-heading text-[31px] font-black leading-[1.12] text-white [text-shadow:0_2px_14px_rgba(0,10,30,0.9)] md:text-[52px] ${
               estado === 'cargando' ? 'invisible' : FUNDIDO
             }`}
           >
             <Frase ahora={ahora} />
           </p>
-          <div className="mt-[26px] md:mt-[34px]">
+          <div className="mt-[22px] md:mt-[30px]">
             <Dias ahora={ahora} />
           </div>
           <div className="mt-[26px] md:max-w-[380px]">

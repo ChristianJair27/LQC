@@ -1229,8 +1229,10 @@ descartó las cajas de antes y una versión en placas).** Sin tarjetas:
 - **Fuera de línea** manda la foto de la final presencial (`public/assets/transmision-final*.webp`, recorte
   de `galeria/evento-pasado/foto-12.jpeg`), fundida con la página por `.transmision-foto`. Se ven logos de
   patrocinadores de esa final: si alguno deja de estarlo, cambiar la foto.
-- **En vivo** la foto se va; video de orilla a orilla en teléfono y con el chat al lado desde `lg`. «En
-  vivo», las líneas y el botón van en rojo.
+- **El estado es un letrero** con ícono y canal: azul fuera de línea, rojo en vivo. Los días son hojitas de
+  calendario.
+- **En vivo** (`EnVivo`) la foto queda de telón (`.transmision-telon`) y la pantalla lleva marco rojo con el
+  letrero en la esquina. El chat empieza cerrado y su iframe se carga al abrirlo.
 - **En 'cargando'** se pinta el escenario de fuera de línea con la frase invisible, que reserva su alto: 0 de
   CLS en el caso común. En vivo el alto cambia una sola vez. No pongas ahí esqueleto de chat ni de video:
   devuelve el salto a la mayoría de las visitas.

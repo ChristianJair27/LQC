@@ -1023,6 +1023,10 @@
   .transmision-foto {
     mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 60%, transparent 98%);
   }
+  /* En vivo la misma foto queda de telón detrás de la pantalla. */
+  .transmision-telon {
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 55%, transparent);
+  }
   @media (min-width: 1024px) {
     .transmision-foto {
       mask-image:
