@@ -1,6 +1,6 @@
 /* PLACAS CON VOLUMEN (2026-12-29, pedido del dueño: «que no se vea tan plano»). Una pieza cortada en
    dos esquinas, con luz arriba, canto grueso abajo y sombra. En las páginas interiores «Marcador»:
-   Acerca, Carta, Contacto, Galería y Registro. La carga HeroPagina.tsx, que está en todas.
+   Acerca, Carta, Contacto, Galería y Registro, y en «Resultados por serie» de Torneos. La carga HeroPagina.tsx, que está en todas.
      .placa          superficie azul, con el borde y la luz del color de su `data-tono`
      .placa-solida   rellena de su color: iconos y botones
    Ámbar y rojo llevan su propia cara (`--cara`): sobre el azul se mezclaban en gris y en morado. Verde y
@@ -96,6 +96,16 @@
   --corte: 10px;
   --canto: 5px;
   filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.45));
+}
+
+/* La ronda abierta en «Resultados por serie» se enciende en cian y sus series entran una vez. */
+.placa:has(> details[open]) { --t: 0 212 255; }
+.ronda-abierta { animation: ronda-abre 0.28s ease-out; }
+@keyframes ronda-abre {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ronda-abierta { animation: none; }
 }
 
 /* Espesor para las piezas que ya traen su propio recorte (MARCADOR_PANEL): va en el contenedor. */

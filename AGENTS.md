@@ -838,7 +838,10 @@ degradan igual que el resto —si la API falla, desaparecen sin encabezado colga
   por textos que pasaron de 11 a 12 px).
 - **Resultados por serie** (`HistorialSeries`): entre la clasificación y el selector de
   temporada. Solo las rondas que **no** son playoffs (las otras ya están en el cuadro), una
-  `<details>` plegada por ronda, la más reciente primero.
+  `<details>` plegada por ronda, la más reciente primero. Desde el 2026-12-29 cada ronda es una
+  placa que cerrada ya dice quién ganó (logos) y cómo: cian «2-0», ámbar serie al límite («2-1»),
+  hueco ⓘ resultado sin partidas registradas. Adentro, `TarjetaSerie` recibe `placa` con ese tono;
+  sin ese prop (el cuadro de playoffs) se ve igual que antes.
 
 **La API NO dice qué es playoff.** No hay `stage` en ninguna partida (las 104, verificado
 contra `/bracket` y `/matches`, que devuelven lo mismo: `/bracket` en `data.matches`,

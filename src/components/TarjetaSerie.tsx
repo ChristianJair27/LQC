@@ -109,7 +109,8 @@ function FilaEquipo({
   campeon,
   finalista,
   camino,
-  acento
+  acento,
+  placa
 }: {
   nombre: string
   marcador: number | null
@@ -124,14 +125,17 @@ function FilaEquipo({
   camino?: string
   /* Solo con `campeon`: el acento del equipo campeón. */
   acento?: string
+  /* El tono de la placa del historial: en ámbar, el ganador también va en ámbar. */
+  placa?: TonoPlaca
 }) {
+  const ambar = placa === 'ambar'
   const acentoCampeon = campeon ? acento : undefined
-  const colorFilo = acentoCampeon ?? camino ?? (finalista ? PLATA : ganador ? '#00d4ff' : undefined)
+  const colorFilo = acentoCampeon ?? camino ?? (finalista ? PLATA : ganador ? (ambar ? '#fcd34d' : '#00d4ff') : undefined)
   const apagado = perdio && !finalista
   return (
     <div
       className={`relative flex items-center justify-between gap-3 px-3.5 py-2.5 ${
-        ganador ? 'bg-lqc-accent/[0.09]' : finalista ? 'bg-slate-300/[0.05]' : ''
+        ganador ? (ambar ? 'bg-amber-300/[0.12]' : 'bg-lqc-accent/[0.09]') : finalista ? 'bg-slate-300/[0.05]' : ''
       } ${acentoCampeon ? 'overflow-hidden' : ''}`}
     >
       {colorFilo && <Filo color={colorFilo} />}
@@ -148,7 +152,7 @@ function FilaEquipo({
             ? 'font-semibold text-white'
             : finalista
               ? 'font-medium text-gray-100'
-              : apagado
+              : apagado && !placa
                 ? 'text-lqc-200'
                 : 'text-lqc-100'
         }`}
@@ -183,7 +187,7 @@ function FilaEquipo({
               <Trophy className="h-4 w-4 shrink-0 text-lqc-accent" aria-hidden="true" />
             ) : (
               <Check
-                className="serie-palomita h-4 w-4 shrink-0 text-lqc-accent"
+                className={`serie-palomita h-4 w-4 shrink-0 ${ambar ? 'text-amber-300' : 'text-lqc-accent'}`}
                 strokeWidth={3}
                 aria-hidden="true"
               />
@@ -201,11 +205,13 @@ function FilaEquipo({
           <span
             className={`min-w-7 rounded-md px-1.5 py-0.5 text-center font-sans text-sm font-bold tabular-nums ${
               ganador
-                ? 'bg-lqc-accent text-black'
+                ? ambar
+                  ? 'bg-amber-300 text-black'
+                  : 'bg-lqc-accent text-black'
                 : finalista
                   ? 'bg-slate-300/15 text-slate-100'
                   : apagado
-                    ? 'text-lqc-200 ring-1 ring-inset ring-white/15'
+                    ? `${placa ? 'text-white' : 'text-lqc-200'} ring-1 ring-inset ring-white/15`
                     : 'bg-white/5 text-lqc-200'
             }`}
           >
@@ -300,6 +306,7 @@ const ESQUINA_FINAL = 'pointer-events-none absolute h-3 w-3 border-lqc-accent/80
    `--col-lg`, la columna dentro de su FILA visual en cada ancho —en el teléfono las columnas
    se apilan y cada tarjeta entra cuando asoma, sin esperar a las de arriba—.
    Sin `entrada` (el historial de series) no hay nada de esto: la tarjeta está quieta. */
+type TonoPlaca = 'cian' | 'ambar' | 'azul'
 export type EntradaTarjeta = { i: number; colMd: number; colLg: number }
 
 export default function TarjetaSerie({
@@ -307,7 +314,8 @@ export default function TarjetaSerie({
   enPlayoffs,
   destacada = false,
   campeon,
-  entrada
+  entrada,
+  placa
 }: {
   partida: PartidaBracket
   /* Cambia la lectura del BYE: en el suizo descansar SUMA una victoria y 3 puntos
@@ -321,6 +329,8 @@ export default function TarjetaSerie({
   /* El campeón del split (`campeonDe`), para pintar su camino en las rondas anteriores. */
   campeon?: string
   entrada?: EntradaTarjeta
+  /* En el historial: la tarjeta como placa con volumen (placa.css) en este tono. */
+  placa?: TonoPlaca
 }) {
   const estado = estadoSerie(partida)
   const hayResultado = estado === 'jugada' || estado === 'administrativo'
@@ -348,6 +358,7 @@ export default function TarjetaSerie({
         finalista={destacada && hayResultado && !gano}
         camino={gano ? caminoDe(equipo) : undefined}
         acento={acentoCampeon}
+        placa={placa}
       />
     )
   }
@@ -406,6 +417,17 @@ export default function TarjetaSerie({
           <span className={`${ESQUINA_FINAL} -bottom-1.5 -left-1.5 hidden border-b-2 border-l-2 md:block`} />
         </span>
         <MarcoFinal conCampeon={acentoCampeon !== undefined}>{contenido}</MarcoFinal>
+      </li>
+    )
+  }
+
+  if (placa) {
+    /* El recorte repite las esquinas de la placa: sin él asomarían el fondo y el filo del ganador. */
+    return (
+      <li className="placa placa-chica p-[2px] text-[15px] md:text-[16px]" data-tono={placa}>
+        <div className="[clip-path:polygon(9px_0,100%_0,100%_calc(100%_-_9px),calc(100%_-_9px)_100%,0_100%,0_9px)]">
+          {contenido}
+        </div>
       </li>
     )
   }
