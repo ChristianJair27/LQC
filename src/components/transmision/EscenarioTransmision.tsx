@@ -128,7 +128,7 @@ export default function EscenarioTransmision({ estado, canal }: { estado: Estado
 
   if (estado === 'online')
     return (
-      <div data-visor="" className={`pt-20 pb-12 ${FUNDIDO}`}>
+      <div data-transmision="" className={`pt-20 pb-12 ${FUNDIDO}`}>
         <div className={`${ANCHO} grid gap-[22px]`}>
           {titulo}
           <Estado estado={estado} />
@@ -176,7 +176,7 @@ export default function EscenarioTransmision({ estado, canal }: { estado: Estado
           loading="lazy"
           className="transmision-foto relative -z-10 -mt-[14px] ml-[calc(50%-50vw)] h-[350px] w-screen max-w-none object-cover object-[50%_30%] md:h-[560px] lg:absolute lg:right-0 lg:top-0 lg:m-0 lg:h-full lg:w-[62%] lg:object-[50%_36%]"
         />
-        <div data-visor="" className="-mt-[76px] md:-mt-[92px] lg:mt-[56px] lg:max-w-[560px]">
+        <div data-transmision="" className="-mt-[76px] md:-mt-[92px] lg:mt-[56px] lg:max-w-[560px]">
           <Estado estado={estado} />
           <p
             className={`mt-[10px] text-balance font-heading text-[31px] font-black leading-[1.12] text-white [text-shadow:0_2px_14px_rgba(0,10,30,0.9)] md:text-[52px] ${
