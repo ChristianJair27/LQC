@@ -17,9 +17,7 @@ import { MARCADOR_LEVANTA } from '../components/clasesMarcador'
 import '../components/placa.css'
 import LogoBrillo from '../components/LogoBrillo'
 import SeccionConPausa from '../components/transmision/SeccionConPausa'
-import VisorTransmision from '../components/transmision/VisorTransmision'
-import HorarioTransmisiones from '../components/transmision/HorarioTransmisiones'
-import BotonTwitch from '../components/transmision/BotonTwitch'
+import EscenarioTransmision from '../components/transmision/EscenarioTransmision'
 /* La marca «//» de los dos lados de «Otoño 2026» en el hero; el porqué del dibujo, allá. */
 import { MARCA_HUD, MARCA_HUD_ESPEJO } from '../components/marcaHud'
 
@@ -420,137 +418,10 @@ export default function Home() {
         {/* <SeccionConPausa> es un <section> que detiene todas sus animaciones infinitas mientras
             está fuera de pantalla (src/components/transmision/SeccionConPausa.tsx). */}
         <Reveal>
-          {/* `pb-12` y no `py-20` (2026-12-18): abajo viene el campeón con su propio `pt-20`, y
-              la suma dejaba 160 px vacíos que se leían como un hueco. En escritorio quedan 40 px
-              bajo los marcos de esquina del visor (sobresalen 8) en offline y cargando, y 48 bajo
-              la caja del chat en vivo; en teléfono, con la raíz en 14 px, 42 bajo el botón. */}
-          <SeccionConPausa className="pt-20 pb-12">
-            <div className="container mx-auto px-6 max-w-6xl">
-              {/* Desde el 2026-12-07 el <h2> usa el título de sección del resto de la portada
-                  (el dueño pidió «más vida» acá). `flex-1 min-w-0` hace que la línea del
-                  `::after` corra hasta el badge de estado, que queda a la derecha como lectura de
-                  HUD; en teléfono la línea se oculta y el título cede renglón antes que el badge.
-                  El badge no cambió ahí: ni su lógica ni su aspecto. */}
-              {/* `flex-wrap` + `basis-[min-content]`: el título no se encoge por debajo de su
-                  palabra más larga («TRANSMISIÓN»); si no entra junto al badge (hasta 357 px), el
-                  badge baja a otra fila en vez de recortar la palabra.
-                  RENGLÓN RESERVADO (2026-12-22): en 'cargando' el badge es solo el puntito y sí
-                  entraba al lado; al llegar «OFFLINE» o «EN VIVO» bajaba de fila y corría 40 px
-                  todo lo de abajo. Hasta 357 px —desde 358 las dos etiquetas entran al lado— el
-                  título ocupa la fila entera (`basis-full`) y el badge nace abajo, con el alto que
-                  tiene con etiqueta: 2rem (renglón de `text-sm` + `py-1.5`) + 2px de borde. Si
-                  cambia el texto, el padding o la tipografía, hay que volver a medir el 358. */}
-              <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <h2 className="titulo-seccion min-w-0 flex-1 basis-[min-content] max-[358px]:basis-full">Transmisión en Vivo</h2>
-                <div className={`px-4 py-1.5 text-sm rounded-full flex items-center gap-2 backdrop-blur-sm max-[358px]:min-h-[calc(2rem+2px)] ${
-                  streamStatus === 'online' 
-                    ? 'bg-green-950/50 text-green-300 border border-green-800/40' 
-                    : 'bg-lqc-900/60 text-lqc-200 border border-lqc-500/25'
-                }`}>
-                  {/* El fondo del badge no distingue 'cargando' de 'offline' —los dos caen en la
-                      rama azul de arriba— y está bien: lo que cambia entre esos dos estados es el
-                      puntito, que en 'cargando' late, y la etiqueta, que en 'cargando' no está.
-                      El latido va con `animate-pulse-slow` (la utilidad del proyecto, 3 s) y no
-                      con el `animate-pulse` de Tailwind que usa 'online': el verde tiene que
-                      llamar la atención, este azul solo indica que algo está pasando. */}
-                  <div className={`w-3 h-3 rounded-full ${
-                    streamStatus === 'online'
-                      ? 'bg-green-400 animate-pulse'
-                      : streamStatus === 'cargando'
-                        ? 'bg-lqc-300/70 animate-pulse-slow'
-                        : 'bg-lqc-300/70'
-                  }`} />
-                  {/* 'cargando' va SIN etiqueta, a propósito. Cualquier palabra acá dura los
-                      milisegundos del fetch y se lee como un parpadeo, que es justo lo que el
-                      tercer estado vino a sacar. Y una palabra tiene que ser falsa o vaga: el
-                      badge todavía no sabe nada que decir.
-                      Tampoco lleva `sr-only`: el esqueleto del player ya anuncia «Consultando el
-                      estado de la transmisión», y repetirlo acá lo haría sonar dos veces.
-                      Sin segundo hijo el `gap-2` del contenedor no aplica —solo separa elementos
-                      existentes—, así que el puntito no queda con un hueco colgando al lado. */}
-                  {streamStatus === 'cargando' ? null : streamStatus === 'online' ? 'EN VIVO' : 'OFFLINE'}
-                </div>
-              </div>
-
-              {/* GRILLA (2026-12-18). Visor, chat y barra lateral son hijos DIRECTOS de la grilla
-                  y desde `xl` se ubican a mano: visor en la fila 1 (columnas 1-2), chat en la
-                  fila 2 (columnas 1-2) y la barra en la columna 3 de la fila 1. Así la fila 1 la
-                  fija el visor y no visor + chat: la barra se estira solo hasta el borde inferior
-                  de la tarjeta, el panel de horario absorbe la diferencia (`grow`) y el botón
-                  queda anclado abajo, en línea con la tarjeta, en los tres estados del canal.
-                  En offline y en cargando el chat no existe y la fila 2 tampoco: no queda un `gap`
-                  colgando.
-                  Abajo de `xl` todo se apila en el orden del DOM (visor → chat → horario →
-                  botón).
-                  POR QUÉ `xl` Y NO `lg`: a 1024 la columna lateral mide ~299 px, el título del
-                  horario parte en dos renglones y la barra queda ~100 px más alta que el visor;
-                  ningún ajuste de márgenes lo absorbe. Entre 1024 y 1279 el visor va a todo el
-                  ancho y, debajo, horario y botón en dos columnas (ver la barra lateral). Desde 1280 el contenedor ya está en su tope (`max-w-6xl`): el visor
-                  mide lo mismo a 1280 que a 1440 y el margen de la barra no cambia.
-                  ⚠ EL MARGEN: la barra (título + panel + botón) tiene que caber en el alto del
-                  visor, 495 px. Con dos filas de horario y la línea «Próxima transmisión» en dos
-                  renglones (el caso más largo) ocupa 480: sobran 15. Una TERCERA fila no entra:
-                  la fila crece y el botón queda 60 px abajo de la tarjeta (no se rompe nada, solo
-                  se pierde la alineación). Medido con Playwright el 2026-12-18. */}
-              <div className="grid gap-10 xl:grid-cols-3">
-                {/* El visor —marco, reproductor, esqueleto, «Fuera de línea» y pie del canal—
-                    vive en src/components/transmision/VisorTransmision.tsx desde el 2026-12-15.
-                    Solo lee `streamStatus`: la lógica del estado se queda acá arriba. */}
-                <div className="xl:col-span-2 xl:col-start-1 xl:row-start-1">
-                  <VisorTransmision estado={streamStatus} canal={twitchChannel} />
-                </div>
-
-                {/* El chat se pinta SOLO en 'online', y entero —marco y encabezado incluidos—: un
-                    cuadro rotulado «Chat de Twitch» sin chat adentro es peor que no tener la caja,
-                    el mismo criterio con el que se fueron los embeds de Battlefy (ver el
-                    comentario más abajo).
-                    En 'cargando' TAMPOCO hay caja (2026-12-22). Antes se pintaba con un esqueleto,
-                    suponiendo que así resolver el estado no movía nada. Era falso: el canal está
-                    fuera de línea casi todo el tiempo, y en cada una de esas visitas la caja se
-                    quitaba al llegar la respuesta y subía todo lo de abajo (−311 px a 375, −420
-                    desde 1024; CLS de 0,29 a 0,38 leyendo la clasificación). Ahora, en el caso
-                    común, el chat no mueve nada, y el costo queda en el raro: con el canal en vivo
-                    la caja entra una vez y baja lo que tiene debajo, un solo desplazamiento. No le
-                    pongas una reserva ni un esqueleto: devuelve el salto.
-                    `animate-fade-in` es el mismo fundido (solo opacidad) con el que entra el
-                    reproductor: la caja ocupa su alto desde el primer fotograma, la pausa de
-                    <SeccionConPausa> no lo congela y con movimiento reducido aparece directa. */}
-                {streamStatus === 'online' && (
-                  <div className="animate-fade-in rounded-2xl overflow-hidden shadow-2xl shadow-black/60 bg-black/40 backdrop-blur-md border border-lqc-accent/15 xl:col-span-2 xl:col-start-1 xl:row-start-2">
-                    <div className="flex items-center gap-2.5 bg-gradient-to-r from-gray-900/60 to-gray-800/40 px-5 py-4">
-                      <span className="h-1.5 w-1.5 rotate-45 bg-lqc-accent" aria-hidden="true" />
-                      <div className="font-medium">Chat de Twitch</div>
-                    </div>
-                    <div className="h-64 sm:h-80">
-                      <iframe
-                        src={`https://www.twitch.tv/embed/${twitchChannel}/chat?parent=${window.location.hostname}&darkpopout`}
-                        height="100%"
-                        width="100%"
-                        className="border-0"
-                        title="Twitch Chat"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Barra lateral. `flex-col` + el `grow` de adentro de HorarioTransmisiones: el
-                    panel crece hasta llenar y el botón queda abajo con su alto natural. El botón
-                    NO lleva `grow`: si lo llevara, se repartiría el sobrante y se estiraría.
-                    `gap-6` y no los 40 px de antes: es parte del margen de arriba.
-                    ENTRE 1024 Y 1279 (`lg:max-xl:`) es una grilla de dos columnas debajo del
-                    visor: el horario a la izquierda y el botón a la derecha, de hasta 22rem y
-                    anclado abajo (`items-end`), en línea con el pie del panel. Apilado ahí, el
-                    botón medía 976 px de ancho y la sección 92 px más. */}
-                <div className="flex flex-col gap-6 lg:max-xl:grid lg:max-xl:grid-cols-[1fr_minmax(0,22rem)] lg:max-xl:items-end lg:max-xl:gap-10 xl:col-start-3 xl:row-start-1">
-                  {/* Panel de horario y botón al canal, cada uno en su archivo desde el
-                      2026-12-15 (src/components/transmision/). El horario sale de
-                      src/lib/horarioTransmisiones.ts; el botón lee `streamStatus` para su texto
-                      y la convocatoria para su jerarquía. */}
-                  <HorarioTransmisiones />
-                  <BotonTwitch estado={streamStatus} canal={twitchChannel} />
-                </div>
-              </div>
-            </div>
+          {/* La sección entera —título, foto, video, chat, días y botón— vive en EscenarioTransmision
+              porque va de borde a borde. Solo lee `streamStatus`: la lógica se queda acá arriba. */}
+          <SeccionConPausa>
+            <EscenarioTransmision estado={streamStatus} canal={twitchChannel} />
           </SeccionConPausa>
         </Reveal>
 

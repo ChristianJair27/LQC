@@ -930,75 +930,26 @@
     animation: carta-brillo 9s ease-in-out infinite;
   }
 
-  /* Transmisión en vivo (Home.tsx, 2026-12-07). Cuatro movimientos, todos seguros bajo
-     `prefers-reduced-motion` por construcción, así que la manta los deja en reposo sin regla
-     propia:
-     · `transmision-chispa`: la chispa del filo superior del reproductor. Reusa los fotogramas
-       de `pie-chispa` (arranca y termina fuera de la caja: el reposo es «apagada»).
-     · `transmision-escaneo`: una banda de luz que baja por la pantalla del reproductor en
-       «Fuera de línea» y en el esqueleto de carga. Arranca ARRIBA de la caja y termina DEBAJO
-       (`translateY` en % de su propia altura, que es un cuarto de la caja): invisible en los
-       dos extremos.
-     · `transmision-radar`: el barrido que gira alrededor del ícono de Twitch en «Fuera de
-       línea». Reusa `emblema-giro`, 0 → 360°: ciclo cerrado.
-     · `transmision-onda`: un anillo que se expande y se apaga desde el ícono. Termina con
-       opacidad 0, así que cortado en el último fotograma no se ve.
-     ⚠ La manta corta la animación y, sin `animation-fill-mode`, el elemento vuelve a su estilo
-     SIN animar, no al último fotograma. Por eso el escaneo y la onda declaran también su
-     reposo en la clase (fuera de la caja / opacidad 0): sin eso, con movimiento reducido la
-     banda quedaba quieta en el cuarto de arriba de la pantalla y el anillo, fijo. */
-  .transmision-chispa {
-    animation: pie-chispa 7s ease-in-out infinite;
-  }
-
-  .transmision-escaneo {
-    transform: translateY(-100%);
-    animation: transmision-escaneo 6s linear infinite;
-  }
-
-  .transmision-radar {
-    animation: emblema-giro 4s linear infinite;
-  }
-
+  /* Transmisión en vivo (EscenarioTransmision.tsx). `transmision-onda`: el anillo que se expande desde el
+     punto de «En vivo». La opacidad 0 va en la clase porque es el reposo: la manta de
+     `prefers-reduced-motion` vuelve al estilo sin animar, no al último fotograma. */
   .transmision-onda {
     opacity: 0;
     animation: transmision-onda 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 
-  /* Los tres estados del visor (2026-12-15, VisorTransmision.tsx). Mismas reglas que las de
-     arriba: solo `opacity` y `transform`, y el REPOSO declarado en la clase, que es lo que deja
-     la manta de `prefers-reduced-motion` (corta en 0.01ms y vuelve al estilo sin animar).
-     · `transmision-vivo-anillo`: el anillo que late hacia afuera desde el badge «EN VIVO».
-       Escala más en alto que en ancho porque el badge es una píldora: con la misma escala en
-       los dos ejes el anillo se iba lejos a los lados y casi no salía por arriba. Reposo:
-       invisible.
-     · `transmision-vivo-halo`: el halo del marco con el canal al aire. La sombra es ESTÁTICA
-       —rojo al 28 % (el tope pedido es 30 %) y el azul de marca al 25 %— y lo único que se
-       anima es la opacidad de la capa: una sombra animada se repintaría en cada cuadro.
-     · `transmision-vivo-respira`: el latido de opacidad que comparten el halo y las cuatro
-       «L» en vivo. Ciclo cerrado: 0 % y 100 % son el reposo declarado en cada clase.
-     · `transmision-cursor`: el cursor del HUD de «Fuera de línea». Parpadeo en dos pasos
-       (`steps(1)`), visible en reposo. */
-  .transmision-vivo-anillo {
-    opacity: 0;
-    animation: transmision-vivo-anillo 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  /* La foto de «Transmisión en vivo» se funde con la página: abajo en el teléfono; a la izquierda y
+     abajo desde 1024. Arriba también, para que el título no caiga sobre el cielo. */
+  .transmision-foto {
+    mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 60%, transparent 98%);
   }
-
-  .transmision-vivo-halo {
-    box-shadow:
-      0 0 28px 2px rgba(220, 38, 38, 0.28),
-      0 0 70px 10px rgba(0, 102, 255, 0.25);
-    opacity: 0.7;
-    animation: transmision-vivo-respira 3.2s ease-in-out infinite;
-  }
-
-  .transmision-vivo-respira {
-    opacity: 0.7;
-    animation: transmision-vivo-respira 3.2s ease-in-out infinite;
-  }
-
-  .transmision-cursor {
-    animation: transmision-cursor 1.1s steps(1, end) infinite;
+  @media (min-width: 1024px) {
+    .transmision-foto {
+      mask-image:
+        linear-gradient(to right, transparent, #000 48%),
+        linear-gradient(to bottom, transparent, #000 22%, #000 74%, transparent);
+      mask-composite: intersect;
+    }
   }
 
   /* TIRA DE DATOS (2026-12-16, TiraHud.tsx). Tres movimientos, solo `opacity` y `transform`, y
@@ -1206,7 +1157,8 @@
     }
   }
 
-  /* BOTÓN DE TWITCH (2026-12-15, BotonTwitch.tsx; las capas y el porqué de cada una, allá).
+  /* CAJA HUD DE ESQUINAS CORTADAS (`.hud-chaflan`, 2026-12-15; nació con el botón de Twitch, que desde el
+     2026-12-30 es una placa y ya no la usa).
      Dos esquinas opuestas —arriba a la izquierda y abajo a la derecha— cortadas en chaflán.
      · `--chaflan`: el cateto del corte de afuera. Fijo en px, no en rem: con la raíz de 14 px
        del teléfono el corte quedaría más chico y el borde, igual.
@@ -1222,28 +1174,20 @@
        corrido, el de adentro. El tramo que los une se recorre ida y vuelta y no suma área.
        Gracias a eso el relleno del secundario puede ser translúcido sin que el degradado del
        borde se le vea por detrás.
-     · `.boton-twitch-borde-luz`: el borde en cian liso, encima del degradado, que aparece con
-       `opacity` en hover y foco. El anillo lo recorta igual que al degradado.
-     · `.boton-twitch-anillo`: el hexágono que late detrás del icono cuando el canal está en
-       vivo. `transform` y `opacity`; reposo INVISIBLE declarado en la clase, que es lo que
-       deja la manta de `prefers-reduced-motion` (corta en 0.01ms y vuelve al estilo sin
-       animar, no al último fotograma).
+     · `.hud-chaflan-luz`: el borde en cian liso, encima del degradado, que aparece con `opacity` en
+       hover y foco. El anillo lo recorta igual que al degradado.
      · `:active` con `scale(0.98)` FUERA de la media de hover: es la respuesta al toque en un
        teléfono, y con mouse también se siente. Las transiciones nombran sus propiedades: la
        base `a { transition: all 0.3s }` animaría también el anillo de foco y el color.
 
-     EL MISMO CHAFLÁN, FUERA DEL BOTÓN DE TWITCH (2026-12-16). También lo usan el botón de
-     felicitar, la ficha del subcampeón y las tres cajas de la tira de datos (TiraHud.tsx, en
-     `.hud-chaflan-chico`, sin hover: no son botones). Por eso cada regla de abajo lleva también
-     un nombre genérico, en la misma lista de selectores, y NO una copia: si el anillo se
-     corrige, se corrige para todos.
+     Lo usan el botón de felicitar, la ficha del subcampeón, el pie, el cuadro de playoffs y la tira de
+     datos (TiraHud.tsx, en `.hud-chaflan-chico`, sin hover: no son botones).
      · `.hud-chaflan` (contenedor, define las variables) + `.hud-chaflan-borde` (anillo) +
        `.hud-chaflan-relleno` (fondo) + `.hud-chaflan-luz` (borde cian que se enciende).
      · `.hud-chaflan-chico` / `.hud-chaflan-medio`: el cateto en 6 y 10 px, para cajas chicas.
        Van DESPUÉS de `.hud-chaflan` en la misma capa, así que le ganan.
      · `.boton-hud` + `.boton-hud-flecha`: lo que hace de la caja un botón (`:active`, flecha y
-       borde encendido en hover con mouse y en foco de teclado), igual que el de Twitch. */
-  .boton-twitch,
+       borde encendido en hover con mouse y en foco de teclado). */
   .hud-chaflan {
     --chaflan: 14px;
     --chaflan-borde: calc(var(--chaflan) + 0.4142px);
@@ -1258,17 +1202,14 @@
     --chaflan: 10px;
   }
 
-  .boton-twitch,
   .boton-hud {
     transition: transform 0.15s ease;
   }
 
-  .boton-twitch:active,
   .boton-hud:active {
     transform: scale(0.98);
   }
 
-  .boton-twitch-borde,
   .hud-chaflan-borde {
     position: absolute;
     inset: 0;
@@ -1292,7 +1233,6 @@
     );
   }
 
-  .boton-twitch-borde-luz,
   .hud-chaflan-luz {
     position: absolute;
     inset: 0;
@@ -1300,7 +1240,6 @@
     transition: opacity 0.3s ease;
   }
 
-  .boton-twitch-relleno,
   .hud-chaflan-relleno {
     position: absolute;
     inset: 1px;
@@ -1312,7 +1251,6 @@
      anillo) pero le da el alto a la caja y RECORTA lo que lleva adentro. Lo usa la final del
      cuadro de playoffs (TarjetaSerie.tsx), cuyas franjas de equipo llevan fondo y filo propios
      que, sin recorte, asomarían por fuera del chaflán. */
-  .boton-twitch-relleno,
   .hud-chaflan-relleno,
   .hud-chaflan-recorte {
     clip-path: polygon(
@@ -1325,34 +1263,24 @@
     );
   }
 
-  .boton-twitch-flecha,
   .boton-hud-flecha {
     transition: transform 0.25s ease;
   }
 
-  .boton-twitch-anillo {
-    opacity: 0;
-    animation: boton-twitch-anillo 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
   /* Foco de teclado: fuera de la media de hover, por lo mismo que el barrido. */
-  .boton-twitch:focus-visible .boton-twitch-borde-luz,
   .boton-hud:focus-visible .hud-chaflan-luz {
     opacity: 1;
   }
 
-  .boton-twitch:focus-visible .boton-twitch-flecha,
   .boton-hud:focus-visible .boton-hud-flecha {
     transform: translateX(4px);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .boton-twitch:hover .boton-twitch-borde-luz,
     .boton-hud:hover .hud-chaflan-luz {
       opacity: 1;
     }
 
-    .boton-twitch:hover .boton-twitch-flecha,
     .boton-hud:hover .boton-hud-flecha {
       transform: translateX(4px);
     }
@@ -1527,60 +1455,10 @@
 
     /* `.boton-hud` también es `.hud-chaflan`: gana LinkText porque esta regla va DESPUÉS,
        con la misma especificidad. No invertir el orden. */
-    .boton-twitch,
     .boton-hud {
       outline: 1px solid LinkText;
       outline-offset: -1px;
     }
-  }
-}
-
-@keyframes boton-twitch-anillo {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  80%, 100% {
-    transform: scale(1.4);
-    opacity: 0;
-  }
-}
-
-@keyframes transmision-escaneo {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(400%);
-  }
-}
-
-@keyframes transmision-vivo-anillo {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  80%, 100% {
-    transform: scale(1.12, 1.6);
-    opacity: 0;
-  }
-}
-
-@keyframes transmision-vivo-respira {
-  0%, 100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes transmision-cursor {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
   }
 }
 

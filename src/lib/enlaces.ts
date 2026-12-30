@@ -11,11 +11,11 @@ export const DISCORD_TEXTO = DISCORD_URL.replace(/^https:\/\//, '')
 
 /* TWITCH: el canal oficial de la liga. Si cambia, en el sitio se cambia solo aquí, en
    TWITCH_CANAL; las otras dos constantes se derivan de él. Quién lee cada una:
-   - TWITCH_CANAL: Home (el chat, y se lo pasa por props al visor y al botón de
-     components/transmision/, que arman sus propias URLs con el canal) y Acerca (el texto visible del enlace y su aria-label).
+   - TWITCH_CANAL: Home (el chat, y se lo pasa por props a
+     components/transmision/, que arma sus propias URLs con el canal) y Acerca (el texto visible del enlace y su aria-label).
    - TWITCH_URL: el pie, Acerca (el href del enlace) y Contacto (la tarjeta).
-   - TWITCH_TEXTO: Contacto (la tarjeta y la respuesta de la FAQ) y, en Home, el pie del visor
-     (VisorTransmision) y el subtítulo del botón al canal (BotonTwitch).
+   - TWITCH_TEXTO: Contacto (la tarjeta y la respuesta de la FAQ) y, en Home, la línea de
+     estado de «Transmisión en vivo» (EscenarioTransmision).
    Dos excepciones, fuera de esta constante:
    - `index.html` lo repite en el JSON-LD (`sameAs`), que es HTML estático y no puede importar
      nada; ahí hay que cambiarlo a mano.

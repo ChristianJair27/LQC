@@ -909,16 +909,6 @@ datos: el `phase: "complete"` de `/torneo` llega por la misma red que el bracket
   (otra rasterización de fuentes da un salto pequeño). Lo mismo para el `scrollBy` de `liberar`,
   porque iOS Safari no tiene anclaje de scroll.
 
-**Badge de «Transmisión en Vivo» en pantallas angostas (resuelto el 2026-12-22):** hasta 357 px la
-etiqueta («OFFLINE» o «EN VIVO») no entra junto al título y baja de renglón. En 'cargando' el badge
-es solo un punto y sí entraba, así que al resolver el encabezado pasaba de 44 a 84 px (hasta 0,30
-de CLS a 320 en offline). Ahora, con `max-[358px]:*` en `Home.tsx`, el badge nace en su
-renglón y con su alto final: 0 de CLS en offline a 320 y 350. Desde 358 no cambia nada. El corte está medido en Chrome y
-sin holgura: si cambia el título, el texto del badge, su padding o la tipografía, hay que volver a
-medirlo. En vivo queda el desplazamiento del chat (ver «Alineación con el visor»). El comentario
-de la cola en `Reserva.tsx` todavía menciona este salto: quedó desactualizado, la cola sigue
-haciendo falta.
-
 ### Felicitaciones al campeón (desde el 2026-12-17)
 
 Un botón **«Felicitar a {equipo}»** con un contador global, en las dos caras del campeón:
@@ -1206,19 +1196,8 @@ salir (no se quita: así la capa funde de vuelta sin salto), y las dos transicio
 El mismo día la tira de datos sumó `tira-hud-senal`, `tira-hud-dos-puntos` y `tira-hud-barrido`:
 el reposo va declarado en la regla y la tira las pausa fuera de pantalla con su propio
 `data-fuera-de-pantalla` (ver «La tira de datos (`TiraHud`)»).
-El 2026-12-07 «Transmisión en Vivo» sumó cuatro más, con el mismo criterio: `transmision-chispa`
-(filo del reproductor, fotogramas de `pie-chispa`), `transmision-escaneo` (banda que baja por la
-pantalla en «Fuera de línea» y en el esqueleto), `transmision-radar` (barrido alrededor del ícono,
-fotogramas de `emblema-giro`) y `transmision-onda` (anillo que se expande y se apaga). Más un
-marco de visor con cuatro «L» **fuera** de la tarjeta —adentro pisarían el badge «EN VIVO» del
-reproductor—.
-El 2026-12-15 el visor se mudó a `src/components/transmision/VisorTransmision.tsx` (Home solo le
-pasa `streamStatus`; la lógica del estado sigue en Home) y sumó: `transmision-vivo-anillo`
-(anillo que late desde el badge rojo), `transmision-vivo-halo` (sombra ESTÁTICA roja ≤ 30 % y
-azul, que solo anima opacidad), `transmision-vivo-respira` (latido de las «L» en vivo) y
-`transmision-cursor` (cursor del HUD de «Fuera de línea»). Las ramas «en vivo» y «fuera de
-línea» entran con `animate-fade-in` (la de «cargando» no), así que pasar de offline a online
-funde en vez de cortar. Y la sección entera es `<SeccionConPausa>`: con `data-fuera-de-pantalla`
+«Transmisión en vivo» solo anima `transmision-onda` (anillo del punto de «En vivo») y el fundido de
+entrada, `animate-fade-in`. La sección entera es `<SeccionConPausa>`: con `data-fuera-de-pantalla`
 puesto, una regla sin capa de index.css pausa toda animación de adentro menos ese fundido, que
 es de una vuelta y congelado dejaría invisible una rama montada fuera de pantalla. **Animación infinita nueva en una sección: o va dentro de una
 `<SeccionConPausa>`, o explica por qué no.**
@@ -1230,53 +1209,42 @@ keyframes cambia también la final. Con movimiento reducido el cometa se apaga p
 de la fila. El costo se midió con trazas intercaladas contra la base: mismas cuentas de Paint,
 0 long tasks y 0 CLS, también con la sección fuera de pantalla; sin `will-change`.
 **El horario de transmisiones vive en `src/lib/horarioTransmisiones.ts`** (`HORARIO_TRANSMISIONES`,
-`dia` con la convención de `getDay()`, horas de Querétaro). Lo leen el panel
-(`HorarioTransmisiones.tsx`) y la «Próxima transmisión» del visor; la hora sale de `useHoraLocal`
+`dia` con la convención de `getDay()`, horas de Querétaro). Lo leen
+`EscenarioTransmision.tsx` y el chat; la hora sale de `useHoraLocal`
 (Intl, America/Mexico_City, quieto con la pestaña oculta). **Si el horario deja de estar
 vigente hay dos salidas, y ninguna promete una próxima fecha:**
 - **Terminó el split:** `SPLIT_TERMINADO = 'Split …'` (hoy, desde el 2026-12-27) y el arreglo se
-  queda. El panel muestra el chip «… terminado», los días como referencia («desde 8:30 p.m.», sin
-  «HOY» ni cuenta regresiva) y «Hora variable»; el visor, «Nos vemos en el próximo split».
-- **Pausa o días sin definir:** se vacía el arreglo y el panel queda neutro.
+  queda. La sección dice «Nos vemos en el próximo split» y deja los días como referencia, sin cuenta
+  regresiva.
+- **Pausa o días sin definir:** se vacía el arreglo y la sección lo avisa.
 
 **Al arrancar un split: `SPLIT_TERMINADO = null` y revisar días y horas.**
 
-El botón al canal (`BotonTwitch.tsx`, diseño HUD propio, fuera del canon de `clasesCta.ts`) es
-primario con la convocatoria cerrada y secundario con ella abierta; con la cerrada, la portada tiene dos primarios (este y «Terminar mi carta»).
-**Alineación con el visor (2026-12-18).** Desde `xl` (1280) visor, chat y barra lateral son
-hijos DIRECTOS de la grilla y van ubicados a mano: visor fila 1 (columnas 1-2), chat fila 2,
-barra fila 1 columna 3. La fila la fija el visor y no visor + chat, la barra es `flex-col`, el
-panel de horario crece (`grow`) y el botón queda anclado abajo con su alto natural: su borde
-inferior coincide con el de la tarjeta del visor (0 px medido en offline, cargando, en vivo y
-con el horario vacío, que centra su texto). **Margen: 15 px.** La barra natural mide 480 contra
-495 del visor; un renglón o padding nuevo en el panel o el botón, o una TERCERA fila en
-`HORARIO_TRANSMISIONES` (aviso junto al arreglo), deja el botón ~60 px abajo. Entre 1024 y 1279
-(`lg:max-xl:`) el visor va a todo el ancho y horario y botón en dos columnas debajo; debajo de
-`lg`, apilado en el orden del DOM. La sección es `pt-20 pb-12` (con el `pt-20` del campeón,
-`py-20` dejaba 160 px).
-**El chat se pinta SOLO en 'online' (desde el 2026-12-22).** Antes la caja «Chat de Twitch»
-también se pintaba en 'cargando', con un esqueleto, y al resolver en 'offline' —el estado normal
-casi siempre— se quitaba y subía todo lo de abajo: −311 px a 375 y −420 desde 1024, CLS de 0,29 a
-0,38 con la vista en la clasificación. Ahora el paso a offline no mueve nada por el chat a 375,
-768 y 1440. El costo queda en el caso raro: con el canal en vivo la caja entra con
-`animate-fade-in` (solo opacidad) y empuja lo de abajo una vez, con ese mismo CLS. **No le pongas
-esqueleto ni reserva en 'cargando': devuelve el salto a la mayoría de las visitas.**
-**El chaflán es compartido desde el 2026-12-16:** cada regla `.boton-twitch*` del bloque «BOTÓN
-DE TWITCH» (index.css) lleva en la misma lista de selectores su alias genérico (`.hud-chaflan*`,
-`.boton-hud*`). Lo usan las cajas y el botón del bloque compacto de clasificación, las tres
+**«Transmisión en vivo» es un escenario de borde a borde (2026-12-30, `EscenarioTransmision.tsx`; el dueño
+descartó las cajas de antes y una versión en placas).** Sin tarjetas:
+- **Fuera de línea** manda la foto de la final presencial (`public/assets/transmision-final*.webp`, recorte
+  de `galeria/evento-pasado/foto-12.jpeg`), fundida con la página por `.transmision-foto`. Se ven logos de
+  patrocinadores de esa final: si alguno deja de estarlo, cambiar la foto.
+- **En vivo** la foto se va; video de orilla a orilla en teléfono y con el chat al lado desde `lg`. «En
+  vivo», las líneas y el botón van en rojo.
+- **En 'cargando'** se pinta el escenario de fuera de línea con la frase invisible, que reserva su alto: 0 de
+  CLS en el caso común. En vivo el alto cambia una sola vez. No pongas ahí esqueleto de chat ni de video:
+  devuelve el salto a la mayoría de las visitas.
+- `BotonTwitch.tsx` es una placa sólida; con la convocatoria abierta y sin señal baja a placa oscura. Con la
+  cerrada, la portada tiene dos primarios (este y «Terminar mi carta»).
+
+**El chaflán es compartido (`.hud-chaflan*`, `.boton-hud*`, index.css).** Lo usan las cajas y el botón del bloque compacto de clasificación, las tres
 cajas de la tira de datos, la etiqueta de ubicación del pie, las tres piezas de su franja legal
 (la pastilla de admin es `.boton-hud`) y la tarjeta de la final del cuadro de playoffs. Esa
-última trajo `.hud-chaflan-recorte`, el único miembro genérico SIN gemelo `.boton-twitch-*`:
+última trajo `.hud-chaflan-recorte`, que
 comparte el `clip-path` del relleno pero no su `position: absolute`, para una caja EN FLUJO que
-recorta su propio fondo. Corregir una corrige todas:
-después de tocarla, mirá también el botón de Twitch. En colores forzados el contorno es
+recorta su propio fondo. Corregir una corrige todas. En colores forzados el contorno es
 `outline` con `outline-offset: -1px` y no `border`: no ocupa lugar (con `border`, la tira a
 360 px saltaba a dos filas).
 ⚠ **La manta corta la animación pero NO deja el último fotograma**: sin `animation-fill-mode`,
 el elemento vuelve a su estilo sin animar. Las animaciones de arriba funcionan porque su
 estilo sin animar ya es el reposo (la chispa nace fuera de la caja por su `-left-1/4`). Si el
-reposo depende del fotograma —`transmision-escaneo`, `transmision-onda`—, la clase lo declara
-también (`translateY(-100%)`, `opacity: 0`).
+reposo depende del fotograma —`transmision-onda`—, la clase lo declara también (`opacity: 0`).
 **El sondeo de `twitch-status`** (Home.tsx, cada 60 s) se detiene con la pestaña oculta y al
 volver consulta en el acto; la consulta en vuelo no se aborta al ocultar (caería en 'offline').
 La regla de fondo no cambió: solo `online === true` es 'online'. Una excepción a propósito, que
@@ -1374,11 +1342,10 @@ src/
     HeroPagina.tsx         hero de las páginas interiores: todas menos Home y la 404
     marcaHud.ts            MARCA_HUD / MARCA_HUD_ESPEJO: clases de las marcas «//» de los
                            hero (Home y HeroPagina)
-    transmision/           «Transmisión en Vivo» de Home (2026-12-15); el estado del canal
+    transmision/           «Transmisión en vivo» de Home (2026-12-15); el estado del canal
                            (streamStatus) sigue en Home y baja por props
       SeccionConPausa.tsx  <section> que pausa sus animaciones fuera de pantalla
-      VisorTransmision.tsx el visor en sus tres estados (en vivo, fuera de línea, cargando)
-      HorarioTransmisiones.tsx  panel de horario (semana, filas, próxima transmisión)
+      EscenarioTransmision.tsx  la sección entera: foto o video, estado, días y botón
       BotonTwitch.tsx      botón al canal: primario con la convocatoria cerrada
     layout/
       Header.tsx           navegación (arreglo navItems) + menú móvil
@@ -1426,7 +1393,7 @@ src/
     enlaces.ts             Discord y Twitch en un solo lugar. DISCORD_URL / DISCORD_TEXTO: la
                            invitación (pie, Contacto, Registro, Acerca). TWITCH_CANAL, del que
                            salen TWITCH_URL / TWITCH_TEXTO: el canal lo leen Home (el chat, y se lo
-                           pasa al visor y al botón de components/transmision/) y Acerca (texto del enlace y su aria-label); la URL, el
+                           pasa a components/transmision/) y Acerca (texto del enlace y su aria-label); la URL, el
                            pie, Acerca y Contacto; el texto, Contacto (tarjeta y FAQ) y, en Home, el pie del visor y el subtítulo
                            de BotonTwitch. Dos
                            excepciones, ya una sola: el JSON-LD los toma de acá (lib/seo.ts), pero la Edge Function
@@ -1681,8 +1648,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
   Torneos y Reglamento usan el canon en todos sus `<h2>` de sección, Galería no tiene títulos de
   sección, y Acerca, Contacto, Carta y Registro usan `.titulo-marcador` (viñeta siguiente). **No la uses como clase de un `<h1>`**: el
   hero de Home tiene su propia composición de portada (ver «Canon del título de hero») y no
-  puede ser una sola línea. «Transmisión en Vivo» de Home la usa desde el 2026-12-07 con
-  `min-w-0 flex-1`, para que la línea corra hasta el badge de estado.
+  puede ser una sola línea.
   **Excepción: la 404 (`src/App.tsx`).** Ahí «Página no encontrada» lleva
   `titulo-seccion titulo-centrado` en un `<span>` **dentro** del `<h1>`, nunca en el `<h1>`
   mismo (que además trae degradado, sombra y tamaño propios de la base `h1`). En ese `<span>`
@@ -1860,9 +1826,7 @@ exactamente el mismo fondo.
   Chromium; Safari y Firefox, no.
 - **La retícula de puntos blancos del fondo se retiró en este mismo cambio y no vuelve**, a
   propósito: blanco al 3 % sobre azul sube la luminancia de toda la pantalla, y las letras de fondo
-  ya hacen de textura. La trama que sigue en `BloqueSinTransmision`
-  (`src/components/transmision/VisorTransmision.tsx`) es otra cosa: vive dentro del bloque, sobre
-  su propio negro.
+  ya hacen de textura.
 
 ### Las letras de fondo (el `::after` de `.lqc-lienzo`)
 
@@ -1954,8 +1918,7 @@ rombos:
 [● QUERÉTARO, MÉXICO  20.59°N 100.39°W] ◆ [🌡 TEMPERATURA 22 °C] ◆ [HORA DE QUERÉTARO (UTC-6) 15:47]
 ```
 
-**La hora es el dato principal**: blanca, de 15 a 18 px, con el mismo rótulo y formato que el
-panel de horarios de transmisión (`HorarioTransmisiones.tsx`); si uno cambia, el otro también.
+**La hora es el dato principal**: blanca, de 15 a 18 px.
 Las etiquetas van en cian, a 12 px como mínimo (px absolutos), y las coordenadas en `lqc-200`
 como dato secundario.
 
@@ -2348,15 +2311,12 @@ vuelve a pedir en cada carga. Para eso, mirá a mano.
   `hover:from-lqc-600 hover:to-lqc-400`. Para un CTA con forma de botón que sea `<a>` o
   `<Link>`, usar `CLASE_CTA_PRIMARIO` / `CLASE_CTA_SECUNDARIO` de
   `src/components/clasesCta.ts` (Home, Torneos, Acerca y la 404): no copiar la cadena.
-  **Excepción a propósito: `BotonTwitch.tsx`** (Home, «Transmisión en Vivo»), con diseño HUD
-  propio (chaflán, hexágono, subtítulo; index.css, bloque «BOTÓN DE TWITCH»). Su relleno
-  primario va `lqc-700 → lqc-600` y no a `lqc-500` porque el subtítulo `lqc-50` sobre
-  `lqc-500` da 4,2:1. No «arreglarlo» de vuelta a `CLASE_CTA_PRIMARIO`.
+  **Excepción a propósito: `BotonTwitch.tsx`** (Home), que es una placa sólida (placa.css).
   **Segunda excepción (2026-12-16): «Ver clasificación completa»** del bloque compacto de la
   portada (`Clasificacion.tsx`), que es `.boton-hud`, con el mismo chaflán. Es secundario y no
   usa `CLASE_CTA_SECUNDARIO`.
   **Tercera excepción (2026-12-19): «Ver en ATAK.GG»** de la tarjeta del split de `/torneos`,
-  con las clases de BotonTwitch (`.hud-chaflan-medio`, `.boton-hud`, `.boton-barrido`) y la
+  con las clases de la caja HUD (`.hud-chaflan-medio`, `.boton-hud`, `.boton-barrido`) y la
   identidad de ATAK.GG (ver la excepción de paleta, arriba). Ya no usa `CLASE_CTA_SECUNDARIO`.
   La pastilla «Acceso administradores» del pie (2026-12-16) también es `.boton-hud`, pero no
   es un CTA: es discreta a propósito y no entra en este canon.

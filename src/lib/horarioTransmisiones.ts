@@ -3,15 +3,15 @@
    ⚠ SI EL HORARIO DEJA DE ESTAR VIGENTE hay dos salidas, y ninguna promete una «próxima
    transmisión» que no va a ocurrir:
    · TERMINÓ EL SPLIT: poner su nombre en `SPLIT_TERMINADO` (abajo) y dejar el arreglo como está.
-     El panel lo dice con un chip y muestra los días como referencia («desde 8:30 p.m.», hora
-     variable), sin «HOY» ni cuenta regresiva; el visor dice «Nos vemos en el próximo split».
-   · PAUSA O DÍAS SIN DEFINIR: vaciar el arreglo, `HORARIO_TRANSMISIONES = []`. El panel queda en
-     un estado neutro y el visor dice solo «Nos vemos en la próxima fecha».
+     La sección dice «Nos vemos en el próximo split» y deja los días como referencia, sin cuenta
+     regresiva.
+   · PAUSA O DÍAS SIN DEFINIR: vaciar el arreglo, `HORARIO_TRANSMISIONES = []`. La sección avisa que no
+     hay transmisiones programadas. Con un split en juego dice «Nos vemos en la próxima fecha».
    AL ARRANCAR UN SPLIT: `SPLIT_TERMINADO = null` y revisar días y horas del arreglo.
 
    Datos y cálculo, sin React (por eso vive en `src/lib/`). La hora de Querétaro la da
    `leerHoraQro` (src/lib/horaQro.ts), con `Intl` y la zona America/Mexico_City: acá no hay
-   ningún offset escrito a mano. Lo leen el visor «Fuera de línea» y el panel de horario de
+   ningún offset escrito a mano. Lo leen «Transmisión en vivo» (EscenarioTransmision.tsx) y el chat de
    Home, que antes tenía estos mismos datos como texto suelto («20:30 - 22:00») dentro de la
    página.
 
@@ -27,13 +27,10 @@ export type Transmision = {
   tipo: string
 }
 
-/* El split que ya terminó, como se lee en el chip («{nombre} terminado»), o `null` con uno en
-   juego. Manda sobre el reloj: con un nombre acá, `proximaTransmision` no devuelve nada. */
+/* El split que ya terminó o `null` con uno en juego. Manda sobre el reloj: con un nombre acá,
+   `proximaTransmision` no devuelve nada. */
 export const SPLIT_TERMINADO: string | null = 'Split Otoño 2026'
 
-/* ⚠ HASTA DOS FILAS. Con una tercera, desde 1280 px el botón de Twitch de la portada deja de
-   quedar en línea con el visor (baja ~60 px; no se rompe nada): ver «EL MARGEN» en el
-   comentario de la grilla de «Transmisión en Vivo», en src/pages/Home.tsx. */
 export const HORARIO_TRANSMISIONES: readonly Transmision[] = [
   { dia: 2, inicio: '20:30', fin: '22:00', tipo: 'Grupos' },
   { dia: 4, inicio: '20:30', fin: '22:00', tipo: 'Grupos' },
@@ -56,10 +53,6 @@ export function textoHora12(hhmm: string): string {
 }
 
 /* «1 h 30 min», «1 h», «45 min». */
-export function textoDuracion(t: Transmision): string {
-  return textoMinutos(aMinutos(t.fin) - aMinutos(t.inicio))
-}
-
 function textoMinutos(total: number): string {
   const h = Math.floor(total / 60)
   const m = total % 60
