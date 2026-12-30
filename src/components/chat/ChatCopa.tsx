@@ -56,6 +56,16 @@ const FOCO = 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ri
 const BOTON_LIMPIO =
   'bg-none hover:[transform:none] hover:shadow-none [&:focus:not(:focus-visible)]:outline-none'
 
+/* Verde = disponible, como en cualquier chat: la Copa contesta a toda hora porque sus respuestas son
+   fijas. Va fuera de `copa-cuerpo` para no girar con el brinco. */
+function PuntoDisponible({ className }: { className: string }) {
+  return (
+    <span className={`absolute rounded-full bg-green-400 shadow-[0_0_0_2px_#001433] ${className}`} aria-hidden="true">
+      <span className="copa-latido absolute inset-0 rounded-full bg-green-400" />
+    </span>
+  )
+}
+
 function BotonEnlace({ enlace, alNavegar }: { enlace: Enlace; alNavegar: () => void }) {
   const clase = `after:hidden inline-flex min-h-[44px] items-center gap-[4px] rounded-lg border border-lqc-accent/60 bg-lqc-500/25 px-[14px] text-[15px] font-bold text-white hover:bg-lqc-500/45 ${FOCO}`
   const contenido = (
@@ -213,7 +223,7 @@ export default function ChatCopa() {
           ref={boton}
           type="button"
           onClick={abrir}
-          aria-label="¿Dudas? Pregúntale a la Copa"
+          aria-label="¿Dudas? Pregúntale a la Copa, disponible a toda hora"
           aria-haspopup="dialog"
           className={`group pointer-events-auto relative flex h-full w-full flex-col items-center justify-end p-0! transition-[transform,opacity] duration-200 bg-transparent! rounded-2xl ${BOTON_LIMPIO} ${FOCO} ${
             apartada && !festeja
@@ -222,7 +232,7 @@ export default function ChatCopa() {
           }`}
         >
           <span
-            className="absolute inset-x-[3px] bottom-[10px] h-[56px] md:h-[66px] bg-gradient-to-b from-lqc-accent to-lqc-500 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]"
+            className="absolute inset-x-[3px] bottom-[10px] h-[56px] md:h-[66px] bg-gradient-to-b from-green-300 to-green-600 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]"
             aria-hidden="true"
           />
           <span
@@ -240,8 +250,9 @@ export default function ChatCopa() {
           <span className="copa-cuerpo relative mb-[-1px] block transition-transform duration-200 pointer-fine:group-hover:-translate-y-[4px]">
             <CopaMascota className="h-[50px] w-[47px] md:h-[60px] md:w-[56px]" />
           </span>
+          <PuntoDisponible className="right-0 top-[7px] size-[13px] md:top-[8px] md:size-[15px]" />
           <span
-            className="relative rounded-md bg-lqc-500 px-[6px] py-[4px] text-[12px] font-extrabold md:px-[8px] md:text-[13px] leading-none text-white shadow-[0_0_0_2px_#001433]"
+            className="relative rounded-md bg-green-700 px-[6px] py-[4px] text-[12px] font-extrabold md:px-[8px] md:text-[13px] leading-none text-white shadow-[0_0_0_2px_#001433]"
             aria-hidden="true"
           >
             ¿Dudas?
@@ -262,6 +273,7 @@ export default function ChatCopa() {
           <span className="copa-cuerpo block">
             <CopaMascota className="h-[50px] w-[47px]" />
           </span>
+          <PuntoDisponible className="bottom-[2px] right-[-1px] size-[13px]" />
         </span>
         <div className="min-w-0 flex-1">
           <p
@@ -272,7 +284,7 @@ export default function ChatCopa() {
           >
             La Copa
           </p>
-          <p className="mt-[2px] text-[14px] font-semibold leading-[1.3] text-[#b9f1ff]">Dudas de la LQC</p>
+          <p className="mt-[2px] text-[14px] font-bold leading-[1.3] text-green-300">Disponible a toda hora</p>
         </div>
         <button
           type="button"

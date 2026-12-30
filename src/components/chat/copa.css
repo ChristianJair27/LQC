@@ -50,6 +50,14 @@ main:has([data-visor]) .copa-flotante {
   animation: copa-punto 0.9s ease-in-out infinite;
 }
 
+.copa-latido {
+  animation: copa-latido 2.4s ease-out infinite;
+}
+
+@keyframes copa-latido {
+  0% { opacity: 0.7; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.4); }
+}
 @keyframes copa-parpadeo {
   0%, 94%, 100% { transform: scaleY(1); }
   97% { transform: scaleY(0.1); }
@@ -90,6 +98,7 @@ main:has([data-visor]) .copa-flotante {
   .copa-ojos,
   .copa-gema,
   .copa-punto,
+  .copa-latido,
   .copa-entra,
   .copa-festeja .copa-cuerpo,
   .copa-festeja .copa-ala,
