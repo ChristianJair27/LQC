@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "capturas": "node scripts/capturas.mjs"
+    "capturas": "node scripts/capturas.mjs",
+    "blog:verificar": "node scripts/verificar-articulo.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.8",

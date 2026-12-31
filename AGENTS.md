@@ -1445,6 +1445,12 @@ bloques de datos, en `src/blog/articulos/<slug>.ts`. Los pasos para agregar uno 
 - **Imágenes: solo el arte oficial de Data Dragon**, por id de campeón. `AvisoRiot` lleva el texto que
   pide Riot para proyectos de fans: no quitarlo del índice ni de los artículos.
 - **El `slug` no se cambia después de publicar**: rompería los enlaces de Google y los compartidos.
+- **Cada jueves se publica uno solo (desde el 2026-12-31).** Lo escribe Claude desde el proyecto de LQC en
+  claude.ai, sin aprobación previa: así lo pidió Oscar. Antes de publicar pasa por
+  `npm run blog:verificar -- <slug>` y por el build. Ese commit solo toca `src/blog/indice.ts` y el
+  archivo nuevo, y va directo a `main`: hacer `git pull` antes de trabajar en local. El deploy sigue siendo
+  el botón de Dokploy, y **no se da si en `main` hay otra cosa sin desplegar**.
+- **Bajar un artículo:** `borrador: true` en su ficha, build y deploy.
 
 **Iconos y favicon.** `index.html` declara `/LOGO-COPA.ico`, `/icono-192.png` y
 `/apple-touch-icon.png`; `site.webmanifest`, los de 192 y 512.
