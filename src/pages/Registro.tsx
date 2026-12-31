@@ -10,7 +10,7 @@ import {
 import Reveal from '../components/Reveal'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { IconoFondo, IconoHexagonal } from '../components/Marcador'
-import type { Tono } from '../components/tonos'
+import { TONOS, type Tono } from '../components/tonos'
 import {
   MARCADOR_BOTON_PLACA,
   MARCADOR_ENLACE_PLACA,
@@ -1374,6 +1374,34 @@ function ComboboxEquipo({
 /*  Página                                                             */
 /* ------------------------------------------------------------------ */
 
+/* Un apartado del aviso completo: placa con icono y color. SOLO presentación: el texto va de hijo, tal cual. */
+function ApartadoAviso({
+  icono: Icono,
+  tono,
+  titulo,
+  ancho = false,
+  children
+}: {
+  icono: LucideIcon
+  tono: Tono
+  titulo: string
+  /* A todo lo ancho desde `md`. */
+  ancho?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <div data-tono={tono} className={`placa placa-chica p-[16px] md:p-[22px] ${ancho ? 'md:col-span-2' : ''}`}>
+      <h3 className="mb-[12px] flex items-center gap-[12px] font-sans text-[17px] font-extrabold tracking-normal text-white md:text-[19px]">
+        <span className="hueco grid size-[42px] shrink-0 place-items-center" aria-hidden="true">
+          <Icono className={`size-[22px] ${TONOS[tono].texto}`} />
+        </span>
+        {titulo}
+      </h3>
+      {children}
+    </div>
+  )
+}
+
 export default function Registro() {
   const [form, setForm] = useState<FormState>(FORM_VACIO)
   /* El equipo elegido de las sugerencias, o null si el nombre es texto libre. Es
@@ -2698,7 +2726,7 @@ export default function Registro() {
 
                       {/* El texto integral. <details> nativo, como «Más información»: cerrado
                           es un renglón; abierto, apartados con título en vez del muro de
-                          viñetas de antes. Visible también con la convocatoria cerrada: es el
+                          viñetas de antes; desde el 2026-12-30, cada uno en su placa (<ApartadoAviso>). Visible también con la convocatoria cerrada: es el
                           aviso vigente para los datos que ya se entregaron.
                           `[&_p]:` porque la regla base de `p` en index.css fija su propio
                           tamaño (clamp de 1 a 1,125rem) y no hereda el del contenedor: sin
@@ -2710,9 +2738,8 @@ export default function Registro() {
                           <ChevronDown className="size-[22px] text-green-400 transition-transform group-open:rotate-180" aria-hidden="true" />
                           Ver aviso completo
                         </summary>
-                        <div className="mt-[22px] space-y-[22px] text-[15px] leading-[1.6] text-lqc-50 md:text-[16px] [&_p]:text-[15px] md:[&_p]:text-[16px] [&_p]:leading-[1.6]">
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Responsable</h3>
+                        <div className="mt-[20px] grid grid-cols-[minmax(0,1fr)] gap-[16px] text-[15px] leading-[1.6] text-white md:grid-cols-2 md:gap-[20px] md:text-[16px] [&_p]:text-[15px] md:[&_p]:text-[16px] [&_p]:leading-[1.6]">
+                          <ApartadoAviso icono={Building2} tono="azul" titulo="Responsable" ancho>
                             {/* La relación con Revolution505 va explícita porque el correo ARCO
                                 es @revolution505.com: si no, el titular no sabe si le escribe
                                 al responsable o a un tercero. */}
@@ -2729,63 +2756,66 @@ export default function Registro() {
                               .
                             </p>
                             {/* PENDIENTE (organización): domicilio del responsable. Va acá. */}
-                          </div>
+                          </ApartadoAviso>
 
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Datos que recabamos</h3>
+                          <ApartadoAviso icono={ClipboardList} tono="cian" titulo="Datos que recabamos" ancho>
                             <p>Los que escribes en este formulario:</p>
-                            <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2 list-disc pl-5 marker:text-green-400">
-                              <li>Tu equipo (el que eliges de la lista o el nombre que escribes)</li>
-                              <li>Riot ID</li>
-                              <li>Nombre completo</li>
-                              <li>Fecha de nacimiento</li>
-                              <li>Celular</li>
-                              <li>Correo electrónico</li>
-                              <li>Municipio donde vives</li>
-                              <li>Escolaridad</li>
-                              <li>Género</li>
-                              <li>Si eres el capitán del equipo</li>
+                            <ul className="mt-[12px] grid grid-cols-[minmax(0,1fr)] gap-[8px] min-[360px]:grid-cols-2 sm:gap-[10px]">
+                              {([
+                                [Users, 'Tu equipo (el que eliges de la lista o el nombre que escribes)'],
+                                [Gamepad2, 'Riot ID'],
+                                [User, 'Nombre completo'],
+                                [Calendar, 'Fecha de nacimiento'],
+                                [Phone, 'Celular'],
+                                [Mail, 'Correo electrónico'],
+                                [MapPin, 'Municipio donde vives'],
+                                [GraduationCap, 'Escolaridad'],
+                                [UserCircle, 'Género'],
+                                [Crown, 'Si eres el capitán del equipo']
+                              ] satisfies [LucideIcon, string][]).map(([Icono, dato], i, todos) => (
+                                /* En el teléfono, la primera y la última (las largas) van a todo lo ancho. */
+                                <li key={dato} className={`hueco flex min-h-[48px] items-center gap-[10px] px-[12px] py-[9px] font-semibold leading-[1.3] text-white md:gap-[12px] md:px-[14px] ${i === 0 || i === todos.length - 1 ? 'min-[360px]:max-sm:col-span-2' : ''}`}>
+                                  <Icono className="size-[20px] shrink-0 text-lqc-accent" aria-hidden="true" />
+                                  {dato}
+                                </li>
+                              ))}
                             </ul>
                             {/* PENDIENTE (organización): tratamiento de los datos de menores de
                                 16 y 17 años (la edad mínima es 16). Va acá. */}
-                          </div>
+                          </ApartadoAviso>
 
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Para qué los usamos</h3>
+                          <ApartadoAviso icono={Target} tono="cian" titulo="Para qué los usamos">
                             <p>
                               Para la organización, logística y comunicación del torneo LQC Split
                               Otoño 2026: registrarte en tu equipo, darte de alta en ATAK.GG y
                               contactarte para confirmar tu inscripción y el pago.
                             </p>
-                          </div>
+                          </ApartadoAviso>
 
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Dónde se guardan</h3>
+                          <ApartadoAviso icono={Lock} tono="azul" titulo="Dónde se guardan">
                             <p>En una base de datos (Supabase) alojada en servidores de Revolution505.</p>
                             {/* PENDIENTE (organización): plazo de conservación. Va acá. */}
-                          </div>
+                          </ApartadoAviso>
 
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">A quién se comunican</h3>
-                            <ul className="space-y-3 list-disc pl-5 marker:text-green-400">
-                              <li>
-                                <span className="font-medium text-white">ATAK.GG</span>,
+                          <ApartadoAviso icono={Send} tono="ambar" titulo="A quién se comunican" ancho>
+                            <ul className="grid grid-cols-[minmax(0,1fr)] gap-[12px] md:grid-cols-2">
+                              <li className="hueco border-l-4 border-amber-300 p-[14px] md:p-[18px]">
+                                <span className="font-extrabold text-amber-300">ATAK.GG</span>,
                                 plataforma de torneos operada por Revolution505. Al completar tu
                                 registro le enviamos: equipo, Riot ID, nombre, celular, correo,
                                 fecha de nacimiento, escolaridad, municipio, género y si eres
                                 capitán del equipo.
                               </li>
-                              <li>
-                                <span className="font-medium text-white">Riot Games</span>. Al
+                              <li className="hueco border-l-4 border-amber-300 p-[14px] md:p-[18px]">
+                                <span className="font-extrabold text-amber-300">Riot Games</span>. Al
                                 salir del campo Riot ID, lo validamos con Riot Games a través de
                                 ATAK.GG para comprobar que existe. Solo viaja tu Riot ID, y pasa
                                 aunque no llegues a enviar el formulario.
                               </li>
                             </ul>
-                          </div>
+                          </ApartadoAviso>
 
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Tus derechos ARCO</h3>
+                          <ApartadoAviso icono={ShieldCheck} tono="verde" titulo="Tus derechos ARCO">
                             <p>
                               Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a
                               su uso escribiendo a{' '}
@@ -2797,17 +2827,16 @@ export default function Registro() {
                               </a>
                               . Los ejerces tú, sobre tus propios datos.
                             </p>
-                          </div>
+                          </ApartadoAviso>
 
-                          <div>
-                            <h3 className="mb-[6px] flex items-center gap-[10px] font-sans text-[17px] font-extrabold tracking-normal text-white before:size-[8px] before:shrink-0 before:rotate-45 before:bg-green-400 before:content-[''] md:text-[19px]">Marco legal</h3>
+                          <ApartadoAviso icono={ScrollText} tono="azul" titulo="Marco legal">
                             <p>
                               Tus datos se tratan conforme a la Ley Federal de Protección de
                               Datos Personales en Posesión de los Particulares.
                             </p>
                             {/* PENDIENTE (organización): cómo se avisa de cambios a este
                                 aviso. Va acá. */}
-                          </div>
+                          </ApartadoAviso>
                         </div>
                       </details>
 
