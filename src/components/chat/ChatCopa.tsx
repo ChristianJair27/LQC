@@ -16,8 +16,8 @@ import './copa.css'
 
    · Vive DENTRO del <main> de LayoutPublico con z-30: por debajo del header y del menú, y
      por encima del contenido y del pie. Con el visor de Galería abierto se oculta (copa.css).
-   · NO TAPA CONTROLES: al desplazarse se fija si debajo hay un botón, enlace o campo, y si lo hay
-     se hace a un lado hasta que ese lugar queda libre. Con el teclado siempre aparece.
+   · NO TAPA CONTROLES: al detenerse el scroll se fija si debajo hay un botón, enlace o campo, y si lo
+     hay se hace a un lado hasta que ese lugar queda libre. Con el teclado siempre aparece.
    · No es modal: la página sigue usable. Escape cierra y el foco vuelve al botón. */
 
 const CHISPAS: readonly { dx: string; dy: string; color: string }[] = [
@@ -115,20 +115,17 @@ export default function ChatCopa() {
     return () => lista.forEach((t) => window.clearTimeout(t))
   }, [])
 
-  /* Se aparta al instante y vuelve cuando la página lleva un momento quieta. */
+  /* Se aparta o vuelve cuando la página lleva un momento quieta. NUNCA durante el scroll:
+     `tapaAlgo` consulta la pantalla 40 veces, y hacerlo en cada cuadro trababa el scroll de todo
+     el sitio en celular (2026-12-30). */
   useEffect(() => {
     if (abierto) return
-    let cuadro = 0
-    let vuelta = 0
-    const revisar = () => {
-      cuadro = 0
-      if (!caja.current) return
-      window.clearTimeout(vuelta)
-      if (tapaAlgo(caja.current)) setApartada(true)
-      else vuelta = window.setTimeout(() => setApartada(false), 250)
-    }
+    let reloj = 0
     const pedir = () => {
-      if (cuadro === 0) cuadro = window.requestAnimationFrame(revisar)
+      window.clearTimeout(reloj)
+      reloj = window.setTimeout(() => {
+        if (caja.current) setApartada(tapaAlgo(caja.current))
+      }, 140)
     }
     /* La página cambia de alto sin desplazarse: datos que llegan, un acordeón que se abre. */
     const alto = new ResizeObserver(pedir)
@@ -140,8 +137,7 @@ export default function ChatCopa() {
       alto.disconnect()
       window.removeEventListener('scroll', pedir)
       window.removeEventListener('resize', pedir)
-      window.cancelAnimationFrame(cuadro)
-      window.clearTimeout(vuelta)
+      window.clearTimeout(reloj)
     }
   }, [abierto, pathname])
 

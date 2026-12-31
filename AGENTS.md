@@ -1522,7 +1522,8 @@ autocontenido con su markup y sus clases de Tailwind inline.
   Los textos están en `respuestas.ts` y son versiones cortas de Contacto y del reglamento: **si
   cambia el costo, los requisitos, el reglamento o el campeón, cambiar también ese archivo**
   (inscripciones y horario se actualizan solos). El botón se hace a un lado cuando debajo hay un
-  enlace, botón o campo; no quitarle esa revisión. La premiación no se contesta: el PDF la deja
+  enlace, botón o campo; no quitarle esa revisión, y que corra solo al detenerse el scroll: en cada
+  cuadro trababa todo el sitio en celular. La premiación no se contesta: el PDF la deja
   «por definir».
 - **EXCEPCIÓN de paleta, solo en `/registro` (2026-12-15): un color por paso.** Equipo =
   cian de la marca, Datos = esmeralda (`emerald-300`), Pago = ámbar (`amber-300`), y
