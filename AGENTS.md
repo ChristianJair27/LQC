@@ -1508,6 +1508,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
   (la acción y los iconos), `.placa-chica` (botón secundario), `.hueco` (campo o dato hundido) y
   `.piso-hud` (el piso del hero). Con JSX: `IconoFondo` e `IconoHexagonal relieve` (Marcador.tsx).
   `Letrero` (Marcador.tsx): tira inclinada de piezas de color, en vez de un renglón suelto; cabe a media oración.
+  `Renglon` (Marcador.tsx): una idea por renglón con icono y filo de color, para partir un párrafo sin cambiarle el texto.
   El aviso de privacidad completo va por apartados en `ApartadoAviso` (Registro.tsx): es solo presentación, el texto no se toca.
   Los colores significan lo mismo que en `tonos.ts`. `.placa` no va en un `<a>`: la base usa su
   `::after`; el enlace va adentro, con `MARCADOR_ENLACE_PLACA`. Las fotos de Galería llevan el canto

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
+import { Fragment, type ComponentType, type ReactNode } from 'react'
 import { TONOS, type Tono } from './tonos'
 
 /* Las piezas con JSX del estilo «Marcador» (páginas interiores). Las clases sueltas, en
@@ -43,6 +43,29 @@ export function IconoFondo({ icono: Icono, tono = 'cian' }: { icono: ComponentTy
       <Icono
         className={`absolute -right-[14px] top-1/2 size-[130px] -translate-y-1/2 -rotate-12 opacity-[0.11] md:right-[4px] md:size-[170px] ${TONOS[tono].texto}`}
       />
+    </span>
+  )
+}
+
+/* Una idea por renglón, hundida en su placa: el icono dice de qué va y el filo, su color. Es un <span>:
+   cabe dentro de un <p> y varios seguidos se leen como el mismo texto corrido. */
+export function Renglon({
+  icono: Icono,
+  tono = 'cian',
+  children,
+  className = ''
+}: {
+  icono: ComponentType<{ className?: string }>
+  tono?: Tono
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <span className={`hueco flex items-center gap-[12px] border-l-4 p-[12px] md:gap-[16px] md:p-[16px] ${TONOS[tono].borde} ${className}`}>
+      <span className="shrink-0" aria-hidden="true">
+        <Icono className={`size-[24px] md:size-[28px] ${TONOS[tono].texto}`} />
+      </span>
+      <span className="min-w-0 text-[15px] font-medium leading-[1.5] text-white md:text-[16px]">{children} </span>
     </span>
   )
 }
@@ -98,7 +121,13 @@ export function TextoConClaves({
   return texto.split(new RegExp(`(${patron})`)).map((tramo, i) =>
     i % 2 === 1 ? (
       <strong key={i} className={claseDe(tramo)}>
-        {tramo}
+        {/* Un correo que no cabe se parte después de la arroba. */}
+        {tramo.split(/(?<=@)/).map((parte, j) => (
+          <Fragment key={j}>
+            {j > 0 && <wbr />}
+            {parte}
+          </Fragment>
+        ))}
       </strong>
     ) : (
       tramo

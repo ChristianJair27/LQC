@@ -1,17 +1,22 @@
 import { useState } from 'react'
 import {
   Mail, Facebook, Twitch, ChevronRight, ChevronDown,
-  Route, Radio, Globe, MonitorPlay
+  Route, Radio, Globe, MonitorPlay, Lock, ShieldCheck, UserPlus, ListChecks, ClipboardList,
+  Users, MapPin, ScrollText, CircleDollarSign, Crown, Trophy, Lightbulb
 } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { DISCORD_TEXTO, DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../lib/enlaces'
 import HeroPagina from '../components/HeroPagina'
 import IconoDiscord from '../components/IconoDiscord'
-import { IconoFondo, IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
+import { IconoFondo, IconoHexagonal, Letrero, Renglon, TextoConClaves, type Clave } from '../components/Marcador'
 import { TONOS, type Tono } from '../components/tonos'
 import CopaMascota from '../components/chat/CopaMascota'
 import { ABRIR_CHAT } from '../components/chat/respuestas'
 import { MARCADOR_FILA_TEXTO, MARCADOR_FILA_TITULO, MARCADOR_TEXTO } from '../components/clasesMarcador'
+
+/* Una respuesta de las preguntas frecuentes, partida en sus ideas: cada una va en un <Renglon> con su
+   icono. Se leen de corrido, así que juntas tienen que seguir siendo la respuesta completa. */
+type Punto = { icono: typeof Mail | typeof IconoDiscord; tono: Tono; texto: string }
 
 /* Las dos redacciones de la respuesta «¿Cómo nos inscribimos?», elegidas por
    INSCRIPCIONES_ABIERTAS.
@@ -25,11 +30,18 @@ import { MARCADOR_FILA_TEXTO, MARCADOR_FILA_TITULO, MARCADOR_TEXTO } from '../co
 
    Van a nivel de módulo y no dentro de `faqs` para que las dos redacciones se lean juntas
    y ninguna quede escondida en un comentario, donde nada la verifica. */
-const RESPUESTA_INSCRIPCION_ABIERTA =
-  "Cada jugador se registra por su cuenta, desde la sección Registro del menú. Al escribir el nombre del equipo aparecen los que ya están inscritos: si el tuyo está en la lista, elígelo de ahí para no crear uno repetido; si eres el primero de tu equipo, escribe el nombre y se crea con tu registro. Se piden Riot ID, nombre, fecha de nacimiento, celular, correo, municipio, escolaridad y género, más una casilla opcional para marcar quién es el capitán. Un equipo compite con 5 a 7 jugadores: los 5 primeros en registrarse quedan como titulares y del 6º en adelante como suplentes."
+const RESPUESTA_INSCRIPCION_ABIERTA: Punto[] = [
+  { icono: UserPlus, tono: 'verde', texto: "Cada jugador se registra por su cuenta, desde la sección Registro del menú." },
+  { icono: ListChecks, tono: 'cian', texto: "Al escribir el nombre del equipo aparecen los que ya están inscritos: si el tuyo está en la lista, elígelo de ahí para no crear uno repetido; si eres el primero de tu equipo, escribe el nombre y se crea con tu registro." },
+  { icono: ClipboardList, tono: 'cian', texto: "Se piden Riot ID, nombre, fecha de nacimiento, celular, correo, municipio, escolaridad y género, más una casilla opcional para marcar quién es el capitán." },
+  { icono: Users, tono: 'azul', texto: "Un equipo compite con 5 a 7 jugadores: los 5 primeros en registrarse quedan como titulares y del 6º en adelante como suplentes." }
+]
 
-const RESPUESTA_INSCRIPCION_CERRADA =
-  "Las inscripciones para el Split Otoño 2026 están cerradas. Si tu equipo ya se registró, su lugar sigue en pie y no hay nada más que hacer desde aquí. Si tienes dudas sobre un registro que ya enviaste, escríbenos a contactolqc@revolution505.com."
+const RESPUESTA_INSCRIPCION_CERRADA: Punto[] = [
+  { icono: Lock, tono: 'rojo', texto: "Las inscripciones para el Split Otoño 2026 están cerradas." },
+  { icono: ShieldCheck, tono: 'verde', texto: "Si tu equipo ya se registró, su lugar sigue en pie y no hay nada más que hacer desde aquí." },
+  { icono: Mail, tono: 'cian', texto: "Si tienes dudas sobre un registro que ya enviaste, escríbenos a contactolqc@revolution505.com." }
+]
 
 /* Canales de contacto. Cada uno tiene destino REAL: la fila entera es el enlace, así que
    no hay ningún control que parezca accionable y no haga nada. Antes esta página ofrecía
@@ -201,7 +213,7 @@ export default function Contacto() {
      (ver <TextoConClaves>). Si una clave contiene a otra, la larga va primero. */
   /* `tono`: el color de la pregunta (ver tonos.ts). El de la inscripción sale del mismo interruptor
      que su respuesta: rojo cerradas, verde abiertas. */
-  const faqs: { question: string; tono: Tono; answer: string; claves: Clave[] }[] = [
+  const faqs: { question: string; tono: Tono; answer: Punto[]; claves: Clave[] }[] = [
     {
       /* La ÚNICA respuesta que depende del estado de la convocatoria. Se queda PRIMERA —es
          la que el acordeón abre por defecto (ver el estado de más abajo)— justamente por
@@ -219,19 +231,29 @@ export default function Contacto() {
     {
       question: "¿Cuáles son los requisitos para participar?",
       tono: 'azul',
-      answer: "Tener al menos 16 años cumplidos y formar un equipo de 5 a 7 jugadores: 5 titulares y 2 suplentes opcionales. El equipo debe estar conformado por residentes del estado de Querétaro, y puede incluir hasta 2 integrantes foráneos siempre que residan en México. Qué cuenta como jugador local lo define el reglamento oficial, que está enlazado en el pie del sitio: revísalo antes de armar el equipo.",
+      answer: [
+        { icono: Users, tono: 'azul', texto: "Tener al menos 16 años cumplidos y formar un equipo de 5 a 7 jugadores: 5 titulares y 2 suplentes opcionales." },
+        { icono: MapPin, tono: 'cian', texto: "El equipo debe estar conformado por residentes del estado de Querétaro, y puede incluir hasta 2 integrantes foráneos siempre que residan en México." },
+        { icono: ScrollText, tono: 'verde', texto: "Qué cuenta como jugador local lo define el reglamento oficial, que está enlazado en el pie del sitio: revísalo antes de armar el equipo." }
+      ],
       claves: ['16 años cumplidos', '5 a 7 jugadores', '2 integrantes foráneos', 'reglamento oficial']
     },
     {
       question: "¿Hay algún costo de inscripción?",
       tono: 'ambar',
-      answer: "Sí: $500 MXN por equipo, no por jugador. Es un solo pago que realiza el capitán por transferencia, con el nombre del equipo como concepto.",
-      claves: [['$500 MXN por equipo', 'ambar']]
+      answer: [
+        { icono: CircleDollarSign, tono: 'ambar', texto: "Sí: $500 MXN por equipo, no por jugador." },
+        { icono: Crown, tono: 'ambar', texto: "Es un solo pago que realiza el capitán por transferencia, con el nombre del equipo como concepto." },
+        ...(INSCRIPCIONES_ABIERTAS
+          ? []
+          : [{ icono: Lock, tono: 'rojo' as Tono, texto: "Las inscripciones están cerradas: los datos para pagar se publican cuando se reabran." }])
+      ],
+      claves: [['cerradas', 'rojo'], ['$500 MXN por equipo', 'ambar'], ['un solo pago', 'ambar'], ['nombre del equipo', 'ambar']]
     },
     {
       question: "¿Dónde se transmiten los partidos?",
       tono: 'cian',
-      answer: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.`,
+      answer: [{ icono: Twitch, tono: 'cian', texto: `Los encuentros oficiales se transmiten en vivo por ${TWITCH_TEXTO}.` }],
       claves: [TWITCH_TEXTO]
     },
     /* Esta respuesta ya NO repite la regla del reglamento 2026. La sección «Restricciones y
@@ -244,8 +266,12 @@ export default function Contacto() {
     {
       question: "¿El torneo es online o presencial?",
       tono: 'cian',
-      answer: "La fase regular y los Play Offs se juegan online. La gran final puede ser online o presencial según la edición; la modalidad y, si es presencial, la sede se anuncian en Discord.",
-      claves: ['online o presencial', 'online', 'Discord']
+      answer: [
+        { icono: MonitorPlay, tono: 'cian', texto: "La fase regular y los Play Offs se juegan online." },
+        { icono: Trophy, tono: 'ambar', texto: "La gran final puede ser online o presencial según la edición;" },
+        { icono: IconoDiscord, tono: 'verde', texto: "la modalidad y, si es presencial, la sede se anuncian en Discord." }
+      ],
+      claves: [['online o presencial', 'ambar'], 'online', ['Discord', 'verde']]
     }
   ]
 
@@ -276,7 +302,14 @@ export default function Contacto() {
               </span>
             </>
           }
-          descripcion="recibir propuestas y ayudarte a formar parte de la comunidad competitiva de Querétaro."
+          descripcion={
+            <span className="flex flex-wrap items-center justify-center gap-x-[12px] gap-y-[10px] pt-[4px] font-semibold text-white">
+              <Letrero piezas={[{ icono: Lightbulb, colorIcono: 'text-lqc-accent', color: 'bg-lqc-600', texto: 'recibir propuestas' }]} />{' '}
+              y ayudarte a formar parte de la{' '}
+              <Letrero piezas={[{ icono: Users, colorIcono: 'text-green-300', color: 'bg-green-800', texto: 'comunidad competitiva' }]} />{' '}
+              de Querétaro.
+            </span>
+          }
         />
 
         {/* Canales de contacto: el camino principal de la página desde que no hay
@@ -285,10 +318,41 @@ export default function Contacto() {
         <section className="py-[30px] md:py-14">
           <div className="container mx-auto px-6 max-w-6xl">
             <h2 className="titulo-marcador">Canales oficiales</h2>
-            <p className={`mt-[14px] max-w-3xl ${MARCADOR_TEXTO}`}>
-              Por correo y Discord{' '}
-              <strong className="font-bold text-green-400">respondemos normalmente en 24-48 horas</strong>. En Facebook
-              y Twitch puedes <strong className="font-bold text-lqc-accent">seguir a la liga</strong>.
+            {/* Para qué sirve cada canal, con los iconos y el color de sus tarjetas de abajo. */}
+            <p className="mt-[18px] grid grid-cols-[minmax(0,1fr)] gap-[12px] md:mt-6 md:grid-cols-2 md:gap-7">
+              {[
+                {
+                  tono: 'verde' as const,
+                  iconos: [Mail, IconoDiscord],
+                  texto: (
+                    <>
+                      Por correo y Discord{' '}
+                      <strong className="font-extrabold text-green-400">respondemos normalmente en <span className="whitespace-nowrap">24-48 horas</span></strong>.
+                    </>
+                  )
+                },
+                {
+                  tono: 'cian' as const,
+                  iconos: [Facebook, Twitch],
+                  texto: (
+                    <>
+                      En Facebook y Twitch puedes{' '}
+                      <strong className="font-extrabold text-lqc-accent">seguir a la liga</strong>.
+                    </>
+                  )
+                }
+              ].map(({ tono, iconos, texto }) => (
+                <span key={tono} data-tono={tono} className="placa placa-chica flex items-center gap-[12px] p-[12px] md:gap-[16px] md:p-[16px]">
+                  <span className="flex shrink-0 gap-[6px]" aria-hidden="true">
+                    {iconos.map((Icono, i) => (
+                      <span key={i} className="hueco grid size-[40px] place-items-center max-[359px]:size-[34px] md:size-[46px]">
+                        <Icono className={`size-[21px] md:size-[24px] ${TONOS[tono].texto}`} />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="min-w-0 text-[15px] font-semibold leading-[1.45] text-white md:text-[17px]">{texto} </span>
+                </span>
+              ))}
             </p>
 
             {/* Dos columnas como máximo, también en `lg`: con cuatro, el correo y
@@ -470,12 +534,16 @@ export default function Contacto() {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <p className="px-[16px] pb-[18px] text-[16px] leading-[1.6] text-white md:pb-[26px] md:pl-[92px] md:pr-12 md:text-[17px]">
-                          <TextoConClaves
-                            texto={faq.answer}
-                            claves={faq.claves}
-                            clase="font-bold text-[#5fe6ff]"
-                          />
+                        <p className="grid grid-cols-[minmax(0,1fr)] gap-[10px] px-[14px] pb-[18px] md:pb-[24px] md:pl-[92px] md:pr-12">
+                          {faq.answer.map((punto) => (
+                            <Renglon key={punto.texto} icono={punto.icono} tono={punto.tono}>
+                              <TextoConClaves
+                                texto={punto.texto}
+                                claves={faq.claves}
+                                clase="font-bold text-[#5fe6ff]"
+                              />
+                            </Renglon>
+                          ))}
                         </p>
                       </div>
                     </div>
