@@ -5,11 +5,11 @@
    tsconfig.app.json, dejarlos importados no es un detalle de prolijidad: rompe el build. */
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart, Shuffle, Swords } from 'lucide-react'
+import { Trophy, Users, MapPin, Calendar, Target, Globe, Heart, Shuffle, Swords, Building2, Twitch } from 'lucide-react'
 import { EmblemaEquipo } from '../components/Campeon'
 import DecoradoPoster from '../components/DecoradoPoster'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
-import { IconoFondo, IconoHexagonal, TextoConClaves, type Clave } from '../components/Marcador'
+import { IconoFondo, IconoHexagonal, Letrero, TextoConClaves, type Clave } from '../components/Marcador'
 import {
   MARCADOR_ENLACE_PLACA,
   MARCADOR_FILA_TEXTO,
@@ -350,7 +350,15 @@ export default function Acerca() {
               Querétaro,
             </>
           }
-          descripcion="donde la pasión por los esports se encuentra con la excelencia competitiva."
+          descripcion={
+            <span className="flex flex-wrap items-center justify-center gap-x-[14px] gap-y-[10px] pt-[4px] font-semibold text-white">
+              donde la{' '}
+              <Letrero piezas={[{ icono: Heart, colorIcono: 'text-green-300', color: 'bg-green-800', texto: 'pasión por los esports' }]} />{' '}
+              <span className="hidden basis-full md:block" aria-hidden="true" />
+              se encuentra con la{' '}
+              <Letrero piezas={[{ icono: Trophy, color: 'bg-amber-400 text-[#001433]', texto: 'excelencia competitiva.' }]} />
+            </span>
+          }
         />
 
         {/* Estadísticas, en dos grupos que se pintan cada uno por su cuenta. Si no queda
@@ -384,27 +392,48 @@ export default function Acerca() {
             <h2 className="titulo-marcador">Nuestra Historia</h2>
 
             <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-9 md:mt-10 md:gap-12">
-              <div className="md:grid md:grid-cols-2 md:items-center md:gap-12">
-                <p className={MARCADOR_FRASE}>
-                  Una liga de <Resalte>League of Legends</Resalte> en <Resalte>Querétaro</Resalte>
-                </p>
-                <p className={`mt-[14px] md:mt-0 ${MARCADOR_TEXTO}`}>
-                  Organizada por <strong className="font-bold text-white">Revolution505</strong>. Síguelo en Twitch, en el canal{' '}
-                  {/* El canal va como enlace, como en Contacto y en el pie: un nombre de canal
-                      en texto plano hay que buscarlo a mano. Clases de los enlaces de texto de
-                      /registro (`after:hidden` apaga la barra de hover de `a::after`, pensada
-                      para la navegación) más el anillo de foco del sitio. */}
-                  <a
-                    href={TWITCH_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${TWITCH_CANAL}, canal del LQC en Twitch (abre en pestaña nueva)`}
-                    className="after:hidden rounded-sm font-bold text-lqc-accent underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-lqc-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                  >
-                    {TWITCH_CANAL}
-                  </a>
-                  .
-                </p>
+              {/* La frase sobre una foto de la liga: la recepción de Bloque en la final presencial. */}
+              <div data-tono="azul" className="placa px-[18px] pb-[20px] pt-[196px] md:grid md:min-h-[330px] md:grid-cols-2 md:items-center md:p-[34px]">
+                <span className="placa-recorte">
+                  <img
+                    src="/assets/liga-bloque.webp"
+                    alt="La recepción de Bloque con la copa y el letrero de la final presencial"
+                    width={1000}
+                    height={682}
+                    loading="lazy"
+                    decoding="async"
+                    className="liga-foto absolute right-0 top-0 h-[215px] w-full object-cover object-[60%_40%] md:h-full md:w-[60%]"
+                  />
+                </span>
+                <div>
+                  <p className={MARCADOR_FRASE}>
+                    Una liga de <Resalte>League of Legends</Resalte> en <Resalte>Querétaro</Resalte>
+                  </p>
+                  <p className="mt-[16px] flex items-center gap-[14px] md:mt-[24px]">
+                    <span className="hueco grid size-[48px] shrink-0 place-items-center" aria-hidden="true">
+                      <Building2 className="size-[25px] text-lqc-accent" />
+                    </span>
+                    <span>
+                      <span className={`block ${MARCADOR_ROTULO}`}>Organizada por</span>{' '}
+                      <span className="mt-[2px] block font-heading text-[19px] font-extrabold leading-[1.2] text-white md:text-[22px]">
+                        Revolution505
+                      </span>
+                    </span>
+                  </p>
+                  <div data-tono="azul" className={`placa placa-solida mt-[18px] md:mt-[24px] md:max-w-[340px] ${MARCADOR_LEVANTA}`}>
+                    <a
+                      href={TWITCH_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Síguelo en Twitch, en el canal ${TWITCH_CANAL} (abre en pestaña nueva)`}
+                      className={MARCADOR_ENLACE_PLACA}
+                    >
+                      <Twitch className="size-[22px] shrink-0" aria-hidden="true" />
+                      <span>Síguelo en Twitch</span>
+                      <span className="rounded-[6px] bg-[#001433] px-[9px] py-[5px] font-sans text-[14px] text-lqc-accent">{TWITCH_CANAL}</span>
+                    </a>
+                  </div>
+                </div>
               </div>
 
               {/* Los pasos de `pasosFormato`, como recorrido: una placa por paso y una línea que la
@@ -517,21 +546,45 @@ export default function Acerca() {
             <div className="grid gap-y-5 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
               <h2 className="titulo-marcador lg:col-start-1 lg:row-start-1 lg:self-end">Nuestra Misión</h2>
               <div className="lg:col-start-1 lg:row-start-2">
-                {/* Una sola oración en un solo <p>: la primera parte en grande y el resto normal. */}
-                <p>
-                  <span className={`block ${MARCADOR_FRASE}`}>
-                    Crear y mantener el ecosistema competitivo de esports <Resalte>más sólido en Querétaro</Resalte>,
-                  </span>{' '}
-                  <span className={`mt-[14px] block ${MARCADOR_TEXTO}`}>
-                    proporcionando a jugadores de todos los niveles una{' '}
-                    <strong className="font-bold text-lqc-accent">plataforma profesional</strong> para demostrar su
-                    talento, mientras construimos una{' '}
-                    <strong className="font-bold text-green-400">comunidad unida</strong> alrededor de la pasión por
-                    League of Legends.
-                  </span>
-                </p>
+                {/* Una sola oración en un solo <p>: la primera parte en grande y el resto, en sus dos ideas. */}
+                <div data-tono="cian" className="placa p-[18px] md:p-[28px]">
+                  <IconoFondo icono={Target} />
+                  <p>
+                    <span className={`block ${MARCADOR_FRASE}`}>
+                      Crear y mantener el ecosistema competitivo de esports <Resalte>más sólido en Querétaro</Resalte>,
+                    </span>{' '}
+                    {[
+                      {
+                        icono: Trophy,
+                        tono: 'cian' as const,
+                        texto: (
+                          <>
+                            proporcionando a jugadores de todos los niveles una{' '}
+                            <strong className="font-extrabold text-lqc-accent">plataforma profesional</strong> para demostrar su
+                            talento,
+                          </>
+                        )
+                      },
+                      {
+                        icono: Users,
+                        tono: 'verde' as const,
+                        texto: (
+                          <>
+                            mientras construimos una <strong className="font-extrabold text-green-400">comunidad unida</strong>{' '}
+                            alrededor de la pasión por League of Legends.
+                          </>
+                        )
+                      }
+                    ].map(({ icono: Icono, tono, texto }) => (
+                      <span key={tono} className={`hueco mt-[14px] flex items-center gap-[14px] border-l-4 p-[14px] md:mt-[18px] md:gap-[18px] md:p-[18px] ${TONOS[tono].borde}`}>
+                        <Icono className={`size-[28px] shrink-0 md:size-[32px] ${TONOS[tono].texto}`} aria-hidden="true" />
+                        <span className="text-[16px] font-medium leading-[1.5] text-white md:text-[17px]">{texto} </span>
+                      </span>
+                    ))}
+                  </p>
+                </div>
 
-                <div className="mt-[22px] grid gap-[16px] md:mt-8">
+                <div className="mt-[18px] grid grid-cols-[minmax(0,1fr)] gap-[16px] sm:grid-cols-2 md:mt-6 md:gap-5">
                   {[
                     { icono: MapPin, rotulo: 'Ubicación', texto: 'Querétaro, México', tono: 'cian' as const },
                     { icono: Globe, rotulo: 'Alcance', texto: 'Comunidad regional y transmisiones en vivo', tono: 'verde' as const }
@@ -553,12 +606,12 @@ export default function Acerca() {
                 Valores Fundamentales
               </h2>
               <div className="lg:col-start-2 lg:row-start-2">
-                <div className="grid grid-cols-[minmax(0,1fr)] gap-[16px] sm:grid-cols-2 sm:gap-5">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-[16px] sm:grid-cols-2 sm:gap-5 lg:h-full lg:grid-rows-2">
                   {values.map((value) => (
                     <div
                       key={value.title}
                       data-tono={value.tono}
-                      className={`placa flex items-center gap-[16px] p-[18px] sm:flex-col sm:items-start md:p-[22px] ${MARCADOR_LEVANTA}`}
+                      className={`placa flex items-center gap-[16px] p-[18px] sm:flex-col sm:items-start lg:justify-center md:p-[22px] ${MARCADOR_LEVANTA}`}
                     >
                       <IconoFondo icono={value.icon} tono={value.tono} />
                       <IconoHexagonal icono={value.icon} tono={value.tono} relieve />

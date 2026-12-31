@@ -1227,7 +1227,7 @@ vigente hay dos salidas, y ninguna promete una próxima fecha:**
 **«Transmisión en vivo» es un escenario de borde a borde (2026-12-30, `EscenarioTransmision.tsx`; el dueño
 descartó las cajas de antes y una versión en placas).** Sin tarjetas:
 - **Fuera de línea** manda la foto de la final presencial (`public/assets/transmision-final*.webp`, recorte
-  de `galeria/evento-pasado/foto-12.jpeg`), fundida con la página por `.transmision-foto`. Se ven logos de
+  de `galeria/evento-pasado/foto-12.jpeg`; Acerca usa `liga-bloque.webp`, de foto-13, con el mismo cuidado), fundida con la página por `.transmision-foto`. Se ven logos de
   patrocinadores de esa final: si alguno deja de estarlo, cambiar la foto.
 - **El estado es un letrero** con ícono y canal: rojo encendido con ondas en vivo; rojo apagado (fondo oscuro y filo) con
   la cámara tachada fuera de línea. Los días son hojitas de

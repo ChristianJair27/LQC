@@ -1023,6 +1023,15 @@
   .transmision-foto {
     mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 60%, transparent 98%);
   }
+  /* La foto de «Nuestra Historia» (Acerca): se funde hacia el texto. */
+  .liga-foto {
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 95%);
+  }
+  @media (min-width: 768px) {
+    .liga-foto {
+      mask-image: linear-gradient(to right, transparent 8%, #000 55%);
+    }
+  }
   /* En vivo la misma foto queda de telón detrás de la pantalla. */
   .transmision-telon {
     mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 55%, transparent);
