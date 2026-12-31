@@ -5,12 +5,12 @@ import {
   MapPin, Mail, UserCircle, ShieldCheck, CreditCard, Crown,
   Send, CheckCircle, AlertCircle, Check, Facebook,
   Loader2, ExternalLink, Download, Lock, LockOpen, ChevronDown,
-  ClipboardList, Target, Building2, ScrollText
+  ClipboardList, Target, Building2, ScrollText, Swords, Gavel, Trophy, Share2, CalendarX
 } from 'lucide-react'
 import DatosBanco from '../components/DatosBanco'
 import Reveal from '../components/Reveal'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
-import { IconoFondo, IconoHexagonal } from '../components/Marcador'
+import { IconoFondo, IconoHexagonal, Renglon } from '../components/Marcador'
 import { TONOS, type Tono } from '../components/tonos'
 import {
   MARCADOR_BOTON_PLACA,
@@ -1923,27 +1923,59 @@ export default function Registro() {
             INSCRIPCIONES_ABIERTAS ? (
               'Si tu equipo ya está inscrito, elígelo de las sugerencias para no crear uno repetido.'
             ) : (
-              <>
-                Las inscripciones para el Split Otoño 2026 están{' '}
-                <strong className="font-bold text-red-400">cerradas</strong>. Si tu equipo ya se registró,{' '}
-                <strong className="font-bold text-green-400">su lugar sigue en pie</strong>.
-              </>
+              <span className="grid grid-cols-[minmax(0,1fr)] gap-[12px] pt-[4px] text-left sm:grid-cols-2 sm:gap-[16px]">
+                {[
+                  {
+                    icono: CalendarX,
+                    tono: 'rojo' as const,
+                    texto: (
+                      <>
+                        Las inscripciones para el Split Otoño 2026 están{' '}
+                        <strong className="font-extrabold text-red-300">cerradas</strong>.
+                      </>
+                    )
+                  },
+                  {
+                    icono: ShieldCheck,
+                    tono: 'verde' as const,
+                    texto: (
+                      <>
+                        Si tu equipo ya se registró,{' '}
+                        <strong className="font-extrabold text-green-400">su lugar sigue en pie</strong>.
+                      </>
+                    )
+                  }
+                ].map(({ icono: Icono, tono, texto }) => (
+                  <span key={tono} data-tono={tono} className="placa placa-chica flex items-center gap-[14px] p-[14px]">
+                    <span className="hueco grid size-[44px] shrink-0 place-items-center" aria-hidden="true">
+                      <Icono className={`size-[24px] ${TONOS[tono].texto}`} />
+                    </span>
+                    <span className="min-w-0 text-[15px] font-semibold leading-[1.45] text-white md:text-[17px]">{texto} </span>
+                  </span>
+                ))}
+              </span>
             )
           }
         >
           {!INSCRIPCIONES_ABIERTAS && (
             /* El correo va como enlace: en un teléfono, uno en texto plano hay que
                transcribirlo a mano. */
-            <p className="text-[15px] font-semibold leading-[1.6] text-white md:text-[17px]">
-              ¿Dudas sobre tu registro? Escríbenos a{' '}
+            <div data-tono="cian" className={`placa placa-chica -mt-[12px] w-full max-w-2xl ${MARCADOR_LEVANTA}`}>
               <a
                 href="mailto:contactolqc@revolution505.com"
-                className="after:hidden whitespace-nowrap font-bold text-lqc-accent underline underline-offset-4 decoration-2 decoration-lqc-accent/50 hover:decoration-lqc-accent"
+                className="after:hidden flex items-center gap-[14px] p-[14px] text-left text-white hover:text-white focus-visible:outline-hidden focus-visible:inset-ring-2 focus-visible:inset-ring-white sm:justify-center"
               >
-                contactolqc@revolution505.com
+                <span data-tono="cian" className="placa placa-solida grid size-[44px] shrink-0 place-items-center" aria-hidden="true">
+                  <Mail className="size-[24px]" />
+                </span>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold leading-[1.45] sm:flex-none md:text-[17px]">
+                  ¿Dudas sobre tu registro? Escríbenos a{' '}
+                  <span className="block font-extrabold text-lqc-accent underline decoration-lqc-accent/50 decoration-2 underline-offset-4">
+                    contactolqc@<wbr />revolution505.com
+                  </span>
+                </span>
               </a>
-              .
-            </p>
+            </div>
           )}
         </HeroPagina>
 
@@ -2487,19 +2519,27 @@ export default function Registro() {
                       instruccion={
                         INSCRIPCIONES_ABIERTAS
                           ? 'Léelo antes de registrarte.'
-                          : 'Consulta las reglas oficiales del torneo.'
+                          : <>Consulta las <span className="text-green-400">reglas oficiales</span> del torneo.</>
                       }
                       titulo="Reglamento"
                     />
                     {/* Verde: Reglamento, Privacidad y el botón son el paso «Enviar». */}
                     <div data-tono="verde" className="placa p-[20px] md:p-9">
                       <IconoFondo icono={ScrollText} tono="verde" />
-                      <p className={`mb-[20px] max-w-3xl md:mb-7 ${MARCADOR_TEXTO}`}>
-                        El reglamento oficial define{' '}
-                        <strong className="font-bold text-green-400">quién puede jugar</strong>, el{' '}
-                        <strong className="font-bold text-lqc-accent">formato de la competencia</strong>{' '}
-                        y las{' '}
-                        <strong className="font-bold text-red-300">sanciones</strong>.
+                      {/* Una sola oración: la entrada y las tres cosas que define. */}
+                      <p className="mb-[20px] md:mb-7">
+                        <span className={`block font-semibold !text-white ${MARCADOR_TEXTO}`}>El reglamento oficial define</span>{' '}
+                        <span className="mt-[12px] grid grid-cols-[minmax(0,1fr)] gap-[10px] md:grid-cols-3 md:gap-4">
+                          <Renglon icono={Users} tono="verde">
+                            <strong className="font-extrabold text-green-400">quién puede jugar</strong>,
+                          </Renglon>
+                          <Renglon icono={Swords} tono="cian">
+                            el <strong className="font-extrabold text-lqc-accent">formato de la competencia</strong>
+                          </Renglon>
+                          <Renglon icono={Gavel} tono="rojo">
+                            y las <strong className="font-extrabold text-red-300">sanciones</strong>.
+                          </Renglon>
+                        </span>
                       </p>
 
                       <div className="grid grid-cols-[minmax(0,1fr)] gap-[14px] sm:grid-cols-2 sm:gap-5">
@@ -2595,7 +2635,7 @@ export default function Registro() {
                     ejerce la misma persona que está leyendo esto. */}
                 <Reveal>
                   <div>
-                    <EncabezadoPaso paso="enviar" instruccion="Lee cómo usamos tus datos." titulo="Aviso de Privacidad" />
+                    <EncabezadoPaso paso="enviar" instruccion={<>Lee <span className="text-green-400">cómo usamos</span> tus datos.</>} titulo="Aviso de Privacidad" />
                     <div>
                       {/* AVISO EN DOS CAPAS (2026-12-15). Arriba, el resumen que se lee de un
                           vistazo; debajo, «Ver aviso completo» con el texto integral.
@@ -2624,10 +2664,27 @@ export default function Registro() {
                             titulo: 'Qué datos pedimos',
                             tono: 'cian',
                             texto: (
-                              <>
-                                Tu equipo, Riot ID, nombre, fecha de nacimiento, celular, correo,
-                                municipio, escolaridad, género y si eres capitán.
-                              </>
+                              /* Las comas van para el lector de pantalla; a la vista separa cada ficha. */
+                              <span className="flex flex-wrap gap-[8px]">
+                                {([
+                                  [Users, 'Tu equipo', ', '],
+                                  [Gamepad2, 'Riot ID', ', '],
+                                  [User, 'nombre', ', '],
+                                  [Calendar, 'fecha de nacimiento', ', '],
+                                  [Phone, 'celular', ', '],
+                                  [Mail, 'correo', ', '],
+                                  [MapPin, 'municipio', ', '],
+                                  [GraduationCap, 'escolaridad', ', '],
+                                  [UserCircle, 'género', ' '],
+                                  [Crown, 'y si eres capitán.', '']
+                                ] as const).map(([Icono, dato, union]) => (
+                                  <span key={dato} className="hueco inline-flex min-h-[36px] items-center gap-[7px] px-[11px] text-[14px] font-semibold text-white md:text-[15px]">
+                                    <Icono className="size-[17px] shrink-0 text-lqc-accent" aria-hidden="true" />
+                                    {dato}
+                                    <span className="sr-only">{union}</span>
+                                  </span>
+                                ))}
+                              </span>
                             )
                           },
                           {
@@ -2635,13 +2692,20 @@ export default function Registro() {
                             titulo: 'Para qué',
                             tono: 'cian',
                             texto: (
-                              <>
-                                <strong className="font-bold text-lqc-accent">Organizar el torneo</strong> y{' '}
-                                <strong className="font-bold text-lqc-accent">comunicarnos contigo</strong>. Se
-                                comparten con <strong className="font-bold text-white">ATAK.GG</strong>, la
-                                plataforma de torneos de Revolution505, y tu Riot ID se valida con{' '}
-                                <strong className="font-bold text-white">Riot Games</strong>.
-                              </>
+                              <span className="grid gap-[10px]">
+                                <Renglon icono={Trophy}>
+                                  <strong className="font-extrabold text-lqc-accent">Organizar el torneo</strong> y{' '}
+                                  <strong className="font-extrabold text-lqc-accent">comunicarnos contigo</strong>.
+                                </Renglon>
+                                <Renglon icono={Share2} tono="ambar">
+                                  Se comparten con <strong className="font-extrabold text-amber-300">ATAK.GG</strong>, la
+                                  plataforma de torneos de Revolution505,
+                                </Renglon>
+                                <Renglon icono={Gamepad2} tono="ambar">
+                                  y tu Riot ID se valida con{' '}
+                                  <strong className="whitespace-nowrap font-extrabold text-amber-300">Riot Games</strong>.
+                                </Renglon>
+                              </span>
                             )
                           },
                           {
@@ -2649,10 +2713,10 @@ export default function Registro() {
                             titulo: 'Responsable',
                             tono: 'azul',
                             texto: (
-                              <>
-                                <strong className="font-bold text-lqc-300">Revolution505</strong>, organizador de la
+                              <Renglon icono={Trophy} tono="azul">
+                                <strong className="font-extrabold text-lqc-300">Revolution505</strong>, organizador de la
                                 League Querétaro Championship (LQC).
-                              </>
+                              </Renglon>
                             )
                           },
                           {
@@ -2660,20 +2724,20 @@ export default function Registro() {
                             titulo: 'Tus derechos (ARCO)',
                             tono: 'verde',
                             texto: (
-                              <>
+                              <Renglon icono={Mail} tono="verde">
                                 Para{' '}
-                                <strong className="font-bold text-green-400">
+                                <strong className="font-extrabold text-green-400">
                                   acceder, rectificar, cancelar u oponerte
                                 </strong>
                                 , escribe a{' '}
                                 <a
                                   href="mailto:contactolqc@revolution505.com"
-                                  className="after:hidden text-lqc-accent max-[359px]:text-[13px] font-medium underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
+                                  className="after:hidden inline-block text-lqc-accent max-[399px]:text-[14px] font-bold underline underline-offset-4 decoration-lqc-accent/40 hover:decoration-lqc-accent"
                                 >
-                                  contactolqc@revolution505.com
+                                  contactolqc@<wbr />revolution505.com
                                 </a>
                                 .
-                              </>
+                              </Renglon>
                             )
                           }
                         ] satisfies { icono: typeof Target; titulo: string; tono: Tono; texto: React.ReactNode }[]).map(({ icono: Icono, titulo, tono, texto }) => (
