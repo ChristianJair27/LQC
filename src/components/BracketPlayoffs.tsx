@@ -10,10 +10,10 @@ import {
   nombreRondaPlayoffs,
   rondasDePlayoffs
 } from '../lib/bracket'
-import { ChevronRight, Trophy } from 'lucide-react'
+import { ChevronRight, Swords, Trophy } from 'lucide-react'
 import TarjetaSerie, { LeyendaAdministrativo } from './TarjetaSerie'
 import DecoradoPoster from './DecoradoPoster'
-import { MARCADOR_TEXTO } from './clasesMarcador'
+import { Letrero } from './Marcador'
 import SeccionConPausa from './transmision/SeccionConPausa'
 
 /* El cuadro de playoffs del split, en /torneos. SOLO presentación: las partidas las pide
@@ -72,10 +72,19 @@ const POR_FILA: Record<number, { md: number; lg: number }> = {
 function NotaAmbar({ reserva = false }: { reserva?: boolean }) {
   return (
     <p
-      className={`mt-[8px] flex items-start gap-[8px] text-[15px] font-medium leading-[1.35] text-white ${reserva ? 'invisible' : ''}`}
+      data-tono="ambar"
+      className={`placa placa-chica mt-[16px] flex items-center gap-[14px] px-[14px] py-[12px] text-[15px] font-semibold leading-[1.4] text-white md:w-fit md:pr-[24px] md:text-[17px] ${reserva ? 'invisible' : ''}`}
     >
-      <span className="mt-[3px] size-[14px] shrink-0 rounded-[4px] bg-amber-300" aria-hidden="true" />
-      En ámbar, la final y las series que se decidieron en la última partida.
+      <span
+        className="grid size-[42px] shrink-0 place-items-center rounded-[10px] bg-gradient-to-b from-amber-300 to-amber-500 text-[#1a1000] shadow-[0_4px_0_#6b4200]"
+        aria-hidden="true"
+      >
+        <Trophy className="size-[23px]" strokeWidth={2.5} />
+      </span>
+      <span>
+        <strong className="font-extrabold text-amber-300">En ámbar</strong>, la final y las series que se decidieron en la{' '}
+        <strong className="font-extrabold text-amber-300">última partida</strong>.
+      </span>
     </p>
   )
 }
@@ -90,9 +99,7 @@ export function EsqueletoPlayoffs() {
       <div className="container mx-auto px-6 max-w-4xl">
         <div className="mb-8">
           <h2 className="titulo-seccion">Playoffs</h2>
-          <p className={`mt-3 ${MARCADOR_TEXTO}`} aria-hidden="true">
-            <span className="inline-block w-48 animate-pulse rounded bg-white/[0.06]">&nbsp;</span>
-          </p>
+          <div className="mt-[14px] h-[34px] w-[240px] animate-pulse rounded bg-white/[0.06] md:h-[38px]" aria-hidden="true" />
           <NotaAmbar reserva />
         </div>
         <div role="status">
@@ -201,8 +208,13 @@ export default function BracketPlayoffs({ partidas }: { partidas: PartidaBracket
             que allá. */}
         <div className="mb-8">
           <h2 className="titulo-seccion">Playoffs</h2>
-          <p className={`mt-3 ${MARCADOR_TEXTO}`}>
-            <span className="font-bold text-lqc-accent">Eliminación directa</span> · {columnas.length} rondas
+          <p className="ml-[4px] mt-[14px] flex">
+            <Letrero
+              piezas={[
+                { icono: Swords, colorIcono: 'text-lqc-accent', color: 'bg-lqc-600', texto: 'Eliminación directa' },
+                { color: 'bg-lqc-accent text-[#001433]', texto: `${columnas.length} rondas` }
+              ]}
+            />
           </p>
           {hayAlLimite && <NotaAmbar />}
         </div>
