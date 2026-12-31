@@ -39,9 +39,9 @@ const MARCAS = [
   {
     nombre: 'Revolution505',
     href: 'https://revolution505.com',
-    logo: '/images/revolution505-logo.png',
-    ancho: 755,
-    alto: 796,
+    logo: '/images/revolution505-logo-160.webp',
+    ancho: 152,
+    alto: 160,
     clase: 'nav-revolution'
   }
 ]

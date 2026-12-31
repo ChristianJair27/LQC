@@ -522,7 +522,7 @@ export default function Footer() {
               </span>
               <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-lqc-accent/30 bg-gradient-to-br from-lqc-800/70 to-black shadow-lqc transition-[border-color] duration-300 group-hover:border-lqc-accent/70 sm:h-14 sm:w-14">
                 <img
-                  src="/images/revolution505-logo.png"
+                  src="/images/revolution505-logo-160.webp"
                   alt=""
                   width={40}
                   height={40}
