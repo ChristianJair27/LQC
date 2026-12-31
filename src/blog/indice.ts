@@ -12,6 +12,16 @@ import type { Tono } from '../components/tonos'
    Este archivo lo lee también vite.config.ts en Node: nada de JSX ni de imports del navegador. */
 export const INDICE: readonly FichaArticulo[] = [
   {
+    slug: 'yasuo-y-yone-la-historia-de-los-hermanos',
+    titulo: 'Yasuo y Yone: el hermano que volvió de la muerte',
+    tituloSeo: 'La historia de Yasuo y Yone, hermanos de Jonia | LQC',
+    descripcion:
+      'Yasuo mató a su hermano y siete años después Yone volvió con la máscara de un demonio. Te contamos qué los separó y cómo se nota en sus habilidades.',
+    categoria: 'Campeones',
+    fecha: '2026-12-31',
+    imagen: { campeon: 'Yone', alt: 'Yone, el Imborrable, con su máscara y sus dos espadas' }
+  },
+  {
     slug: 'vi-y-jinx-la-historia-de-las-hermanas',
     titulo: 'Vi y Jinx: las hermanas que quedaron en lados opuestos',
     tituloSeo: 'La historia de Vi y Jinx, las hermanas de Zaun | LQC',
