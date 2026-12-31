@@ -1,5 +1,6 @@
 import { ARTICULOS, rutaDe, urlImagen } from '../blog/indice'
-import { RUTA_COMO_JUGAR } from './comoJugar'
+import type { CuerpoArticulo } from '../blog/tipos'
+import { ESTADO_INSCRIPCION, FASES, MIENTRAS_TANTO, REQUISITOS, RUTA_COMO_JUGAR, URL_TORNEOS_ATAK } from './comoJugar'
 import { DISCORD_URL, TWITCH_URL } from './enlaces'
 import { INSCRIPCIONES_ABIERTAS } from './inscripciones'
 
@@ -242,12 +243,43 @@ export function cabezaDe(p: PaginaSeo): string {
   return lineas.join('\n    ')
 }
 
-/* Lo que se lee sin JavaScript, para el hueco `<!--sin-js-->`. */
-export function sinJsDe(p: PaginaSeo): string {
+/* Lo que se lee sin JavaScript, para el hueco `<!--sin-js-->`. Los artículos y «Cómo jugar» van con su
+   texto completo (2026-12-31): Google corre JavaScript, pero varios buscadores y asistentes de IA no, y
+   sin esto de un artículo solo leían el título. */
+const seccion = (titulo: string, cuerpo: string) => `<h2>${esc(titulo)}</h2>${cuerpo}`
+const lista = (puntos: readonly { titulo: string; texto: string }[], etiqueta = 'ul') =>
+  `<${etiqueta}>${puntos.map((x) => `<li><strong>${esc(x.titulo)}</strong>: ${esc(x.texto)}</li>`).join('')}</${etiqueta}>`
+
+const textoComoJugar = () =>
+  `<p>${esc(`${ESTADO_INSCRIPCION.estado}. ${ESTADO_INSCRIPCION.texto}`)}</p>` +
+  seccion('Qué necesitas', lista(REQUISITOS)) +
+  seccion('Cómo se juega', lista(FASES, 'ol')) +
+  seccion('Juega esta semana', `<p>${esc(MIENTRAS_TANTO)} <a href="${URL_TORNEOS_ATAK}" style="color:#66a3ff">Ver torneos en ATAK.GG</a></p>`)
+
+const textoArticulo = ({ bloques }: CuerpoArticulo) =>
+  bloques
+    .map((b) => {
+      switch (b.tipo) {
+        case 'titulo':
+          return `<h2>${esc(b.texto)}</h2>`
+        case 'parrafo':
+          return `<p>${esc(b.texto)}</p>`
+        case 'imagen':
+          return `<p>${esc(b.pie)}</p>`
+        case 'datos':
+          return `<ul>${b.datos.map((d) => `<li>${esc(d.nombre)}: ${esc(d.valor)}</li>`).join('')}</ul>`
+        case 'lista':
+          return lista(b.puntos, b.numerada ? 'ol' : 'ul')
+      }
+    })
+    .join('')
+
+export function sinJsDe(p: PaginaSeo, cuerpo?: CuerpoArticulo): string {
+  const texto = cuerpo ? textoArticulo(cuerpo) : p.ruta === RUTA_COMO_JUGAR ? textoComoJugar() : ''
   const enlaces = PAGINAS.filter((x) => x.indexar !== false && !x.articulo)
     .map((x) => `<a href="${x.ruta}" style="color:#66a3ff">${esc(x.nombre)}</a>`)
     .join(' · ')
-  return `<h1 style="font-size:1.8rem;margin:0 0 1rem">${esc(p.titulo)}</h1><p style="max-width:560px;margin:0 0 1.5rem;line-height:1.6">${esc(p.descripcion)}</p><p style="max-width:560px;margin:0 0 1.5rem;line-height:1.6">Para ver el contenido completo, habilita JavaScript en tu navegador.</p><p style="line-height:2">${enlaces}</p>`
+  return `<h1 style="font-size:1.8rem;margin:0 0 1rem">${esc(p.articulo?.titulo ?? p.titulo)}</h1><p style="max-width:560px;margin:0 0 1.5rem;line-height:1.6">${esc(p.descripcion)}</p>${texto && `<div style="max-width:560px;margin:0 0 1.5rem;line-height:1.6;text-align:left">${texto}</div>`}<p style="max-width:560px;margin:0 0 1.5rem;line-height:1.6">Para ver el contenido completo, habilita JavaScript en tu navegador.</p><p style="line-height:2">${enlaces}</p>`
 }
 
 export function sitemap(): string {
