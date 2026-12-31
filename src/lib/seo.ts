@@ -1,4 +1,5 @@
 import { ARTICULOS, rutaDe, urlImagen } from '../blog/indice'
+import { RUTA_COMO_JUGAR } from './comoJugar'
 import { DISCORD_URL, TWITCH_URL } from './enlaces'
 import { INSCRIPCIONES_ABIERTAS } from './inscripciones'
 
@@ -56,6 +57,13 @@ export const PAGINAS: PaginaSeo[] = [
     titulo: 'Resultados y clasificación del Split Otoño 2026 | LQC',
     descripcion:
       'Clasificación, resultados por ronda, playoffs y campeón del Split Otoño 2026 de la League Querétaro Championship, con datos de ATAK.GG.'
+  },
+  {
+    ruta: RUTA_COMO_JUGAR,
+    nombre: 'Cómo jugar',
+    titulo: 'Torneo de LoL en Querétaro: cómo jugar la LQC',
+    descripcion:
+      '¿Buscas un torneo de League of Legends en Querétaro? Requisitos, costo por equipo, formato y cómo entrar al siguiente split de la LQC.'
   },
   {
     ruta: '/galeria',

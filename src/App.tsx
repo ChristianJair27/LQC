@@ -18,6 +18,7 @@ const Acerca = lazy(() => import('./pages/Acerca'))
 const Contacto = lazy(() => import('./pages/Contacto'))
 const Registro = lazy(() => import('./pages/Registro'))
 const Reglamento = lazy(() => import('./pages/Reglamento'))
+const ComoJugar = lazy(() => import('./pages/ComoJugar'))
 const Carta = lazy(() => import('./pages/Carta'))
 const Blog = lazy(() => import('./pages/Blog'))
 const Articulo = lazy(() => import('./pages/Articulo'))
@@ -65,6 +66,10 @@ export default function App() {
               {/* Generador de carta de jugador. Todavía SIN acceso desde el navbar ni el
                   pie: se entra por URL directa hasta que se resuelva por dónde enlazarla. */}
               <Route path="/carta" element={<Carta />} />
+
+              {/* Página de llegada desde Google. Fuera de `navItems` por lo mismo que /reglamento
+                  (abajo): se entra desde Inicio, el pie y el chat. */}
+              <Route path="/torneo-lol-queretaro" element={<ComoJugar />} />
 
               {/* /reglamento NO está en `navItems` de Header.tsx, a diferencia del resto de
                   las públicas. Se entra desde el pie (bloque "Recursos"). Es una excepción

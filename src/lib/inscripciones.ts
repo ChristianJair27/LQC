@@ -12,7 +12,7 @@
    OJO, ESTO SOLO DECIDE SI EL FORMULARIO SE VE. Para que la base acepte registros hace
    falta además `public.configuracion.inscripciones_abiertas` en true: un UPDATE, sin
    deploy. Ver AGENTS.md, «Candado de inscripciones (2026-09-18)».
-   Con `true` acá (y rebuild), el formulario vuelve entero, porque los cinco consumidores
+   Con `true` acá (y rebuild), el formulario vuelve entero, porque los consumidores
    leen esta misma constante:
      · src/pages/Registro.tsx   — los campos del formulario, la casilla de privacidad y el
                                   botón «Registrarme»; el aviso de cierre del hero se va.
@@ -24,6 +24,7 @@
      · src/pages/Contacto.tsx   — la respuesta del FAQ «¿Cómo nos inscribimos?», que es la
                                   primera y la que el acordeón abre por defecto.
      · src/components/layout/Footer.tsx — la columna del QR «Regístrate» del pie.
+     · src/lib/comoJugar.ts     — el estado y el botón de /torneo-lol-queretaro.
 
    El tipo es `boolean` explícito y no el literal inferido: sin la anotación, TypeScript
    estrecha la constante a `false` y las dos ramas de cada condicional dejan de tipar

@@ -12,6 +12,7 @@ import { useBracketAtak } from '../hooks/useBracketAtak'
 import { campeonDe, clasificadosDePlayoffs } from '../lib/bracket'
 import { INSCRIPCIONES_ABIERTAS } from '../lib/inscripciones'
 import { TWITCH_CANAL } from '../lib/enlaces'
+import { RUTA_COMO_JUGAR } from '../lib/comoJugar'
 import { CLASE_CTA_PRIMARIO } from '../components/clasesCta'
 import { MARCADOR_LEVANTA } from '../components/clasesMarcador'
 import '../components/placa.css'
@@ -403,6 +404,14 @@ export default function Home() {
                   </Link>
                   <p className="text-sm font-semibold text-green-400">Inscripciones abiertas</p>
                 </div>
+              )}
+              {/* Con la convocatoria cerrada, el botón lleva a cómo entrar al siguiente split (2026-12-31):
+                  no promete un registro que hoy no existe. */}
+              {!INSCRIPCIONES_ABIERTAS && (
+                <Link to={RUTA_COMO_JUGAR} className={CLASE_CTA_PRIMARIO}>
+                  Cómo jugar la LQC
+                  <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
+                </Link>
               )}
             </div>
           </div>

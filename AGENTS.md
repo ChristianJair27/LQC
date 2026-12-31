@@ -2088,6 +2088,9 @@ Convenciones que dejó esa migración, a respetar en páginas nuevas:
    su logo hasta 1280, y «Reglamento» es la etiqueta más larga. Sumarla es una línea en `navItems`
    **más** una revisión del layout a 768px. Está anotado también en `App.tsx`, al lado de
    la ruta.
+   **Lo mismo `/torneo-lol-queretaro`** (2026-12-31): es la página de llegada para quien busca en
+   Google un torneo de LoL en Querétaro. Se entra desde Inicio (con inscripciones cerradas), el
+   pie y el chat. Sus textos viven en `src/lib/comoJugar.ts`; no cambiar la ruta.
 3. **No inventar contenido** (fechas, resultados, nombres de torneos, patrocinadores).
    Si falta un dato, marcarlo como pendiente y preguntar. Lo que ya está escrito y no
    tiene respaldo se oculta con `verificado: false` (ver la subsección siguiente).

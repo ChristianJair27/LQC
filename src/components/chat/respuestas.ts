@@ -17,6 +17,7 @@ import type { Tono } from '../tonos'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 import { HORARIO_TRANSMISIONES, NOMBRE_DIA, SPLIT_TERMINADO, textoHora12 } from '../../lib/horarioTransmisiones'
 import { DISCORD_URL, TWITCH_TEXTO, TWITCH_URL } from '../../lib/enlaces'
+import { RUTA_COMO_JUGAR } from '../../lib/comoJugar'
 
 /* LAS RESPUESTAS DEL CHAT DE LA COPA (2026-12-29). Son FIJAS a pedido del dueño: sin IA, sin
    servidor y sin llaves. Todo sale del sitio (Contacto, Torneos) o del reglamento 2026; lo que el
@@ -95,7 +96,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
     respuesta:
       'Tener 16 años cumplidos y un equipo de 5 a 7 jugadores: 5 titulares y hasta 2 suplentes. Todos con cuenta de la región LAN.',
     claves: ['16 años cumplidos', '5 a 7 jugadores', 'región LAN'],
-    enlaces: [REGLAMENTO]
+    enlaces: [{ texto: 'Cómo jugar', ruta: RUTA_COMO_JUGAR }, REGLAMENTO]
   },
   {
     id: 'foraneos',

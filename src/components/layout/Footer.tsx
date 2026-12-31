@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Twitch, Facebook, Mail, MapPin, ArrowUpRight, Lock, Info } from 'lucide-react'
 import { INSCRIPCIONES_ABIERTAS } from '../../lib/inscripciones'
 import { DISCORD_URL, TWITCH_URL } from '../../lib/enlaces'
+import { RUTA_COMO_JUGAR } from '../../lib/comoJugar'
 import IconoDiscord from '../IconoDiscord'
 
 /* Enlaces de las listas de Navegación y Recursos. Quedan en constantes para que las dos
@@ -272,6 +273,14 @@ export default function Footer() {
           <div className="space-y-4">
             <h4 className={CLASE_ENCABEZADO}>Recursos</h4>
             <ul className="space-y-3">
+              <li>
+                <Link to={RUTA_COMO_JUGAR} onClick={irAlTope} className={CLASE_ENLACE}>
+                  <span aria-hidden="true" className={CLASE_PUNTO_HOVER} />
+                  {/* control de videojuego */}
+                  <Emoji simbolo={'\u{1F3AE}'} />
+                  Cómo jugar la LQC
+                </Link>
+              </li>
               <li>
                 {/* Apunta a /reglamento, la página con el visor, y NO al PDF directo como
                     hacía antes. Al ser ruta interna vuelve a ser <Link> + irAlTope, igual que
