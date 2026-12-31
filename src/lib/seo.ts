@@ -1,6 +1,6 @@
 import { ARTICULOS, rutaDe, urlImagen } from '../blog/indice'
 import type { CuerpoArticulo } from '../blog/tipos'
-import { ESTADO_INSCRIPCION, FASES, MIENTRAS_TANTO, REQUISITOS, RUTA_COMO_JUGAR, URL_TORNEOS_ATAK } from './comoJugar'
+import { ESTADO_INSCRIPCION, FASES, MIENTRAS_TANTO, MODOS_ATAK, REQUISITOS, RUTA_COMO_JUGAR, URL_TORNEOS_ATAK } from './comoJugar'
 import { DISCORD_URL, TWITCH_URL } from './enlaces'
 import { INSCRIPCIONES_ABIERTAS } from './inscripciones'
 
@@ -254,7 +254,7 @@ const textoComoJugar = () =>
   `<p>${esc(`${ESTADO_INSCRIPCION.estado}. ${ESTADO_INSCRIPCION.texto}`)}</p>` +
   seccion('Qué necesitas', lista(REQUISITOS)) +
   seccion('Cómo se juega', lista(FASES, 'ol')) +
-  seccion('Juega esta semana', `<p>${esc(MIENTRAS_TANTO)} <a href="${URL_TORNEOS_ATAK}" style="color:#66a3ff">Ver torneos en ATAK.GG</a></p>`)
+  seccion('Juega esta semana', `<p>${esc(`${MIENTRAS_TANTO} Modos: ${MODOS_ATAK.join(', ')}.`)} <a href="${URL_TORNEOS_ATAK}" style="color:#66a3ff">Ver torneos en ATAK.GG</a></p>`)
 
 const textoArticulo = ({ bloques }: CuerpoArticulo) =>
   bloques

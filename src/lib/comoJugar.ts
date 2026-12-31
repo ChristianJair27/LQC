@@ -29,20 +29,61 @@ export const ESTADO_INSCRIPCION: { estado: string; texto: string; accion: string
         href: DISCORD_URL
       }
 
-type Dato = { tono: Tono; titulo: string; texto: string }
+/* `claves`: los tramos que van en color, escritos tal cual aparecen en el texto. */
+type Dato = { tono: Tono; titulo: string; texto: string; claves: readonly string[] }
 
-export const REQUISITOS = [
-  { tono: 'azul', titulo: '5 a 7 jugadores', texto: 'Cinco titulares y hasta dos suplentes, todos con cuenta de la región LAN.' },
-  { tono: 'cian', titulo: '16 años cumplidos', texto: 'Es la edad mínima para jugar.' },
-  { tono: 'verde', titulo: 'Equipo de Querétaro', texto: 'Con residentes del estado. Se permiten hasta dos foráneos que vivan en México.' },
-  { tono: 'ambar', titulo: '$500 MXN por equipo', texto: 'No es por jugador. Lo paga el capitán en una sola transferencia.' }
-] as const satisfies readonly Dato[]
+/* `cifra` y `nombre` son el `titulo` partido para pintarlo en grande. */
+export const REQUISITOS: readonly (Dato & { cifra: string; nombre: string })[] = [
+  {
+    tono: 'azul',
+    titulo: '5 a 7 jugadores',
+    cifra: '5 a 7',
+    nombre: 'jugadores',
+    texto: 'Cinco titulares y hasta dos suplentes, todos con cuenta de la región LAN.',
+    claves: ['Cinco titulares', 'dos suplentes', 'región LAN']
+  },
+  {
+    tono: 'cian',
+    titulo: '16 años cumplidos',
+    cifra: '16',
+    nombre: 'años cumplidos',
+    texto: 'Es la edad mínima para jugar la liga.',
+    claves: ['edad mínima']
+  },
+  {
+    tono: 'verde',
+    titulo: 'Equipo de Querétaro',
+    cifra: 'QRO',
+    nombre: 'equipo del estado',
+    texto: 'Con residentes de Querétaro. Se permiten hasta dos foráneos que vivan en México.',
+    claves: ['residentes de Querétaro', 'dos foráneos']
+  },
+  {
+    tono: 'ambar',
+    titulo: '$500 MXN por equipo',
+    cifra: '$500',
+    nombre: 'MXN por equipo',
+    texto: 'No es por jugador. Lo paga el capitán en una sola transferencia.',
+    claves: ['No es por jugador', 'el capitán']
+  }
+]
 
-export const FASES = [
-  { tono: 'cian', titulo: 'Pareo suizo', texto: 'Series al mejor de 3 contra equipos con un récord parecido al tuyo. Una derrota no te elimina.' },
-  { tono: 'azul', titulo: 'Playoffs', texto: 'Los mejores del suizo pasan a eliminación directa.' },
-  { tono: 'ambar', titulo: 'Gran final', texto: 'En línea o presencial, según la edición. Se transmite en vivo por Twitch.' }
-] as const satisfies readonly Dato[]
+export const FASES: readonly Dato[] = [
+  {
+    tono: 'cian',
+    titulo: 'Pareo suizo',
+    texto: 'Series al mejor de 3 contra equipos con un récord parecido al tuyo. Una derrota no te elimina.',
+    claves: ['mejor de 3', 'Una derrota no te elimina']
+  },
+  { tono: 'azul', titulo: 'Playoffs', texto: 'Los mejores del suizo pasan a eliminación directa.', claves: ['eliminación directa'] },
+  {
+    tono: 'ambar',
+    titulo: 'Gran final',
+    texto: 'En línea o presencial, según la edición. Se transmite en vivo por Twitch.',
+    claves: ['En línea o presencial', 'en vivo por Twitch']
+  }
+]
 
+export const MODOS_ATAK = ['5v5', '2v2', '1v1', 'Arena'] as const
 export const MIENTRAS_TANTO =
-  'ATAK.GG, la plataforma con la que se lleva la liga, abre torneos en línea cada semana: 5v5, 2v2, 1v1 y Arena. La inscripción es gratis.'
+  'ATAK.GG, la plataforma con la que se lleva la liga, abre torneos en línea cada semana. La inscripción es gratis.'
