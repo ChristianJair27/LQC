@@ -2416,7 +2416,8 @@ Con eso:
   «Despliegue del frontend»)—, el
   proxy lo sube a https y termina en el mismo 403.
 
-> **REGLA: en `nginx.conf` va `try_files $uri $uri.html /index.html;` y NUNCA `$uri/`.** Una SPA no
+> **REGLA: en `nginx.conf` va `try_files $uri $uri.html =404;` y NUNCA `$uri/`** (hasta el
+> 2026-12-31 terminaba en `/index.html`; ver el punto 1 de «Pendientes de nginx»). Una SPA no
 > tiene directorios con su propio `index.html`; lo único que hace `$uri/` es meterse en las
 > carpetas de assets y devolver 301/403 donde tendría que responder React. Es la forma que
 > traen casi todos los ejemplos de «nginx para SPA» copiados de internet, y por eso es fácil
@@ -2445,7 +2446,12 @@ Con eso:
 Salieron en la misma batería de pruebas y quedan **fuera** de ese arreglo. Cada uno va en su
 propio commit, con su propio análisis:
 
-1. **Un archivo que no existe responde el `index.html` con 200.** `/assets/no-existe.js`
+1. **RESUELTO el 2026-12-31:** lo que no existe responde **404** con la app adentro
+   (`error_page 404 /index.html`), así que React sigue pintando «Página no encontrada», y las rutas
+   con barra final redirigen a la versión sin barra. Por eso **toda `<Route>` pública tiene que
+   estar en `src/lib/seo.ts`**: sin su HTML, la carga directa da 404. Un chunk viejo que ya no
+   existe cae en el mismo `ErrorBoundary` que antes. Lo que sigue es cómo estaba.
+   **Un archivo que no existe respondía el `index.html` con 200.** `/assets/no-existe.js`
    devuelve `200 text/html`: el mismo fallback que hace andar las rutas de React se lo
    aplica también a los assets. Es el más importante de los tres. Lo esperable, **sin
    verificar todavía**: un navegador con el `index.html` viejo en caché que pide un chunk
@@ -2453,7 +2459,7 @@ propio commit, con su propio análisis:
    falla con un error de MIME en vez de uno de red. Antes de arreglarlo hay que ver qué hace
    hoy `ErrorBoundary.tsx` con un chunk que falla (tiene un botón de recarga manual) y cómo
    se cachea `index.html`.
-2. **`/favicon.ico` devuelve la SPA** (200 `text/html`) por la misma vía: no existe en
+2. **`/favicon.ico` devuelve la SPA** (404 `text/html` desde el 2026-12-31) por la misma vía: no existe en
    `public/` (`robots.txt` sí, desde el 2026-12-29). El favicon real es `/LOGO-COPA.ico`, declarado en `index.html`.
    Pero hay navegadores y lectores de feeds que piden `/favicon.ico` igual.
 3. **`site.webmanifest` sale como `application/octet-stream`** en vez de
