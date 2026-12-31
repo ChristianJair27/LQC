@@ -612,6 +612,15 @@ export default function Galeria() {
           </section>
         )}
 
+        {/* El lugar del total mientras carga, sin pintarse: al llegar las fotos no empuja la grilla. */}
+        {estado === 'cargando' && (
+          <div className="invisible flex justify-center px-6 pt-[18px] md:pt-4" aria-hidden="true">
+            <p className="placa px-[30px] py-[16px] md:px-12 md:py-[20px]">
+              <span className="block text-[52px] leading-none md:text-[72px]">0</span>
+            </p>
+          </div>
+        )}
+
         {/* Con un solo tipo no hay nada que filtrar: queda el total, en el mismo formato. */}
         {estado === 'listo' && !hayVariosTipos && items.length > 0 && (
           <div className="flex justify-center px-6 pt-[18px] md:pt-4">
