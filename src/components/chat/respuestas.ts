@@ -73,9 +73,19 @@ export const PREGUNTAS: readonly Pregunta[] = [
     icono: CircleDollarSign,
     tono: 'ambar',
     pregunta: '¿Cuánto cuesta?',
-    respuesta: '$500 MXN por equipo, no por jugador. Es un solo pago y lo hace el capitán por transferencia.',
-    claves: ['$500 MXN por equipo', 'el capitán'],
-    enlaces: [{ texto: 'Ver datos de pago', ruta: '/registro' }]
+    /* Los datos de la cuenta solo están en Registro con la convocatoria abierta. */
+    ...(INSCRIPCIONES_ABIERTAS
+      ? {
+          respuesta: '$500 MXN por equipo, no por jugador. Es un solo pago y lo hace el capitán por transferencia.',
+          claves: ['$500 MXN por equipo', 'el capitán'],
+          enlaces: [{ texto: 'Ver datos de pago', ruta: '/registro' }]
+        }
+      : {
+          respuesta:
+            '$500 MXN por equipo, no por jugador. Es un solo pago y lo hace el capitán por transferencia. Las inscripciones están cerradas: los datos para pagar se publican cuando se reabran.',
+          claves: ['$500 MXN por equipo', 'el capitán', ['cerradas', 'rojo']] as const,
+          enlaces: [DISCORD]
+        })
   },
   {
     id: 'requisitos',

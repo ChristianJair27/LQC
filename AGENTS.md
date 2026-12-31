@@ -285,8 +285,10 @@ del sitio, y ver el torneo sigue siendo válido con la convocatoria cerrada.
 
 El `<form>` **se sigue montando siempre**. Dentro, solo tres bloques están condicionados:
 los campos, la casilla de privacidad y el bloque de envío. **Las tarjetas informativas
-—Pago de Inscripción con la CLABE, Reglamento y el texto del Aviso de Privacidad— quedan
-visibles siempre y en su posición original.** No se movió un solo nodo del árbol: están
+—Reglamento y el texto del Aviso de Privacidad— quedan
+visibles siempre y en su posición original.** Pago de Inscripción (con la CLABE, en `DatosBanco.tsx`) **se
+oculta con la convocatoria desde el 2026-12-30**, para que nadie transfiera sin lugar: con la bandera en
+`false` la CLABE no viaja en el bundle. Cada dato se copia con un toque (`src/lib/copiar.ts`). No se movió un solo nodo del árbol: están
 anidadas dentro del `<form>` y sacarlas de ahí, en un archivo de 2531 líneas, era riesgo
 sin beneficio.
 

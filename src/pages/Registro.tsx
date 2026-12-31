@@ -7,6 +7,7 @@ import {
   Loader2, ExternalLink, Download, Lock, LockOpen, ChevronDown,
   ClipboardList, Target, Building2, ScrollText
 } from 'lucide-react'
+import DatosBanco from '../components/DatosBanco'
 import Reveal from '../components/Reveal'
 import HeroPagina, { Resalte } from '../components/HeroPagina'
 import { IconoFondo, IconoHexagonal } from '../components/Marcador'
@@ -714,8 +715,8 @@ const PASO_POR_CLAVE = Object.fromEntries(PASOS.map((p) => [p.clave, p])) as Rec
    hay que leer para completar la sección. Lo largo va en un <details>, no acá.
    Con la convocatoria abierta, el número del paso va en su color antes del título. El lector
    de pantalla oye «Paso 1 de 4: Tu Equipo» por el `aria-label` del <h2> (el número visible va
-   `aria-hidden`). Cerrada, la página arranca en Pago y no hay número: un «3» sin el 1 ni el
-   2 se leería como si faltara algo. El color de la raya, en cambio, queda siempre. */
+   `aria-hidden`). Cerrada, la página arranca en Reglamento y no hay número: un «4» sin los
+   anteriores se leería como si faltara algo. El color de la raya, en cambio, queda siempre. */
 function EncabezadoPaso({
   paso,
   instruccion,
@@ -1870,14 +1871,6 @@ export default function Registro() {
   const faltanParaMinimo = Math.max(0, MIN_JUGADORES - jugadoresEnEquipo)
   const rolAsignado = jugadoresEnEquipo <= TITULARES ? 'titular' : 'suplente'
 
-  /* La CLABE se muestra aparte, con más jerarquía. */
-  const datosPago = [
-    { etiqueta: 'Cuenta bancaria', valor: 'LQC' },
-    { etiqueta: 'Titular', valor: 'ALBERTO ISITA' },
-    { etiqueta: 'Banco', valor: 'CITIBANAMEX' },
-    { etiqueta: 'Concepto', valor: 'Nombre del Equipo' }
-  ]
-
   /* Estado de la cinta de pasos. Todo DERIVADO, sin estado nuevo: `validar()` es pura
      —devuelve los errores, no los guarda ni los muestra—, así que llamarla en el render
      no enciende ningún mensaje ni banner. Un paso está completado cuando ninguna de sus
@@ -2069,9 +2062,9 @@ export default function Registro() {
                  desaparece con la convocatoria cerrada son sus tres bloques de
                  formulario propiamente dichos —campos, casilla de privacidad y
                  botón de envío—, cada uno condicionado en su lugar. Las tarjetas
-                 informativas (Pago de Inscripción, Reglamento y el texto del Aviso
-                 de Privacidad) quedan visibles siempre y EN SU POSICIÓN ACTUAL, sin
-                 mover un solo nodo del árbol.
+                 informativas (Reglamento y el texto del Aviso de Privacidad) quedan
+                 visibles siempre y EN SU POSICIÓN ACTUAL, sin mover un solo nodo del
+                 árbol. Pago de Inscripción se oculta desde el 2026-12-30.
 
                  `onSubmit` se quita en vez de dejarlo colgado: sin campos ni botón
                  no hay forma normal de disparar un submit, pero un submit
@@ -2421,9 +2414,10 @@ export default function Registro() {
                   </>
                 )}
 
-                {/* Pago de inscripción (informativo).
-                    Visible SIEMPRE, cerrada la convocatoria incluida: quien ya se
-                    registró sigue necesitando la CLABE y el monto para pagar. */}
+                {/* Pago de inscripción (informativo). Solo con la convocatoria abierta: desde el
+                    2026-12-30 (decisión del dueño) se oculta con ella, para que nadie transfiera sin
+                    tener lugar. Con la bandera en `false` la CLABE tampoco viaja en el bundle. */}
+                {INSCRIPCIONES_ABIERTAS && (
                 <Reveal>
                   <div id="paso-pago" className="scroll-mt-28">
                     <EncabezadoPaso paso="pago" instruccion={<>Solo paga <span className="text-amber-300">el capitán</span>, una vez por equipo.</>} titulo="Pago de Inscripción" />
@@ -2473,33 +2467,10 @@ export default function Registro() {
                       </ol>
                     </div>
 
-                    {/* La cuenta, en su placa: la CLABE y los datos van hundidos, como en una terminal.
-                        `cqi`: los 18 dígitos (10,8 em en mono) en un renglón. */}
-                    <div data-tono="ambar" className="placa mt-[18px] p-[16px] md:mt-6 md:p-7">
-                    <div className="hueco @container px-[14px] py-[18px] md:px-6 md:py-6">
-                      <p className={`mb-[8px] ${MARCADOR_ROTULO} !text-white`}>CLABE interbancaria</p>
-                      <p className="select-all break-all font-mono text-[length:min(9cqi,44px)] font-bold leading-[1.2] text-amber-300 [text-shadow:0_0_16px_rgba(252,211,77,0.45)]">
-                        002680003802575132
-                      </p>
-                    </div>
-
-                    {/* Datos subordinados */}
-                    <dl className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-[10px] md:mt-4 md:grid-cols-2 md:gap-4">
-                      {datosPago.map((dato) => (
-                        <div
-                          key={dato.etiqueta}
-                          className="hueco flex items-center justify-between gap-4 px-[14px] py-[14px] md:px-6"
-                        >
-                          <dt className={`shrink-0 ${MARCADOR_ROTULO} !text-white`}>{dato.etiqueta}</dt>
-                          <dd className="min-w-0 break-words text-right text-[17px] font-bold text-white md:text-[19px]">
-                            {dato.valor}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                    </div>
+                    <DatosBanco />
                   </div>
                 </Reveal>
+                )}
 
                 {/* Reglamento.
                     Va acá, entre el pago y el aviso de privacidad, y no arriba del

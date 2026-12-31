@@ -83,10 +83,10 @@ export const PAGINAS: PaginaSeo[] = [
     nombre: 'Registro',
     titulo: INSCRIPCIONES_ABIERTAS
       ? 'Inscripciones abiertas: registra a tu equipo | LQC'
-      : 'Registro, pago y privacidad del Split Otoño 2026 | LQC',
+      : 'Registro, reglamento y privacidad del Split Otoño 2026 | LQC',
     descripcion: INSCRIPCIONES_ABIERTAS
       ? 'Las inscripciones de la League Querétaro Championship están abiertas. Regístrate con tu equipo de League of Legends y consulta el pago y el reglamento.'
-      : 'Las inscripciones del Split Otoño 2026 están cerradas. Consulta los datos de pago, el reglamento y el aviso de privacidad de la League Querétaro Championship.'
+      : 'Las inscripciones del Split Otoño 2026 están cerradas. Consulta el reglamento y el aviso de privacidad de la League Querétaro Championship.'
   },
   {
     ruta: '/carta',

@@ -18,8 +18,8 @@ diseño y reglas de trabajo. Este archivo solo agrega lo específico de Claude C
   suizo). El formulario de `/registro` **existe y está entero**, pero no se
   renderiza: lo apaga la bandera `INSCRIPCIONES_ABIERTAS` de
   `src/lib/inscripciones.ts`, hoy en `false`. En su lugar la página muestra un
-  aviso de cierre, y conserva visibles las tarjetas de Pago, Reglamento y Aviso de
-  Privacidad. La misma bandera gobierna los CTA de Home, Torneos y el pie.
+  aviso de cierre, y conserva visibles las tarjetas de Reglamento y Aviso de
+  Privacidad. El pago con la CLABE se oculta con ella (2026-12-30). La misma bandera gobierna los CTA de Home, Torneos y el pie.
   **No "arregles" el formulario porque no lo veas: no está roto, está apagado.**
   **Reabrir pide DOS cosas, y la de la base es la que manda:**
   1. `public.configuracion.inscripciones_abiertas` en `true`: es lo que hace que

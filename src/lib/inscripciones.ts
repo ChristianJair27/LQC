@@ -16,6 +16,7 @@
    leen esta misma constante:
      · src/pages/Registro.tsx   — los campos del formulario, la casilla de privacidad y el
                                   botón «Registrarme»; el aviso de cierre del hero se va.
+                                  También el pago con la CLABE (DatosBanco.tsx).
      · src/pages/Home.tsx       — el CTA «Registrarme» del hero y la sección «¿Vas a
                                   competir?» entera, con su QR.
      · src/pages/Torneos.tsx    — el CTA «Registrarme» del split, y el badge vuelve a
