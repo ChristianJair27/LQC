@@ -12,6 +12,7 @@ import {
   textoHora12
 } from '../../lib/horarioTransmisiones'
 import { Resalte } from '../HeroPagina'
+import { Letrero } from '../Marcador'
 import BotonTwitch from './BotonTwitch'
 import { MARCADOR_LEVANTA } from '../clasesMarcador'
 
@@ -69,6 +70,7 @@ function Frase({ ahora }: { ahora: Reloj }) {
    encendida en cian. La hora va en Inter: el 0 de Orbitron lleva barra. */
 function Dias({ ahora, enVivo = false }: { ahora: Reloj; enVivo?: boolean }) {
   const proxima = proximaTransmision(ahora)
+  const falta = proxima && !proxima.enCurso && !enVivo ? textoFalta(proxima.faltan) : null
   if (HORARIO_TRANSMISIONES.length === 0)
     return <p className="text-[16px] font-semibold text-white">Sin transmisiones programadas por ahora.</p>
   return (
@@ -110,26 +112,44 @@ function Dias({ ahora, enVivo = false }: { ahora: Reloj; enVivo?: boolean }) {
           )
         })}
       </ul>
-      <p className="mt-[18px] flex items-center gap-[8px] text-[14px] font-semibold leading-[1.4] text-white md:text-[15px]">
-        <Clock className="size-[18px] shrink-0 text-lqc-accent" strokeWidth={2.5} aria-hidden="true" />
-        {proxima && !proxima.enCurso && !enVivo
-          ? `La próxima es ${textoFalta(proxima.faltan)}`
-          : 'Hora de Querétaro, puede variar'}
+      {/* Un letrerito como el de arriba: lo fijo en azul y lo que hay que tener en cuenta, encendido. */}
+      <p className="ml-[4px] mt-[20px] flex">
+        <Letrero
+          piezas={[
+            { icono: Clock, colorIcono: 'text-lqc-accent', color: 'bg-lqc-600', texto: falta ? 'La próxima es' : 'Hora de Querétaro' },
+            { color: `text-[#001433] ${falta ? 'bg-lqc-accent' : 'bg-amber-400'}`, texto: falta ?? 'Puede variar' }
+          ]}
+        />
       </p>
     </div>
   )
 }
 
 /* EL LETRERO: qué es esto (Twitch y el canal) y si está al aire, con dibujo, color y palabra. Tiene la misma
-   forma en los tres estados y solo cambia de color: rojo con ondas al aire, azul con la cámara tachada fuera
-   de línea. En 'cargando' no afirma nada: todavía no se sabe. */
+   forma en los tres estados. Los dos rojos no se confunden: al aire está ENCENDIDO (rojo entero, ondas y brillo) y
+   fuera de línea, APAGADO (fondo oscuro, filo rojo y la cámara tachada en su bloque). En 'cargando' va en
+   azul y no afirma nada: todavía no se sabe. */
 const LADO = 'flex h-full items-center gap-[7px] whitespace-nowrap px-[10px] min-[360px]:gap-[9px] min-[360px]:px-[14px] md:gap-[12px] md:px-[20px]'
 function Estado({ estado }: { estado: EstadoStream }) {
   const enVivo = estado === 'online'
-  const Icono = enVivo ? Radio : VideoOff
   return (
     <p className="ml-[6px] flex h-[46px] w-fit max-w-full -skew-x-12 text-[14px] font-extrabold leading-none text-white shadow-[0_6px_18px_rgba(0,8,30,0.55)] min-[360px]:text-[17px] md:h-[58px] md:text-[22px]">
-      <span className={enVivo ? 'bg-red-700' : 'bg-lqc-600'}>
+      {estado === 'offline' && (
+        <span className="bg-red-600">
+          <span className="flex h-full skew-x-12 items-center px-[9px] min-[360px]:px-[12px] md:px-[16px]">
+            <VideoOff className="size-[21px] min-[360px]:size-[23px] md:size-[30px]" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+        </span>
+      )}
+      <span
+        className={
+          enVivo
+            ? 'bg-red-700 shadow-[0_0_22px_rgba(239,68,68,0.75)]'
+            : estado === 'offline'
+              ? 'border-y-2 border-red-600 bg-[#4a0a14]'
+              : 'bg-lqc-600'
+        }
+      >
         <span className={`${LADO} skew-x-12`}>
           {estado === 'cargando' ? (
             <>
@@ -138,10 +158,12 @@ function Estado({ estado }: { estado: EstadoStream }) {
             </>
           ) : (
             <>
-              <span className="relative shrink-0" aria-hidden="true">
-                <Icono className="size-[21px] min-[360px]:size-[23px] md:size-[30px]" strokeWidth={2.5} />
-                {enVivo && <span className="transmision-onda absolute inset-0 rounded-full border-2 border-white" />}
-              </span>
+              {enVivo && (
+                <span className="relative shrink-0" aria-hidden="true">
+                  <Radio className="size-[21px] min-[360px]:size-[23px] md:size-[30px]" strokeWidth={2.5} />
+                  <span className="transmision-onda absolute inset-0 rounded-full border-2 border-white" />
+                </span>
+              )}
               <span className="uppercase">{enVivo ? 'En vivo' : 'Fuera de línea'}</span>
             </>
           )}

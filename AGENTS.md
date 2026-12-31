@@ -1229,7 +1229,8 @@ descartó las cajas de antes y una versión en placas).** Sin tarjetas:
 - **Fuera de línea** manda la foto de la final presencial (`public/assets/transmision-final*.webp`, recorte
   de `galeria/evento-pasado/foto-12.jpeg`), fundida con la página por `.transmision-foto`. Se ven logos de
   patrocinadores de esa final: si alguno deja de estarlo, cambiar la foto.
-- **El estado es un letrero** con ícono y canal: azul fuera de línea, rojo en vivo. Los días son hojitas de
+- **El estado es un letrero** con ícono y canal: rojo encendido con ondas en vivo; rojo apagado (fondo oscuro y filo) con
+  la cámara tachada fuera de línea. Los días son hojitas de
   calendario.
 - **En vivo** (`EnVivo`) la foto queda de telón (`.transmision-telon`) y la pantalla lleva marco rojo con el
   letrero en la esquina. El chat empieza cerrado y su iframe se carga al abrirlo.
@@ -1504,6 +1505,7 @@ autocontenido con su markup y sus clases de Tailwind inline.
   (superficie con luz arriba, canto abajo y sombra, del color de su `data-tono`), `.placa-solida`
   (la acción y los iconos), `.placa-chica` (botón secundario), `.hueco` (campo o dato hundido) y
   `.piso-hud` (el piso del hero). Con JSX: `IconoFondo` e `IconoHexagonal relieve` (Marcador.tsx).
+  `Letrero` (Marcador.tsx): tira inclinada de piezas de color, en vez de un renglón suelto; cabe a media oración.
   Los colores significan lo mismo que en `tonos.ts`. `.placa` no va en un `<a>`: la base usa su
   `::after`; el enlace va adentro, con `MARCADOR_ENLACE_PLACA`. Las fotos de Galería llevan el canto
   pero no la sombra: un `filter` por foto cuesta en teléfono. Desde el 2026-12-30 también en Playoffs

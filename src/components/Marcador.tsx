@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { TONOS, type Tono } from './tonos'
 
 /* Las piezas con JSX del estilo «Marcador» (páginas interiores). Las clases sueltas, en
@@ -43,6 +43,31 @@ export function IconoFondo({ icono: Icono, tono = 'cian' }: { icono: ComponentTy
       <Icono
         className={`absolute -right-[14px] top-1/2 size-[130px] -translate-y-1/2 -rotate-12 opacity-[0.11] md:right-[4px] md:size-[170px] ${TONOS[tono].texto}`}
       />
+    </span>
+  )
+}
+
+/* Letrerito inclinado de una o más piezas de color, en vez de un renglón suelto: «Hora de Querétaro |
+   Puede variar». Es un <span>, así que cabe a media oración. Los colores, con contraste de 4.5:1 o más. */
+export function Letrero({
+  piezas,
+  className = ''
+}: {
+  piezas: readonly { texto: ReactNode; color: string; icono?: ComponentType<{ className?: string }>; colorIcono?: string }[]
+  className?: string
+}) {
+  return (
+    <span
+      className={`inline-flex h-[34px] w-fit -skew-x-12 text-[12px] font-extrabold leading-none text-white shadow-[0_5px_14px_rgba(0,8,30,0.5)] min-[360px]:text-[14px] md:h-[38px] md:text-[15px] ${className}`}
+    >
+      {piezas.map(({ texto, color, icono: Icono, colorIcono = '' }, i) => (
+        <span key={i} className={color}>
+          <span className="flex h-full skew-x-12 items-center gap-[7px] whitespace-nowrap px-[10px] md:px-[14px]">
+            {Icono && <Icono className={`size-[18px] shrink-0 [stroke-width:2.6] ${colorIcono}`} aria-hidden="true" />}
+            {texto}
+          </span>{' '}
+        </span>
+      ))}
     </span>
   )
 }
